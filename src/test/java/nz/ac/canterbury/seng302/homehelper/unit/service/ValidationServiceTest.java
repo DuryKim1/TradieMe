@@ -1,0 +1,87 @@
+package nz.ac.canterbury.seng302.homehelper.unit.service;
+
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+
+public class ValidationServiceTest {
+
+    private ValidationService validationService = new ValidationService(Mockito.mock(UserRepository.class));
+
+    @Test
+    public void checkPasswordTest() {
+        String password = "password";
+        boolean result = validationService.checkPassword(password);
+        Assertions.assertFalse(result);
+        String shortPassword = "pass";
+        result = validationService.checkPassword(shortPassword);
+        Assertions.assertFalse(result);
+        String capitalizedPassword = "PASSWORD1!";
+        result = validationService.checkPassword(capitalizedPassword);
+        Assertions.assertFalse(result);
+        String lowerCasePassword = "password1!";
+        Assertions.assertFalse(validationService.checkPassword(lowerCasePassword));
+        String strongPassword = "Password2!";
+        result = validationService.checkPassword(strongPassword);
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    public void passwordMatchTest() {
+        String password = "password";
+        String password2 = "password2";
+        String password3 = "password";
+        Assertions.assertFalse(validationService.passwordMatch(password, password2));
+        Assertions.assertTrue(validationService.passwordMatch(password, password3));
+    }
+
+    @Test
+    public void checkNameTest() {
+        String name = "name";
+        String name2 = "na-me";
+        String name3 = "na'me";
+        String name4 = "na me";
+        String name5 = "na_me";
+        Assertions.assertTrue(validationService.checkName(name));
+        Assertions.assertTrue(validationService.checkName(name2));
+        Assertions.assertTrue(validationService.checkName(name3));
+        Assertions.assertTrue(validationService.checkName(name4));
+        Assertions.assertFalse(validationService.checkName(name5));
+    }
+
+    @Test
+    public void checkNameLengthTest() {
+        String name = "name";
+        String longName = "namenamenamenamenamenamenamenamenamenamenamenamenamenamenamenamenamename";
+        Assertions.assertTrue(validationService.checkNameLength(name));
+        Assertions.assertFalse(validationService.checkNameLength(longName));
+    }
+
+    @Test
+    public void checkStringEmptyTest() {
+        String name = "name";
+        String string = "";
+        Assertions.assertFalse(validationService.checkStringEmpty(name));
+        Assertions.assertTrue(validationService.checkStringEmpty(string));
+    }
+
+    @Test
+    public void checkEmailTest() {
+        String email1 = "email1@example.com";
+        String email2 = "email2@exam.ple.com";
+        String email3 = "email3@exam-ple.com";
+        String email4 = "email4@3xample.com";
+        String email5 = "ema!il5@3xample.com";
+        String email6 = "email6@exa!mple.com";
+        String email7 = "email7@example";
+        Assertions.assertTrue(validationService.checkEmailForm(email1));
+        Assertions.assertTrue(validationService.checkEmailForm(email2));
+        Assertions.assertTrue(validationService.checkEmailForm(email3));
+        Assertions.assertTrue(validationService.checkEmailForm(email4));
+        Assertions.assertTrue(validationService.checkEmailForm(email5));
+        Assertions.assertFalse(validationService.checkEmailForm(email6));
+        Assertions.assertFalse(validationService.checkEmailForm(email7));
+    }
+}

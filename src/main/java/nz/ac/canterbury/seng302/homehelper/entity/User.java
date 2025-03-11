@@ -1,0 +1,135 @@
+package nz.ac.canterbury.seng302.homehelper.entity;
+
+import jakarta.persistence.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "tab_user")
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "user_id")
+    private Long id;
+
+    @Column(nullable = false)
+    private String firstName;
+
+    @Column(nullable = false)
+    private String lastName;
+
+    @Column(nullable = false)
+    private String email;
+
+    @Column(nullable = false)
+    private String password;
+
+    @Column
+    private LocalDateTime createdTimestamp;
+
+    @Column()
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "user_id")
+    private List<Authority> userRoles;
+
+    protected User() {}
+
+    /**
+     * Constructor for the user entities in the database.
+     * @param firstName the user's first name
+     * @param lastName the user's last name
+     * @param email the user's email
+     * @param password the hashed password for the user.
+     */
+    public User(String firstName, String lastName, String email, String password) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.password = password;
+    }
+
+    /**
+     * Gives a specified authority to the user.
+     * @param authority the role of user e.g "ROLE_USER" or "ROLE_ADMIN"
+     */
+    public void grantAuthority(String authority) {
+        if (userRoles == null) {
+            userRoles = new ArrayList<>();}
+        userRoles.add(new Authority(authority));
+    }
+
+    /**
+     * Gets the authorities currently given to the user.
+     * @return a list of granted authorities.
+     */
+    public List<GrantedAuthority> getAuthorities(){
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        this.userRoles.forEach(authority -> authorities.add(new SimpleGrantedAuthority(authority.getRole())));
+        return authorities;
+    }
+
+    /**
+     * Gets the user's first name.
+     * @return The user's first name as a String.
+     */
+    public String getFirstName() {
+        return this.firstName;
+    }
+
+    /**
+     * Gets the user's last name.
+     * @return The user's last name as a String
+     */
+    public String getLastName() {
+        return this.lastName;
+    }
+
+    /**
+     * Gets the user's email.
+     * @return The user's email as a String.
+     */
+    public String getEmail() {
+        return email;
+    }
+
+    /**
+     * Gets the user's password.
+     * @return The user's password as a String.
+     */
+    public String getPassword() {
+        return password;
+    }
+
+    /**
+     * Gets the timestamp for the creation of the users profile.
+     * @return The timestamp for user creation as a LocalDateTime
+     */
+    public LocalDateTime getCreatedTimestamp() {
+        return createdTimestamp;
+    }
+
+    /**
+     * Sets the creation timestamp for the user.
+     * @param now the LocalDateTime for the user creation
+     */
+    public void setCreatedTimestamp(LocalDateTime now) {
+        createdTimestamp = now;
+    }
+
+    /**
+     * Sets the user password.
+     * @param password The String to be the new user password.
+     */
+    public void setPassword(String password) {
+        this.password = password;
+    }
+}

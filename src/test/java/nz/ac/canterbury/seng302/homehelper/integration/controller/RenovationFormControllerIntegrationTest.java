@@ -1,0 +1,184 @@
+package nz.ac.canterbury.seng302.homehelper.integration.controller;
+
+import jakarta.annotation.PostConstruct;
+import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+public class RenovationFormControllerIntegrationTest {
+
+    @Autowired
+    private RenovationFormController renovationFormController;
+
+    private MockMvc mockMvc;
+
+    @Autowired
+    private RenovationRecordService renovationRecordService;
+
+    @MockBean
+    private RenovationRecordRepository renovationRecordRepository;
+
+    @PostConstruct
+    public void setup() {mockMvc = MockMvcBuilders.standaloneSetup(renovationFormController).build(); }
+
+    @Test
+    void testPostFormWithValidValues_NoRooms() throws Exception {
+        mockMvc.perform(post("/CreateRenovation")
+                .param("title", "Test")
+                .param("description", "Valid Description")
+                .param("rooms", "")
+                .param("prevPage", ""));
+
+        ArgumentCaptor<RenovationRecord> argument = ArgumentCaptor.forClass(RenovationRecord.class);
+        Mockito.verify(renovationRecordRepository).save(argument.capture());
+        RenovationRecord renovationRecord = argument.getValue();
+        Assertions.assertEquals("Test", renovationRecord.getName());
+        Assertions.assertEquals("Valid Description", renovationRecord.getDescription());
+        Assertions.assertEquals(0, renovationRecord.getRooms().size());
+    }
+
+    @Test
+    void testPostFormWithValidValues_WithRooms() throws Exception {
+        mockMvc.perform(post("/CreateRenovation")
+                .param("title", "Test")
+                .param("description", "Valid Description")
+                .param("rooms", "Kitchen,Bathroom")
+                .param("prevPage", ""));
+
+        List<String> rooms = new ArrayList<>();
+        rooms.add("Kitchen");
+        rooms.add("Bathroom");
+
+        ArgumentCaptor<RenovationRecord> argument = ArgumentCaptor.forClass(RenovationRecord.class);
+        Mockito.verify(renovationRecordRepository).save(argument.capture());
+        RenovationRecord renovationRecord = argument.getValue();
+        Assertions.assertEquals("Test", renovationRecord.getName());
+        Assertions.assertEquals("Valid Description", renovationRecord.getDescription());
+        Assertions.assertEquals(2, renovationRecord.getRooms().size());
+        Assertions.assertEquals(rooms, renovationRecord.getRooms());
+    }
+
+    @Test
+    void testPostFormWithBlankTitle () throws Exception {
+        mockMvc.perform(post("/CreateRenovation")
+                        .param("title", "")
+                        .param("description", "Valid Description")
+                        .param("rooms", "")
+                        .param("prevPage", ""))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renoName", ""))
+                .andExpect(model().attribute("renoDescription", "Valid Description"))
+                .andExpect(model().attribute("renoRooms", "[]"))
+                .andExpect(model().attribute("errorMessage", "Invalid input: Renovation record name cannot by empty"));
+    }
+
+    @Test
+    void testPostFormWithInvalidTitle () throws Exception {
+        mockMvc.perform(post("/CreateRenovation")
+                        .param("title", "title?")
+                        .param("description", "Valid Description")
+                        .param("rooms", "")
+                        .param("prevPage", ""))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renoName", "title?"))
+                .andExpect(model().attribute("renoDescription", "Valid Description"))
+                .andExpect(model().attribute("renoRooms", "[]"))
+                .andExpect(model().attribute("errorMessage", "Invalid input: Renovation record name must only include letters, numbers, " +
+                        "spaces, dots, commas, hyphens or apostrophes"));
+    }
+
+    @Test
+    void testPostFormWithEmptyDescription () throws Exception {
+        mockMvc.perform(post("/CreateRenovation")
+                        .param("title", "Test")
+                        .param("description", "")
+                        .param("rooms", "")
+                        .param("prevPage", ""))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renoName", "Test"))
+                .andExpect(model().attribute("renoDescription", ""))
+                .andExpect(model().attribute("renoRooms", "[]"))
+                .andExpect(model().attribute("errorMessage", "Invalid input: Please provide a valid description"));
+    }
+
+    @Test
+    void testPostFormWithTooLongDescription () throws Exception {
+        mockMvc.perform(post("/CreateRenovation")
+                        .param("title", "Test")
+                        .param("description", "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
+                                "WordsWordsWordsWordsWordsWordsWords" +
+                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
+                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
+                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
+                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
+                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
+                "WordsWordsW")
+                        .param("rooms", "")
+                        .param("prevPage", ""))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renoName", "Test"))
+                .andExpect(model().attribute("renoDescription", "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
+                        "WordsWordsWordsWordsWordsWordsWords" +
+                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
+                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
+                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
+                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
+                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
+                                "WordsWordsW"))
+                .andExpect(model().attribute("renoRooms", "[]"))
+                .andExpect(model().attribute("errorMessage", "Invalid input: Renovation record description must be 512 characters or less"));
+    }
+
+    @Test
+    void testPostWithInvalidRoomName () throws Exception {
+        mockMvc.perform(post("/CreateRenovation")
+                        .param("title", "Test")
+                        .param("description", "Valid Description")
+                        .param("rooms", "Kitchen?")
+                        .param("prevPage", ""))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renoName", "Test"))
+                .andExpect(model().attribute("renoDescription", "Valid Description"))
+                .andExpect(model().attribute("renoRooms", "[Kitchen?]"))
+                .andExpect(model().attribute("errorMessage","Invalid input: Renovation record room names must only include " +
+                        "letters, numbers, spaces, dots, commas, hyphens or apostrophes"));
+    }
+
+    @Test
+    void testPostWithDuplicateRenovationTitle () throws Exception {
+        RenovationRecord existingRenovation = new RenovationRecord("Test", "Existing Description", new ArrayList<>());
+        when(renovationRecordRepository.findByName("Test")).thenReturn(Optional.of(existingRenovation));
+
+        mockMvc.perform(post("/CreateRenovation")
+                        .param("title", "Test")
+                        .param("description", "Valid Description")
+                        .param("rooms", "")
+                        .param("prevPage", ""))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renoName", "Test"))
+                .andExpect(model().attribute("renoDescription", "Valid Description"))
+                .andExpect(model().attribute("renoRooms", "[]"))
+                .andExpect(model().attribute("errorMessage", "Invalid input: Record name is not unique"));
+
+    }
+}

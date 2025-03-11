@@ -1,0 +1,69 @@
+package nz.ac.canterbury.seng302.homehelper.entity;
+
+import jakarta.persistence.*;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.List;
+
+/**
+ * Entity class reflecting a renovation record
+ */
+@Entity
+public class RenovationRecord {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false, length = 512)
+    private String description;
+
+    @ElementCollection
+    private List<String> rooms;
+
+    /**
+     * JPA required no-args constructor
+     */
+    public RenovationRecord() {}
+
+    /**
+     * Creates a new RenovationRecord object
+     * @param name name of the renovation record
+     * @param description description of the renovation in the record
+     */
+    public RenovationRecord(String name, String description, List<String> rooms) {
+        this.name = name;
+        this.description = description;
+        this.rooms = rooms;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public List<String> getRooms() {
+        return rooms;
+    }
+
+    public void setRooms(List<String> rooms) {
+        this.rooms = rooms;
+    }
+}

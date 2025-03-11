@@ -19,11 +19,11 @@ public class DemoController {
      * Redirects GET default url '/' to '/demo'
      * @return redirect to /demo
      */
-    @GetMapping("/")
-    public String home() {
-        logger.info("GET /");
-        return "redirect:./demo";
-    }
+//    @GetMapping("/")
+//    public String home() {
+//        logger.info("GET /");
+//        return "redirect:./demo";
+//    }
 
     /**
      * Gets the thymeleaf page representing the /demo page (a basic welcome screen with some links)
@@ -31,11 +31,11 @@ public class DemoController {
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf demoTemplate
      */
-    @GetMapping("/demo")
-    public String getTemplate(@RequestParam(name = "name", required = false, defaultValue = "World") String name, Model model) {
-        logger.info("GET /demo");
-        model.addAttribute("name", name);
-        return "demoTemplate";
-    }
+//    @GetMapping("/demo")
+//    public String getTemplate(@RequestParam(name = "name", required = false, defaultValue = "World") String name, Model model) {
+//        logger.info("GET /demo");
+//        model.addAttribute("name", name);
+//        return "demoTemplate";
+//    }
 
 }

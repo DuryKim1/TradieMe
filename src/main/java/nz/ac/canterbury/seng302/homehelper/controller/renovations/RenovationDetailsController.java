@@ -32,7 +32,9 @@ public class RenovationDetailsController {
      * @return thymeleaf renovationDetailsTemplate
      */
     @GetMapping("/my-renovations/details")
-    public String getTemplate(@RequestParam(name = "name", required = false) String renoName, @RequestParam(name = "id", required = false) long renoId, Model model) {
+    public String getTemplate(@RequestParam(name = "name", required = false) String renoName,
+                              @RequestParam(name = "id", required = false) long renoId,
+                              Model model) {
         RenovationRecord record = renovationRecordService.getRenovationRecords().stream().filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId))).findFirst().orElse(null);
         if (record == null) {
             logger.warn("Page is null for user error;");

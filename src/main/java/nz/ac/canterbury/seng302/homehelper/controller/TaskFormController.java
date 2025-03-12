@@ -1,27 +1,83 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationFormController;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.Calendar;
+import java.util.List;
 
 @Controller
 public class TaskFormController {
     Logger logger = LoggerFactory.getLogger(RenovationFormController.class);
 
+    private final RenovationRecordService renovationRecordService;
     private final TaskService taskService;
 
     @Autowired
-    public TaskFormController(TaskService taskService) {
+    public TaskFormController(RenovationRecordService renovationRecordService, TaskService taskService) {
+        this.renovationRecordService = renovationRecordService;
         this.taskService = taskService;
     }
 
-    @GetMapping("/create-task")
-    public String getTemplate() {
-        logger.info("GET /create-task");
-        return "taskForm";
+    @GetMapping("/my-renovations/create-task")
+    public String getTemplate(@RequestParam(name = "id", required = false) long renoId,
+                              @RequestParam(name = "name", required = false) String renoName,
+                              Model model,
+                              HttpServletRequest request) {
+        logger.info("GET /my-renovations/create-task");
+
+        RenovationRecord record = renovationRecordService.getRenovationRecords()
+                .stream()
+                .filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId)))
+                .findFirst()
+                .orElse(null);
+        model.addAttribute("renoId", renoId);
+        model.addAttribute("renoName", renoName);
+        model.addAttribute("renoRooms", "["+String.join("],[", record.getRooms())+"]");
+        model.addAttribute("prevPage", request.getHeader("Referer"));
+        return "taskFormTemplate";
+    }
+
+    @PostMapping("/my-renovations/create-task")
+    public String postNewTask(@RequestParam(name = "taskName") String taskName,
+                              @RequestParam(name = "taskDescription") String taskDescription,
+                              @RequestParam(name = "taskDueDate") String taskDueDate,
+                              @RequestParam(name = "id", required = false) long renoId,
+                              @RequestParam(name = "name", required = false) String renoName) {
+        logger.info("POST /CreateRenovation");
+        try{
+            RenovationRecord record = renovationRecordService.getRenovationRecords()
+                    .stream()
+                    .filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId)))
+                    .findFirst()
+                    .orElse(null);
+
+            Task task;
+            if (taskDueDate.isEmpty()) {
+                task = new Task(taskName, taskDescription, null);
+            } else {
+                task = new Task(taskName, taskDescription, taskDueDate);
+            }
+            task.setRenovationRecord(record);
+            taskService.addTask(task);
+
+            return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
+        } catch (IllegalArgumentException | URISyntaxException e) {
+            return "taskFormTemplate";
+        }
     }
 }

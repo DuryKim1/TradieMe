@@ -19,7 +19,7 @@ public class Task {
     private String description;
 
     @Column
-    private Calendar dueDate;
+    private String dueDate;
 
     @ElementCollection
     private List<String> rooms;
@@ -30,7 +30,11 @@ public class Task {
 
     public Task() {}
 
-    public Task(String name, String description, String dueDate, List<String> rooms) {}
+    public Task(String name, String description, String dueDate) {
+        this.name = name;
+        this.description = description;
+        this.dueDate = dueDate;
+    }
 
     public Long getId() {return id;}
 
@@ -38,9 +42,11 @@ public class Task {
 
     public String getDescription() {return description;}
 
-    public Calendar getDueDate() {return dueDate;}
+    public String getDueDate() {return dueDate;}
 
     public List<String> getRooms() {return rooms;}
+
+    public RenovationRecord getRenovationRecord() {return renovationRecord;}
 
     public void setId(Long id) {this.id = id;}
 
@@ -48,9 +54,11 @@ public class Task {
 
     public void setDescription(String description) {this.description = description;}
 
-    public void setDueDate(Calendar dueDate) {
+    public void setDueDate(String dueDate) {
         this.dueDate = dueDate;
     }
 
     public void setRooms(List<String> rooms) {this.rooms = rooms;}
+
+    public void setRenovationRecord(RenovationRecord renovationRecord) {this.renovationRecord = renovationRecord;}
 }

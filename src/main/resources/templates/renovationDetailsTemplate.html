@@ -119,7 +119,11 @@
     <div class="mt-xxl-5">
         <div class="header-container">
             <h1 th:text="${renoName}">Renovation Title</h1>
-            <a th:href="@{'/my-renovations/edit?name=' + ${renoName} + '&id=' + ${renoId}}"> <button class="button"><i class="bi bi-x-circle"></i>Edit &#10000</button> </a>
+            <a th:href="@{'/my-renovations/edit?name=' + ${renoName} + '&id=' + ${renoId}}">
+                <button class="button">
+                    <i class="bi bi-x-circle"></i>Edit &#10000
+                </button>
+            </a>
         </div>
         <p th:text="${renoDescription}">Renovation Description</p>
     </div>
@@ -132,6 +136,10 @@
             </div>
         </div>
     </div>
+
+    <a th:href="@{'/my-renovations/create-task?name=' + ${renoName} + '&id=' + ${renoId}}">
+        <button class="button">Add new task</button>
+    </a>
 
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"></script>

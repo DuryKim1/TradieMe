@@ -14,6 +14,7 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
+
     public Task addTask(Task task) throws IllegalArgumentException {
         if (task.getName() == null || task.getName().isEmpty()) {
             throw new IllegalArgumentException("Task name cannot be null or empty");

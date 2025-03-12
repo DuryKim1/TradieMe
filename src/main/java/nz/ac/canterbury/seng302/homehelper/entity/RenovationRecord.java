@@ -72,4 +72,10 @@ public class RenovationRecord {
     public void setRooms(List<String> rooms) {
         this.rooms = rooms;
     }
+
+    public List<Task> getTasks() {
+        return tasks;
+    }
+
+    public void setTasks(List<Task> tasks) {this.tasks = tasks;}
 }

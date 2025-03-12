@@ -44,7 +44,7 @@ public class SecurityConfiguration {
                 .anyRequest()
                 .authenticated()
                 .and()
-                .formLogin().loginPage("/login").loginProcessingUrl("/login").defaultSuccessUrl("/profile")
+                .formLogin().loginPage("/login").loginProcessingUrl("/login").defaultSuccessUrl("/home")
                 .and()
                 .logout().logoutUrl("/logout").logoutSuccessUrl("/login").invalidateHttpSession(true).deleteCookies("JSESSIONID");
 //        http.formLogin(fL -> fL.loginPage("/login").permitAll());

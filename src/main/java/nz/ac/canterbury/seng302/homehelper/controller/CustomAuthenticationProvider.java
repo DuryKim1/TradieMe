@@ -24,7 +24,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
      */
     @Autowired
     private UserService userService;
-    private ValidationService validationService;
+    private ValidationService validationService = new ValidationService();
     Logger logger = LoggerFactory.getLogger(CustomAuthenticationProvider.class);
     public CustomAuthenticationProvider() {
         super();
@@ -45,9 +45,9 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
             throw new BadCredentialsException("Bad credentials");
         }
         User u = userService.getUser(email);
-//        if (!validationService.checkEmailForm(email)) {
-//            throw new BadCredentialsException("Email address must be in the form ‘jane@doe.nz");
-//        }
+        if (!validationService.checkEmailForm(email)) {
+           throw new BadCredentialsException("Email address must be in the form ‘jane@doe.nz‘");
+        }
         if (u == null) {
             throw new BadCredentialsException("The email address is unknown, or the password is invalid");
         }

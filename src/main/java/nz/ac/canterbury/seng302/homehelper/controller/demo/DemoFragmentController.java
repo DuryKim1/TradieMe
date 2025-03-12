@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.controller;
+package nz.ac.canterbury.seng302.homehelper.controller.demo;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

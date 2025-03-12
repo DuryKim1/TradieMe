@@ -1,14 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.DemoFormController;
-import nz.ac.canterbury.seng302.homehelper.controller.RegistrationFormController;
-import nz.ac.canterbury.seng302.homehelper.service.FormService;
+import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormController;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.mockito.internal.matchers.Null;
 import org.springframework.ui.Model;
 
 public class RegistrationFromControllerTest {

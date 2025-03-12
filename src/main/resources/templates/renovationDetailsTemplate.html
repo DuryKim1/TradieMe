@@ -121,7 +121,7 @@
             <h1 th:text="${renoName}">Renovation Title</h1>
             <a th:href="@{'/my-renovations/edit?name=' + ${renoName} + '&id=' + ${renoId}}"> <button class="button"><i class="bi bi-x-circle"></i>Edit &#10000</button> </a>
         </div>
-        <p th:text="${renoDescription}">Renovation Description</p>
+        <p class="text-break" th:text="${renoDescription}">Renovation Description</p>
     </div>
 
     <div class="container">

@@ -54,6 +54,8 @@ public class RenovationRecordService {
 
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Renovation record name cannot by empty");
+        } else if (name.length() > 60) {
+            throw new IllegalArgumentException("Renovation record name must be 60 characters or less");
         }
         if (containsNonAlphaNumeric(name)) {
             throw new IllegalArgumentException("Renovation record name must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes");
@@ -73,7 +75,6 @@ public class RenovationRecordService {
         for (String room : rooms) {
             if (containsNonAlphaNumeric(room)) {
                 throw new IllegalArgumentException("Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes");
-
             }
         }
     }

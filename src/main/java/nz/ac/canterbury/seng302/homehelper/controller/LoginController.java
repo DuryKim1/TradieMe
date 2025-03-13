@@ -16,12 +16,24 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class LoginController {
 
     Logger logger = LoggerFactory.getLogger(LoginController.class);
+
+    /**
+     * GETS the login page for the user.
+     * @return the login html.
+     */
     @GetMapping(value = "/login")
-    public String login(Model model) {
+    public String login() {
         logger.info("GET /login");
         return "login";
     }
 
+    /**
+     * GETS the login page in the case that there is an error. Gets the errors from the user authentication and displays
+     * them as error messages on the screen.
+     * @param request the Http server
+     * @param model the model containing attributes for the html page.
+     * @return the login html.
+     */
     @GetMapping(value = "/login-error")
     public String loginError(HttpServletRequest request, Model model) {
         logger.info("GET /login-error");

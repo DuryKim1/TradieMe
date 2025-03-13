@@ -8,6 +8,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.security.Principal;
+import java.util.Objects;
+
 /**
  * Controller for the home page
  */
@@ -37,10 +40,16 @@ public class HomePageController {
      * @return thymeleaf homepage
      */
     @GetMapping("/home")
-    public String getTemplate(@RequestParam(name = "name", required = false, defaultValue = "World") String name, Model model) {
+    public String getTemplate(
+            @RequestParam(name = "name", required = false, defaultValue = "World") String name,
+            Principal principal, Model model) {
         logger.info("GET /home");
         model.addAttribute("name", name);
-        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecords());
+        model.addAttribute("renovationRecords", renovationRecordService
+                .getRenovationRecords()
+                .stream()
+                .filter(r -> Objects.equals(r.getUserEmail(), String.valueOf(principal.getName())))
+                .toList());
         return "homepage";
     }
 }

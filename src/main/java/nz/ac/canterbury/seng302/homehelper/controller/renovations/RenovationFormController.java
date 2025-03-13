@@ -15,7 +15,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.net.URI;
 import java.net.URISyntaxException;
 
+import java.security.Principal;
 import java.util.List;
+import java.util.Objects;
 
 /***
  * Controller for the renovation form
@@ -62,10 +64,10 @@ public class RenovationFormController {
                                 @RequestParam(name = "description") String description,
                                 @RequestParam(name = "rooms") List<String> rooms,
                                 @RequestParam(name = "prevPage") String prevPage,
-                                Model model) {
+                                Principal principal, Model model) {
         logger.info("POST /CreateRenovation");
         try {
-            RenovationRecord record = new RenovationRecord(title, description.trim(), rooms);
+            RenovationRecord record = new RenovationRecord(title, description.trim(), rooms, String.valueOf(principal.getName()));
             renovationRecordService.addRenovationRecord(record);
             return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
         } catch (IllegalArgumentException | URISyntaxException e) {
@@ -88,15 +90,25 @@ public class RenovationFormController {
                                 @RequestParam(name = "prevPage") String prevPage,
                                 @RequestParam(name = "id", required = false) long renoId,
                                 @RequestParam(name = "name", required = false) String renoName,
-                                Model model) {
-        RenovationRecord foundRecord = renovationRecordService.getRenovationRecords().stream().filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId))).findFirst().orElse(null);
+                                Principal principal, Model model) {
+        RenovationRecord foundRecord = renovationRecordService
+                .getRenovationRecords()
+                .stream()
+                .filter(r -> r.authenticatePage(renoName, renoId, String.valueOf(principal.getName())))
+                .findFirst()
+                .orElse(null);
         if (foundRecord == null) {
             logger.warn("Page is null for user error;");
             return "error";
         }
         logger.info("POST /my-renovations/edit?name={renoName}&id={renoId}");
         try {
-            RenovationRecord record = renovationRecordService.getRenovationRecords().stream().filter(r -> (r.getId().equals(renoId))).findFirst().orElse(null);
+            RenovationRecord record = renovationRecordService
+                    .getRenovationRecords()
+                    .stream()
+                    .filter(r -> (r.getId().equals(renoId)))
+                    .findFirst()
+                    .orElse(null);
             if (record == null) {
                 return "redirect:/"+prevPage;
             }
@@ -127,9 +139,14 @@ public class RenovationFormController {
     @GetMapping("/my-renovations/edit")
     public String getEditRenovation(@RequestParam(name = "id", required = false) long renoId,
                                     @RequestParam(name = "name", required = false) String renoName,
-                                    Model model,
+                                    Principal principal, Model model,
                                     HttpServletRequest request) {
-        RenovationRecord record = renovationRecordService.getRenovationRecords().stream().filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId))).findFirst().orElse(null);
+        RenovationRecord record = renovationRecordService
+                .getRenovationRecords()
+                .stream()
+                .filter(r -> r.authenticatePage(renoName, renoId, String.valueOf(principal.getName())))
+                .findFirst()
+                .orElse(null);
         if (record == null) {
             logger.warn("Page is null for user error;");
             return "error";

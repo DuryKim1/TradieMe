@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.security.Principal;
+import java.util.Objects;
+
 /**
  * Controller for My Renovations page
  * This class links automatically with @link{RenovationRecordService}
@@ -31,9 +34,13 @@ public class MyRenovationsController {
      * @return thymeleaf myRenovationsTemplate
      */
     @GetMapping("/my-renovations")
-    public String showRenovationRecords(Model model) {
+    public String showRenovationRecords(Principal principal, Model model) {
         logger.info("GET /my-renovations");
-        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecords());
+        model.addAttribute("renovationRecords", renovationRecordService
+                .getRenovationRecords()
+                .stream()
+                .filter(r -> Objects.equals(r.getUserEmail(), String.valueOf(principal.getName())))
+                .toList());
         return "myRenovationsTemplate";
     }
 

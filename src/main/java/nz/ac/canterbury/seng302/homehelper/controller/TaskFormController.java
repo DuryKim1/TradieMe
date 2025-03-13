@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
 
@@ -45,9 +48,13 @@ public class TaskFormController {
                 .filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId)))
                 .findFirst()
                 .orElse(null);
+        if (record == null) {
+            logger.warn("Page is null for user error;");
+            return "error";
+        }
         model.addAttribute("renoId", renoId);
         model.addAttribute("renoName", renoName);
-        model.addAttribute("renoRooms", "["+String.join("],[", record.getRooms())+"]");
+        model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
         model.addAttribute("prevPage", request.getHeader("Referer"));
         return "taskFormTemplate";
     }
@@ -56,6 +63,7 @@ public class TaskFormController {
     public String postNewTask(@RequestParam(name = "taskName") String taskName,
                               @RequestParam(name = "taskDescription") String taskDescription,
                               @RequestParam(name = "taskDueDate") String taskDueDate,
+                              @RequestParam(name = "selectedRooms") String selectedRooms,
                               @RequestParam(name = "id", required = false) long renoId,
                               @RequestParam(name = "name", required = false) String renoName) {
         logger.info("POST /CreateRenovation");
@@ -66,11 +74,21 @@ public class TaskFormController {
                     .findFirst()
                     .orElse(null);
 
+            if (record == null) {
+                logger.warn("Page is null for user error;");
+                return "error";
+            }
+
             Task task;
             if (taskDueDate.isEmpty()) {
                 task = new Task(taskName, taskDescription, null);
             } else {
                 task = new Task(taskName, taskDescription, taskDueDate);
+            }
+
+            if (!selectedRooms.isEmpty()) {
+                List<String> taskRooms = new ArrayList<>(Arrays.asList(selectedRooms.split("`")));
+                task.setRooms(taskRooms.stream().map(Room::new).toList());
             }
             task.setRenovationRecord(record);
             taskService.addTask(task);

@@ -74,7 +74,7 @@ public class UserService {
         if (!validationService.checkPassword(user.getPassword())) {
             errors.add("Please provide a valid password.");
         }
-        if (!userRepository.findUserByEmail(user.getEmail()).isEmpty()) {
+        if (userRepository.findUserByEmail(user.getEmail()).isPresent()) {
             errors.add("This email is already is use");
         }
         if (!errors.isEmpty()) {

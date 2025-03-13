@@ -110,8 +110,8 @@ public class ValidationService {
      * @param email the email that is going to be checked
      * @return true if there is no user that is already associated with that email
      */
-    public boolean checkEmailUniqueness(String email){
-        return userRepository.findByEmailContainingIgnoreCase(email) == null;
+    public boolean checkEmailUnique(String email){
+        return userRepository.findByEmailContainingIgnoreCase(email) != null;
         //return userRepository.findUserByEmailNative(email) == null;
     }
 

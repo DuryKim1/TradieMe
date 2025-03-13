@@ -116,8 +116,9 @@ public class RegistrationFormController {
         } else if (!validationService.checkEmailForm(email)) {
             model.addAttribute("errorMessage", "Email address must be in the form 'jane@doe.nz'");
             error = true;
-        } else if (!validationService.checkEmailUniqueness(email)) {
+        } else if (validationService.checkEmailUnique(email)) {
             model.addAttribute("errorMessage", "This email address is already in use");
+            error = true;
         } else if (!validationService.checkPassword(password)) {
             model.addAttribute("errorMessage", "Your password must be at least 8 " +
                     "characters long and include at least one uppercase letter, one lowercase letter, one number" +
@@ -127,6 +128,8 @@ public class RegistrationFormController {
             model.addAttribute("errorMessage", "Passwords do not match");
             error = true;
         }
+
+        logger.info(validationService.checkEmailUnique(email) ? "Email address already in use" : "Email address already exists");
 
         if (error) {
             logger.warn("Form submission error: " + model.getAttribute("errorMessage"));

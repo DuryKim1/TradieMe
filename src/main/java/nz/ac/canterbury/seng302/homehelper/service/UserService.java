@@ -30,7 +30,7 @@ public class UserService {
     @Autowired
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
-        validationService = new ValidationService(this.userRepository);
+        this.validationService = new ValidationService();
     }
 
     /**
@@ -39,8 +39,6 @@ public class UserService {
      * @return all UserResults currently saved in persistence
      */
     public User getUser(String email) {
-//        return userRepository.findByEmail(email)
-//                .orElseThrow(() -> new IllegalArgumentException("user with email " + email + " not found"));
         return userRepository.findByEmailContainingIgnoreCase(email);
     }
 
@@ -79,7 +77,7 @@ public class UserService {
             throw new IllegalArgumentException("Last name must be 64 characters long or less");
         } else if (!validationService.checkEmailForm(user.getEmail())) {
             throw new IllegalArgumentException("Email address must be in the form 'jane@doe.nz'");
-        } else if (validationService.checkEmailUnique(user.getEmail())) {
+        } else if (checkEmailUnique(user.getEmail())) {
             throw new IllegalArgumentException("This email address is already in use");
         } else if (!validationService.checkPassword(user.getPassword())) {
             throw new IllegalArgumentException("Your password must be at least 8 " +
@@ -89,4 +87,14 @@ public class UserService {
             throw new IllegalArgumentException("Passwords do not match");
         }
     }
+
+    /**
+     * checks if a user already has the email that is passed in
+     * @param email the email that is going to be checked
+     * @return true if there is no user that is already associated with that email
+     */
+    public boolean checkEmailUnique(String email){
+        return userRepository.findByEmailContainingIgnoreCase(email) != null;
+    }
+
 }

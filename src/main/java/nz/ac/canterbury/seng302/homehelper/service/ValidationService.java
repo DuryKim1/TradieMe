@@ -15,6 +15,8 @@ public class ValidationService {
     @Autowired
     public ValidationService(UserRepository userRepository) {this.userRepository = userRepository;}
 
+    public ValidationService() {this.userRepository = null;}
+
     /**
      * Takes a password string and checks that it is not weak i.e checks it is longer than 8 characters,
      * contains a capital letter, contains a lower case letter, and a special character.

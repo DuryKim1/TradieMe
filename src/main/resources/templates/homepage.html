@@ -17,9 +17,11 @@
       <nav class="navbar navbar-expand-lg bg-light desktop-navbar">
         <div class="container-fluid">
           <div class="collapse navbar-collapse">
-            <div class="navbar-nav">
-              <a th:href="@{home}" class="nav-link active">Home</a>
-              <div class="nav-item dropdown">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+              <li class="navbar-nav">
+                <a th:href="@{home}" class="nav-link active">Home</a>
+              </li>
+              <li class="nav-item dropdown">
                 <a th:href="@{my-renovations}" class="nav-link dropdown-toggle">My Renovations</a>
                 <div class="dropdown-menu">
                   <a class="dropdown-item" th:href="@{CreateRenovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
@@ -27,8 +29,13 @@
                     <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
                   </div>
                 </div>
-              </div>
-            </div>
+              </li>
+            </ul>
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+              <li class="nav-item">
+                <img src="https://picsum.photos/300/300" class="avatar" alt="">
+              </li>
+            </ul>
           </div>
         </div>
       </nav>

@@ -1,6 +1,5 @@
-package nz.ac.canterbury.seng302.homehelper.controller;
+package nz.ac.canterbury.seng302.homehelper.controller.demo;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Note;
 import nz.ac.canterbury.seng302.homehelper.service.NoteService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

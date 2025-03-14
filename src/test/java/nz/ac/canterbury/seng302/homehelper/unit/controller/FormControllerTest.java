@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.DemoFormController;
+import nz.ac.canterbury.seng302.homehelper.controller.demo.DemoFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
 import nz.ac.canterbury.seng302.homehelper.service.FormService;
 import org.junit.jupiter.api.Assertions;

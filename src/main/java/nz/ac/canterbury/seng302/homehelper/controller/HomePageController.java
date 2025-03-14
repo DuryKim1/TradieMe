@@ -20,15 +20,15 @@ public class HomePageController {
     public HomePageController(RenovationRecordService renovationRecordService) {
         this.renovationRecordService = renovationRecordService;
     }
-    /**
-     * Redirects GET default url '/' to '/home'
-     * @return redirect to /home
-     */
-    @GetMapping("/")
-    public String home() {
-        logger.info("GET /");
-        return "redirect:./home";
-    }
+//    /**
+//     * Redirects GET default url '/' to '/home'
+//     * @return redirect to /home
+//     */
+//    @GetMapping("/")
+//    public String home() {
+//        logger.info("GET /");
+//        return "redirect:./home";
+//    }
 
     /**
      * Gets the thymeleaf page representing the /demo page (a basic welcome screen with some links)

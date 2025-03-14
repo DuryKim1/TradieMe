@@ -83,6 +83,10 @@ public class UserService {
         user.setCreatedTimestamp(LocalDateTime.now());
         return userRepository.save(user);
     }
+    public User updateProfile(User user){
+        return userRepository.save(user);
+    }
+
 
 
 }

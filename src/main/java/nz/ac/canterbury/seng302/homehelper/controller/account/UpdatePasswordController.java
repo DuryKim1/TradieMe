@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
-import jakarta.servlet.http.HttpServletRequest;
+
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
@@ -31,7 +31,13 @@ public class UpdatePasswordController {
         this.validationService = validationService;
     }
 
-
+    /**
+     * Gets the update-password request and loads the updatePasswordTemplate form for the user.
+     * Handles displaying the update password page for the user.
+     * @param errorMessage the message for if a user did not meet the validation checks on creating a new password.
+     * @param model the attributes to be displayed on the page.
+     * @return the thymeleaf updatePasswordTemplate page.
+     */
     @GetMapping("/update-password")
     public String updatePassword(@RequestParam(name="errorMessage", required = false) String errorMessage, Model model)
     {
@@ -40,11 +46,22 @@ public class UpdatePasswordController {
         return "updatePasswordTemplate";
     }
 
+    /**
+     * Submits the user's updated password details. Performs checks to check the current password of the user, the confirmation
+     * password matches, and the strength of the new password. Then if the checks fail sends an error message, if the checks
+     * succeed then it updates the password.
+     * @param currentPassword the user's current password.
+     * @param newPassword the user's desired new password.
+     * @param confirmPassword confirmation of the new password.
+     * @param model the attributes to be displayed to the user, contains the error messages.
+     * @param principal the current user.
+     * @return the updatePasswordTemplate if checks fail or redirect to "/profile" if they pass.
+     */
     @PostMapping("/update-password")
     public String submitUpdatePassword(@RequestParam(name="currentPassword") String currentPassword,
                                      @RequestParam(name="newPassword") String newPassword,
                                      @RequestParam(name="confirmPassword") String confirmPassword,
-                                     Model model, Principal principal, HttpServletRequest request) {
+                                     Model model, Principal principal) {
         logger.info("POST /update-password");
         User currentUser = userService.getUser(principal.getName());
         if (!BCrypt.checkpw(currentPassword, currentUser.getPassword())) {
@@ -56,7 +73,7 @@ public class UpdatePasswordController {
                     "and include at least one uppercase letter," +
                     " one lowercase letter, one number, and one special character.");
         } else {
-            //TODO: Add the update to the user database.
+            userService.updateUserPassword(principal.getName(), newPassword);
             return "redirect:./profile";
         }
         return "updatePasswordTemplate";

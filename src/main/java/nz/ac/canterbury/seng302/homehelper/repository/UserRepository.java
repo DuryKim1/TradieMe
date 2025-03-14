@@ -1,7 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
-import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -24,8 +25,9 @@ public interface UserRepository extends CrudRepository<User, Long> {
     @Query("SELECT u FROM User u WHERE LOWER(u.email) = LOWER(:email)")
     User findByEmailContainingIgnoreCase(@Param("email") String email);
 
-
-
-
+    @Transactional
+    @Modifying
+    @Query("UPDATE User u SET u.password =:newHashedPassword WHERE u.email = :userEmail")
+    void updatePasswordWithUserEmail(@Param("userEmail") String userEmail, @Param("newHashedPassword") String newHashedPassword);
 
 }

@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.bcrypt.BCrypt;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -26,11 +28,13 @@ import java.util.Optional;
 public class UserService {
     private final UserRepository userRepository;
     private final ValidationService validationService;
+    private final PasswordEncoder passwordEncoder;
 
     @Autowired
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
         validationService = new ValidationService(this.userRepository);
+        this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
     /**
@@ -84,5 +88,15 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    /**
+     * Takes a new user password and encodes it and then updates the user details for the user with the given email so that
+     * the new hashed password is stored instead of their old one.
+     * @param email the email of the user whose password is being updated.
+     * @param newPassword the new plaintext password.
+     * @throws IllegalArgumentException in the case that there is any problems updating the database.
+     */
+    public void updateUserPassword(String email, String newPassword) throws IllegalArgumentException {
+        userRepository.updatePasswordWithUserEmail(email, passwordEncoder.encode(newPassword));
+    }
 
 }

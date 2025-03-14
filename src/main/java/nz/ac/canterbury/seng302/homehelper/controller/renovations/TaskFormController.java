@@ -1,12 +1,11 @@
-package nz.ac.canterbury.seng302.homehelper.controller;
+package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,9 +17,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 @Controller
@@ -54,7 +55,8 @@ public class TaskFormController {
         }
         model.addAttribute("renoId", renoId);
         model.addAttribute("renoName", renoName);
-        model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
+        model.addAttribute("renoRooms", "["+String.join("`", record.getRooms())+"]");
+        model.addAttribute("descriptionLength", "0/512");
         model.addAttribute("prevPage", request.getHeader("Referer"));
         return "taskFormTemplate";
     }
@@ -65,36 +67,54 @@ public class TaskFormController {
                               @RequestParam(name = "taskDueDate") String taskDueDate,
                               @RequestParam(name = "selectedRooms") String selectedRooms,
                               @RequestParam(name = "id", required = false) long renoId,
-                              @RequestParam(name = "name", required = false) String renoName) {
+                              @RequestParam(name = "name", required = false) String renoName,
+                              Model model,
+                              HttpServletRequest request) {
         logger.info("POST /CreateRenovation");
+        RenovationRecord record = renovationRecordService.getRenovationRecords()
+                .stream()
+                .filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId)))
+                .findFirst()
+                .orElse(null);
+        if (record == null) {
+            logger.warn("Page is null for user error;");
+            return "error";
+        }
+
         try{
-            RenovationRecord record = renovationRecordService.getRenovationRecords()
-                    .stream()
-                    .filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId)))
-                    .findFirst()
-                    .orElse(null);
-
-            if (record == null) {
-                logger.warn("Page is null for user error;");
-                return "error";
-            }
-
             Task task;
             if (taskDueDate.isEmpty()) {
                 task = new Task(taskName, taskDescription, null);
             } else {
-                task = new Task(taskName, taskDescription, taskDueDate);
+                // Date format conversion from Stack Overflow: https://stackoverflow.com/questions/3469507/how-can-i-change-the-date-format-in-java
+                SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+                Date date = dateFormat.parse(taskDueDate);
+                dateFormat.applyPattern("dd/MM/yyyy");
+                task = new Task(taskName, taskDescription, dateFormat.format(date));
             }
 
+            taskService.validateTask(task);
+
             if (!selectedRooms.isEmpty()) {
-                List<String> taskRooms = new ArrayList<>(Arrays.asList(selectedRooms.split("`")));
-                task.setRooms(taskRooms.stream().map(Room::new).toList());
+                String roomsDecoded = StringEscapeUtils.unescapeHtml4(selectedRooms); //ChatGpt code
+                String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
+                List<String> taskRooms = new ArrayList<>(Arrays.asList(roomsString.split("`")));
+                task.setRooms(taskRooms);
             }
             task.setRenovationRecord(record);
             taskService.addTask(task);
 
             return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
-        } catch (IllegalArgumentException | URISyntaxException e) {
+        } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
+            model.addAttribute("renoId", renoId);
+            model.addAttribute("renoName", renoName);
+            model.addAttribute("renoRooms", "["+String.join("`", record.getRooms())+"]");
+            model.addAttribute("taskName", taskName);
+            model.addAttribute("taskDescription", taskDescription);
+            model.addAttribute("descriptionLength", taskDescription.length() + "/512");
+            model.addAttribute("taskDueDate", taskDueDate);
+            model.addAttribute("prevPage", request.getHeader("Referer"));
+            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             return "taskFormTemplate";
         }
     }

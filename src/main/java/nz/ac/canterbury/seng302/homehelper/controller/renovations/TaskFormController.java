@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -87,6 +88,8 @@ public class TaskFormController {
                 task = new Task(taskName, taskDescription, taskDueDate);
             }
 
+            taskService.validateTask(task);
+
             if (selectedRooms != null && !selectedRooms.isEmpty()) {
                 List<String> taskRooms = new ArrayList<>(Arrays.asList(selectedRooms.split("`")));
                 task.setRooms(taskRooms);
@@ -95,7 +98,7 @@ public class TaskFormController {
             taskService.addTask(task);
 
             return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
-        } catch (IllegalArgumentException | URISyntaxException e) {
+        } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
             model.addAttribute("renoRooms", "["+String.join("`", record.getRooms())+"]");
@@ -104,6 +107,7 @@ public class TaskFormController {
             model.addAttribute("descriptionLength", taskDescription.length()+"/512");
             model.addAttribute("taskDueDate", taskDueDate);
             model.addAttribute("selectedRooms", selectedRooms);
+            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             return "taskFormTemplate";
         }
     }

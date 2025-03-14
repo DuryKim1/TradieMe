@@ -15,6 +15,8 @@ public class ValidationService {
     @Autowired
     public ValidationService(UserRepository userRepository) {this.userRepository = userRepository;}
 
+    public ValidationService() {this.userRepository = null;}
+
     /**
      * Takes a password string and checks that it is not weak i.e checks it is longer than 8 characters,
      * contains a capital letter, contains a lower case letter, and a special character.
@@ -98,7 +100,7 @@ public class ValidationService {
      * @return true if the email string is of the correct form, false otherwise.
      */
     public boolean checkEmailForm(String email) {
-        String emailRegex = "^[a-zA-Z0-9-]+@[a-zA-Z0-9-]+\\.[a-zA-Z]{2,}$";
+        String emailRegex = "^[\\p{L}\\p{N}\\p{M}་-]+@[\\p{L}\\p{N}\\p{M}་-]+\\.[\\p{L}]{2,}$";
         Pattern pattern = Pattern.compile(emailRegex);
         Matcher matcher = pattern.matcher(email);
         return matcher.matches();

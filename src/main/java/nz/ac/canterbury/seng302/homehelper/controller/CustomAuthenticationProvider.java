@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,10 +24,12 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
      */
     @Autowired
     private UserService userService;
+    private ValidationService validationService = new ValidationService();
     Logger logger = LoggerFactory.getLogger(CustomAuthenticationProvider.class);
     public CustomAuthenticationProvider() {
         super();
     }
+
 
     /**
      * Custom authenticaton implementation
@@ -38,15 +41,18 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
     public Authentication authenticate(Authentication authentication) {
         String email = String.valueOf(authentication.getName());
         String password = String.valueOf(authentication.getCredentials());
-        if (email == null || email.isEmpty() || password == null || password.isEmpty()) {
+        if (email == null || email.isEmpty() || password == null) {
             throw new BadCredentialsException("Bad credentials");
         }
         User u = userService.getUser(email);
-        if (u == null) {
-            throw new BadCredentialsException("Invalid username or password");
+        if (!validationService.checkEmailForm(email)) {
+           throw new BadCredentialsException("Email address must be in the form ‘jane@doe.nz‘");
         }
-        if (!BCrypt.checkpw(password, u.getPassword())) {
-            throw new BadCredentialsException("Wrong password.");
+        if (u == null) {
+            throw new BadCredentialsException("The email address is unknown, or the password is invalid");
+        }
+        if (!BCrypt.checkpw(password, u.getPassword()) || password.isEmpty()) {
+            throw new BadCredentialsException("The email address is unknown, or the password is invalid");
         }
         return new UsernamePasswordAuthenticationToken(u.getEmail(), null, u.getAuthorities());
     }

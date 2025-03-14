@@ -21,10 +21,8 @@ public class RenovationRecord {
     @Column(nullable = false, length = 512)
     private String description;
 
-    @Column()
-    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    @JoinColumn(name = "renovation_record_id")
-    private List<Room> rooms;
+    @ElementCollection
+    private List<String> rooms;
 
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
@@ -41,7 +39,7 @@ public class RenovationRecord {
      * @param name name of the renovation record
      * @param description description of the renovation in the record
      */
-    public RenovationRecord(String name, String description, List<Room> rooms) {
+    public RenovationRecord(String name, String description, List<String> rooms) {
         this.name = name;
         this.description = description;
         this.rooms = rooms;
@@ -67,11 +65,11 @@ public class RenovationRecord {
         this.description = description;
     }
 
-    public List<Room> getRooms() {
+    public List<String> getRooms() {
         return rooms;
     }
 
-    public void setRooms(List<Room> rooms) {
+    public void setRooms(List<String> rooms) {
         this.rooms = rooms;
     }
 

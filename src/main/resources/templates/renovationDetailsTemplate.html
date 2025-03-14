@@ -131,8 +131,8 @@
     <div class="container">
         <div class="row">
             <div class="card" th:each="room : ${rooms}">
-                <img src="https://picsum.photos/300/200" th:alt="${room.getName()}">
-                <h5 th:text="${room.getName()}">Room Name</h5>
+                <img src="https://picsum.photos/300/200" th:alt="${room}">
+                <h5 th:text="${room}">Room Name</h5>
             </div>
         </div>
     </div>

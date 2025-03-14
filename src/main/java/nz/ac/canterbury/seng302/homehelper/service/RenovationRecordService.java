@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -39,7 +38,7 @@ public class RenovationRecordService {
      * @param renovationRecord Renovation record being validated and saved
      */
     public void addRenovationRecord(RenovationRecord renovationRecord) {
-        validateRenovationRecord(renovationRecord, renovationRecord.getName(), renovationRecord.getDescription(), renovationRecord.getRooms().stream().map(Room::getName).toList(), false);
+        validateRenovationRecord(renovationRecord, renovationRecord.getName(), renovationRecord.getDescription(), renovationRecord.getRooms(), false);
         renovationRecordRepository.save(renovationRecord);
     }
 
@@ -47,7 +46,7 @@ public class RenovationRecordService {
         validateRenovationRecord(renovationRecord, name, description, rooms, true);
         renovationRecord.setName(name);
         renovationRecord.setDescription(description);
-        renovationRecord.setRooms(rooms.stream().map(Room::new).toList());
+        renovationRecord.setRooms(rooms);
         renovationRecordRepository.save(renovationRecord);
     }
 

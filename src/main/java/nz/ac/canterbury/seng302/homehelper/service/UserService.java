@@ -60,29 +60,33 @@ public class UserService {
      * @throws IllegalArgumentException when the inputs for the user details do not pass the required checks.
      */
     public User addUser(User user) throws IllegalArgumentException {
-        List<String> errors = new ArrayList<>();
-
-        if (user == null) {
-            throw new IllegalArgumentException("User object cannot be null.");
-        }
-        if (!validationService.checkName(user.getFirstName()) || !validationService.checkNameLength(user.getFirstName()) || !validationService.checkName(user.getLastName()) || !validationService.checkNameLength(user.getLastName())) {
-            errors.add("Please provide a valid name.");
-        }
-        if (!validationService.checkEmailForm(user.getEmail())) {
-            errors.add("Please provide a valid email.");
-        }
-        if (!validationService.checkPassword(user.getPassword())) {
-            errors.add("Please provide a valid password.");
-        }
-        if (userRepository.findUserByEmail(user.getEmail()).isPresent()) {
-            errors.add("This email is already is use");
-        }
-        if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(String.join(" ", errors));
-        }
         user.setCreatedTimestamp(LocalDateTime.now());
         return userRepository.save(user);
     }
 
-
+    public void validateUser(User user, String secondPassword) throws IllegalArgumentException {
+        if (user == null) {
+            throw new IllegalArgumentException("User object cannot be null.");
+        } else if (validationService.checkStringEmpty(user.getFirstName())) {
+            throw new IllegalArgumentException("First name cannot be empty");
+        } else if (!validationService.checkName(user.getFirstName())) {
+            throw new IllegalArgumentException("First name must only include letters, spaces, hyphens or apostrophes");
+        } else if (!validationService.checkNameLength(user.getFirstName())) {
+            throw new IllegalArgumentException("First name must be 64 characters long or less");
+        } else if (!validationService.checkName(user.getLastName())) {
+            throw new IllegalArgumentException("Last name must only include letters, spaces, hyphens or apostrophes");
+        } else if (!validationService.checkNameLength(user.getLastName())) {
+            throw new IllegalArgumentException("Last name must be 64 characters long or less");
+        } else if (!validationService.checkEmailForm(user.getEmail())) {
+            throw new IllegalArgumentException("Email address must be in the form 'jane@doe.nz'");
+        } else if (validationService.checkEmailUnique(user.getEmail())) {
+            throw new IllegalArgumentException("This email address is already in use");
+        } else if (!validationService.checkPassword(user.getPassword())) {
+            throw new IllegalArgumentException("Your password must be at least 8 " +
+                    "characters long and include at least one uppercase letter, one lowercase letter, one number" +
+                    ", and one special character.");
+        } else if (!validationService.passwordMatch(user.getPassword(), secondPassword)) {
+            throw new IllegalArgumentException("Passwords do not match");
+        }
+    }
 }

@@ -15,16 +15,14 @@ public class Task {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 512)
     private String description;
 
     @Column
     private String dueDate;
 
-    @Column()
-    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    @JoinColumn(name = "task_id")
-    private List<Room> rooms;
+    @ElementCollection
+    private List<String> rooms;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "renovation_record_id")
@@ -46,7 +44,7 @@ public class Task {
 
     public String getDueDate() {return dueDate;}
 
-    public List<Room> getRooms() {return rooms;}
+    public List<String> getRooms() {return rooms;}
 
     public RenovationRecord getRenovationRecord() {return renovationRecord;}
 
@@ -60,7 +58,7 @@ public class Task {
         this.dueDate = dueDate;
     }
 
-    public void setRooms(List<Room> rooms) {this.rooms = rooms;}
+    public void setRooms(List<String> rooms) {this.rooms = rooms;}
 
     public void setRenovationRecord(RenovationRecord renovationRecord) {this.renovationRecord = renovationRecord;}
 }

@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
@@ -76,7 +75,7 @@ public class RenovationFormController {
         String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
         List<String> roomsList = new ArrayList<>(Arrays.asList(roomsString.split("`")));
         try {
-            RenovationRecord record = new RenovationRecord(title, description.trim(), roomsList.stream().map(Room::new).toList());
+            RenovationRecord record = new RenovationRecord(title, description.trim(), roomsList);
             renovationRecordService.addRenovationRecord(record);
             return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
         } catch (IllegalArgumentException | URISyntaxException e) {
@@ -153,7 +152,7 @@ public class RenovationFormController {
         model.addAttribute("oldName", renoName);
         model.addAttribute("renoId", renoId);
         model.addAttribute("renoDescription", record.getDescription());
-        model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
+        model.addAttribute("renoRooms", "["+String.join("`", record.getRooms())+"]");
         model.addAttribute("mode", "edit");
         model.addAttribute("prevPage", request.getHeader("Referer"));
         model.addAttribute("descLen", record.getDescription().length()+"/512");

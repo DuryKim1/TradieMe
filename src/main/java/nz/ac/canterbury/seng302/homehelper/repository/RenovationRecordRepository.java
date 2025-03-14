@@ -1,7 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -12,7 +15,13 @@ import java.util.Optional;
  */
 @Repository
 public interface RenovationRecordRepository extends CrudRepository<RenovationRecord, Long> {
+
     List<RenovationRecord> findAll();
+
     void deleteById(Long id);
+
     Optional<RenovationRecord> findByName(String name);
+
+    @Query("SELECT record FROM RenovationRecord record WHERE record.userEmail = :email")
+    List<RenovationRecord> findRenovationRecordsByEmail(@Param("email") String email);
 }

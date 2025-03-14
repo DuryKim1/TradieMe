@@ -39,27 +39,20 @@ public class RenovationDetailsController {
     public String getTemplate(
             @RequestParam(name = "name", required = false) String renoName,
             @RequestParam(name = "id", required = false) long renoId,
-            Principal principal, Model model) {
-        RenovationRecord record = renovationRecordService
-                .getRenovationRecords()
-                .stream()
-                .filter(r -> r.authenticatePage(renoName, renoId, String.valueOf(principal.getName())))
-                .findFirst()
-                .orElse(null);
+            Principal principal,
+            Model model) {
+        RenovationRecord record = renovationRecordService.getRecordById(renoId);
+        record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
         if (record == null) {
             logger.warn("Page is null for user error;");
             return "error";
         }
-        logger.info("GET /my-renovations/details?name="+renoName+"&id="+renoId);
+        logger.info("GET /my-renovations/details?name={}&id={}", renoName, renoId);
         model.addAttribute("renoName", record.getName());
         model.addAttribute("renoId", record.getId());
         model.addAttribute("renoDescription", record.getDescription());
         model.addAttribute("rooms", record.getRooms());
-        model.addAttribute("renovationRecords", renovationRecordService
-                .getRenovationRecords()
-                .stream()
-                .filter(r -> Objects.equals(r.getUserEmail(), String.valueOf(principal.getName())))
-                .toList());
+        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         return "renovationDetailsTemplate";
     }
 }

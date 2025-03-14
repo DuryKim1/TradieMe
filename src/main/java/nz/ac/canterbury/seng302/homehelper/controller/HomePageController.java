@@ -23,33 +23,22 @@ public class HomePageController {
     public HomePageController(RenovationRecordService renovationRecordService) {
         this.renovationRecordService = renovationRecordService;
     }
-//    /**
-//     * Redirects GET default url '/' to '/home'
-//     * @return redirect to /home
-//     */
-//    @GetMapping("/")
-//    public String home() {
-//        logger.info("GET /");
-//        return "redirect:./home";
-//    }
 
     /**
      * Gets the thymeleaf page representing the /demo page (a basic welcome screen with some links)
      * @param name url query parameter of user's name
+     * @param principal the currently authenticated user.
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf homepage
      */
     @GetMapping("/home")
-    public String getTemplate(
+    public String getLoggedInHomePage(
             @RequestParam(name = "name", required = false, defaultValue = "World") String name,
-            Principal principal, Model model) {
+            Principal principal,
+            Model model) {
         logger.info("GET /home");
         model.addAttribute("name", name);
-        model.addAttribute("renovationRecords", renovationRecordService
-                .getRenovationRecords()
-                .stream()
-                .filter(r -> Objects.equals(r.getUserEmail(), String.valueOf(principal.getName())))
-                .toList());
+        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         return "homepage";
     }
 }

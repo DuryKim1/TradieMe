@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormController;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
@@ -17,8 +18,9 @@ public class RegistrationFromControllerTest {
         RegistrationFormController registrationFormController = new RegistrationFormController(validationService, userService);
 
         Model model = Mockito.mock(Model.class);
+        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
 
-        String viewName = registrationFormController.submitRegistration("", "Banner", "123@456.co", "Ab123$", "Ab123$", model);
+        String viewName = registrationFormController.submitRegistration("", "Banner", "123@456.co", "Ab123$", "Ab123$", model, request);
         Assertions.assertEquals("registrationForm", viewName);
         Mockito.verify(model).addAttribute("firstName", "");
         Mockito.verify(model).addAttribute("lastName", "Banner");

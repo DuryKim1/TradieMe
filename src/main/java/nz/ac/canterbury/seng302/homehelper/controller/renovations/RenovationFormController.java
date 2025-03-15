@@ -90,6 +90,19 @@ public class RenovationFormController {
         }
     }
 
+    /**
+     * Posts the details entered into the edit renovation record form
+     * and uses them to change a renovation records details
+     * @param title Title entered in the form
+     * @param description Description entered in the form
+     * @param rooms List of rooms entered in the form
+     * @param oldTitle
+     * @param prevPage URL of the previous page the user was on
+     * @param renoId ID of the renovation record
+     * @param renoName Name of the renovation record
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @return thymeleaf renovationForm
+     */
     @PostMapping("/my-renovations/edit")
     public String postEditRenovation(@RequestParam(name = "title") String title,
                                 @RequestParam(name = "description") String description,

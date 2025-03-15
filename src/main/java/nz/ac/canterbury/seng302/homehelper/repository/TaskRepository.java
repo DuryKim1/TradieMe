@@ -6,6 +6,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+/**
+ * Task repository accessor using Spring's @link{CrudRepository}.
+ */
 @Repository
 public interface TaskRepository extends CrudRepository<Task, Long> {
     List<Task> findAll();

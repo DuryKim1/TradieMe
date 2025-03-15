@@ -5,6 +5,9 @@ import jakarta.persistence.*;
 import java.util.Calendar;
 import java.util.List;
 
+/**
+ * Entity class reflecting a task of a renovation record
+ */
 @Entity
 public class Task {
     @Id
@@ -28,8 +31,17 @@ public class Task {
     @JoinColumn(name = "renovation_record_id")
     private RenovationRecord renovationRecord;
 
+    /**
+     * JPA required no-args constructor
+     */
     public Task() {}
 
+    /**
+     * Creates a new Task object
+     * @param name name of the task
+     * @param description description of the task
+     * @param dueDate date when the task should be done
+     */
     public Task(String name, String description, String dueDate) {
         this.name = name;
         this.description = description;

@@ -23,6 +23,10 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
 
+/**
+ * Controller for the task form
+ * This class links automatically with @link{TaskService} and @link{RenovationRecordService}
+ */
 @Controller
 public class TaskFormController {
     Logger logger = LoggerFactory.getLogger(RenovationFormController.class);
@@ -36,11 +40,17 @@ public class TaskFormController {
         this.taskService = taskService;
     }
 
+    /**
+     * Gets the form for creating a new task for a renovation record
+     * @param renoId ID of the renovation record that the task will belong to
+     * @param renoName Name of the renovation record that the task will belong to
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @return thymeleaf taskFormTemplate
+     */
     @GetMapping("/my-renovations/create-task")
     public String getTemplate(@RequestParam(name = "id", required = false) long renoId,
                               @RequestParam(name = "name", required = false) String renoName,
-                              Model model,
-                              HttpServletRequest request) {
+                              Model model) {
         logger.info("GET /my-renovations/create-task");
 
         RenovationRecord record = renovationRecordService.getRenovationRecords()
@@ -59,6 +69,19 @@ public class TaskFormController {
         return "taskFormTemplate";
     }
 
+    /**
+     * Posts the name, description, due date and selected renovation record rooms entered into the form
+     * and creates a new task using them
+     * @param taskName
+     * @param taskDescription
+     * @param taskDueDate
+     * @param selectedRooms
+     * @param renoId
+     * @param renoName
+     * @param model
+     * @param request
+     * @return
+     */
     @PostMapping("/my-renovations/create-task")
     public String postNewTask(@RequestParam(name = "taskName") String taskName,
                               @RequestParam(name = "taskDescription") String taskDescription,

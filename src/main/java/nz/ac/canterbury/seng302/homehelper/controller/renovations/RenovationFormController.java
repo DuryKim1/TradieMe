@@ -23,6 +23,8 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /***
  * Controller for the renovation form
@@ -73,7 +75,9 @@ public class RenovationFormController {
         logger.info("POST /CreateRenovation");
         String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
         String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
-        List<String> roomsList = new ArrayList<>(Arrays.asList(roomsString.split("`")));
+        List<String> roomsList = Arrays.stream(roomsString.split("`"))
+                    .filter(room -> !room.isBlank())
+                    .toList();
         try {
             RenovationRecord record = new RenovationRecord(title, description.trim(), roomsList);
             renovationRecordService.addRenovationRecord(record);
@@ -106,8 +110,9 @@ public class RenovationFormController {
         }
         String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
         String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
-        List<String> roomsList = new ArrayList<>(Arrays.asList(roomsString.split("`")));
-        logger.info("POST /my-renovations/edit?name={renoName}&id={renoId}");
+        List<String> roomsList = Arrays.stream(roomsString.split("`"))
+                .filter(room -> !room.isBlank())
+                .collect(Collectors.toList());
         try {
             RenovationRecord record = renovationRecordService.getRenovationRecords().stream().filter(r -> (r.getId().equals(renoId))).findFirst().orElse(null);
             if (record == null) {

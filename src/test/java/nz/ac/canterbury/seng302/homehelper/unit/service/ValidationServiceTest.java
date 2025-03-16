@@ -81,7 +81,7 @@ public class ValidationServiceTest {
         Assertions.assertTrue(validationService.checkEmailForm(email2));
         Assertions.assertTrue(validationService.checkEmailForm(email3));
         Assertions.assertTrue(validationService.checkEmailForm(email4));
-        Assertions.assertTrue(validationService.checkEmailForm(email5));
+        Assertions.assertFalse(validationService.checkEmailForm(email5));
         Assertions.assertFalse(validationService.checkEmailForm(email6));
         Assertions.assertFalse(validationService.checkEmailForm(email7));
     }
@@ -95,7 +95,7 @@ public class ValidationServiceTest {
     @Test
     void checkAllowedNonAlphaRenovationName() {
         String name = "Kitchen,.-' ";
-        Assertions.assertTrue(validationService.containsNonAlphaNumeric(name));
+        Assertions.assertFalse(validationService.containsNonAlphaNumeric(name));
     }
 
 }

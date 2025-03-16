@@ -19,12 +19,12 @@ import static org.mockito.Mockito.never;
 @Import(TaskService.class)
 public class TaskServiceTest {
     @Test
-    public void addTaskTest() {
+    public void addTaskTest_WithDueDate() {
         TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
         Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(taskRepositorySpy).save(Mockito.any(Task.class));
 
         TaskService taskService = new TaskService(taskRepositorySpy);
-        taskService.addTask(new Task("Task 1", "First task", "01/01/2025"));
+        taskService.addTask(new Task("Task 1", "First task", "01/01/3025"));
 
         ArgumentCaptor<Task> formResultCaptor = ArgumentCaptor.forClass(Task.class);
         Mockito.verify(taskRepositorySpy).save(formResultCaptor.capture());
@@ -33,15 +33,36 @@ public class TaskServiceTest {
         Assertions.assertNotNull(capturedTask);
         Assertions.assertEquals("Task 1", capturedTask.getName());
         Assertions.assertEquals("First task", capturedTask.getDescription());
-        Assertions.assertEquals("01/01/2025", capturedTask.getDueDate());
+        Assertions.assertEquals("01/01/3025", capturedTask.getDueDate());
+    }
+
+    @Test
+    public void addTaskTest_WithoutDueDate() {
+        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(taskRepositorySpy).save(Mockito.any(Task.class));
+
+        TaskService taskService = new TaskService(taskRepositorySpy);
+        taskService.addTask(new Task("Task 2", "Second task", null));
+
+        ArgumentCaptor<Task> formResultCaptor = ArgumentCaptor.forClass(Task.class);
+        Mockito.verify(taskRepositorySpy).save(formResultCaptor.capture());
+
+        Task capturedTask = formResultCaptor.getValue();
+        Assertions.assertNotNull(capturedTask);
+        Assertions.assertEquals("Task 2", capturedTask.getName());
+        Assertions.assertEquals("Second task", capturedTask.getDescription());
+        Assertions.assertNull(capturedTask.getDueDate());
     }
 
     static Stream<Arguments> invalidFormInputs() {
         return Stream.of(
-                Arguments.of("", "First task", "01/01/2025"),
-                Arguments.of(null, "First task", "01/01/2025"),
-                Arguments.of("Task 1", "", "01/01/2025"),
-                Arguments.of("Task 1", null, "01/01/2025")
+                Arguments.of("", "First task", "01/01/3025"),
+                Arguments.of(null, "First task", "01/01/3025"),
+                Arguments.of("Task !", "First task", "01/01/3025"),
+                Arguments.of("Task 1", "", "01/01/3025"),
+                Arguments.of("Task 1", "First task".repeat(1000), "01/01/3025"),
+                Arguments.of("Task 1", null, "01/01/3025"),
+                Arguments.of("Task 1", "First task", "01/01/2025")
         );
     }
     @ParameterizedTest
@@ -51,7 +72,7 @@ public class TaskServiceTest {
         TaskService taskService = new TaskService(taskRepositorySpy);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                taskService.addTask(new Task(name , description , dueDate)));
+                taskService.validateTask(new Task(name , description , dueDate)));
 
         Mockito.verify(taskRepositorySpy, never()).findAll();
     }

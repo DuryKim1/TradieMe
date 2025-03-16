@@ -17,10 +17,12 @@ import java.util.regex.Pattern;
 @Service
 public class RenovationRecordService {
     private final RenovationRecordRepository renovationRecordRepository;
+    private final ValidationService validationService;
 
     @Autowired
     public RenovationRecordService(RenovationRecordRepository renovationRecordRepository) {
         this.renovationRecordRepository = renovationRecordRepository;
+        this.validationService = new ValidationService();
     }
 
     /**
@@ -52,10 +54,10 @@ public class RenovationRecordService {
 
     public void validateRenovationRecord(RenovationRecord record, String name, String description, List<String> rooms, boolean editMode) {
 
-        if (name == null || name.trim().isEmpty()) {
+        if (!validationService.checkStringEmpty(name)) {
             throw new IllegalArgumentException("Renovation record name cannot by empty");
         }
-        if (containsNonAlphaNumeric(name)) {
+        if (validationService.containsNonAlphaNumeric(name)) {
             throw new IllegalArgumentException("Renovation record name must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes");
         }
         if (editMode) {
@@ -65,13 +67,13 @@ public class RenovationRecordService {
         } else if (renovationRecordRepository.findByName(name).isPresent()) {
             throw new IllegalArgumentException("Record name is not unique");
         }
-        if (description == null || description.trim().isEmpty()) {
+        if (validationService.checkStringEmpty(description)) {
             throw new IllegalArgumentException("Please provide a valid description");
-        } else if (description.length() > 512) {
+        } else if (!validationService.checkDescriptionLength(description)) {
             throw new IllegalArgumentException("Renovation record description must be 512 characters or less");
         }
         for (String room : rooms) {
-            if (containsNonAlphaNumeric(room)) {
+            if (validationService.containsNonAlphaNumeric(room)) {
                 throw new IllegalArgumentException("Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes");
 
             }
@@ -86,14 +88,6 @@ public class RenovationRecordService {
         renovationRecordRepository.deleteById(recordId);
     }
 
-    /**
-     * Checks if the name of a record includes any characters it's not supposed to have
-     * @param name String of the name of a renovation record
-     */
-    public boolean containsNonAlphaNumeric(String name) {
-        Pattern p = Pattern.compile("[^\\p{L}\\p{N} .,'-]"); //ChatGPT used to find how to make regular expression
-        return p.matcher(name).find();
-    }
 
     /**
      * Checks if the name of a record is unique from other record names

@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
@@ -61,9 +62,10 @@ public class TaskFormController {
             logger.warn("Page is null for user error;");
             return "error";
         }
+
         model.addAttribute("renoId", renoId);
         model.addAttribute("renoName", renoName);
-        model.addAttribute("renoRooms", "["+String.join("`", record.getRooms())+"]");
+        model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
         model.addAttribute("descriptionLength", "0/512");
         return "taskFormTemplate";
     }
@@ -119,8 +121,15 @@ public class TaskFormController {
             if (selectedRooms != null && !selectedRooms.isEmpty()) {
                 String roomsDecoded = StringEscapeUtils.unescapeHtml4(selectedRooms); //ChatGpt code
                 String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
-                List<String> taskRooms = new ArrayList<>(Arrays.asList(roomsString.split("`")));
-                task.setRooms(taskRooms);
+                List<String> taskRoomNamesList = new ArrayList<>(Arrays.asList(roomsString.split("`")));
+
+                for (String roomName : taskRoomNamesList) {
+                    for (Room room : record.getRooms()) {
+                        if (room.getName().equals(roomName)) {
+                            room.setTask(task);
+                        }
+                    }
+                }
             }
             task.setRenovationRecord(record);
             taskService.addTask(task);
@@ -129,7 +138,7 @@ public class TaskFormController {
         } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
-            model.addAttribute("renoRooms", "["+String.join("`", record.getRooms())+"]");
+            model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
             model.addAttribute("taskName", taskName);
             model.addAttribute("taskDescription", taskDescription);
             model.addAttribute("descriptionLength", taskDescription.length()+"/512");

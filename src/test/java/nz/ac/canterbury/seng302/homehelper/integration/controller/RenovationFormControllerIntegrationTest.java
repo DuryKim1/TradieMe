@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.junit.jupiter.api.Assertions;
@@ -75,7 +76,7 @@ public class RenovationFormControllerIntegrationTest {
         Assertions.assertEquals("Test", renovationRecord.getName());
         Assertions.assertEquals("Valid Description", renovationRecord.getDescription());
         Assertions.assertEquals(2, renovationRecord.getRooms().size());
-        Assertions.assertEquals(rooms, renovationRecord.getRooms());
+        Assertions.assertEquals(rooms, renovationRecord.getRooms().stream().map(Room::getName).toList());
     }
 
     @Test
@@ -166,7 +167,7 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testPostWithDuplicateRenovationTitle () throws Exception {
-        RenovationRecord existingRenovation = new RenovationRecord("Test", "Existing Description", new ArrayList<>());
+        RenovationRecord existingRenovation = new RenovationRecord("Test", "Existing Description");
         when(renovationRecordRepository.findByName("Test")).thenReturn(Optional.of(existingRenovation));
 
         mockMvc.perform(post("/CreateRenovation")

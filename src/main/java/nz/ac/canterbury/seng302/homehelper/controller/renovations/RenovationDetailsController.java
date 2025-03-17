@@ -37,7 +37,11 @@ public class RenovationDetailsController {
     public String getTemplate(@RequestParam(name = "name", required = false) String renoName,
                               @RequestParam(name = "id", required = false) long renoId,
                               Model model) {
-        RenovationRecord record = renovationRecordService.getRenovationRecords().stream().filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId))).findFirst().orElse(null);
+        RenovationRecord record = renovationRecordService.getRenovationRecords()
+                .stream()
+                .filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId)))
+                .findFirst()
+                .orElse(null);
         if (record == null) {
             logger.warn("Page is null for user error;");
             return "error";

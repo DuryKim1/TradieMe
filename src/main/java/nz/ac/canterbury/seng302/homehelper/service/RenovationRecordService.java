@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -44,7 +45,7 @@ public class RenovationRecordService {
         renovationRecordRepository.save(renovationRecord);
     }
 
-    public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<String> rooms) {
+    public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<Room> rooms) {
         validateRenovationRecord(renovationRecord, name, description, rooms, true);
         renovationRecord.setName(name);
         renovationRecord.setDescription(description);
@@ -52,7 +53,7 @@ public class RenovationRecordService {
         renovationRecordRepository.save(renovationRecord);
     }
 
-    public void validateRenovationRecord(RenovationRecord record, String name, String description, List<String> rooms, boolean editMode) {
+    public void validateRenovationRecord(RenovationRecord record, String name, String description, List<Room> rooms, boolean editMode) {
 
         if (validationService.checkStringEmpty(name)) {
             throw new IllegalArgumentException("Renovation record name cannot by empty");
@@ -72,8 +73,8 @@ public class RenovationRecordService {
         } else if (!validationService.checkDescriptionLength(description)) {
             throw new IllegalArgumentException("Renovation record description must be 512 characters or less");
         }
-        for (String room : rooms) {
-            if (validationService.containsNonAlphaNumeric(room)) {
+        for (Room room : rooms) {
+            if (validationService.containsNonAlphaNumeric(room.getName())) {
                 throw new IllegalArgumentException("Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes");
 
             }

@@ -4,6 +4,7 @@ import jakarta.annotation.PostConstruct;
 
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.TaskFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
@@ -26,6 +27,7 @@ import java.net.URI;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -54,7 +56,7 @@ public class TaskFormControllerIntegrationTest {
 
     @Test
     void testGetTaskForm() throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>());
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
         record.setId(1L);
         when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
 
@@ -71,7 +73,7 @@ public class TaskFormControllerIntegrationTest {
 
     @Test
     void testGetTaskForm_RecordNotFound() throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>());
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
         record.setId(1L);
         when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
 
@@ -84,7 +86,7 @@ public class TaskFormControllerIntegrationTest {
 
     @Test
     void testPostTaskForm_validInputWithoutRooms_callsTaskRepository() throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>());
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
         record.setId(1L);
         when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
 
@@ -106,8 +108,10 @@ public class TaskFormControllerIntegrationTest {
 
     @Test
     void testPostTaskForm_validInputWithRooms_callsTaskRepository() throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", List.of("Kitchen", "Bathroom", "Laundry"));
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
         record.setId(1L);
+        List<Room> testRooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Laundry"));
+        record.setRooms(testRooms);
         when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
 
         mockMvc.perform(post("/my-renovations/create-task")
@@ -140,7 +144,7 @@ public class TaskFormControllerIntegrationTest {
     @ParameterizedTest
     @MethodSource("invalidNames")
     void testPostTaskForm_invalidInputName_invalidNameMessage(String invalidName) throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>());
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
         record.setId(1L);
         when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
 
@@ -156,7 +160,7 @@ public class TaskFormControllerIntegrationTest {
 
     @Test
     void testPostTaskForm_invalidInputDescriptionBlank_invalidDescriptionMessage() throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>());
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
         record.setId(1L);
         when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
 
@@ -179,7 +183,7 @@ public class TaskFormControllerIntegrationTest {
     @ParameterizedTest
     @MethodSource("invalidDescriptions")
     void testPostTaskForm_invalidInputDescriptionOver512Characters_invalidDescriptionMessage(String invalidDescription) throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>());
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
         record.setId(1L);
         when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
 
@@ -195,7 +199,7 @@ public class TaskFormControllerIntegrationTest {
 
     @Test
     void testPostTaskForm_invalidInputDueDate_invalidDueDateMessage() throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>());
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
         record.setId(1L);
         when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
 

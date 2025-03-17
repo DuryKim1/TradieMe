@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper;
 
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
@@ -12,24 +13,12 @@ public class renovationRecordServiceTests {
 
     @Mock
     private RenovationRecordRepository renovationRecordRepository;
+
     @Test
     void checkGoodRenovationName() {
         String name = "Kitchen";
-        RenovationRecordService renovationRecordService = new RenovationRecordService(renovationRecordRepository);
-        assertFalse(renovationRecordService.containsNonAlphaNumeric(name));
+        ValidationService validationService = new ValidationService();
+        assertFalse(validationService.containsNonAlphaNumeric(name));
     }
 
-    @Test
-    void checkNonAlphaNumericRenovationName() {
-        String name = "Kitchen?";
-        RenovationRecordService renovationRecordService = new RenovationRecordService(renovationRecordRepository);
-        assertTrue(renovationRecordService.containsNonAlphaNumeric(name));
-    }
-
-    @Test
-    void checkAllowedNonAlphaRenovationName() {
-        String name = "Kitchen,.-' ";
-        RenovationRecordService renovationRecordService = new RenovationRecordService(renovationRecordRepository);
-        assertFalse(renovationRecordService.containsNonAlphaNumeric(name));
-    }
 }

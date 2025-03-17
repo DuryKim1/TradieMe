@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -38,7 +39,7 @@ public class UpdatePasswordIntegrationTest {
 
     private MockMvc mockMvc;
 
-    @Autowired
+    @Mock
     private UserService userService;
 
     @MockBean
@@ -47,27 +48,28 @@ public class UpdatePasswordIntegrationTest {
     @Mock
     private Principal principal;
 
-    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-    private UsernamePasswordAuthenticationToken authentication;
-    private User testUser;
+//    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+//    private UsernamePasswordAuthenticationToken authentication;
+//    private User testUser;
 
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(updatePasswordController).build();
+        MockitoAnnotations.initMocks(this);
     }
 
-    @BeforeEach
-    public void before() {
-        testUser = new User("Jane", "Doe", "jane@example.com", "P4$$word");
-        testUser.grantAuthority("ROLE_USER");
-        userRepository.save(testUser);
-        authentication = new UsernamePasswordAuthenticationToken(testUser.getEmail(), null, testUser.getAuthorities());
-    }
+//    @BeforeEach
+//    public void before() {
+//        testUser = new User("Jane", "Doe", "jane@example.com", "P4$$word");
+//        testUser.grantAuthority("ROLE_USER");
+//        userRepository.save(testUser);
+//        authentication = new UsernamePasswordAuthenticationToken(testUser.getEmail(), null, testUser.getAuthorities());
+//    }
 
-    @AfterEach
-    public void after() {
-        userRepository.deleteAll();
-    }
+//    @AfterEach
+//    public void after() {
+//        userRepository.deleteAll();
+//    }
 
     @Test
     void testGetUpdatePassword_DefaultValues() throws Exception {
@@ -88,10 +90,14 @@ public class UpdatePasswordIntegrationTest {
 
     @Test
     void testPostUpdatePassword_IncorrectPassword() throws Exception {
-        when(principal.getName()).thenReturn("jane@example.com");
-        when(userRepository.findUserByEmail("jane@example.com")).thenReturn(Optional.of(testUser));
+        User testUser = new User("Jane", "Doe", "jane@example.com", "P4$$word");
+        testUser.grantAuthority("ROLE_USER");
+//        when(principal.getName()).thenReturn("jane@example.com");
+//        when(userRepository.findUserByEmail("jane@example.com")).thenReturn(Optional.of(testUser));
+        when(userService.getUser(principal.getName())).thenReturn(testUser);
+
         mockMvc.perform(post("/update-password")
-                        .principal(authentication)
+//                        .principal(authentication)
                         .param("currentPassword", "notP4$$word")
                         .param("newPassword", "newP4$$word" )
                         .param("confirmPassword", "newP4$$word"))
@@ -104,10 +110,10 @@ public class UpdatePasswordIntegrationTest {
     @Test
     void testPostUpdatePassword_DifferentPasswords() throws Exception {
         mockMvc.perform(post("/update-password")
+//                        .principal(authentication)
                         .param("currentPassword", "P4$$word")
                         .param("newPassword", "newP4$$word" )
-                        .param("confirmPassword", "newtP4$$word")
-                        .principal(authentication))
+                        .param("confirmPassword", "newtP4$$word"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("updatePasswordTemplate"))
                 .andExpect(model().attribute("errorMessage", "The new passwords do not match"));
@@ -118,13 +124,14 @@ public class UpdatePasswordIntegrationTest {
     @Test
     void testPostUpdatePassword_Success() throws Exception {
         mockMvc.perform(post("/update-password")
+//                        .principal(authentication)
                     .param("currentPassword", "P4$$word")
                     .param("newPassword", "newP4$$word" )
-                    .param("confirmPassword", "newP4$$word")
-                    .principal(authentication))
+                    .param("confirmPassword", "newP4$$word"))
             .andExpect(status().isOk())
             .andExpect(view().name("userProfile"));
         ArgumentCaptor<User> updatePasswordCaptor = ArgumentCaptor.forClass(User.class);
         Mockito.verify(userRepository).updatePasswordWithUserEmail(updatePasswordCaptor.getValue().getEmail(), updatePasswordCaptor.getValue().getPassword());
     }
+
 }

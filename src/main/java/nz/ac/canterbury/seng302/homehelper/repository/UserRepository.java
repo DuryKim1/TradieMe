@@ -15,7 +15,7 @@ public interface UserRepository extends CrudRepository<User, Long> {
 
     List<User> findAll();
 
-    @Query("SELECT u FROM User u WHERE LOWER(u.email) = LOWER(CONCAT('%', :email, '%'))")
+    @Query("SELECT u FROM User u WHERE LOWER(u.email) = LOWER(:email)")
     Optional<User> findUserByEmail(@Param("email") String email);
 
     @Query("SELECT u.password FROM User u WHERE LOWER(u.email) = LOWER(:email)")

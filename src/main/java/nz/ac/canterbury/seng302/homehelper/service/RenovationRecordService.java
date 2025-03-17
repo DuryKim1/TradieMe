@@ -54,7 +54,7 @@ public class RenovationRecordService {
 
     public void validateRenovationRecord(RenovationRecord record, String name, String description, List<String> rooms, boolean editMode) {
 
-        if (!validationService.checkStringEmpty(name)) {
+        if (validationService.checkStringEmpty(name)) {
             throw new IllegalArgumentException("Renovation record name cannot by empty");
         }
         if (validationService.containsNonAlphaNumeric(name)) {

@@ -12,7 +12,6 @@ import java.util.List;
 public class RenovationRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "renovation_record_id")
     private Long id;
 
     @Column(nullable = false)

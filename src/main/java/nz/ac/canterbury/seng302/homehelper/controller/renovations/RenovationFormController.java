@@ -1,8 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +20,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.net.URI;
 import java.net.URISyntaxException;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /***
  * Controller for the renovation form
@@ -60,12 +69,17 @@ public class RenovationFormController {
     @PostMapping("/CreateRenovation")
     public String addRenovation(@RequestParam(name = "title") String title,
                                 @RequestParam(name = "description") String description,
-                                @RequestParam(name = "rooms") List<String> rooms,
+                                @RequestParam(name = "rooms") String rooms,
                                 @RequestParam(name = "prevPage") String prevPage,
                                 Model model) {
         logger.info("POST /CreateRenovation");
+        String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
+        String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
+        List<String> roomsList = Arrays.stream(roomsString.split("`"))
+                    .filter(room -> !room.isBlank())
+                    .toList();
         try {
-            RenovationRecord record = new RenovationRecord(title, description.trim(), rooms);
+            RenovationRecord record = new RenovationRecord(title, description.trim(), roomsList);
             renovationRecordService.addRenovationRecord(record);
             return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
         } catch (IllegalArgumentException | URISyntaxException e) {
@@ -73,7 +87,7 @@ public class RenovationFormController {
             model.addAttribute("renoName", title);
             model.addAttribute("renoDescription", description);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
-            model.addAttribute("renoRooms", "[" + String.join("],[", rooms) + "]");
+            model.addAttribute("renoRooms", "[" + String.join("`", roomsList) + "]");
             model.addAttribute("descLen", description.length() + "/512");
             model.addAttribute("prevPage", prevPage);
             return "renovationForm";
@@ -83,7 +97,7 @@ public class RenovationFormController {
     @PostMapping("/my-renovations/edit")
     public String postEditRenovation(@RequestParam(name = "title") String title,
                                 @RequestParam(name = "description") String description,
-                                @RequestParam(name = "rooms") List<String> rooms,
+                                @RequestParam(name = "rooms") String rooms,
                                 @RequestParam(name = "oldName") String oldTitle,
                                 @RequestParam(name = "prevPage") String prevPage,
                                 @RequestParam(name = "id", required = false) long renoId,
@@ -94,13 +108,17 @@ public class RenovationFormController {
             logger.warn("Page is null for user error;");
             return "error";
         }
-        logger.info("POST /my-renovations/edit?name={renoName}&id={renoId}");
+        String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
+        String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
+        List<String> roomsList = Arrays.stream(roomsString.split("`"))
+                .filter(room -> !room.isBlank())
+                .collect(Collectors.toList());
         try {
             RenovationRecord record = renovationRecordService.getRenovationRecords().stream().filter(r -> (r.getId().equals(renoId))).findFirst().orElse(null);
             if (record == null) {
                 return "redirect:/"+prevPage;
             }
-            renovationRecordService.editRenovationRecord(record, title, description, rooms);
+            renovationRecordService.editRenovationRecord(record, title, description, roomsList);
             return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
         } catch (IllegalArgumentException | URISyntaxException e) {
             logger.error("Form submission error " + e.getMessage());
@@ -108,7 +126,7 @@ public class RenovationFormController {
             model.addAttribute("oldName", oldTitle);
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoDescription", description);
-            model.addAttribute("renoRooms", "["+String.join("],[", rooms)+"]");
+            model.addAttribute("renoRooms", "["+String.join("`", roomsList)+"]");
             model.addAttribute("mode", "edit");
             model.addAttribute("descLen", description.length()+"/512");
             model.addAttribute("prevPage", prevPage);
@@ -139,7 +157,7 @@ public class RenovationFormController {
         model.addAttribute("oldName", renoName);
         model.addAttribute("renoId", renoId);
         model.addAttribute("renoDescription", record.getDescription());
-        model.addAttribute("renoRooms", "["+String.join("],[", record.getRooms())+"]");
+        model.addAttribute("renoRooms", "["+String.join("`", record.getRooms())+"]");
         model.addAttribute("mode", "edit");
         model.addAttribute("prevPage", request.getHeader("Referer"));
         model.addAttribute("descLen", record.getDescription().length()+"/512");

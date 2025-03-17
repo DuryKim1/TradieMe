@@ -57,7 +57,7 @@
     let rooms = "[[${renoRooms}]]";
     rooms = rooms.slice(1, -1)
     if (rooms != "") {
-      const roomArray = rooms.split('],[').map(room => room.trim());
+      const roomArray = rooms.split('`').map(room => room.trim());
       for (let room of roomArray) {
         addDisplayRoom(""+room);
       }
@@ -106,9 +106,9 @@
   //The following code for getting the list of rooms entered into the form was created with the help of ChatGPT
   function updateHiddenRoomList() {
     let listItems = Array.from(document.querySelectorAll("#displayRoomList li"))
-      .map(li => li.textContent.slice(0, li.textContent.length - 6));
+      .map(li => li.textContent.slice(0, li.textContent.length - 6)).join("`");
 
-    document.getElementById("hiddenRoomsList").value = listItems;
+    document.getElementById("hiddenRoomsList").value = JSON.stringify(listItems);
   }
 
   document.getElementById("description").addEventListener("input", function() {

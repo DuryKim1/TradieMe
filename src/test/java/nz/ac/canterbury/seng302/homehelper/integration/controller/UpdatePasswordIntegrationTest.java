@@ -39,7 +39,7 @@ public class UpdatePasswordIntegrationTest {
 
     private MockMvc mockMvc;
 
-    @Mock
+    @Autowired
     private UserService userService;
 
     @MockBean
@@ -48,14 +48,13 @@ public class UpdatePasswordIntegrationTest {
     @Mock
     private Principal principal;
 
-//    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 //    private UsernamePasswordAuthenticationToken authentication;
 //    private User testUser;
 
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(updatePasswordController).build();
-        MockitoAnnotations.initMocks(this);
     }
 
 //    @BeforeEach
@@ -90,7 +89,8 @@ public class UpdatePasswordIntegrationTest {
 
     @Test
     void testPostUpdatePassword_IncorrectPassword() throws Exception {
-        User testUser = new User("Jane", "Doe", "jane@example.com", "P4$$word");
+        Principal principal = Mockito.mock(Principal.class);
+        User testUser = new User("Jane", "Doe", "jane@example.com", passwordEncoder.encode("P4$$word"));
         testUser.grantAuthority("ROLE_USER");
 //        when(principal.getName()).thenReturn("jane@example.com");
 //        when(userRepository.findUserByEmail("jane@example.com")).thenReturn(Optional.of(testUser));
@@ -109,6 +109,10 @@ public class UpdatePasswordIntegrationTest {
 
     @Test
     void testPostUpdatePassword_DifferentPasswords() throws Exception {
+        User testUser = new User("Jane", "Doe", "jane@example.com", passwordEncoder.encode("P4$$word"));
+        testUser.grantAuthority("ROLE_USER");
+        when(userService.getUser(principal.getName())).thenReturn(testUser);
+
         mockMvc.perform(post("/update-password")
 //                        .principal(authentication)
                         .param("currentPassword", "P4$$word")

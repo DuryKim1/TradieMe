@@ -32,6 +32,12 @@ public class ForgotPasswordEmailFormController {
         return "forgotPasswordEmailTemplate";
     }
 
+    /***
+     * Checks if the email entered is valid
+     * @param email The email which is entered by the user into the form
+     * @param model representation of data which will be displayed
+     * @return thymeleaf forgot password form
+     */
     @PostMapping("/forgotPassword")
     public String sendEmail(@RequestParam(name = "email") String email,
                             Model model) {

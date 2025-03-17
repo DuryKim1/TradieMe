@@ -71,6 +71,7 @@ public class RenovationFormController {
                                 @RequestParam(name = "prevPage") String prevPage,
                                 Model model) {
         logger.info("POST /CreateRenovation");
+
         String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
         String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
         List<String> roomsList = new ArrayList<>(Arrays.asList(roomsString.split("`")));
@@ -117,9 +118,11 @@ public class RenovationFormController {
             logger.warn("Page is null for user error;");
             return "error";
         }
+
         String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
         String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
         List<String> roomsList = new ArrayList<>(Arrays.asList(roomsString.split("`")));
+
         logger.info("POST /my-renovations/edit?name={renoName}&id={renoId}");
         try {
             RenovationRecord record = renovationRecordService.getRenovationRecords().stream().filter(r -> (r.getId().equals(renoId))).findFirst().orElse(null);

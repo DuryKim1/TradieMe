@@ -23,6 +23,9 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
 
 /***
  * Controller for the renovation form
@@ -74,7 +77,9 @@ public class RenovationFormController {
 
         String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
         String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
-        List<String> roomsList = new ArrayList<>(Arrays.asList(roomsString.split("`")));
+        List<String> roomsList = Arrays.stream(roomsString.split("`"))
+                .filter(room -> !room.isBlank())
+                .toList();
 
         try {
             RenovationRecord record = new RenovationRecord(title, description.trim(), roomsList);
@@ -114,6 +119,8 @@ public class RenovationFormController {
                                 @RequestParam(name = "id", required = false) long renoId,
                                 @RequestParam(name = "name", required = false) String renoName,
                                 Model model) {
+        logger.info("POST /my-renovations/edit?name={renoName}&id={renoId}");
+
         RenovationRecord foundRecord = renovationRecordService.getRenovationRecords().stream().filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId))).findFirst().orElse(null);
         if (foundRecord == null) {
             logger.warn("Page is null for user error;");
@@ -121,8 +128,9 @@ public class RenovationFormController {
         }
         String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
         String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
-        List<String> roomsList = new ArrayList<>(Arrays.asList(roomsString.split("`")));
-        logger.info("POST /my-renovations/edit?name={renoName}&id={renoId}");
+        List<String> roomsList = Arrays.stream(roomsString.split("`"))
+                .filter(room -> !room.isBlank())
+                .collect(Collectors.toList());
         try {
             RenovationRecord record = renovationRecordService.getRenovationRecords().stream().filter(r -> (r.getId().equals(renoId))).findFirst().orElse(null);
             if (record == null) {

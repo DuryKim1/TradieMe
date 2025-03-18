@@ -24,7 +24,7 @@ public class Task {
     @Column
     private String dueDate;
 
-    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @OneToMany(fetch = FetchType.EAGER)
     @JoinColumn(name = "task_id")
     private List<Room> rooms;
 

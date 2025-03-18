@@ -113,16 +113,25 @@ public class RenovationFormController {
                                 @RequestParam(name = "id", required = false) long renoId,
                                 @RequestParam(name = "name", required = false) String renoName,
                                 Model model) {
-        RenovationRecord foundRecord = renovationRecordService.getRenovationRecords().stream().filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId))).findFirst().orElse(null);
+        RenovationRecord foundRecord = renovationRecordService.getRenovationRecords()
+                .stream()
+                .filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId)))
+                .findFirst()
+                .orElse(null);
         if (foundRecord == null) {
             logger.warn("Page is null for user error;");
             return "error";
         }
 
         String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
-        String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
+        String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim();//Chatgpt code
         List<String> roomNamesList = new ArrayList<>(Arrays.asList(roomsString.split("`")));
-        List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
+        List<Room> roomsList;
+        if (roomNamesList.contains("")) {
+            roomsList = List.of();
+        } else {
+            roomsList = roomNamesList.stream().map(Room::new).toList();
+        }
 
         logger.info("POST /my-renovations/edit?name={renoName}&id={renoId}");
         try {
@@ -165,7 +174,11 @@ public class RenovationFormController {
                                     @RequestParam(name = "name", required = false) String renoName,
                                     Model model,
                                     HttpServletRequest request) {
-        RenovationRecord record = renovationRecordService.getRenovationRecords().stream().filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId))).findFirst().orElse(null);
+        RenovationRecord record = renovationRecordService.getRenovationRecords()
+                .stream()
+                .filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId)))
+                .findFirst()
+                .orElse(null);
         if (record == null) {
             logger.warn("Page is null for user error;");
             return "error";

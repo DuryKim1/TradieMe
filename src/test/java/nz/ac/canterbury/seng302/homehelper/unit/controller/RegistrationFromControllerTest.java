@@ -12,7 +12,7 @@ import org.springframework.ui.Model;
 public class RegistrationFromControllerTest {
 
     @Test
-    void testRegistrationForm_DefaultValues() {
+    void testRegistrationForm_WithParameters_NoFirstName() {
         UserService userService = Mockito.mock(UserService.class);
         ValidationService validationService = Mockito.mock(ValidationService.class);
         RegistrationFormController registrationFormController = new RegistrationFormController(validationService, userService);
@@ -20,13 +20,16 @@ public class RegistrationFromControllerTest {
         Model model = Mockito.mock(Model.class);
         HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
 
-        String viewName = registrationFormController.registration("", "", "", "", "", null, model);
+        String viewName = registrationFormController.submitRegistration("", "Banner", "123@456.co", "Ab123$", "Ab123$", model, request);
         Assertions.assertEquals("registrationForm", viewName);
         Mockito.verify(model).addAttribute("firstName", "");
-        Mockito.verify(model).addAttribute("lastName", "");
-        Mockito.verify(model).addAttribute("email", "");
-        Mockito.verify(model).addAttribute("password", "");
-        Mockito.verify(model).addAttribute("secondPassword", "");
-        Mockito.verify(model).addAttribute("errorMessage", null);
+        Mockito.verify(model).addAttribute("lastName", "Banner");
+        Mockito.verify(model).addAttribute("email", "123@456.co");
+        Mockito.verify(model).addAttribute("password", "Ab123$");
+        Mockito.verify(model).addAttribute("secondPassword", "Ab123$");
+        Mockito.verify(model).addAttribute("errorMessage", "First name cannot be empty");
+
+
     }
+
 }

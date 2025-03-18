@@ -1,9 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.controller.CustomAuthenticationProvider;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-//import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
@@ -34,7 +32,6 @@ public class RegistrationFormController {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
-    private CustomAuthenticationProvider customAuthenticationProvider;
     @Autowired
     private AuthenticationManager authenticationManager;
 
@@ -63,7 +60,7 @@ public class RegistrationFormController {
                                @RequestParam(name = "password", required = false, defaultValue = "") String password,
                                @RequestParam(name = "secondPassword", required = false, defaultValue = "") String secondPassword,
                                @RequestParam(name="errorMessages", required = false) String errorMessage,
-                               Model model, HttpServletRequest request) {
+                               Model model) {
         logger.info("GET /registration");
         model.addAttribute("firstName", firstName.trim());
         model.addAttribute("lastName", lastName.trim());
@@ -96,7 +93,7 @@ public class RegistrationFormController {
                                      @RequestParam(name = "password") String password,
                                      @RequestParam(name = "secondPassword") String secondPassword,
                                      Model model, HttpServletRequest request) {
-        logger.info("GET /registration");
+        logger.info("POST /registration");
 
         try {
             User checkerUser = new User(firstName, lastName, email, password);

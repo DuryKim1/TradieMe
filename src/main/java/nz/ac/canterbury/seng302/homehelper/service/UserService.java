@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.FormRepository;
@@ -83,8 +84,14 @@ public class UserService {
         user.setCreatedTimestamp(LocalDateTime.now());
         return userRepository.save(user);
     }
-    public User updateProfile(User user){
-        return userRepository.save(user);
+
+    /**
+     * Saves the updated details to existing user
+     * @param user the existing user to be updated
+     * @return the user updated
+     */
+    public void updateProfile(User user) {
+        userRepository.save(user);
     }
 
 

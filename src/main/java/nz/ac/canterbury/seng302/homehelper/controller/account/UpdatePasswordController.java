@@ -7,7 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCrypt;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,11 +24,13 @@ public class UpdatePasswordController {
 
     private final ValidationService validationService;
     private final UserService userService;
+    private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UpdatePasswordController(UserService userService, ValidationService validationService) {
+    public UpdatePasswordController(UserService userService, ValidationService validationService, PasswordEncoder passwordEncoder) {
         this.userService = userService;
         this.validationService = validationService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -64,7 +66,7 @@ public class UpdatePasswordController {
                                      Model model, Principal principal) {
         logger.info("POST /update-password");
         User currentUser = userService.getUser(principal.getName());
-        if (!BCrypt.checkpw(currentPassword, currentUser.getPassword())) {
+        if (!passwordEncoder.matches(currentPassword, currentUser.getPassword())) {
             model.addAttribute("errorMessage", "Your old password is incorrect");
         } else if (!newPassword.equals(confirmPassword)) {
             model.addAttribute("errorMessage", "The new passwords do not match");

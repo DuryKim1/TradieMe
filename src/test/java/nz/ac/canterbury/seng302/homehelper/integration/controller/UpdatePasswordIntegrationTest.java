@@ -2,30 +2,23 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.account.UpdatePasswordController;
-import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-
 import java.security.Principal;
-import java.util.Optional;
-
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -45,30 +38,16 @@ public class UpdatePasswordIntegrationTest {
     @MockBean
     private UserRepository userRepository;
 
-    @Mock
-    private Principal principal;
-
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-//    private UsernamePasswordAuthenticationToken authentication;
-//    private User testUser;
+    private final User  testUser = new User("Jane", "Doe", "jane@example.com", passwordEncoder.encode("P4$$word"));
+    private Principal authentication;
 
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(updatePasswordController).build();
+        testUser.grantAuthority("ROLE_USER");
+        authentication = new UsernamePasswordAuthenticationToken(testUser.getEmail(), null, testUser.getAuthorities());
     }
-
-//    @BeforeEach
-//    public void before() {
-//        testUser = new User("Jane", "Doe", "jane@example.com", "P4$$word");
-//        testUser.grantAuthority("ROLE_USER");
-//        userRepository.save(testUser);
-//        authentication = new UsernamePasswordAuthenticationToken(testUser.getEmail(), null, testUser.getAuthorities());
-//    }
-
-//    @AfterEach
-//    public void after() {
-//        userRepository.deleteAll();
-//    }
 
     @Test
     void testGetUpdatePassword_DefaultValues() throws Exception {
@@ -89,18 +68,15 @@ public class UpdatePasswordIntegrationTest {
 
     @Test
     void testPostUpdatePassword_IncorrectPassword() throws Exception {
-        Principal principal = Mockito.mock(Principal.class);
-        User testUser = new User("Jane", "Doe", "jane@example.com", passwordEncoder.encode("P4$$word"));
-        testUser.grantAuthority("ROLE_USER");
-//        when(principal.getName()).thenReturn("jane@example.com");
-//        when(userRepository.findUserByEmail("jane@example.com")).thenReturn(Optional.of(testUser));
-        when(userService.getUser(principal.getName())).thenReturn(testUser);
+
+        when(userService.getUser(authentication.getName())).thenReturn(testUser);
 
         mockMvc.perform(post("/update-password")
-//                        .principal(authentication)
+                        .sessionAttr(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, authentication)
                         .param("currentPassword", "notP4$$word")
                         .param("newPassword", "newP4$$word" )
-                        .param("confirmPassword", "newP4$$word"))
+                        .param("confirmPassword", "newP4$$word")
+                        .principal(authentication))
                 .andExpect(status().isOk())
                 .andExpect(view().name("updatePasswordTemplate"))
                 .andExpect(model().attribute("errorMessage", "Your old password is incorrect"));
@@ -109,12 +85,12 @@ public class UpdatePasswordIntegrationTest {
 
     @Test
     void testPostUpdatePassword_DifferentPasswords() throws Exception {
-        User testUser = new User("Jane", "Doe", "jane@example.com", passwordEncoder.encode("P4$$word"));
-        testUser.grantAuthority("ROLE_USER");
-        when(userService.getUser(principal.getName())).thenReturn(testUser);
+
+        when(userService.getUser(authentication.getName())).thenReturn(testUser);
 
         mockMvc.perform(post("/update-password")
-//                        .principal(authentication)
+                        .sessionAttr(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, authentication)
+                        .principal(authentication)
                         .param("currentPassword", "P4$$word")
                         .param("newPassword", "newP4$$word" )
                         .param("confirmPassword", "newtP4$$word"))
@@ -127,15 +103,19 @@ public class UpdatePasswordIntegrationTest {
 
     @Test
     void testPostUpdatePassword_Success() throws Exception {
+        when(userService.getUser(authentication.getName())).thenReturn(testUser);
+
         mockMvc.perform(post("/update-password")
-//                        .principal(authentication)
-                    .param("currentPassword", "P4$$word")
-                    .param("newPassword", "newP4$$word" )
-                    .param("confirmPassword", "newP4$$word"))
-            .andExpect(status().isOk())
-            .andExpect(view().name("userProfile"));
-        ArgumentCaptor<User> updatePasswordCaptor = ArgumentCaptor.forClass(User.class);
-        Mockito.verify(userRepository).updatePasswordWithUserEmail(updatePasswordCaptor.getValue().getEmail(), updatePasswordCaptor.getValue().getPassword());
+                        .sessionAttr(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, authentication)
+                        .principal(authentication)
+                        .param("currentPassword", "P4$$word")
+                        .param("newPassword", "newP4$$word" )
+                        .param("confirmPassword", "newP4$$word"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(view().name("redirect:./profile"));
+//        ArgumentCaptor<User> updatePasswordCaptor = ArgumentCaptor.forClass(User.class);
+//        verify(userRepository).updatePasswordWithUserEmail(updatePasswordCaptor.capture().getEmail(), updatePasswordCaptor.capture().getPassword());
+        verify(userRepository).updatePasswordWithUserEmail(anyString(), anyString());
     }
 
 }

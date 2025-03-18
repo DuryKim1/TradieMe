@@ -4,12 +4,11 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.crypto.bcrypt.BCrypt;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
@@ -21,8 +20,8 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
     /**
      * Autowired user service for custom authentication using our own user objects
      */
-    @Autowired
     private UserService userService;
+    private PasswordEncoder passwordEncoder;
     Logger logger = LoggerFactory.getLogger(CustomAuthenticationProvider.class);
     public CustomAuthenticationProvider() {
         super();
@@ -45,7 +44,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         if (u == null) {
             throw new BadCredentialsException("Invalid username or password");
         }
-        if (!BCrypt.checkpw(password, u.getPassword())) {
+        if (!passwordEncoder.matches(password, u.getPassword())) {
             throw new BadCredentialsException("Wrong password.");
         }
         return new UsernamePasswordAuthenticationToken(u.getEmail(), null, u.getAuthorities());

@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
@@ -29,6 +30,7 @@ public class RegistrationFormController {
 
     ValidationService validationService;
     UserService userService;
+    EmailService emailService;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -36,9 +38,10 @@ public class RegistrationFormController {
     private AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegistrationFormController(ValidationService validationService, UserService userService) {
+    public RegistrationFormController(ValidationService validationService, UserService userService, EmailService emailService) {
         this.validationService = validationService;
         this.userService = userService;
+        this.emailService = emailService;
     }
 
     /**
@@ -109,6 +112,9 @@ public class RegistrationFormController {
                 SecurityContextHolder.getContext().setAuthentication(auth);
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
             }
+
+            emailService.sendSimpleMessage(email, "test", "test");
+
             return "redirect:./profile";
 
         } catch(IllegalArgumentException e){

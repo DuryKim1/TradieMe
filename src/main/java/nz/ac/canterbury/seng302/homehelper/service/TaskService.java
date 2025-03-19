@@ -37,13 +37,17 @@ public class TaskService {
      * @param task the task being validated
      */
     public void validateTask(Task task) throws IllegalArgumentException, ParseException {
+        int maxTaskNameLength = 255;
         if (task.getName() == null || task.getName().isEmpty() || containsNonAlphaNumeric(task.getName())) {
             throw new IllegalArgumentException("Task name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes");
+        } else if (task.getName().length() > maxTaskNameLength) {
+            throw new IllegalArgumentException("Task name must be 255 characters or less");
         }
 
+        int maxTaskDescriptionLength = 512;
         if (task.getDescription() == null || task.getDescription().isEmpty()) {
             throw new IllegalArgumentException("Task description cannot be empty");
-        } else if (task.getDescription().length() > 512) {
+        } else if (task.getDescription().length() > maxTaskDescriptionLength) {
             throw new IllegalArgumentException("Task description must be 512 characters or less");
         }
 

@@ -57,7 +57,7 @@
     let rooms = "[[${renoRooms}]]";
     rooms = rooms.slice(1, -1)
     if (rooms != "") {
-      const roomArray = rooms.split('],[').map(room => room.trim());
+      const roomArray = rooms.split('`').map(room => room.trim());
       for (let room of roomArray) {
         addDisplayRoom(""+room);
       }
@@ -84,6 +84,7 @@
 
   document.getElementById("addRoomBtn").addEventListener("click", function (){
     const roomName = document.getElementById("inputRoom").value.trim()
+    const maxRoomNameLength = 150;
     const regex = /[^\p{L}\p{N} .,'-]/gu; //Regex found from ChatGPT
     if (roomName === "") {
       document.getElementById("errorMessage").textContent = "Please enter a room name.";
@@ -91,6 +92,9 @@
     } else if (regex.test(roomName)) {
       document.getElementById("errorMessage").textContent = "Renovation record room names must only include letters, " +
               "numbers, spaces, dots, commas, hyphens or apostrophes"
+      document.getElementById("errorBox").classList.remove("d-none");
+    } else if (roomName.length > maxRoomNameLength) {
+      document.getElementById("errorMessage").textContent = "Renovation record room names must be 150 characters or less"
       document.getElementById("errorBox").classList.remove("d-none");
     } else {
       document.getElementById("inputRoom").value = "";
@@ -103,9 +107,9 @@
   //The following code for getting the list of rooms entered into the form was created with the help of ChatGPT
   function updateHiddenRoomList() {
     let listItems = Array.from(document.querySelectorAll("#displayRoomList li"))
-      .map(li => li.textContent.slice(0, li.textContent.length - 6));
+      .map(li => li.textContent.slice(0, li.textContent.length - 6)).join("`");
 
-    document.getElementById("hiddenRoomsList").value = listItems;
+    document.getElementById("hiddenRoomsList").value = JSON.stringify(listItems);
   }
 
   document.getElementById("description").addEventListener("input", function() {

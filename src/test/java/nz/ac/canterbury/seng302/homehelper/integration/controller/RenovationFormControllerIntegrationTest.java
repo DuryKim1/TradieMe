@@ -72,7 +72,7 @@ public class RenovationFormControllerIntegrationTest {
         mockMvc.perform(post("/CreateRenovation")
                 .param("title", "Test")
                 .param("description", "Valid Description")
-                .param("rooms", "Kitchen,Bathroom")
+                .param("rooms", "Kitchen`Bathroom")
                 .param("prevPage", "").principal(mockPrincipal));
 
         List<String> rooms = new ArrayList<>();

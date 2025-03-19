@@ -6,6 +6,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.FormRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
@@ -25,6 +27,7 @@ import java.util.Optional;
  */
 @Service
 public class UserService {
+    private static final Logger logger = LoggerFactory.getLogger(UserService.class);
     private final UserRepository userRepository;
     private final ValidationService validationService;
 
@@ -86,14 +89,14 @@ public class UserService {
     }
 
     /**
-     * Saves the updated details to existing user
-     * @param user the existing user to be updated
-     * @return the user updated
+     * uses new details to update existing user details
+     * @param userId user's id (doesn't change)
+     * @param newEmail user's updated email
+     * @param newFirstName user's updated first name
+     * @param newLastName user's updated last name
      */
-    public void updateProfile(User user) {
-        userRepository.save(user);
+    public void updateProfile(Long userId, String newEmail, String newFirstName, String newLastName) {
+        userRepository.updateDetails(userId, newEmail, newFirstName, newLastName);
     }
-
-
 
 }

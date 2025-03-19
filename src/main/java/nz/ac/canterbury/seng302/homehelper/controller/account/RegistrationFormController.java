@@ -139,7 +139,11 @@ public class RegistrationFormController {
             return "registrationForm";
         } else {
             String hashedPassword = passwordEncoder.encode(password);
-            User newUser = new User(firstName, lastName, email, hashedPassword);
+            User newUser = new User();
+            newUser.setFirstName(firstName);
+            newUser.setLastName(lastName);
+            newUser.setEmail(email);
+            newUser.setPassword(hashedPassword);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email, password, newUser.getAuthorities());

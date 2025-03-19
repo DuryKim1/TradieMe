@@ -3,6 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -37,43 +39,29 @@ public class EditProfileController2 {
      */
     @GetMapping("/editProfile")
     public String editProfile(Model model, Principal principal){
-
+        System.out.println("Controller method hit!");
         if (principal == null) {
             return "redirect:/login";
         }
         String email = principal.getName();
         User user = userService.getUser(email);
+        model.addAttribute("userId", user.getId());
         model.addAttribute("loggedIn", true);
         model.addAttribute("firstName", user.getFirstName());
         model.addAttribute("lastName", user.getLastName());
         model.addAttribute("email", user.getEmail());
+        model.addAttribute("password", "");
 
         return "editProfile";
     }
 
     @PostMapping("/editProfile")
-    public String updateProfile(@RequestParam(name = "firstName") String firstName,
+    public String updateProfile(@RequestParam(name = "userId") Long userId,
+                                @RequestParam(name = "firstName") String firstName,
                                 @RequestParam(name = "lastName") String lastName,
-                                @RequestParam(name = "email") String email,
-                                Principal principal, Model model) {
-        if (principal == null) {
-            return "redirect:/login";
-        }
-        String currentEmail = principal.getName();
-        User user = userService.getUser(currentEmail);
-
-
-        user.setFirstName(firstName);
-        user.setLastName(lastName);
-        user.setEmail(email);
-
-        userService.updateProfile(user);
-
-        model.addAttribute("loggedIn", true);
-        model.addAttribute("firstName", user.getFirstName());
-        model.addAttribute("lastName", user.getLastName());
-        model.addAttribute("email", user.getEmail());
-
+                                @RequestParam(name = "email") String email) {
+        System.out.println("Reached here in updateProfile method");
+        userService.updateProfile(userId, email, firstName, lastName);
         return "redirect:/profile";
     }
 }

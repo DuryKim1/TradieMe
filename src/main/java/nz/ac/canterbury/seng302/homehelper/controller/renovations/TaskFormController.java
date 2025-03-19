@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.controller;
+package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationFormController;
@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,10 +18,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.List;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 /**
  * Controller for the task form
@@ -107,18 +107,26 @@ public class TaskFormController {
             if (taskDueDate.isEmpty()) {
                 task = new Task(taskName, taskDescription, null);
             } else {
-                task = new Task(taskName, taskDescription, taskDueDate);
+                // Date format conversion from Stack Overflow: https://stackoverflow.com/questions/3469507/how-can-i-change-the-date-format-in-java
+                SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+                Date date = dateFormat.parse(taskDueDate);
+                dateFormat.applyPattern("dd/MM/yyyy");
+                task = new Task(taskName, taskDescription, dateFormat.format(date));
             }
 
+            taskService.validateTask(task);
+
             if (selectedRooms != null && !selectedRooms.isEmpty()) {
-                List<String> taskRooms = new ArrayList<>(Arrays.asList(selectedRooms.split("`")));
+                String roomsDecoded = StringEscapeUtils.unescapeHtml4(selectedRooms); //ChatGpt code
+                String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
+                List<String> taskRooms = new ArrayList<>(Arrays.asList(roomsString.split("`")));
                 task.setRooms(taskRooms);
             }
             task.setRenovationRecord(record);
             taskService.addTask(task);
 
             return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
-        } catch (IllegalArgumentException | URISyntaxException e) {
+        } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
             model.addAttribute("renoRooms", "["+String.join("`", record.getRooms())+"]");
@@ -127,6 +135,7 @@ public class TaskFormController {
             model.addAttribute("descriptionLength", taskDescription.length()+"/512");
             model.addAttribute("taskDueDate", taskDueDate);
             model.addAttribute("selectedRooms", selectedRooms);
+            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             return "taskFormTemplate";
         }
     }

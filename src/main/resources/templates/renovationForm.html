@@ -86,6 +86,7 @@
 
   document.getElementById("addRoomBtn").addEventListener("click", function (){
     const roomName = document.getElementById("inputRoom").value.trim()
+    const maxRoomNameLength = 150;
     const regex = /[^\p{L}\p{N} .,'-]/gu; //Regex found from ChatGPT
     if (roomName === "") {
       document.getElementById("errorMessage").textContent = "Please enter a room name.";
@@ -93,6 +94,9 @@
     } else if (regex.test(roomName)) {
       document.getElementById("errorMessage").textContent = "Renovation record room names must only include letters, " +
               "numbers, spaces, dots, commas, hyphens or apostrophes"
+      document.getElementById("errorBox").classList.remove("d-none");
+    } else if (roomName.length > maxRoomNameLength) {
+      document.getElementById("errorMessage").textContent = "Renovation record room names must be 150 characters or less"
       document.getElementById("errorBox").classList.remove("d-none");
     } else {
       document.getElementById("inputRoom").value = "";

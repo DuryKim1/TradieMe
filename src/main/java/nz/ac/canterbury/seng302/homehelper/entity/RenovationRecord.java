@@ -12,6 +12,7 @@ import java.util.List;
 public class RenovationRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "renovation_record_id")
     private Long id;
 
     @Column(nullable = false)
@@ -22,6 +23,11 @@ public class RenovationRecord {
 
     @ElementCollection
     private List<String> rooms;
+
+    @Column()
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "renovation_record_id")
+    private List<Task> tasks;
 
     /**
      * JPA required no-args constructor
@@ -66,4 +72,10 @@ public class RenovationRecord {
     public void setRooms(List<String> rooms) {
         this.rooms = rooms;
     }
+
+    public List<Task> getTasks() {
+        return tasks;
+    }
+
+    public void setTasks(List<Task> tasks) {this.tasks = tasks;}
 }

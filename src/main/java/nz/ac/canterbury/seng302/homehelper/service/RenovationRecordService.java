@@ -91,9 +91,10 @@ public class RenovationRecordService {
      * @throws IllegalArgumentException when the inputs arent valid/dont meet to ACs
      */
     public void validateRenovationRecord(RenovationRecord record, String name, String description, List<String> rooms, boolean editMode) throws IllegalArgumentException {
+        int maxTitleLength = 60;
         if (validationService.checkStringEmpty(name)) {
             throw new IllegalArgumentException("Renovation record name cannot by empty");
-        } else if (name.length() > 60) {
+        } else if (name.length() > maxTitleLength) {
             throw new IllegalArgumentException("Renovation record name must be 60 characters or less");
         }
         if (validationService.containsNonAlphaNumeric(name)) {

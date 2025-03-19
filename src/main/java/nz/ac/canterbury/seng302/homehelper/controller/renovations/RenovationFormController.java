@@ -79,6 +79,7 @@ public class RenovationFormController {
             Principal principal,
             Model model) {
         logger.info("POST /CreateRenovation");
+
         String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
         String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
         List<String> roomsList = Arrays.stream(roomsString.split("`"))

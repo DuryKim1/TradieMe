@@ -38,10 +38,6 @@ public class ResetPasswordFormController {
                               @RequestParam(name = "confirmPassword") String confirmPassword,
                               Model model) {
         logger.info("post /resetPassword");
-        try {
-        } catch (IllegalArgumentException e) {
-            return "resetPasswordFormTemplate";
-        }
-        return "login";
+        return "redirect:/login";
     }
 }

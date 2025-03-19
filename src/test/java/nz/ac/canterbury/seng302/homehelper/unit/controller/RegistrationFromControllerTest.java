@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormController;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
@@ -11,23 +12,21 @@ import org.springframework.ui.Model;
 public class RegistrationFromControllerTest {
 
     @Test
-    void testRegistrationForm_WithParameters_NoFirstName() {
+    void testRegistrationForm_DefaultValues() {
         UserService userService = Mockito.mock(UserService.class);
         ValidationService validationService = Mockito.mock(ValidationService.class);
         RegistrationFormController registrationFormController = new RegistrationFormController(validationService, userService);
 
         Model model = Mockito.mock(Model.class);
+        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
 
-        String viewName = registrationFormController.submitRegistration("", "Banner", "123@456.co", "Ab123$", "Ab123$", model);
+        String viewName = registrationFormController.registration("", "", "", "", "", null, model);
         Assertions.assertEquals("registrationForm", viewName);
         Mockito.verify(model).addAttribute("firstName", "");
-        Mockito.verify(model).addAttribute("lastName", "Banner");
-        Mockito.verify(model).addAttribute("email", "123@456.co");
-        Mockito.verify(model).addAttribute("password", "Ab123$");
-        Mockito.verify(model).addAttribute("secondPassword", "Ab123$");
-        Mockito.verify(model).addAttribute("errorMessage", "First name cannot be empty");
-
-
+        Mockito.verify(model).addAttribute("lastName", "");
+        Mockito.verify(model).addAttribute("email", "");
+        Mockito.verify(model).addAttribute("password", "");
+        Mockito.verify(model).addAttribute("secondPassword", "");
+        Mockito.verify(model).addAttribute("errorMessage", null);
     }
-
 }

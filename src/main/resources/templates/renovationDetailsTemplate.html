@@ -133,6 +133,23 @@
         </div>
     </div>
 
+    <div class="d-flex align-content-start flex-wrap">
+        <div th:each="room : ${rooms}" class="card mb-3">
+            <div class="row g-0">
+                <div class="col-md-4">
+                    <img src="https://picsum.photos/300/200" class="img-fluid rounded-start">
+                </div>
+                <div class="col-md-8">
+                    <div class="card-body">
+                        <h5 class="card-title">Task Name</h5>
+                        <p class="card-text">Task Description</p>
+                        <p class="card-text">Task Due Date</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>

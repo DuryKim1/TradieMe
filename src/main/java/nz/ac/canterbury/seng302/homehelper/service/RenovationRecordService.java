@@ -51,12 +51,17 @@ public class RenovationRecordService {
 
     public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<Room> rooms) {
         validateRenovationRecord(renovationRecord, name, description, rooms, true);
+
         if (!renovationRecord.getName().equals(name)) {
             renovationRecord.setName(name);
+            renovationRecordRepository.save(renovationRecord);
         }
+
         if (!renovationRecord.getDescription().equals(description)) {
             renovationRecord.setDescription(description);
+            renovationRecordRepository.save(renovationRecord);
         }
+
         List<Room> roomsToDelete = new ArrayList<>();
         for (Room room : renovationRecord.getRooms()) {
             if (!rooms.stream().map(Room::getName).toList().contains(room.getName())) {
@@ -73,7 +78,6 @@ public class RenovationRecordService {
                 roomRepository.save(room);
             }
         }
-        renovationRecordRepository.save(renovationRecord);
     }
 
     public void validateRenovationRecord(RenovationRecord record, String name, String description, List<Room> rooms, boolean editMode) {

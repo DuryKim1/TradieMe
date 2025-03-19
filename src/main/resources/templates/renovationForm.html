@@ -86,13 +86,18 @@
 
   document.getElementById("addRoomBtn").addEventListener("click", function (){
     const roomName = document.getElementById("inputRoom").value.trim()
+    const roomNameList = Array.from(document.querySelectorAll("#displayRoomList li"))
+            .map(li => li.textContent.slice(0, li.textContent.length - 6));
     const regex = /[^\p{L}\p{N} .,'-]/gu; //Regex found from ChatGPT
     if (roomName === "") {
-      document.getElementById("errorMessage").textContent = "Please enter a room name.";
+      document.getElementById("errorMessage").textContent = "Invalid input: Please enter a room name.";
       document.getElementById("errorBox").classList.remove("d-none");
     } else if (regex.test(roomName)) {
-      document.getElementById("errorMessage").textContent = "Renovation record room names must only include letters, " +
+      document.getElementById("errorMessage").textContent = "Invalid input: Renovation record room names must only include letters, " +
               "numbers, spaces, dots, commas, hyphens or apostrophes"
+      document.getElementById("errorBox").classList.remove("d-none");
+    } else if (roomNameList.includes(roomName)) {
+      document.getElementById("errorMessage").textContent = "Invalid input: Room name is not unique";
       document.getElementById("errorBox").classList.remove("d-none");
     } else {
       document.getElementById("inputRoom").value = "";

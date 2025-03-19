@@ -34,6 +34,25 @@ public class RenovationRecordService {
     }
 
     /**
+     * Gets all renovation records owned by a user with a given email
+     * in database storage.
+     * @param email the email of the user.
+     * @return All renovation records owned by user with given email.
+     */
+    public List<RenovationRecord> getRenovationRecordsByOwner(String email) {
+        return renovationRecordRepository.findRenovationRecordsByEmail(email);
+    }
+
+    /**
+     * Gets the renovation record with the given id.
+     * @param id unique id of a renovation record.
+     * @return All renovation records currently saved in storage
+     */
+    public RenovationRecord getRecordById(long id) {
+        return renovationRecordRepository.findById(id).orElse(null);
+    }
+
+    /**
      * Validates attribute values of a renovation record.
      * If all values are correct, then record is added to storage.
      * Otherwise, throws an exception and displays all failed validations
@@ -44,6 +63,15 @@ public class RenovationRecordService {
         renovationRecordRepository.save(renovationRecord);
     }
 
+    /**
+     * Validates attribute values of a renovation record for editing.
+     * If all values are correct, then record is saved with the new values.
+     * Otherwise, throws an exception and displays all failed validations
+     * @param renovationRecord renovation record that is being edited
+     * @param name new name to be either rejected or saved
+     * @param description new description to be either rejected or saved
+     * @param rooms new rooms list to be either saved or rejected
+     */
     public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<String> rooms) {
         validateRenovationRecord(renovationRecord, name, description, rooms, true);
         renovationRecord.setName(name);
@@ -52,8 +80,17 @@ public class RenovationRecordService {
         renovationRecordRepository.save(renovationRecord);
     }
 
-    public void validateRenovationRecord(RenovationRecord record, String name, String description, List<String> rooms, boolean editMode) {
-
+    /**
+     * Validates the values of a renovation record so it can either be added to the database or rejected.
+     * @param record this record is only used in edit mode to check if the name is the same.
+     * @param name the name of the renovation to be validated
+     * @param description the description of the renovation to be validated
+     * @param rooms the rooms of the renovations to be validated
+     * @param editMode is a boolean that is used to tell the validation that the user is editing a
+     *                 record rather than creating one
+     * @throws IllegalArgumentException when the inputs arent valid/dont meet to ACs
+     */
+    public void validateRenovationRecord(RenovationRecord record, String name, String description, List<String> rooms, boolean editMode) throws IllegalArgumentException {
         if (validationService.checkStringEmpty(name)) {
             throw new IllegalArgumentException("Renovation record name cannot by empty");
         } else if (name.length() > 60) {

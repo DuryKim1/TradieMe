@@ -132,4 +132,12 @@ public class User {
     public void setPassword(String password) {
         this.password = password;
     }
+
+    /**
+     * Gets the unique user id attached to the user.
+     * @return A long of the user id.
+     */
+    public Long getId() {
+        return id;
+    }
 }

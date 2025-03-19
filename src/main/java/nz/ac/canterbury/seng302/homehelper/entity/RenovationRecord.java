@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
@@ -16,6 +15,9 @@ public class RenovationRecord {
 
     @Column(nullable = false, length = 60)
     private String name;
+
+    @Column(nullable = false)
+    private String userEmail;
 
     @Column(nullable = false, length = 512)
     private String description;
@@ -37,6 +39,13 @@ public class RenovationRecord {
         this.name = name;
         this.description = description;
         this.rooms = rooms;
+    }
+
+    public RenovationRecord(String name, String description, List<String> rooms, String userEmail) {
+        this.name = name;
+        this.description = description;
+        this.rooms = rooms;
+        this.userEmail = userEmail;
     }
 
     public Long getId() {
@@ -65,5 +74,13 @@ public class RenovationRecord {
 
     public void setRooms(List<String> rooms) {
         this.rooms = rooms;
+    }
+
+    public String getUserEmail() {
+        return this.userEmail;
+    }
+
+    public Boolean authenticatePage(String name, long id, String userEmail) {
+        return this.name.equals(name) && this.userEmail.equals(userEmail) && this.id == id;
     }
 }

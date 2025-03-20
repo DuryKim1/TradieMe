@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.Random;
+
 /**
  * The Service Class for the registration form
  * Note the @link{Autowired} annotation giving us access to the @link{ValidationService} class automatically
@@ -113,9 +115,12 @@ public class RegistrationFormController {
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
             }
 
-            emailService.sendSimpleMessage(email, "test", "test");
+            Random r = new Random();
+            String registrationCode = String.format("%04d", Integer.valueOf(r.nextInt(1001)));
 
-            return "redirect:./profile";
+            emailService.sendEmail(email, "test", "Here is your sign up code: \n\n" + registrationCode + "\n\nif you didn’t register, ignore this email, and your account will be deleted in 10 minutes.");
+
+            return "redirect:./registrationCode";
 
         } catch(IllegalArgumentException e){
             logger.warn("Form submission error: " + e.getMessage());

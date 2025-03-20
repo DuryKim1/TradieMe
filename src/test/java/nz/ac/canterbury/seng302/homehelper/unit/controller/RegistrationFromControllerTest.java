@@ -20,7 +20,6 @@ public class RegistrationFromControllerTest {
         RegistrationFormController registrationFormController = new RegistrationFormController(validationService, userService, emailService);
 
         Model model = Mockito.mock(Model.class);
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
 
         String viewName = registrationFormController.registration("", "", "", "", "", null, model);
         Assertions.assertEquals("registrationForm", viewName);

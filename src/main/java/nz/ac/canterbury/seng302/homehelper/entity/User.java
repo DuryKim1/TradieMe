@@ -8,10 +8,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-
 @Entity
 @Table(name = "tab_user")
 public class User {
@@ -131,5 +127,13 @@ public class User {
      */
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    /**
+     * Gets the unique user id attached to the user.
+     * @return A long of the user id.
+     */
+    public Long getId() {
+        return id;
     }
 }

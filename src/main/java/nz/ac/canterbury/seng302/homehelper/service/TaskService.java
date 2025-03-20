@@ -3,6 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
@@ -17,6 +21,7 @@ import java.util.regex.Pattern;
 @Service
 public class TaskService {
     private final TaskRepository taskRepository;
+    private Integer numberOfTasks = 10;
 
     @Autowired
     public TaskService(TaskRepository taskRepository) {
@@ -71,5 +76,18 @@ public class TaskService {
         Pattern p = Pattern.compile("[^\\p{L}\\p{N} .,'-]"); //ChatGPT used to find how to make regular expression
         return p.matcher(name).find();
     }
+
+    public void setNumberOfTasks(Integer numberOfTasks) {
+        this.numberOfTasks = numberOfTasks;
+    }
+
+    public Pageable getTasks(Integer page) {
+        return PageRequest.of(page, numberOfTasks);
+    }
+
+    public Slice<Task> getTaskPages (Pageable pageRequest, Long renovationRecordId) {
+        return taskRepository.findAllFromRenovationRecord(renovationRecordId, pageRequest);
+    }
+
 
 }

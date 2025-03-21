@@ -85,13 +85,18 @@ public class UserService {
         }
     }
 
-//    public String generateValidationCode(User user) {
-//        Random r = new Random();
-//        String verificationCode = String.format("%04d", Integer.valueOf(r.nextInt(1001)));
-//
-//        user.setVerificationCode(verificationCode);
-//        return verificationCode;
-//    }
+    public String generateValidationCode() {
+        boolean var = true;
+        Random r = new Random();
+        String verificationCode = String.format("%04d", Integer.valueOf(r.nextInt(10000)));
+        while (var) {
+            verificationCode = String.format("%04d", Integer.valueOf(r.nextInt(10000)));
+            if (userRepository.findVerificationCodeByVerificationCode(verificationCode) != null) {
+                var = false;
+            }
+        }
+        return verificationCode;
+    }
 
 
     /**

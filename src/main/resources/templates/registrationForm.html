@@ -28,12 +28,12 @@
             </div>
             <div>
                 <label for = "password">Password:</label>
-                <input type="text" class="form-control" id="password" placeholder="Password"
+                <input type="password" class="form-control" id="password" placeholder="Password"
                        th:name="password" th:value="*{password}" data-cy="password">
             </div>
             <div>
                 <label for = "secondPassword">Re-enter your password:</label>
-                <input type="text" class="form-control" id="secondPassword" placeholder="Password"
+                <input type="password" class="form-control" id="secondPassword" placeholder="Password"
                        th:name="secondPassword" th:value="*{secondPassword}" data-cy="password">
             </div>
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">

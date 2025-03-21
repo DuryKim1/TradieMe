@@ -15,17 +15,14 @@ public interface UserRepository extends CrudRepository<User, Long> {
 
     List<User> findAll();
 
-    @Query("SELECT u FROM User u WHERE LOWER(u.email) = LOWER(:email)")
-    Optional<User> findUserByEmail(@Param("email") String email);
-
     @Query("SELECT u.password FROM User u WHERE LOWER(u.email) = LOWER(:email)")
     String findPasswordByEmailIgnoreCase(@Param("email")String email);
 
     @Query("SELECT u FROM User u WHERE LOWER(u.email) = LOWER(:email)")
     User findByEmailContainingIgnoreCase(@Param("email") String email);
 
-
-
+    @Query("SELECT u.verificationCode FROM User u WHERE u.verificationCode = :verificationCode")
+    String findVerificationCodeByVerificationCode(@Param("verificationCode") String verificationCode);
 
 
 }

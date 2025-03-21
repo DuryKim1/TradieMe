@@ -37,7 +37,7 @@ public class User {
     private LocalDateTime createdTimestamp;
 
     @Column
-    private String RegistrationCode;
+    private String verificationCode;
 
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
@@ -53,11 +53,12 @@ public class User {
      * @param email the user's email
      * @param password the hashed password for the user.
      */
-    public User(String firstName, String lastName, String email, String password) {
+    public User(String firstName, String lastName, String email, String password, String verificationCode) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
+        this.verificationCode = verificationCode;
     }
 
     /**
@@ -118,6 +119,14 @@ public class User {
      */
     public LocalDateTime getCreatedTimestamp() {
         return createdTimestamp;
+    }
+
+    /**
+     * Gets the user's verification code.
+     * @return The user's verification code as a string
+     */
+    public String getVerificationCode() {
+        return verificationCode;
     }
 
     /**

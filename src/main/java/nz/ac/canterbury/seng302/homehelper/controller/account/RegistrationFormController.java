@@ -31,7 +31,6 @@ public class RegistrationFormController {
 
     ValidationService validationService;
     UserService userService;
-
     @Autowired
     private PasswordEncoder passwordEncoder;
     private CustomAuthenticationProvider customAuthenticationProvider;

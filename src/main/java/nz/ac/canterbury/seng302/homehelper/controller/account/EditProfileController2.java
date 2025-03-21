@@ -39,7 +39,6 @@ public class EditProfileController2 {
      */
     @GetMapping("/editProfile")
     public String editProfile(Model model, Principal principal){
-        System.out.println("Controller method hit!");
         if (principal == null) {
             return "redirect:/login";
         }
@@ -60,7 +59,6 @@ public class EditProfileController2 {
                                 @RequestParam(name = "firstName") String firstName,
                                 @RequestParam(name = "lastName") String lastName,
                                 @RequestParam(name = "email") String email) {
-        System.out.println("Reached here in updateProfile method");
         userService.updateProfile(userId, email, firstName, lastName);
         return "redirect:/profile";
     }

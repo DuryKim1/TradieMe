@@ -161,7 +161,22 @@
                 <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:text="${page}+1"></a>
             </li>
         </ul>
+    </div>
+    <div th:if="${pages.size() > 10}">
+        <ul class="pagination">
+            <li>
+                <!-- First Page -->
+                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=0'}">1</a>
+            </li>
+            <li th:each="page : ${pages}" class="page-item">
+                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:text="${page}+1"></a>
+            </li>
+            <li>
+                <!-- Last Page -->
+                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${pages.size()-1}}" th:text="${pages.size()}"></a>
+            </li>
 
+        </ul>
     </div>
 
 </div>

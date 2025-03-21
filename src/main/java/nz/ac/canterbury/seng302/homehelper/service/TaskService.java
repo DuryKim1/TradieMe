@@ -82,7 +82,7 @@ public class TaskService {
     }
 
     public Pageable getTasks(Integer page) {
-        return PageRequest.of(page, 9);
+        return PageRequest.of(page, 1);
     }
 
     public Slice<Task> getTaskPages (Pageable pageRequest, RenovationRecord renovationRecord) {

@@ -56,7 +56,7 @@ public class RenovationDetailsController {
         RenovationRecord record = renovationRecordService.getRecordById(renoId);
         Pageable numTasksPageable = taskService.getTasks(taskPage);
         Slice<Task> taskSlice = taskService.getTaskPages(numTasksPageable, record);
-        double numPages = Math.ceil((double) (record.getTasks().size()) /9);
+        double numPages = Math.ceil((double) (record.getTasks().size()) /1);
         List<Integer> pages = IntStream.range(0, (int)numPages).boxed().toList();
         record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
         if (record == null) {

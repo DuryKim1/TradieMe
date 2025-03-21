@@ -1,9 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.controller.CustomAuthenticationProvider;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-//import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
@@ -21,6 +20,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.Random;
+
 /**
  * The Service Class for the registration form
  * Note the @link{Autowired} annotation giving us access to the @link{ValidationService} class automatically
@@ -31,17 +32,18 @@ public class RegistrationFormController {
 
     ValidationService validationService;
     UserService userService;
+    EmailService emailService;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
-    private CustomAuthenticationProvider customAuthenticationProvider;
     @Autowired
     private AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegistrationFormController(ValidationService validationService, UserService userService) {
+    public RegistrationFormController(ValidationService validationService, UserService userService, EmailService emailService) {
         this.validationService = validationService;
         this.userService = userService;
+        this.emailService = emailService;
     }
 
     /**
@@ -63,7 +65,7 @@ public class RegistrationFormController {
                                @RequestParam(name = "password", required = false, defaultValue = "") String password,
                                @RequestParam(name = "secondPassword", required = false, defaultValue = "") String secondPassword,
                                @RequestParam(name="errorMessages", required = false) String errorMessage,
-                               Model model, HttpServletRequest request) {
+                               Model model) {
         logger.info("GET /registration");
         model.addAttribute("firstName", firstName.trim());
         model.addAttribute("lastName", lastName.trim());
@@ -88,7 +90,6 @@ public class RegistrationFormController {
      *              with values being set to relevant parameters provided
      * @return thymeleaf "registrationForm" if there was an error else take them to their new profile page
      */
-    // TODO change the redirect upon Success to the right thing
     @PostMapping("/registrationForm")
     public String submitRegistration(@RequestParam(name = "firstName") String firstName,
                                      @RequestParam(name = "lastName") String lastName,
@@ -96,48 +97,12 @@ public class RegistrationFormController {
                                      @RequestParam(name = "password") String password,
                                      @RequestParam(name = "secondPassword") String secondPassword,
                                      Model model, HttpServletRequest request) {
-        logger.info("GET /registration");
-        boolean error = false;
-        if (validationService.checkStringEmpty(firstName)) {
-            model.addAttribute("errorMessage", "First name cannot be empty");
-            error = true;
-        } else if (!validationService.checkName(firstName)) {
-            model.addAttribute("errorMessage", "First name must only include letters, spaces, hyphens or apostrophes");
-            error = true;
-        } else if (!validationService.checkNameLength(firstName)) {
-            model.addAttribute("errorMessage", "First name must be 64 characters long or less");
-            error = true;
-        }  else if (!validationService.checkName(lastName)) {
-            model.addAttribute("errorMessage", "Last name must only include letters, spaces, hyphens or apostrophes");
-            error = true;
-        } else if (!validationService.checkNameLength(lastName)) {
-            model.addAttribute("errorMessage", "Last name must be 64 characters long or less");
-            error = true;
-        } else if (!validationService.checkEmailForm(email)) {
-            model.addAttribute("errorMessage", "Email address must be in the form 'jane@doe.nz'");
-            error = true;
-        } else if (!validationService.checkEmailUniqueness(email)) {
-            model.addAttribute("errorMessage", "This email address is already in use");
-        } else if (!validationService.checkPassword(password)) {
-            model.addAttribute("errorMessage", "Your password must be at least 8 " +
-                    "characters long and include at least one uppercase letter, one lowercase letter, one number" +
-                    ", and one special character.");
-            error = true;
-        } else if (!validationService.passwordMatch(password, secondPassword)) {
-            model.addAttribute("errorMessage", "Passwords do not match");
-            error = true;
-        }
+        logger.info("POST /registration");
 
-        if (error) {
-            logger.warn("Form submission error: " + model.getAttribute("errorMessage"));
-            model.addAttribute("firstName", firstName.trim());
-            model.addAttribute("lastName", lastName.trim());
-            model.addAttribute("email", email.trim());
-            model.addAttribute("password", password.trim());
-            model.addAttribute("secondPassword", secondPassword.trim());
-            //model.addAttribute("errorMessage")
-            return "registrationForm";
-        } else {
+        try {
+            User checkerUser = new User(firstName, lastName, email, password);
+            userService.validateUser(checkerUser, secondPassword);
+
             String hashedPassword = passwordEncoder.encode(password);
             User newUser = new User(firstName, lastName, email, hashedPassword);
             newUser.grantAuthority("ROLE_USER");
@@ -148,11 +113,21 @@ public class RegistrationFormController {
                 SecurityContextHolder.getContext().setAuthentication(auth);
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
             }
-            return "redirect:./profile";
 
+
+//            emailService.sendEmail(email, "test", "Here is your sign up code: \n\n" + verificationCode + "\n\nif you didn’t register, ignore this email, and your account will be deleted in 10 minutes.");
+
+            return "redirect:./registrationCode";
+
+        } catch(IllegalArgumentException e){
+            logger.warn("Form submission error: " + e.getMessage());
+            model.addAttribute("firstName", firstName.trim());
+            model.addAttribute("lastName", lastName.trim());
+            model.addAttribute("email", email.trim());
+            model.addAttribute("password", password.trim());
+            model.addAttribute("secondPassword", secondPassword.trim());
+            model.addAttribute("errorMessage", e.getMessage());
+            return "registrationForm";
         }
-
     }
-
-
 }

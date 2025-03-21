@@ -36,6 +36,9 @@ public class User {
     @Column
     private LocalDateTime createdTimestamp;
 
+    @Column
+    private String RegistrationCode;
+
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")
@@ -131,5 +134,13 @@ public class User {
      */
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    /**
+     * Gets the unique user id attached to the user.
+     * @return A long of the user id.
+     */
+    public Long getId() {
+        return id;
     }
 }

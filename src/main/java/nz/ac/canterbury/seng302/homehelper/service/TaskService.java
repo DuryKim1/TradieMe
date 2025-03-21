@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Service;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.regex.Pattern;
 
 /**
@@ -24,6 +26,14 @@ public class TaskService {
     }
 
     /**
+     * Gets all tasks in database storage
+     * @return All tasks currently saved in storage
+     */
+    public List<Task> getTasks() {
+        return taskRepository.findAll();
+    }
+
+    /**
      * Validates task name and description before being stored
      * @param task task being validated and stored
      * @return the saved Task
@@ -37,13 +47,17 @@ public class TaskService {
      * @param task the task being validated
      */
     public void validateTask(Task task) throws IllegalArgumentException, ParseException {
+        int maxTaskNameLength = 255;
         if (task.getName() == null || task.getName().isEmpty() || containsNonAlphaNumeric(task.getName())) {
             throw new IllegalArgumentException("Task name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes");
+        } else if (task.getName().length() > maxTaskNameLength) {
+            throw new IllegalArgumentException("Task name must be 255 characters or less");
         }
 
+        int maxTaskDescriptionLength = 512;
         if (task.getDescription() == null || task.getDescription().isEmpty()) {
             throw new IllegalArgumentException("Task description cannot be empty");
-        } else if (task.getDescription().length() > 512) {
+        } else if (task.getDescription().length() > maxTaskDescriptionLength) {
             throw new IllegalArgumentException("Task description must be 512 characters or less");
         }
 

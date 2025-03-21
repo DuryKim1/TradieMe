@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
@@ -47,6 +48,7 @@ public class Task {
         this.name = name;
         this.description = description;
         this.dueDate = dueDate;
+        this.rooms = new ArrayList<>();
     }
 
     public Long getId() {return id;}

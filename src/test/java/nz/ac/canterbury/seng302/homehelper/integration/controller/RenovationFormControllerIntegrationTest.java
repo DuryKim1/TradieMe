@@ -14,12 +14,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.RequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -44,11 +48,14 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testPostFormWithValidValues_NoRooms() throws Exception {
-        mockMvc.perform(post("/CreateRenovation")
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        mockMvc.perform(post("/my-renovations/create-renovation")
                 .param("title", "Test")
                 .param("description", "Valid Description")
                 .param("rooms", "")
-                .param("prevPage", ""));
+                .param("prevPage", "").principal(mockPrincipal));
 
         ArgumentCaptor<RenovationRecord> argument = ArgumentCaptor.forClass(RenovationRecord.class);
         Mockito.verify(renovationRecordRepository).save(argument.capture());
@@ -60,11 +67,14 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testPostFormWithValidValues_WithRooms() throws Exception {
-        mockMvc.perform(post("/CreateRenovation")
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        mockMvc.perform(post("/my-renovations/create-renovation")
                 .param("title", "Test")
                 .param("description", "Valid Description")
-                .param("rooms", "Kitchen,Bathroom")
-                .param("prevPage", ""));
+                .param("rooms", "Kitchen`Bathroom")
+                .param("prevPage", "").principal(mockPrincipal));
 
         List<String> rooms = new ArrayList<>();
         rooms.add("Kitchen");
@@ -81,11 +91,14 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testPostFormWithBlankTitle () throws Exception {
-        mockMvc.perform(post("/CreateRenovation")
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "")
                         .param("description", "Valid Description")
                         .param("rooms", "")
-                        .param("prevPage", ""))
+                        .param("prevPage", "").principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renoName", ""))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
@@ -95,11 +108,14 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testPostFormWithInvalidTitle () throws Exception {
-        mockMvc.perform(post("/CreateRenovation")
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "title?")
                         .param("description", "Valid Description")
                         .param("rooms", "")
-                        .param("prevPage", ""))
+                        .param("prevPage", "").principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renoName", "title?"))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
@@ -110,11 +126,14 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testPostFormWithEmptyDescription () throws Exception {
-        mockMvc.perform(post("/CreateRenovation")
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "")
                         .param("rooms", "")
-                        .param("prevPage", ""))
+                        .param("prevPage", "").principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", ""))
@@ -124,7 +143,10 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testPostFormWithTooLongDescription () throws Exception {
-        mockMvc.perform(post("/CreateRenovation")
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
                                 "WordsWordsWordsWordsWordsWordsWords" +
@@ -135,7 +157,7 @@ public class RenovationFormControllerIntegrationTest {
                                 "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
                 "WordsWordsW")
                         .param("rooms", "")
-                        .param("prevPage", ""))
+                        .param("prevPage", "").principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
@@ -152,11 +174,14 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testPostWithInvalidRoomName () throws Exception {
-        mockMvc.perform(post("/CreateRenovation")
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "Valid Description")
                         .param("rooms", "Kitchen?")
-                        .param("prevPage", ""))
+                        .param("prevPage", "").principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
@@ -167,14 +192,18 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testPostWithDuplicateRenovationTitle () throws Exception {
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
         RenovationRecord existingRenovation = new RenovationRecord("Test", "Existing Description");
+        existingRenovation.setRooms(new ArrayList<>());
         when(renovationRecordRepository.findByName("Test")).thenReturn(Optional.of(existingRenovation));
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "Valid Description")
                         .param("rooms", "")
-                        .param("prevPage", ""))
+                        .param("prevPage", "").principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))

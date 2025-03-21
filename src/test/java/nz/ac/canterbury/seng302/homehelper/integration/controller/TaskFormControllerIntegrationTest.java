@@ -129,7 +129,7 @@ public class TaskFormControllerIntegrationTest {
         Assertions.assertEquals("Task 1", capturedTask.getName());
         Assertions.assertEquals("Task 1 Description", capturedTask.getDescription());
         Assertions.assertEquals("01/01/3025", capturedTask.getDueDate());
-        Assertions.assertEquals(List.of("Kitchen", "Laundry"), capturedTask.getRooms());
+        Assertions.assertEquals(List.of("Kitchen", "Laundry"), capturedTask.getRooms().stream().map(Room::getName).toList());
     }
 
     static Stream<Arguments> invalidNames() {

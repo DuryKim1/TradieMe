@@ -1,5 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
+import nz.ac.canterbury.seng302.homehelper.entity.ResetPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.service.ResetPasswordService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.ui.Model;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -22,11 +25,19 @@ public class ResetPasswordFormController {
 
     private final ValidationService validationService;
     private final UserService userService;
+    private final ResetPasswordService resetPasswordService;
 
     @Autowired
-    public ResetPasswordFormController(ValidationService validationService, UserService userService) {
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    public ResetPasswordFormController(
+            ValidationService validationService,
+            UserService userService,
+            ResetPasswordService resetPasswordService) {
         this.validationService = validationService;
         this.userService = userService;
+        this.resetPasswordService = resetPasswordService;
     }
 
     /**
@@ -35,14 +46,21 @@ public class ResetPasswordFormController {
      * @return thymeleaf reset password form template.
      */
     @GetMapping("/ResetPassword")
-    public String resetPassword(Model model) {
+    public String resetPassword(@RequestParam(name = "token") String token,
+                                Model model) {
         logger.info("get /ResetPassword");
+        if (resetPasswordService.getByToken(token) == null) {
+            logger.info("yyoyoyoyoyoyo");
+            return "redirect:/login";
+        }
+        logger.info("skibidi");
         return "resetPasswordFormTemplate";
     }
 
     @PostMapping("/ResetPassword")
     public String submitReset(@RequestParam(name = "password") String password,
                               @RequestParam(name = "confirmPassword") String confirmPassword,
+                              @RequestParam(name = "token") String token,
                               Model model) {
         logger.info("post /ResetPassword");
         if (!validationService.checkPassword(password)) {
@@ -58,6 +76,8 @@ public class ResetPasswordFormController {
             model.addAttribute("errorMessage", "The passwords do not match");
             return "resetPasswordFormTemplate";
         }
+        logger.info("ahhhhhhhhhhh");
+        userService.updatePassword(resetPasswordService.getByToken(token).getUserEmail(), passwordEncoder.encode(password));
         return "redirect:/login";
     }
 }

@@ -24,10 +24,12 @@ public class UserService {
     private final UserRepository userRepository;
     private final ValidationService validationService;
 
+
+
     @Autowired
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository,  ValidationService validationService) {
         this.userRepository = userRepository;
-        this.validationService = new ValidationService();
+        this.validationService = validationService;
     }
 
     /**
@@ -85,13 +87,13 @@ public class UserService {
         }
     }
 
-    public String generateValidationCode(User user) {
-        Random r = new Random();
-        String verificationCode = String.format("%04d", Integer.valueOf(r.nextInt(1001)));
-
-        user.setVerificationCode(verificationCode);
-        return verificationCode;
-    }
+//    public String generateValidationCode(User user) {
+//        Random r = new Random();
+//        String verificationCode = String.format("%04d", Integer.valueOf(r.nextInt(1001)));
+//
+//        user.setVerificationCode(verificationCode);
+//        return verificationCode;
+//    }
 
 
     /**
@@ -103,6 +105,10 @@ public class UserService {
         return userRepository.findByEmailContainingIgnoreCase(email) != null;
     }
 
-
+    public void updatePassword(String email, String newPassword) {
+        User user = getUser(email);
+        user.setPassword(newPassword);
+        userRepository.save(user);
+    }
 
 }

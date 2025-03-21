@@ -36,6 +36,7 @@ public class RegistrationFormController {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
     @Autowired
     private AuthenticationManager authenticationManager;
 

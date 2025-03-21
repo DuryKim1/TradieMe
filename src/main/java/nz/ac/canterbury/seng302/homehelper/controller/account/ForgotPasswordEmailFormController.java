@@ -1,5 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
+import nz.ac.canterbury.seng302.homehelper.entity.ResetPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.service.ResetPasswordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.ui.Model;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
@@ -10,15 +14,27 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.security.SecureRandom;
+
 @Controller
 public class ForgotPasswordEmailFormController {
     Logger logger = LoggerFactory.getLogger(ForgotPasswordEmailFormController.class);
 
     ValidationService validationService;
+    UserService userService;
+    ResetPasswordService resetPasswordService;
+    EmailService emailService;
 
     @Autowired
-    public ForgotPasswordEmailFormController(ValidationService validationService) {
+    public ForgotPasswordEmailFormController(
+            ValidationService validationService,
+            UserService userService,
+            ResetPasswordService resetPasswordService,
+            EmailService emailService) {
         this.validationService = validationService;
+        this.userService = userService;
+        this.resetPasswordService = resetPasswordService;
+        this.emailService = emailService;
     }
 
     /***
@@ -46,6 +62,13 @@ public class ForgotPasswordEmailFormController {
             model.addAttribute("email", email);
             model.addAttribute("errorMessage", "Email address must be in the form 'jane@doe.nz'");
             return "forgotPasswordEmailTemplate";
+        } else {
+            if (userService.getUser(email) != null) {
+                ResetPasswordToken token = new ResetPasswordToken(email, resetPasswordService.generateRandomCode());
+                resetPasswordService.addResetPasswordToken(token);
+                String url = "http://localhost:8080/ResetPassword?token=" + token.getToken();
+                emailService.sendEmail(email, "Reset Password Home Helper", "Cool url: " + url);
+            }
         }
         model.addAttribute("confirmationMessage", "An email was sent to the address if it was recognised");
         return "forgotPasswordEmailTemplate";

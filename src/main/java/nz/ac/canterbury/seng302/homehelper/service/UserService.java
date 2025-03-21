@@ -1,21 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 
-import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.FormRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.*;
 
 /**
  * Service class for User, defined by the @link{Service} annotation.
@@ -30,7 +23,6 @@ public class UserService {
     @Autowired
     public UserService(UserRepository userRepository, ValidationService validationService) {
         this.userRepository = userRepository;
-//        validationService = new ValidationService();
         this.passwordEncoder = new BCryptPasswordEncoder();
         this.validationService = validationService;
     }
@@ -60,26 +52,6 @@ public class UserService {
      * @throws IllegalArgumentException when the inputs for the user details do not pass the required checks.
      */
     public User addUser(User user) throws IllegalArgumentException {
-//        List<String> errors = new ArrayList<>();
-//
-//        if (user == null) {
-//            throw new IllegalArgumentException("User object cannot be null.");
-//        }
-//        if (!validationService.checkName(user.getFirstName()) || !validationService.checkNameLength(user.getFirstName()) || !validationService.checkName(user.getLastName()) || !validationService.checkNameLength(user.getLastName())) {
-//            errors.add("Please provide a valid name.");
-//        }
-//        if (!validationService.checkEmailForm(user.getEmail())) {
-//            errors.add("Please provide a valid email.");
-//        }
-//        if (!validationService.checkPassword(user.getPassword())) {
-//            errors.add("Please provide a valid password.");
-//        }
-//        if (!userRepository.findUserByEmail(user.getEmail()).isEmpty()) {
-//            errors.add("This email is already is use");
-//        }
-//        if (!errors.isEmpty()) {
-//            throw new IllegalArgumentException(String.join(" ", errors));
-//        }
         user.setCreatedTimestamp(LocalDateTime.now());
         return userRepository.save(user);
     }
@@ -96,6 +68,12 @@ public class UserService {
     }
 
 
+    /**
+     * Validates the given user details to ensure the comply with the validation checks.
+     * @param user the user to validate.
+     * @param secondPassword the user's password confirmation.
+     * @throws IllegalArgumentException throws an error if the user details do not comply with any of the checks.
+     */
     public void validateUser(User user, String secondPassword) throws IllegalArgumentException {
         if (user == null) {
             throw new IllegalArgumentException("User object cannot be null.");
@@ -122,15 +100,6 @@ public class UserService {
         }
     }
 
-//    public String generateValidationCode(User user) {
-//        Random r = new Random();
-//        String verificationCode = String.format("%04d", Integer.valueOf(r.nextInt(1001)));
-//
-//        user.setVerificationCode(verificationCode);
-//        return verificationCode;
-//    }
-
-
     /**
      * checks if a user already has the email that is passed in
      * @param email the email that is going to be checked
@@ -139,7 +108,4 @@ public class UserService {
     public boolean checkEmailUnique(String email){
         return userRepository.findByEmailContainingIgnoreCase(email) != null;
     }
-
-
-
 }

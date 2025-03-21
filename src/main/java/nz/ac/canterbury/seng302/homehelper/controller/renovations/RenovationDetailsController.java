@@ -1,10 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,10 +26,12 @@ public class RenovationDetailsController {
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
     private final RenovationRecordService renovationRecordService;
+    private final TaskService taskService;
 
     @Autowired
-    public RenovationDetailsController(RenovationRecordService renovationRecordService) {
+    public RenovationDetailsController(RenovationRecordService renovationRecordService, TaskService taskService) {
         this.renovationRecordService = renovationRecordService;
+        this.taskService = taskService;
     }
 
     /**
@@ -41,9 +47,12 @@ public class RenovationDetailsController {
     public String getTemplate(
             @RequestParam(name = "name", required = false) String renoName,
             @RequestParam(name = "id", required = false) long renoId,
+            @RequestParam(name = "task-page", required = false, defaultValue = "0") Integer taskPage,
             Principal principal,
             Model model) {
         RenovationRecord record = renovationRecordService.getRecordById(renoId);
+        Pageable numTasksPageable = taskService.getTasks(taskPage);
+        Slice<Task> taskSlice = taskService.getTaskPages(numTasksPageable, record);
         record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
         if (record == null) {
             logger.warn("Page is null for user error;");
@@ -54,7 +63,7 @@ public class RenovationDetailsController {
         model.addAttribute("renoId", record.getId());
         model.addAttribute("renoDescription", record.getDescription());
         model.addAttribute("rooms", record.getRooms());
-        model.addAttribute("tasks", record.getTasks());
+        model.addAttribute("tasks", taskSlice.getContent());
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         return "renovationDetailsTemplate";
     }

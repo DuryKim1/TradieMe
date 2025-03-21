@@ -1,9 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -82,11 +82,11 @@ public class TaskService {
     }
 
     public Pageable getTasks(Integer page) {
-        return PageRequest.of(page, numberOfTasks);
+        return PageRequest.of(page, 10);
     }
 
-    public Slice<Task> getTaskPages (Pageable pageRequest, Long renovationRecordId) {
-        return taskRepository.findAllFromRenovationRecord(renovationRecordId, pageRequest);
+    public Slice<Task> getTaskPages (Pageable pageRequest, RenovationRecord renovationRecord) {
+        return taskRepository.findAllFromRenovationRecord(renovationRecord, pageRequest);
     }
 
 

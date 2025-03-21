@@ -32,7 +32,7 @@ public class RegistrationCodeController {
         logger.info("GET /registrationCode");
         model.addAttribute("verificationCode", verificationCode.trim());
         model.addAttribute("errorMessage", errorMessage);
-        return "registrationCode";
+        return "redirect:./profile";
     }
 
     @PostMapping("registrationCode")
@@ -44,7 +44,7 @@ public class RegistrationCodeController {
         model.addAttribute("errorMessage", errorMessage);
 
 
-        return "registrationCode";
+        return "redirect:./profile";
 
     }
 }

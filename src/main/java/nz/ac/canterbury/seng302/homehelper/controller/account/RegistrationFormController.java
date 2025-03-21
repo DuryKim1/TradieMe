@@ -115,12 +115,10 @@ public class RegistrationFormController {
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
             }
 
-            Random r = new Random();
-            String registrationCode = String.format("%04d", Integer.valueOf(r.nextInt(1001)));
 
-            emailService.sendEmail(email, "test", "Here is your sign up code: \n\n" + registrationCode + "\n\nif you didn’t register, ignore this email, and your account will be deleted in 10 minutes.");
+//            emailService.sendEmail(email, "test", "Here is your sign up code: \n\n" + verificationCode + "\n\nif you didn’t register, ignore this email, and your account will be deleted in 10 minutes.");
 
-            return "redirect:./registrationCode";
+            return "redirect:./profile";
 
         } catch(IllegalArgumentException e){
             logger.warn("Form submission error: " + e.getMessage());

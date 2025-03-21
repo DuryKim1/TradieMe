@@ -13,10 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * Service class for User, defined by the @link{Service} annotation.
@@ -87,6 +84,15 @@ public class UserService {
             throw new IllegalArgumentException("Passwords do not match");
         }
     }
+
+    public String generateValidationCode(User user) {
+        Random r = new Random();
+        String verificationCode = String.format("%04d", Integer.valueOf(r.nextInt(1001)));
+
+        user.setVerificationCode(verificationCode);
+        return verificationCode;
+    }
+
 
     /**
      * checks if a user already has the email that is passed in

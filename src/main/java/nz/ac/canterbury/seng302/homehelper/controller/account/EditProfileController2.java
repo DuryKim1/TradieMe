@@ -62,6 +62,15 @@ public class EditProfileController2 {
         return "editProfile";
     }
 
+    /**
+     * Updates user profile with new details
+     * updates old principal with new one by re-authenticating
+     * @param userId user id (does not change)
+     * @param firstName user first name
+     * @param lastName user lastname
+     * @param email user email
+     * @return s the user back to profile page once submit button pressed
+     */
     @PostMapping("/editProfile")
     public String updateProfile(@RequestParam(name = "userId") Long userId,
                                 @RequestParam(name = "firstName") String firstName,

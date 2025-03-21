@@ -3,16 +3,16 @@
 <head>
     <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Add Task</title>
+    <title th:text="${mode == 'edit' ? 'Edit Task' : 'Add Task'}"></title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
 </head>
 <body>
 <div class="container mt-5">
     <div class="jumbotron text-center">
-        <h1 class="display-1">Add Task</h1>
+        <h1 class="display-1" th:text="${mode == 'edit' ? 'Edit Task' : 'Add Task'}"></h1>
     </div>
-    <form th:action="@{${'/my-renovations/create-task?name=' + renoName + '&id=' + renoId}}" method="post">
+    <form th:action="@{${'/my-renovations/' + mode == 'edit' ? 'edit-task' : 'create-task' + '?name=' + renoName + '&id=' + renoId}}" method="post">
         <div class="form-floating mb-3">
             <input type="text" class="form-control" id="taskName"
                    th:name="taskName" th:value="${taskName}">
@@ -46,7 +46,7 @@
         </div>
         <div class="mt-3">
             <a th:href="@{${'/my-renovations/details?name=' + renoName + '&id=' + renoId}}"><button type="button" class="btn btn-primary">Cancel</button></a>
-            <button id="createTaskBtn" type="submit" class="btn btn-primary">Create</button>
+            <button id="createTaskBtn" type="submit" class="btn btn-primary" th:text="${mode == 'edit' ? 'Submit' : 'Create'}"></button>
         </div>
     </form>
 </div>

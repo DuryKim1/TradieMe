@@ -50,7 +50,7 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                 .param("title", "Test")
                 .param("description", "Valid Description")
                 .param("rooms", "")
@@ -69,7 +69,7 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                 .param("title", "Test")
                 .param("description", "Valid Description")
                 .param("rooms", "Kitchen`Bathroom")
@@ -93,7 +93,7 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "")
                         .param("description", "Valid Description")
                         .param("rooms", "")
@@ -110,7 +110,7 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "title?")
                         .param("description", "Valid Description")
                         .param("rooms", "")
@@ -128,7 +128,7 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "")
                         .param("rooms", "")
@@ -145,7 +145,7 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
                                 "WordsWordsWordsWordsWordsWordsWords" +
@@ -176,7 +176,7 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "Valid Description")
                         .param("rooms", "Kitchen?")
@@ -197,7 +197,7 @@ public class RenovationFormControllerIntegrationTest {
         RenovationRecord existingRenovation = new RenovationRecord("Test", "Existing Description", new ArrayList<>());
         when(renovationRecordRepository.findByName("Test")).thenReturn(Optional.of(existingRenovation));
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "Valid Description")
                         .param("rooms", "")

@@ -32,8 +32,19 @@
               </li>
             </ul>
             <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-              <li class="nav-item">
-                <img src="https://picsum.photos/300/300" class="avatar" alt="">
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <img src="https://picsum.photos/300/300" class="avatar" alt="" loading="lazy">
+                </a>
+                <ul class="dropdown-menu" id="myProfileDropdown" aria-labelledby="navbarDropdown">
+                  <li><a class="dropdown-item" th:href="@{profile}">My Profile</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <form th:action="@{logout}" method="post">
+                      <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
+                    </form>
+                  </li>
+                </ul>
               </li>
             </ul>
           </div>
@@ -97,6 +108,15 @@
 
     function toggleDropdown() {
       var dropdown = document.getElementById("myRenosDropdown");
+      if (dropdown.style.display === "block") {
+        dropdown.style.display = "none";
+      } else {
+        dropdown.style.display = "block";
+      }
+    }
+
+    function toggleProfileDropdown() {
+      var dropdown = document.getElementById("myProfileDropdown");
       if (dropdown.style.display === "block") {
         dropdown.style.display = "none";
       } else {

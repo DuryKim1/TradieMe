@@ -111,7 +111,7 @@ public class UserService {
             throw new IllegalArgumentException("Last name must be 64 characters long or less");
         } else if (!validationService.checkEmailForm(user.getEmail())) {
             throw new IllegalArgumentException("Email address must be in the form 'jane@doe.nz'");
-        } else if (checkEmailUnique(user.getEmail())) {
+        } else if (!checkEmailUnique(user.getEmail())) {
             throw new IllegalArgumentException("This email address is already in use");
         } else if (!validationService.checkPassword(user.getPassword())) {
             throw new IllegalArgumentException("Your password must be at least 8 " +

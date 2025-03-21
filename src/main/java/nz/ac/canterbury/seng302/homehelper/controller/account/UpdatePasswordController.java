@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
@@ -25,12 +26,14 @@ public class UpdatePasswordController {
     private final ValidationService validationService;
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
     @Autowired
-    public UpdatePasswordController(UserService userService, ValidationService validationService, PasswordEncoder passwordEncoder) {
+    public UpdatePasswordController(UserService userService, ValidationService validationService, PasswordEncoder passwordEncoder, EmailService emailService) {
         this.userService = userService;
         this.validationService = validationService;
         this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
     }
 
     /**
@@ -76,6 +79,8 @@ public class UpdatePasswordController {
                     " one lowercase letter, one number, and one special character.");
         } else {
             userService.updateUserPassword(principal.getName(), newPassword);
+            String emailUpdate = "Hey "+currentUser.getFirstName()+"\nYour password has just been updated!\n\nTeam 1000";
+            emailService.sendEmail(principal.getName(), "Password updated", emailUpdate);
             return "redirect:./profile";
         }
         return "updatePasswordTemplate";

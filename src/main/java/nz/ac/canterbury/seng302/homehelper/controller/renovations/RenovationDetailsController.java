@@ -15,7 +15,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * Controller for the renovation record details page
@@ -53,6 +56,8 @@ public class RenovationDetailsController {
         RenovationRecord record = renovationRecordService.getRecordById(renoId);
         Pageable numTasksPageable = taskService.getTasks(taskPage);
         Slice<Task> taskSlice = taskService.getTaskPages(numTasksPageable, record);
+        double numPages = Math.ceil((double) (record.getTasks().size()) /10);
+        List<Integer> pages = IntStream.range(1, (int)numPages).boxed().toList();
         record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
         if (record == null) {
             logger.warn("Page is null for user error;");
@@ -64,6 +69,8 @@ public class RenovationDetailsController {
         model.addAttribute("renoDescription", record.getDescription());
         model.addAttribute("rooms", record.getRooms());
         model.addAttribute("tasks", taskSlice.getContent());
+        model.addAttribute("pages", pages);
+        model.addAttribute("taskPage", taskPage);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         return "renovationDetailsTemplate";
     }

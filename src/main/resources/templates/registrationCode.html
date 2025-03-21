@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+</head>
+<body>
+<div class="container mt-5">
+    <div class="card p-4 shadow-sm">
+        <h4 class="card-title mb-4">Verification Code</h4>
+        <div>
+            <label for="verificationCode" >Registration Code:</label>
+            <input type="text" class="form-control" id="verificationCode" placeholder="code"
+                   th:name="verificationCode" th:value="*{verificationCode}">
+        </div>
+        <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
+            <span th:text="${errorMessage}"></span>
+        </div>
+        <button class="btn btn-primary" type="submit">Sign up</button>
+        <a class="btn btn-primary" th:href="@{userProfile}" role="button">Login</a>
+
+
+    </div>
+    <a class="btn btn-primary" th:href="@{homepage.html}" role="button">Cancel</a>
+</div>
+
+
+
+</body>
+</html>

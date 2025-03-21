@@ -24,10 +24,6 @@ public class Authority {
         this.role = role;
     }
 
-    public String getAuthority() {
-        return role;
-    }
-
     public String getRole() {
         return role;
     }

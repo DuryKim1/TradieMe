@@ -13,13 +13,15 @@ public class DataLoader implements CommandLineRunner {
     public void run(String... args) throws Exception {
         if (userService.getUser("john@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
-            User newUser = new User("John", "Doe", "john@example.com", hashedPassword);
+            String verificationCode = userService.generateValidationCode();
+            User newUser = new User("John", "Doe", "john@example.com", hashedPassword, verificationCode);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
         }
         if (userService.getUser("jane@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
-            User newUser = new User("Jane", "Doe", "jane@example.com", hashedPassword);
+            String verificationCode = userService.generateValidationCode();
+            User newUser = new User("Jane", "Doe", "jane@example.com", hashedPassword, verificationCode);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
         }

@@ -47,7 +47,9 @@ public class UserService {
 //                .orElseThrow(() -> new IllegalArgumentException("user with email " + email + " not found"));
         return userRepository.findByEmailContainingIgnoreCase(email);
     }
-
+    public User getUserById(Long id) {
+        return userRepository.findUserById(id);
+    }
     /**
      * Gets the hashed user password from the database using the user's email.
      * @param email the user email to search with.
@@ -88,6 +90,7 @@ public class UserService {
         return userRepository.save(user);
     }
 
+
     /**
      * uses new details to update existing user details
      * @param userId user's id (doesn't change)
@@ -95,6 +98,7 @@ public class UserService {
      * @param newFirstName user's updated first name
      * @param newLastName user's updated last name
      */
+    @Transactional
     public void updateProfile(Long userId, String newEmail, String newFirstName, String newLastName) {
         userRepository.updateDetails(userId, newEmail, newFirstName, newLastName);
     }

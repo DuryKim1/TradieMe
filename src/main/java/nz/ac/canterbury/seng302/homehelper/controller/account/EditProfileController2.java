@@ -7,6 +7,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,6 +21,8 @@ import java.security.Principal;
 
 @Controller
 public class EditProfileController2 {
+    private static final Logger logger = LoggerFactory.getLogger(EditProfileController2.class);
+
     ValidationService validationService;
     UserService userService;
     @Autowired
@@ -43,6 +48,9 @@ public class EditProfileController2 {
             return "redirect:/login";
         }
         String email = principal.getName();
+        //Long id = Long.parseLong(principal.getName());
+        logger.info("Principal name: " + principal.getName());
+        //User user = userService.getUserById(id);
         User user = userService.getUser(email);
         model.addAttribute("userId", user.getId());
         model.addAttribute("loggedIn", true);
@@ -60,6 +68,11 @@ public class EditProfileController2 {
                                 @RequestParam(name = "lastName") String lastName,
                                 @RequestParam(name = "email") String email) {
         userService.updateProfile(userId, email, firstName, lastName);
+        User updatedUser = userService.getUser(email);
+        Authentication auth = new UsernamePasswordAuthenticationToken(updatedUser.getEmail(),
+                updatedUser.getPassword(), updatedUser.getAuthorities());
+        //log out old principal then reauthenticate with new user
+        SecurityContextHolder.getContext().setAuthentication(auth);
         return "redirect:/profile";
     }
 }

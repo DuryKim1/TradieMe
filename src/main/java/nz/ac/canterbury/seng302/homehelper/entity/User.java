@@ -78,9 +78,18 @@ public class User {
         return authorities;
     }
 
+    /**
+     * sets the user's id
+     * @param id the user's id
+     */
     public void setId(Long id) {
         this.id = id;
     }
+
+    /**
+     * gets the user's id
+     * @return the user's id
+     */
     public Long getId() {
         return id;
     }

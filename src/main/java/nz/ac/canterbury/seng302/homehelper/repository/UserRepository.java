@@ -27,7 +27,7 @@
         User findByEmailContainingIgnoreCase(@Param("email") String email);
 
         @Query("SELECT u FROM User u WHERE u.id = :id")
-        User findUserById(@Param("id") int id);
+        User findUserById(@Param("id") Long id);
 
         @Transactional
         @Modifying
@@ -36,5 +36,4 @@
                            @Param("newEmail") String newEmail,
                            @Param("newFirstName") String newFirstName,
                            @Param("newLastName") String newLastName);
-
     }

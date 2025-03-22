@@ -1,7 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
-import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
@@ -19,10 +17,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.security.Principal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * Controller for the task form
@@ -52,14 +50,12 @@ public class TaskFormController {
     public String getCreateTaskForm(
             @RequestParam(name = "id", required = false) long renoId,
             @RequestParam(name = "name", required = false) String renoName,
+            Principal principal,
             Model model) {
-        logger.info("GET /my-renovations/create-task");
+        logger.info("GET /my-renovations/create-task?name={}&id={}", renoName, renoId);
 
-        RenovationRecord record = renovationRecordService.getRenovationRecords()
-                .stream()
-                .filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId)))
-                .findFirst()
-                .orElse(null);
+        RenovationRecord record = renovationRecordService.getRecordById(renoId);
+        record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
         if (record == null) {
             logger.warn("Page is null for user error;");
             return "error";
@@ -86,21 +82,18 @@ public class TaskFormController {
      */
     @PostMapping("/my-renovations/create-task")
     public String postNewTask(
-            @RequestParam(name = "taskName") String taskName,
+            @RequestParam(name = "newTaskName") String taskName,
             @RequestParam(name = "taskDescription") String taskDescription,
             @RequestParam(name = "taskDueDate") String taskDueDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
             @RequestParam(name = "id", required = false) long renoId,
             @RequestParam(name = "name", required = false) String renoName,
+            Principal principal,
             Model model) {
-        logger.info("POST /my-renovations/create-task");
+        logger.info("POST /my-renovations/create-task?name={}&id={}", renoName, renoId);
 
-        RenovationRecord record = renovationRecordService.getRenovationRecords()
-                .stream()
-                .filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId)))
-                .findFirst()
-                .orElse(null);
-
+        RenovationRecord record = renovationRecordService.getRecordById(renoId);
+        record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
         if (record == null) {
             logger.warn("Page is null for user error;");
             return "error";
@@ -144,7 +137,7 @@ public class TaskFormController {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
             model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
-            model.addAttribute("taskName", taskName);
+            model.addAttribute("newTaskName", taskName);
             model.addAttribute("taskDescription", taskDescription);
             model.addAttribute("descriptionLength", taskDescription.length()+"/512");
             model.addAttribute("taskDueDate", taskDueDate);
@@ -169,14 +162,12 @@ public class TaskFormController {
             @RequestParam(name = "name", required = false) String renoName,
             @RequestParam(name = "taskId", required = false) long taskId,
             @RequestParam(name = "taskName", required = false) String taskName,
+            Principal principal,
             Model model) {
-        logger.info("GET /my-renovations/edit-task");
+        logger.info("GET /my-renovations/edit-task?name={}&id={}&taskName={}&taskId={}", renoName, renoId, taskName, taskId);
 
-        RenovationRecord record = renovationRecordService.getRenovationRecords()
-                .stream()
-                .filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId)))
-                .findFirst()
-                .orElse(null);
+        RenovationRecord record = renovationRecordService.getRecordById(renoId);
+        record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
         Task task = taskService.getTasks()
                 .stream()
                 .filter(t -> (t.getName().equals(taskName))&&(t.getId().equals(taskId)))
@@ -204,6 +195,7 @@ public class TaskFormController {
         model.addAttribute("renoName", renoName);
         model.addAttribute("taskId", taskId);
         model.addAttribute("taskName", taskName);
+        model.addAttribute("newTaskName", taskName);
         model.addAttribute("taskDescription", task.getDescription());
         model.addAttribute("taskDueDate", taskDueDate);
         model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
@@ -217,21 +209,20 @@ public class TaskFormController {
             @RequestParam(name = "id", required = false) long renoId,
             @RequestParam(name = "name", required = false) String renoName,
             @RequestParam(name = "taskId", required = false) long taskId,
-            @RequestParam(name = "taskName", required = false) String taskName,
+            @RequestParam(name = "taskName", required = false) String oldTaskName,
+            @RequestParam(name = "newTaskName") String taskName,
             @RequestParam(name = "taskDescription") String taskDescription,
             @RequestParam(name = "taskDueDate") String taskDueDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
+            Principal principal,
             Model model) {
-        logger.info("POST /my-renovations/edit-task");
+        logger.info("POST /my-renovations/edit-task?name={}&id={}&taskName={}&taskId={}", renoName, renoId, oldTaskName, taskId);
 
-        RenovationRecord record = renovationRecordService.getRenovationRecords()
-                .stream()
-                .filter(r -> (r.getName().equals(renoName))&&(r.getId().equals(renoId)))
-                .findFirst()
-                .orElse(null);
+        RenovationRecord record = renovationRecordService.getRecordById(renoId);
+        record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
         Task task = taskService.getTasks()
                 .stream()
-                .filter(t -> (t.getName().equals(taskName))&&(t.getId().equals(taskId)))
+                .filter(t -> (t.getId().equals(taskId)))
                 .findFirst()
                 .orElse(null);
 
@@ -241,44 +232,23 @@ public class TaskFormController {
         }
 
         try {
-            if (taskDueDate.isEmpty()) {
-                task = new Task(taskName, taskDescription, null);
-            } else {
-                // Date format conversion from Stack Overflow: https://stackoverflow.com/questions/3469507/how-can-i-change-the-date-format-in-java
-                SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-                Date date = dateFormat.parse(taskDueDate);
-                dateFormat.applyPattern("dd/MM/yyyy");
-                task = new Task(taskName, taskDescription, dateFormat.format(date));
-            }
-
-            taskService.validateTask(task);
-
-            if (selectedRooms != null && !selectedRooms.isEmpty()) {
-                String roomsDecoded = StringEscapeUtils.unescapeHtml4(selectedRooms); //ChatGpt code
-                String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
-                List<String> taskRoomNamesList = new ArrayList<>(Arrays.asList(roomsString.split("`")));
-
-                for (String roomName : taskRoomNamesList) {
-                    for (Room room : record.getRooms()) {
-                        if (room.getName().equals(roomName)) {
-                            room.setTask(task);
-                        }
-                    }
-                }
-            }
-            task.setRenovationRecord(record);
-            taskService.addTask(task);
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+            Date date = dateFormat.parse(taskDueDate);
+            dateFormat.applyPattern("dd/MM/yyyy");
+            taskService.editTask(task, taskName, taskDescription, dateFormat.format(date));
 
             return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
         } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
-            model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
+            model.addAttribute("taskId", taskId);
             model.addAttribute("taskName", taskName);
+            model.addAttribute("newTaskName", taskName);
             model.addAttribute("taskDescription", taskDescription);
-            model.addAttribute("descriptionLength", taskDescription.length()+"/512");
             model.addAttribute("taskDueDate", taskDueDate);
-            model.addAttribute("selectedRooms", selectedRooms);
+            model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
+            model.addAttribute("descriptionLength", "0/512");
+            model.addAttribute("mode", "edit");
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             return "taskFormTemplate";
         }

@@ -158,6 +158,8 @@ public class RenovationFormController {
             @RequestParam(name = "name", required = false) String renoName,
             Principal principal,
             Model model) {
+        logger.info("POST /my-renovations/edit?name={}&id={}", oldTitle, renoId);
+
         RenovationRecord record = renovationRecordService.getRecordById(renoId);
         record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
         if (record == null) {

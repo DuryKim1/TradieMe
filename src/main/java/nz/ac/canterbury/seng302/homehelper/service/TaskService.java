@@ -42,6 +42,14 @@ public class TaskService {
         return taskRepository.save(task);
     }
 
+    public void editTask(Task task, String newName, String newDescription, String newDueDate) throws ParseException {
+        validateTask(new Task(newName, newDescription, newDueDate));
+        task.setName(newName);
+        task.setDescription(newDescription);
+        task.setDueDate(newDueDate);
+        taskRepository.save(task);
+    }
+
     /**
      * Validates the name, description and due date of a task
      * @param task the task being validated

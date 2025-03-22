@@ -53,6 +53,7 @@ public class ResetPasswordFormController {
             logger.info("yyoyoyoyoyoyo");
             return "redirect:/login";
         }
+        model.addAttribute("token", token);
         logger.info("skibidi");
         return "resetPasswordFormTemplate";
     }
@@ -62,7 +63,12 @@ public class ResetPasswordFormController {
                               @RequestParam(name = "confirmPassword") String confirmPassword,
                               @RequestParam(name = "token") String token,
                               Model model) {
+
         logger.info("post /ResetPassword");
+        if (resetPasswordService.getByToken(token) == null) {
+            logger.info("1");
+            return "redirect:/login";
+        }
         if (!validationService.checkPassword(password)) {
             model.addAttribute("password", password);
             model.addAttribute("confirmPassword", confirmPassword);

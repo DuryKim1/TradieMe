@@ -83,7 +83,9 @@ public class ResetPasswordFormController {
             return "resetPasswordFormTemplate";
         }
         logger.info("ahhhhhhhhhhh");
-        userService.updatePassword(resetPasswordService.getByToken(token).getUserEmail(), passwordEncoder.encode(password));
+        ResetPasswordToken resetPasswordToken = resetPasswordService.getByToken(token);
+        userService.updatePassword(resetPasswordToken.getUserEmail(), passwordEncoder.encode(password));
+        resetPasswordService.removeResetPasswordToken(resetPasswordToken);
         return "redirect:/login";
     }
 }

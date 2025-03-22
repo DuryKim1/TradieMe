@@ -18,8 +18,8 @@ public class ResetPasswordService {
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final long TEN_MINUTES = 600000; // in milliseconds
 
-    private ResetPasswordTokenRepository resetPasswordTokenRepository;
-    private SecureRandom secureRandom;
+    private final ResetPasswordTokenRepository resetPasswordTokenRepository;
+    private final SecureRandom secureRandom;
 
     @Autowired
     public ResetPasswordService(ResetPasswordTokenRepository resetPasswordTokenRepository) {
@@ -43,14 +43,14 @@ public class ResetPasswordService {
 
     public void addResetPasswordToken(ResetPasswordToken resetPasswordToken) {
         resetPasswordTokenRepository.save(resetPasswordToken);
-        new Thread(() -> {
+        new Thread(() -> { // maybe replace with a ScheduledExecutorService
             try {
                 Thread.sleep(TEN_MINUTES);
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
-            resetPasswordTokenRepository.delete(resetPasswordToken);
-        });
+            removeResetPasswordToken(resetPasswordToken);
+        }).start();
     }
 
     public void removeResetPasswordToken(ResetPasswordToken resetPasswordToken) {

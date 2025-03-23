@@ -20,6 +20,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -103,9 +104,10 @@ public class TaskFormControllerIntegrationTest {
         mockMvc.perform(post("/my-renovations/create-task")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("taskName", "Task 1")
+                        .param("newTaskName", "Task 1")
                         .param("taskDescription", "Task 1 Description")
                         .param("taskDueDate", "3025-01-01")
+                        .param("selectedRooms", "")
                         .principal(mockPrincipal))
                 .andExpect(view().name("redirect:/my-renovations/details?name=" + new URI(null, null, record.getName(), null).toASCIIString() + "&id=" + record.getId()));
 
@@ -131,7 +133,7 @@ public class TaskFormControllerIntegrationTest {
         mockMvc.perform(post("/my-renovations/create-task")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("taskName", "Task 1")
+                        .param("newTaskName", "Task 1")
                         .param("taskDescription", "Task 1 Description")
                         .param("taskDueDate", "3025-01-01")
                         .param("selectedRooms", "Kitchen`Laundry")
@@ -169,7 +171,7 @@ public class TaskFormControllerIntegrationTest {
         mockMvc.perform(post("/my-renovations/create-task")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("taskName", invalidName)
+                        .param("newTaskName", invalidName)
                         .param("taskDescription", "Task 1 Description")
                         .param("taskDueDate", "3025-01-01")
                         .principal(mockPrincipal))
@@ -189,7 +191,7 @@ public class TaskFormControllerIntegrationTest {
         mockMvc.perform(post("/my-renovations/create-task")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("taskName", "Task")
+                        .param("newTaskName", "Task")
                         .param("taskDescription", "")
                         .param("taskDueDate", "3025-01-01")
                         .principal(mockPrincipal))
@@ -216,7 +218,7 @@ public class TaskFormControllerIntegrationTest {
         mockMvc.perform(post("/my-renovations/create-task")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("taskName", "Task")
+                        .param("newTaskName", "Task")
                         .param("taskDescription", invalidDescription)
                         .param("taskDueDate", "3025-01-01")
                         .principal(mockPrincipal))
@@ -241,7 +243,7 @@ public class TaskFormControllerIntegrationTest {
         mockMvc.perform(post("/my-renovations/create-task")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("taskName", "Task")
+                        .param("newTaskName", "Task")
                         .param("taskDescription", "Task 1 Description")
                         .param("taskDueDate", sdf.format(calendar.getTime()))
                         .principal(mockPrincipal))

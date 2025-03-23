@@ -8,10 +8,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-
 @Entity
 @Table(name = "tab_user")
 public class User {
@@ -72,7 +68,7 @@ public class User {
     }
 
     /**
-     * Gets the authorities currently given to the user.
+     * Gets a copy of the authorities currently given to the user.
      * @return a list of granted authorities.
      */
     public List<GrantedAuthority> getAuthorities(){
@@ -127,6 +123,13 @@ public class User {
      */
     public String getVerificationCode() {
         return verificationCode;
+    }
+
+    /**
+     * Sets the users verification code to be null, this means the user is verified
+     */
+    public void setUserVerifyCodeNull() {
+        this.verificationCode = null;
     }
 
     /**

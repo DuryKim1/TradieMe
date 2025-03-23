@@ -1,17 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 
-import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.FormRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -86,18 +81,27 @@ public class UserService {
     }
 
     public String generateValidationCode() {
-        boolean var = true;
-        Random r = new Random();
-        String verificationCode = String.format("%04d", Integer.valueOf(r.nextInt(10000)));
-        while (var) {
-            verificationCode = String.format("%04d", Integer.valueOf(r.nextInt(10000)));
-            if (userRepository.findVerificationCodeByVerificationCode(verificationCode) == null) {
-                var = false;
-            }
+        SecureRandom random = new SecureRandom();
+        String verificationCode = getSecureRandomSixDigitCode(random);
+        while (Objects.equals(verificationCode, userRepository.findVerificationCodeByVerificationCode(verificationCode))) {
+            verificationCode = getSecureRandomSixDigitCode(random);
         }
         return verificationCode;
     }
 
+    public String getSecureRandomSixDigitCode(SecureRandom random) {
+        return String.format("%06d", random.nextInt(999999));
+    }
+
+    /**
+     * Sets the users verify code to be null, this should happen when the user is being verified.
+     * @param user to be verified
+     */
+    public void updateUserToBeVerified(User user) {
+        user.grantAuthority("ROLE_USER");
+        user.setUserVerifyCodeNull(); // If an account is verified its code is null
+        userRepository.save(user);
+    }
 
     /**
      * checks if a user already has the email that is passed in

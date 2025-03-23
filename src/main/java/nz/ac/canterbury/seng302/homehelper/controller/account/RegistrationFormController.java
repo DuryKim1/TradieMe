@@ -106,6 +106,9 @@ public class RegistrationFormController {
 
             String hashedPassword = passwordEncoder.encode(password);
             User newUser = new User(firstName, lastName, email, hashedPassword, verificationCode);
+
+            //TODO: start the 10 min timer
+
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email, password, newUser.getAuthorities());

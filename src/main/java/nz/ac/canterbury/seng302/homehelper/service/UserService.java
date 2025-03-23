@@ -91,7 +91,7 @@ public class UserService {
         String verificationCode = String.format("%04d", Integer.valueOf(r.nextInt(10000)));
         while (var) {
             verificationCode = String.format("%04d", Integer.valueOf(r.nextInt(10000)));
-            if (userRepository.findVerificationCodeByVerificationCode(verificationCode) != null) {
+            if (userRepository.findVerificationCodeByVerificationCode(verificationCode) == null) {
                 var = false;
             }
         }
@@ -107,7 +107,4 @@ public class UserService {
     public boolean checkEmailUnique(String email){
         return userRepository.findByEmailContainingIgnoreCase(email) != null;
     }
-
-
-
 }

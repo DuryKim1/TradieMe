@@ -16,6 +16,8 @@ import java.util.*;
  */
 @Service
 public class UserService {
+    private static final long TEN_MINUTES = 600000; // in milliseconds 600000
+
     private final UserRepository userRepository;
     private final ValidationService validationService;
 
@@ -49,9 +51,19 @@ public class UserService {
      * @return the user added.
      * @throws IllegalArgumentException when the inputs for the user details do not pass the required checks.
      */
-    public User addUser(User user) throws IllegalArgumentException {
+    public void addUser(User user) throws IllegalArgumentException {
         user.setCreatedTimestamp(LocalDateTime.now());
-        return userRepository.save(user);
+        userRepository.save(user);
+        new Thread(() -> { // Starts 10 min timer
+            try {
+                Thread.sleep(TEN_MINUTES);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            if (user.getVerificationCode() != null) {
+                userRepository.delete(user);
+            }
+        }).start();
     }
 
     public void validateUser(User user, String secondPassword) throws IllegalArgumentException {

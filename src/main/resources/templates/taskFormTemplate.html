@@ -70,6 +70,8 @@
     }
 
     function addDisplayRoom(roomName) {
+        let mode = "[[${mode}]]";
+        let taskRooms = "[[${taskRooms}]]"
         const roomList = document.getElementById("displayRoomList");
         const roomItem = document.createElement("li");
         const selectedRoomList = document.getElementById("selectedRoomList");
@@ -78,8 +80,14 @@
         roomItem.className = "list-group-item d-flex justify-content-between align-item-center";
         selectedRoomItem.textContent = roomName;
         const selectButton = document.createElement("button");
-        selectButton.textContent = "Select";
-        selectButton.className = "btn btn-primary btn-sm ";
+        if (mode === "edit" && taskRooms.includes(roomName)) {
+            selectedRoomList.appendChild(selectedRoomItem);
+            selectButton.textContent = "Remove";
+            selectButton.className = "btn btn-danger btn-sm ";
+        } else {
+            selectButton.textContent = "Select";
+            selectButton.className = "btn btn-primary btn-sm ";
+        }
         selectButton.type = "button"
         selectButton.addEventListener("click", function () {
             if (selectButton.textContent === "Select") {

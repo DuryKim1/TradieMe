@@ -43,6 +43,7 @@ public class TaskFormController {
      * Gets the form for creating a new task for a renovation record
      * @param renoId ID of the renovation record that the task will belong to
      * @param renoName Name of the renovation record that the task will belong to
+     * @param principal the currently authenticated user.
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf taskFormTemplate
      */
@@ -54,18 +55,18 @@ public class TaskFormController {
             Model model) {
         logger.info("GET /my-renovations/create-task?name={}&id={}", renoName, renoId);
 
-        RenovationRecord record = renovationRecordService.getRecordById(renoId);
-        record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
-        if (record == null) {
+        try {
+            RenovationRecord record = renovationRecordService.getRecordById(renoId);
+            record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
+            model.addAttribute("renoId", renoId);
+            model.addAttribute("renoName", renoName);
+            model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
+            model.addAttribute("descriptionLength", "0/512");
+            return "taskFormTemplate";
+        } catch (Exception e) {
             logger.warn("Page is null for user error;");
             return "error";
         }
-
-        model.addAttribute("renoId", renoId);
-        model.addAttribute("renoName", renoName);
-        model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
-        model.addAttribute("descriptionLength", "0/512");
-        return "taskFormTemplate";
     }
 
     /**
@@ -77,6 +78,7 @@ public class TaskFormController {
      * @param selectedRooms Room names selected in the form
      * @param renoId ID of the renovation record the task will belong to
      * @param renoName Name of the renovation record the task will belong to
+     * @param principal the currently authenticated user
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf taskFormTemplate
      */
@@ -93,13 +95,14 @@ public class TaskFormController {
         logger.info("POST /my-renovations/create-task?name={}&id={}", renoName, renoId);
 
         RenovationRecord record = renovationRecordService.getRecordById(renoId);
-        record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
-        if (record == null) {
+        try {
+            record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
+        } catch (Exception e) {
             logger.warn("Page is null for user error;");
             return "error";
         }
 
-        try{
+        try {
             Task task;
             if (taskDueDate.isEmpty()) {
                 task = new Task(taskName, taskDescription, null);
@@ -132,14 +135,14 @@ public class TaskFormController {
             task.setRenovationRecord(record);
             taskService.addTask(task);
 
-            return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
+            return "redirect:/my-renovations/details?name=" + new URI(null, null, record.getName(), null).toASCIIString() + "&id=" + record.getId();
         } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
-            model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
+            model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("newTaskName", taskName);
             model.addAttribute("taskDescription", taskDescription);
-            model.addAttribute("descriptionLength", taskDescription.length()+"/512");
+            model.addAttribute("descriptionLength", taskDescription.length() + "/512");
             model.addAttribute("taskDueDate", taskDueDate);
             model.addAttribute("selectedRooms", selectedRooms);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
@@ -153,6 +156,7 @@ public class TaskFormController {
      * @param renoName Name of the renovation record
      * @param taskId ID of the task
      * @param taskName Name of the task
+     * @param principal the currently authenticated user
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf taskFormTemplate
      */
@@ -170,7 +174,7 @@ public class TaskFormController {
         record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
         Task task = taskService.getTasks()
                 .stream()
-                .filter(t -> (t.getName().equals(taskName))&&(t.getId().equals(taskId)))
+                .filter(t -> (t.getName().equals(taskName)) && (t.getId().equals(taskId)))
                 .findFirst()
                 .orElse(null);
 
@@ -197,13 +201,29 @@ public class TaskFormController {
         model.addAttribute("taskName", taskName);
         model.addAttribute("newTaskName", taskName);
         model.addAttribute("taskDescription", task.getDescription());
+        model.addAttribute("descriptionLength", task.getDescription().length() + "/512");
         model.addAttribute("taskDueDate", taskDueDate);
-        model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
-        model.addAttribute("descriptionLength", "0/512");
+        model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
+        model.addAttribute("taskRooms", task.getRooms().stream().map(Room::getName).toList());
         model.addAttribute("mode", "edit");
         return "taskFormTemplate";
     }
 
+    /**
+     * Posts the name, description, due date, and selected rooms entered into the edit form
+     * and changes the details of the renovation record task
+     * @param renoId ID of the renovation record
+     * @param renoName Name of the renovation record
+     * @param taskId ID of the task
+     * @param oldTaskName Name of the task before being updated
+     * @param taskName Name of the task after being updated
+     * @param taskDescription Task description entered into the form
+     * @param taskDueDate Task due date entered into the form
+     * @param selectedRooms Room names selected in the form
+     * @param principal the currently authenticated user
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @return thymeleaf taskFormTemplate
+     */
     @PostMapping("/my-renovations/edit-task")
     public String postEditTask(
             @RequestParam(name = "id", required = false) long renoId,
@@ -232,22 +252,36 @@ public class TaskFormController {
         }
 
         try {
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-            Date date = dateFormat.parse(taskDueDate);
-            dateFormat.applyPattern("dd/MM/yyyy");
-            taskService.editTask(task, taskName, taskDescription, dateFormat.format(date));
+            String roomsDecoded = StringEscapeUtils.unescapeHtml4(selectedRooms); //ChatGpt code
+            String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
+            List<String> taskRoomNamesList = Arrays.stream(roomsString.split("`"))
+                    .filter(room -> !room.isBlank())
+                    .toList();
 
-            return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
+            if (taskDueDate.isEmpty()) {
+                taskDueDate = null;
+            } else {
+                SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+                Date date = dateFormat.parse(taskDueDate);
+                dateFormat.applyPattern("dd/MM/yyyy");
+                taskDueDate = dateFormat.format(date);
+            }
+
+            taskService.editTask(task, taskName, taskDescription, taskDueDate);
+            taskService.editTaskRooms(record, task, taskRoomNamesList);
+
+            return "redirect:/my-renovations/details?name=" + new URI(null, null, record.getName(), null).toASCIIString() + "&id=" + record.getId();
         } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
             model.addAttribute("taskId", taskId);
-            model.addAttribute("taskName", taskName);
+            model.addAttribute("taskName", task.getName());
             model.addAttribute("newTaskName", taskName);
             model.addAttribute("taskDescription", taskDescription);
+            model.addAttribute("descriptionLength", taskDescription.length() + "/512");
             model.addAttribute("taskDueDate", taskDueDate);
-            model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
-            model.addAttribute("descriptionLength", "0/512");
+            model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
+            model.addAttribute("taskRooms", selectedRooms);
             model.addAttribute("mode", "edit");
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             return "taskFormTemplate";

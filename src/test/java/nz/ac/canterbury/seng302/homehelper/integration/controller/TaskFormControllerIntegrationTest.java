@@ -24,14 +24,13 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.net.URI;
+import java.security.Principal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -42,7 +41,7 @@ public class TaskFormControllerIntegrationTest {
     private MockMvc mockMvc;
     @Autowired
     private TaskService taskService;
-    @Autowired
+    @MockBean
     private RenovationRecordService renovationRecordService;
     @MockBean
     private TaskRepository taskRepository;
@@ -56,13 +55,17 @@ public class TaskFormControllerIntegrationTest {
 
     @Test
     void testGetTaskForm() throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
+        Mockito.when(renovationRecordService.getRecordById(record.getId())).thenReturn(record);
 
         mockMvc.perform(get("/my-renovations/create-task")
                         .param("name", record.getName())
-                        .param("id", Long.toString(record.getId())))
+                        .param("id", Long.toString(record.getId()))
+                        .principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("taskFormTemplate"))
                 .andExpect(model().attribute("renoName", record.getName()))
@@ -73,29 +76,37 @@ public class TaskFormControllerIntegrationTest {
 
     @Test
     void testGetTaskForm_RecordNotFound() throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
+        Mockito.when(renovationRecordService.getRecordById(record.getId())).thenReturn(record);
 
         mockMvc.perform(get("/my-renovations/create-task")
                         .param("name", "Renovation")
-                        .param("id", Long.toString(2L)))
+                        .param("id", Long.toString(2L))
+                        .principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("error"));
     }
 
     @Test
     void testPostTaskForm_validInputWithoutRooms_callsTaskRepository() throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
+        Mockito.when(renovationRecordService.getRecordById(record.getId())).thenReturn(record);
 
         mockMvc.perform(post("/my-renovations/create-task")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
                         .param("taskName", "Task 1")
                         .param("taskDescription", "Task 1 Description")
-                        .param("taskDueDate", "3025-01-01"))
+                        .param("taskDueDate", "3025-01-01")
+                        .principal(mockPrincipal))
                 .andExpect(view().name("redirect:/my-renovations/details?name=" + new URI(null, null, record.getName(), null).toASCIIString() + "&id=" + record.getId()));
 
         ArgumentCaptor<Task> taskCaptor = ArgumentCaptor.forClass(Task.class);
@@ -108,11 +119,14 @@ public class TaskFormControllerIntegrationTest {
 
     @Test
     void testPostTaskForm_validInputWithRooms_callsTaskRepository() throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
         List<Room> testRooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Laundry"));
         record.setRooms(testRooms);
-        when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
+        Mockito.when(renovationRecordService.getRecordById(record.getId())).thenReturn(record);
 
         mockMvc.perform(post("/my-renovations/create-task")
                         .param("name", record.getName())
@@ -120,7 +134,8 @@ public class TaskFormControllerIntegrationTest {
                         .param("taskName", "Task 1")
                         .param("taskDescription", "Task 1 Description")
                         .param("taskDueDate", "3025-01-01")
-                        .param("selectedRooms", "Kitchen`Laundry"))
+                        .param("selectedRooms", "Kitchen`Laundry")
+                        .principal(mockPrincipal))
                 .andExpect(view().name("redirect:/my-renovations/details?name=" + new URI(null, null, record.getName(), null).toASCIIString() + "&id=" + record.getId()));
 
         ArgumentCaptor<Task> taskCaptor = ArgumentCaptor.forClass(Task.class);
@@ -144,32 +159,40 @@ public class TaskFormControllerIntegrationTest {
     @ParameterizedTest
     @MethodSource("invalidNames")
     void testPostTaskForm_invalidInputName_invalidNameMessage(String invalidName) throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
+        Mockito.when(renovationRecordService.getRecordById(record.getId())).thenReturn(record);
 
         mockMvc.perform(post("/my-renovations/create-task")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
                         .param("taskName", invalidName)
                         .param("taskDescription", "Task 1 Description")
-                        .param("taskDueDate", "3025-01-01"))
+                        .param("taskDueDate", "3025-01-01")
+                        .principal(mockPrincipal))
                 .andExpect(view().name("taskFormTemplate"))
                 .andExpect(model().attribute("errorMessage", "Invalid input: Task name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes"));
     }
 
     @Test
     void testPostTaskForm_invalidInputDescriptionBlank_invalidDescriptionMessage() throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
+        Mockito.when(renovationRecordService.getRecordById(record.getId())).thenReturn(record);
 
         mockMvc.perform(post("/my-renovations/create-task")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
                         .param("taskName", "Task")
                         .param("taskDescription", "")
-                        .param("taskDueDate", "3025-01-01"))
+                        .param("taskDueDate", "3025-01-01")
+                        .principal(mockPrincipal))
                 .andExpect(view().name("taskFormTemplate"))
                 .andExpect(model().attribute("errorMessage", "Invalid input: Task description cannot be empty"));
     }
@@ -183,25 +206,32 @@ public class TaskFormControllerIntegrationTest {
     @ParameterizedTest
     @MethodSource("invalidDescriptions")
     void testPostTaskForm_invalidInputDescriptionOver512Characters_invalidDescriptionMessage(String invalidDescription) throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
+        Mockito.when(renovationRecordService.getRecordById(record.getId())).thenReturn(record);
 
         mockMvc.perform(post("/my-renovations/create-task")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
                         .param("taskName", "Task")
                         .param("taskDescription", invalidDescription)
-                        .param("taskDueDate", "3025-01-01"))
+                        .param("taskDueDate", "3025-01-01")
+                        .principal(mockPrincipal))
                 .andExpect(view().name("taskFormTemplate"))
                 .andExpect(model().attribute("errorMessage", "Invalid input: Task description must be 512 characters or less"));
     }
 
     @Test
     void testPostTaskForm_invalidInputDueDate_invalidDueDateMessage() throws Exception {
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation");
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        when(renovationRecordRepository.findAll()).thenReturn(List.of(record));
+        Mockito.when(renovationRecordService.getRecordById(record.getId())).thenReturn(record);
 
         // Code for getting yesterday's date provided from Stack Overflow: https://stackoverflow.com/questions/55394546/how-to-get-yesterday-instance-from-calendar/55394637
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -213,7 +243,8 @@ public class TaskFormControllerIntegrationTest {
                         .param("id", Long.toString(record.getId()))
                         .param("taskName", "Task")
                         .param("taskDescription", "Task 1 Description")
-                        .param("taskDueDate", sdf.format(calendar.getTime())))
+                        .param("taskDueDate", sdf.format(calendar.getTime()))
+                        .principal(mockPrincipal))
                 .andExpect(view().name("taskFormTemplate"))
                 .andExpect(model().attribute("errorMessage", "Invalid input: Due date must be in the future"));
     }

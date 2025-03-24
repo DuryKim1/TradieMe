@@ -81,7 +81,10 @@ public class EditProfileController2 {
                                 @RequestParam(name = "email") String email) {
 
         User user = userService.getUser(email);
-
+        validationService.checkName(user.getFirstName());
+        validationService.checkName(user.getLastName());
+        validationService.checkEmailForm(user.getEmail());
+        validationService.checkPassword(user.getPassword());
         userService.updateProfile(userId, email, firstName, lastName);
         User updatedUser = userService.getUser(email);
         Authentication auth = new UsernamePasswordAuthenticationToken(updatedUser.getEmail(),

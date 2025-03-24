@@ -91,13 +91,16 @@ public class TaskService {
 
     /**
      * Gets the total number of pages of tasks when paginating by the set numberOfTasks
+     * Uses Math.ceil to round up the result so that the remaining tasks have a page.
      * @param record The RenovationRecord for which the tasks are being paginated.
      * @return The total number of pages to be displayed.
      */
     public double getNumPages(RenovationRecord record) {
 //        long numRecordTasks = taskRepository.countTasksForRenovation(record);
-        double numPages = Math.ceil((double) (record.getTasks().size()) / numberOfTasks);
-        return numPages;
+        if (numberOfTasks == 0 || record.getTasks() == null || record.getTasks().isEmpty()) {
+            return 0;
+        }
+        return Math.ceil((double) (record.getTasks().size()) / numberOfTasks);
     }
 
     /**

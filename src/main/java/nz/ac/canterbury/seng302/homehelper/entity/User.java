@@ -37,7 +37,7 @@ public class User {
     @JoinColumn(name = "user_id")
     private List<Authority> userRoles;
 
-    public User() {}
+    protected User() {}
 
     /**
      * Constructor for the user entities in the database.
@@ -46,8 +46,7 @@ public class User {
      * @param email the user's email
      * @param password the hashed password for the user.
      */
-    public User(Long id, String firstName, String lastName, String email, String password) {
-        this.id = id;
+    public User(String firstName, String lastName, String email, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -74,21 +73,6 @@ public class User {
         return authorities;
     }
 
-    /**
-     * sets the user's id
-     * @param id the user's id
-     */
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    /**
-     * gets the user's id
-     * @return the user's id
-     */
-    public Long getId() {
-        return id;
-    }
     /**
      * Gets the user's first name.
      * @return The user's first name as a String.

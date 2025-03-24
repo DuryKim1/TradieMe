@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.controller.CustomAuthenticationProvider;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+//import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
@@ -99,11 +101,7 @@ public class RegistrationFormController {
             userService.validateUser(checkerUser, secondPassword);
 
             String hashedPassword = passwordEncoder.encode(password);
-            User newUser = new User();
-            newUser.setFirstName(firstName);
-            newUser.setLastName(lastName);
-            newUser.setEmail(email);
-            newUser.setPassword(hashedPassword);
+            User newUser = new User(firstName, lastName, email, hashedPassword);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email, password, newUser.getAuthorities());

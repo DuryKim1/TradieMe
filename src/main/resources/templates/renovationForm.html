@@ -100,7 +100,7 @@
     } else if (roomNameList.includes(roomName)) {
       document.getElementById("errorMessage").textContent = "Invalid input: Room name is not unique";
     } else if (roomName.length > maxRoomNameLength) {
-      document.getElementById("errorMessage").textContent = "Renovation record room names must be 150 characters or less"
+      document.getElementById("errorMessage").textContent = " Invalid input: Renovation record room names must be 150 characters or less"
       document.getElementById("errorBox").classList.remove("d-none");
     } else {
       document.getElementById("inputRoom").value = "";

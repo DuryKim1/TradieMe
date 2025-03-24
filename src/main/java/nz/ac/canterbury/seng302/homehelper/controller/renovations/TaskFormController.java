@@ -144,7 +144,7 @@ public class TaskFormController {
             model.addAttribute("taskDescription", taskDescription);
             model.addAttribute("descriptionLength", taskDescription.length() + "/512");
             model.addAttribute("taskDueDate", taskDueDate);
-            model.addAttribute("selectedRooms", selectedRooms);
+            model.addAttribute("taskRooms", selectedRooms);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             return "taskFormTemplate";
         }
@@ -252,23 +252,27 @@ public class TaskFormController {
         }
 
         try {
-            String roomsDecoded = StringEscapeUtils.unescapeHtml4(selectedRooms); //ChatGpt code
-            String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
-            List<String> taskRoomNamesList = Arrays.stream(roomsString.split("`"))
-                    .filter(room -> !room.isBlank())
-                    .toList();
-
+            String newTaskDueDate;
             if (taskDueDate.isEmpty()) {
-                taskDueDate = null;
+                newTaskDueDate = null;
             } else {
                 SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
                 Date date = dateFormat.parse(taskDueDate);
                 dateFormat.applyPattern("dd/MM/yyyy");
-                taskDueDate = dateFormat.format(date);
+                newTaskDueDate = dateFormat.format(date);
             }
 
-            taskService.editTask(task, taskName, taskDescription, taskDueDate);
-            taskService.editTaskRooms(record, task, taskRoomNamesList);
+            taskService.editTask(task, taskName, taskDescription, newTaskDueDate);
+
+            if (selectedRooms != null && !selectedRooms.isEmpty()) {
+                String roomsDecoded = StringEscapeUtils.unescapeHtml4(selectedRooms); //ChatGpt code
+                String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
+                List<String> taskRoomNamesList = Arrays.stream(roomsString.split("`"))
+                        .filter(room -> !room.isBlank())
+                        .toList();
+
+                taskService.editTaskRooms(record, task, taskRoomNamesList);
+            }
 
             return "redirect:/my-renovations/details?name=" + new URI(null, null, record.getName(), null).toASCIIString() + "&id=" + record.getId();
         } catch (IllegalArgumentException | URISyntaxException | ParseException e) {

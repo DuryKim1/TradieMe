@@ -138,23 +138,23 @@
         </div>
     </div>
 
-    <div class="header-container mb-4">
+    <div class="header-container mb-3">
         <h3 class="me-4">Tasks</h3>
         <a th:href="@{'/my-renovations/create-task?name=' + ${renoName} + '&id=' + ${renoId}}" class="btn btn-primary">
             Add new task
         </a>
     </div>
-    <div class="container mb-4 d-flex flex-column">
-        <div th:each="task : ${tasks}" class="d-flex align-items-start mb-3">
-            <img src="https://picsum.photos/300/200" class="img-fluid flex-shrink-0" style="width: 350px;">
-            <div class="ms-3">
-                <h5 class="text-break" th:text="${task.getName()}"></h5>
-                <p class="text-break" th:text="${task.getDescription()}"></p>
-                <p th:if="${task.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${task.getDueDate()}"></p>
-                <a th:href="@{'/my-renovations/edit-task?name=' + ${renoName} + '&id=' + ${renoId} + '&taskName=' + ${task.getName()} + '&taskId=' + ${task.getId()}}" class="btn btn-secondary">
-                    <i class="bi bi-x-circle"></i>Edit &#10000
-                </a>
-            </div>
+    <div th:each="task : ${tasks}" class="d-flex align-items-start mb-3">
+        <div class="card">
+            <img src="https://picsum.photos/300/200">
+        </div>
+        <div class="ms-3 mt-3">
+            <h5 class="text-break" th:text="${task.getName()}"></h5>
+            <p class="text-break" th:text="${task.getDescription()}"></p>
+            <p th:if="${task.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${task.getDueDate()}"></p>
+            <a th:href="@{'/my-renovations/edit-task?name=' + ${renoName} + '&id=' + ${renoId} + '&taskName=' + ${task.getName()} + '&taskId=' + ${task.getId()}}" class="btn btn-secondary">
+                <i class="bi bi-x-circle"></i>Edit &#10000
+            </a>
         </div>
     </div>
 

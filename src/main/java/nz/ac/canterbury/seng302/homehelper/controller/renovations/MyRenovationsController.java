@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.security.Principal;
+import java.util.Objects;
+
 /**
  * Controller for My Renovations page
  * This class links automatically with @link{RenovationRecordService}
@@ -27,28 +30,34 @@ public class MyRenovationsController {
 
     /**
      * Gets all renovation records in database storage to be displayed
+     * @param principal the currently authenticated user.
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf myRenovationsTemplate
      */
     @GetMapping("/my-renovations")
-    public String showRenovationRecords(Model model) {
+    public String showRenovationRecords(
+            Principal principal,
+            Model model) {
         logger.info("GET /my-renovations");
-        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecords());
+        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         return "myRenovationsTemplate";
     }
 
     /**
      * Posts the record ID of a record chosen for deletion and deletes the record
      * @param recordId ID of record wanting to be deleted
+     * @param principal the currently authenticated user.
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf myRenovationsTemplate
      */
     @PostMapping("/my-renovations")
-    public String deleteRenovationRecord(@RequestParam(name = "recordId") Long recordId,
-                                         Model model) {
+    public String deleteRenovationRecord(
+            @RequestParam(name = "recordId") Long recordId,
+            Principal principal,
+            Model model) {
         logger.info("POST /my-renovations");
         renovationRecordService.deleteRenovationRecord(recordId);
-        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecords());
+        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         return "myRenovationsTemplate";
     }
 }

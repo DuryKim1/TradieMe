@@ -77,15 +77,38 @@ public class TaskService {
         return p.matcher(name).find();
     }
 
+    /**
+     * Sets the number of tasks to show in one page.
+     * This value is then used in the getNumPages and getTaskPages methods and when
+     * finding the number of pages and calling the taskRepository to get a Slice object for the tasks.
+     * -> User selected task amount is not yet implemented.
+     *
+     * @param numberOfTasks The number of tasks to be displayed on a single page.
+     */
     public void setNumberOfTasks(Integer numberOfTasks) {
         this.numberOfTasks = numberOfTasks;
     }
 
-    public Pageable getTasks(Integer page) {
-        return PageRequest.of(page, 1);
+    /**
+     * Gets the total number of pages of tasks when paginating by the set numberOfTasks
+     * @param record The RenovationRecord for which the tasks are being paginated.
+     * @return The total number of pages to be displayed.
+     */
+    public double getNumPages(RenovationRecord record) {
+//        long numRecordTasks = taskRepository.countTasksForRenovation(record);
+        double numPages = Math.ceil((double) (record.getTasks().size()) / numberOfTasks);
+        return numPages;
     }
 
-    public Slice<Task> getTaskPages (Pageable pageRequest, RenovationRecord renovationRecord) {
+    /**
+     * Gets the Slice batch object of Tasks on the given page.
+     * Uses the set numberOfTasks to determine the number of tasks to be included in the Slice.
+     * @param page The page number to select. (Offset for the database query.)
+     * @param renovationRecord The RenovationRecord for the tasks to be selected.
+     * @return The Slice object containing the batch of tasks.
+     */
+    public Slice<Task> getTaskPages (Integer page, RenovationRecord renovationRecord) {
+        Pageable pageRequest  = PageRequest.of(page, numberOfTasks);
         return taskRepository.findAllFromRenovationRecord(renovationRecord, pageRequest);
     }
 

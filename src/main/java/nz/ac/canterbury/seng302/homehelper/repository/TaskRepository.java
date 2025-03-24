@@ -18,7 +18,7 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     List<Task> findAll();
 
     @Query("SELECT COUNT(t.id) from Task t WHERE t.renovationRecord = :renovationRecordId")
-    long countTasksForRenovation(long renovationRecordId);
+    long countTasksForRenovation(RenovationRecord renovationRecordId);
 
     @Query("SELECT t FROM Task t WHERE t.renovationRecord = :renovationRecord")
     Slice<Task> findAllFromRenovationRecord(RenovationRecord renovationRecord, Pageable pageable);

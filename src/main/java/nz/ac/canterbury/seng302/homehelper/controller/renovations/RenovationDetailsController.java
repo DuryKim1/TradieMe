@@ -54,10 +54,8 @@ public class RenovationDetailsController {
             Principal principal,
             Model model) {
         RenovationRecord record = renovationRecordService.getRecordById(renoId);
-        Pageable numTasksPageable = taskService.getTasks(taskPage);
-        Slice<Task> taskSlice = taskService.getTaskPages(numTasksPageable, record);
-        double numPages = Math.ceil((double) (record.getTasks().size()) /1);
-        List<Integer> pages = IntStream.range(0, (int)numPages).boxed().toList();
+        Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
+        List<Integer> pages = IntStream.range(0, (int)taskService.getNumPages(record)).boxed().toList();
         record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
         if (record == null) {
             logger.warn("Page is null for user error;");

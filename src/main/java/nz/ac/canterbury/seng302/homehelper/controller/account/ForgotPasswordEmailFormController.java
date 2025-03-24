@@ -67,7 +67,9 @@ public class ForgotPasswordEmailFormController {
                 ResetPasswordToken token = new ResetPasswordToken(email, resetPasswordService.generateRandomCode());
                 resetPasswordService.addResetPasswordToken(token);
                 String url = "http://localhost:8080/ResetPassword?token=" + token.getToken();
-                emailService.sendEmail(email, "Reset Password Home Helper", "Cool url: " + url);
+                new Thread(() -> { // maybe replace with a ScheduledExecutorService
+                    emailService.sendEmail(email, "Reset Password Home Helper", "Cool url: " + url);
+                }).start();
             }
         }
         model.addAttribute("confirmationMessage", "An email was sent to the address if it was recognised");

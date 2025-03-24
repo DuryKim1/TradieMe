@@ -146,8 +146,10 @@
     </div>
     <div class="container mb-4 d-flex flex-column">
         <div th:each="task : ${tasks}" class="d-flex align-items-start mb-3">
-            <img src="https://picsum.photos/300/200" th:alt="${task.getName()}" class="img-fluid flex-shrink-0" style="width: 350px;">
-            <div class="ms-3">
+            <div class="card">
+                <img src="https://picsum.photos/300/200" th:alt="${task.getName()}">
+            </div>
+            <div class="ms-3 mt-3">
                 <h5 class="text-break" th:text="${task.getName()}"></h5>
                 <p class="text-break" th:text="${task.getDescription()}"></p>
                 <p th:if="${task.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${task.getDueDate()}"></p>

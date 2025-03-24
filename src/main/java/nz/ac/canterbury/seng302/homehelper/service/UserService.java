@@ -106,6 +106,6 @@ public class UserService {
      * @return true if there is no user that is already associated with that email
      */
     public boolean checkEmailUnique(String email){
-        return userRepository.findByEmailContainingIgnoreCase(email) != null;
+        return userRepository.findByEmailContainingIgnoreCase(email) == null;
     }
 }

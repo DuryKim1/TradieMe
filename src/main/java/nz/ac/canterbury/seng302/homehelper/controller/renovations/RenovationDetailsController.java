@@ -54,6 +54,7 @@ public class RenovationDetailsController {
         model.addAttribute("renoId", record.getId());
         model.addAttribute("renoDescription", record.getDescription());
         model.addAttribute("rooms", record.getRooms());
+        model.addAttribute("tasks", record.getTasks());
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         return "renovationDetailsTemplate";
     }

@@ -17,10 +17,12 @@ import java.util.regex.Pattern;
 @Service
 public class RenovationRecordService {
     private final RenovationRecordRepository renovationRecordRepository;
+    private final ValidationService validationService;
 
     @Autowired
     public RenovationRecordService(RenovationRecordRepository renovationRecordRepository) {
         this.renovationRecordRepository = renovationRecordRepository;
+        this.validationService = new ValidationService();
     }
 
     /**
@@ -29,6 +31,25 @@ public class RenovationRecordService {
      */
     public List<RenovationRecord> getRenovationRecords() {
         return renovationRecordRepository.findAll();
+    }
+
+    /**
+     * Gets all renovation records owned by a user with a given email
+     * in database storage.
+     * @param email the email of the user.
+     * @return All renovation records owned by user with given email.
+     */
+    public List<RenovationRecord> getRenovationRecordsByOwner(String email) {
+        return renovationRecordRepository.findRenovationRecordsByEmail(email);
+    }
+
+    /**
+     * Gets the renovation record with the given id.
+     * @param id unique id of a renovation record.
+     * @return All renovation records currently saved in storage
+     */
+    public RenovationRecord getRecordById(long id) {
+        return renovationRecordRepository.findById(id).orElse(null);
     }
 
     /**
@@ -42,6 +63,15 @@ public class RenovationRecordService {
         renovationRecordRepository.save(renovationRecord);
     }
 
+    /**
+     * Validates attribute values of a renovation record for editing.
+     * If all values are correct, then record is saved with the new values.
+     * Otherwise, throws an exception and displays all failed validations
+     * @param renovationRecord renovation record that is being edited
+     * @param name new name to be either rejected or saved
+     * @param description new description to be either rejected or saved
+     * @param rooms new rooms list to be either saved or rejected
+     */
     public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<String> rooms) {
         validateRenovationRecord(renovationRecord, name, description, rooms, true);
         renovationRecord.setName(name);
@@ -50,12 +80,24 @@ public class RenovationRecordService {
         renovationRecordRepository.save(renovationRecord);
     }
 
-    public void validateRenovationRecord(RenovationRecord record, String name, String description, List<String> rooms, boolean editMode) {
-
-        if (name == null || name.trim().isEmpty()) {
+    /**
+     * Validates the values of a renovation record so it can either be added to the database or rejected.
+     * @param record this record is only used in edit mode to check if the name is the same.
+     * @param name the name of the renovation to be validated
+     * @param description the description of the renovation to be validated
+     * @param rooms the rooms of the renovations to be validated
+     * @param editMode is a boolean that is used to tell the validation that the user is editing a
+     *                 record rather than creating one
+     * @throws IllegalArgumentException when the inputs arent valid/dont meet to ACs
+     */
+    public void validateRenovationRecord(RenovationRecord record, String name, String description, List<String> rooms, boolean editMode) throws IllegalArgumentException {
+        int maxTitleLength = 60;
+        if (validationService.checkStringEmpty(name)) {
             throw new IllegalArgumentException("Renovation record name cannot by empty");
+        } else if (name.length() > maxTitleLength) {
+            throw new IllegalArgumentException("Renovation record name must be 60 characters or less");
         }
-        if (containsNonAlphaNumeric(name)) {
+        if (validationService.containsNonAlphaNumeric(name)) {
             throw new IllegalArgumentException("Renovation record name must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes");
         }
         if (editMode) {
@@ -65,15 +107,14 @@ public class RenovationRecordService {
         } else if (renovationRecordRepository.findByName(name).isPresent()) {
             throw new IllegalArgumentException("Record name is not unique");
         }
-        if (description == null || description.trim().isEmpty()) {
+        if (validationService.checkStringEmpty(description)) {
             throw new IllegalArgumentException("Please provide a valid description");
-        } else if (description.length() > 512) {
+        } else if (!validationService.checkDescriptionLength(description)) {
             throw new IllegalArgumentException("Renovation record description must be 512 characters or less");
         }
         for (String room : rooms) {
-            if (containsNonAlphaNumeric(room)) {
+            if (validationService.containsNonAlphaNumeric(room)) {
                 throw new IllegalArgumentException("Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes");
-
             }
         }
     }
@@ -86,14 +127,6 @@ public class RenovationRecordService {
         renovationRecordRepository.deleteById(recordId);
     }
 
-    /**
-     * Checks if the name of a record includes any characters it's not supposed to have
-     * @param name String of the name of a renovation record
-     */
-    public boolean containsNonAlphaNumeric(String name) {
-        Pattern p = Pattern.compile("[^\\p{L}\\p{N} .,'-]"); //ChatGPT used to find how to make regular expression
-        return p.matcher(name).find();
-    }
 
     /**
      * Checks if the name of a record is unique from other record names

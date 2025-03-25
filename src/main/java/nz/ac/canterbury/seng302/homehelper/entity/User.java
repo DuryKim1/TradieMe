@@ -8,10 +8,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-
 @Entity
 @Table(name = "tab_user")
 public class User {
@@ -86,6 +82,14 @@ public class User {
     }
 
     /**
+     * Sets the user's first name.
+     * @param firstName
+     */
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    /**
      * Gets the user's last name.
      * @return The user's last name as a String
      */
@@ -94,11 +98,26 @@ public class User {
     }
 
     /**
+     * sets the user's last name
+     * @param lastName
+     */
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+    /**
      * Gets the user's email.
      * @return The user's email as a String.
      */
     public String getEmail() {
         return email;
+    }
+
+    /**
+     * Sets user email.
+     * @param email
+     */
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     /**
@@ -131,5 +150,13 @@ public class User {
      */
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    /**
+     * Gets the unique user id attached to the user.
+     * @return A long of the user id.
+     */
+    public Long getId() {
+        return id;
     }
 }

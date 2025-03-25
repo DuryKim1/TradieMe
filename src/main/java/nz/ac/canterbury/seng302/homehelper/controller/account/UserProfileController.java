@@ -5,6 +5,8 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,9 +33,12 @@ public class UserProfileController {
     @GetMapping(value = "/profile")
     public String profile(Principal principal, Model model) {
         logger.info("GET /profile");
-        String email = String.valueOf(principal.getName());
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        logger.info("email " + email);
         model.addAttribute("email", email);
-        // Get the user attributes from the UserService class.
+        logger.info("email: " + email);
+        // problem is getuser is null as the old email has been changed.
         User user = userService.getUser(email);
         model.addAttribute("firstName", user.getFirstName());
         model.addAttribute("lastName", user.getLastName());

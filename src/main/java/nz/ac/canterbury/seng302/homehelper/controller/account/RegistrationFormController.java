@@ -31,10 +31,8 @@ public class RegistrationFormController {
 
     ValidationService validationService;
     UserService userService;
-
     @Autowired
     private PasswordEncoder passwordEncoder;
-    private CustomAuthenticationProvider customAuthenticationProvider;
     @Autowired
     private AuthenticationManager authenticationManager;
 
@@ -63,7 +61,7 @@ public class RegistrationFormController {
                                @RequestParam(name = "password", required = false, defaultValue = "") String password,
                                @RequestParam(name = "secondPassword", required = false, defaultValue = "") String secondPassword,
                                @RequestParam(name="errorMessages", required = false) String errorMessage,
-                               Model model, HttpServletRequest request) {
+                               Model model) {
         logger.info("GET /registration");
         model.addAttribute("firstName", firstName.trim());
         model.addAttribute("lastName", lastName.trim());
@@ -96,48 +94,12 @@ public class RegistrationFormController {
                                      @RequestParam(name = "password") String password,
                                      @RequestParam(name = "secondPassword") String secondPassword,
                                      Model model, HttpServletRequest request) {
-        logger.info("GET /registration");
-        boolean error = false;
-        if (validationService.checkStringEmpty(firstName)) {
-            model.addAttribute("errorMessage", "First name cannot be empty");
-            error = true;
-        } else if (!validationService.checkName(firstName)) {
-            model.addAttribute("errorMessage", "First name must only include letters, spaces, hyphens or apostrophes");
-            error = true;
-        } else if (!validationService.checkNameLength(firstName)) {
-            model.addAttribute("errorMessage", "First name must be 64 characters long or less");
-            error = true;
-        }  else if (!validationService.checkName(lastName)) {
-            model.addAttribute("errorMessage", "Last name must only include letters, spaces, hyphens or apostrophes");
-            error = true;
-        } else if (!validationService.checkNameLength(lastName)) {
-            model.addAttribute("errorMessage", "Last name must be 64 characters long or less");
-            error = true;
-        } else if (!validationService.checkEmailForm(email)) {
-            model.addAttribute("errorMessage", "Email address must be in the form 'jane@doe.nz'");
-            error = true;
-        } else if (!validationService.checkEmailUniqueness(email)) {
-            model.addAttribute("errorMessage", "This email address is already in use");
-        } else if (!validationService.checkPassword(password)) {
-            model.addAttribute("errorMessage", "Your password must be at least 8 " +
-                    "characters long and include at least one uppercase letter, one lowercase letter, one number" +
-                    ", and one special character.");
-            error = true;
-        } else if (!validationService.passwordMatch(password, secondPassword)) {
-            model.addAttribute("errorMessage", "Passwords do not match");
-            error = true;
-        }
+        logger.info("POST /registration");
 
-        if (error) {
-            logger.warn("Form submission error: " + model.getAttribute("errorMessage"));
-            model.addAttribute("firstName", firstName.trim());
-            model.addAttribute("lastName", lastName.trim());
-            model.addAttribute("email", email.trim());
-            model.addAttribute("password", password.trim());
-            model.addAttribute("secondPassword", secondPassword.trim());
-            //model.addAttribute("errorMessage")
-            return "registrationForm";
-        } else {
+        try {
+            User checkerUser = new User(firstName, lastName, email, password);
+            userService.validateUser(checkerUser, secondPassword);
+
             String hashedPassword = passwordEncoder.encode(password);
             User newUser = new User(firstName, lastName, email, hashedPassword);
             newUser.grantAuthority("ROLE_USER");
@@ -150,9 +112,15 @@ public class RegistrationFormController {
             }
             return "redirect:./profile";
 
+        } catch(IllegalArgumentException e){
+            logger.warn("Form submission error: " + e.getMessage());
+            model.addAttribute("firstName", firstName.trim());
+            model.addAttribute("lastName", lastName.trim());
+            model.addAttribute("email", email.trim());
+            model.addAttribute("password", password.trim());
+            model.addAttribute("secondPassword", secondPassword.trim());
+            model.addAttribute("errorMessage", e.getMessage());
+            return "registrationForm";
         }
-
     }
-
-
 }

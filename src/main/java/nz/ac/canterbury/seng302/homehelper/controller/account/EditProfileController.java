@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -20,6 +21,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.security.Principal;
 
@@ -89,8 +92,10 @@ public class EditProfileController {
             Authentication auth = new UsernamePasswordAuthenticationToken(updatedUser.getEmail(),
                     updatedUser.getPassword(), updatedUser.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(auth);
+            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+            request.getSession().setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
             return "redirect:/profile";
-            //gets through all this (problem is in userprofilecontroller at /profile part)
+            //problem with email is in profile part
         } catch(IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("firstName", firstName.trim());

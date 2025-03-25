@@ -33,7 +33,9 @@ public class UserProfileController {
     @GetMapping(value = "/profile")
     public String profile(Principal principal, Model model) {
         logger.info("GET /profile");
-        String email = String.valueOf(principal.getName());
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        logger.info("email " + email);
         model.addAttribute("email", email);
         logger.info("email: " + email);
         // problem is getuser is null as the old email has been changed.

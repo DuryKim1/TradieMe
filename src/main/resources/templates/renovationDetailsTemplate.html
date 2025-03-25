@@ -144,6 +144,25 @@
             Add new task
         </a>
     </div>
+    <div th:if="${pages.size() <= 10 && pages.size() > 1}" class="d-flex align-items-start mb-4">
+        <ul class="pagination me-2">
+            <li th:each="page : ${pages}" class="page-item">
+                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page + 1}}" th:text="${page}+1"></a>
+            </li>
+        </ul>
+        <form th:action="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage}}" method="post">
+            <div class="input-group">
+                <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber" th:name="pageNumber">
+                <div class="input-group-append">
+                    <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go to page number</button>
+                </div>
+            </div>
+        </form>
+        <div id ="errorBox" th:classappend="${errorMessage == null or #strings.trim(errorMessage) == ''} ? 'd-none' : ''"
+             class="alert alert-danger mt-3" role="alert">
+            <span id ="errorMessage" th:text="${errorMessage}"></span>
+        </div>
+    </div>
     <div class="container mb-4 d-flex flex-column">
         <div th:each="task : ${tasks}" class="d-flex align-items-start mb-3">
             <img src="https://picsum.photos/300/200" th:alt="${task.getName()}" class="img-fluid flex-shrink-0" style="width: 350px;">
@@ -151,16 +170,8 @@
                 <h5 class="text-break" th:text="${task.getName()}"></h5>
                 <p class="text-break" th:text="${task.getDescription()}"></p>
                 <p th:if="${task.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${task.getDueDate()}"></p>
-
             </div>
         </div>
-    </div>
-    <div th:if="${pages.size() <= 10 && pages.size() > 1}">
-        <ul  class="pagination">
-            <li th:each="page : ${pages}" class="page-item">
-                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:text="${page}+1"></a>
-            </li>
-        </ul>
     </div>
 
 
@@ -207,5 +218,19 @@
 
     window.onload = function() {setTimeout(function() {toggleNavbar();}, 1);};
     window.onresize = toggleNavbar;
+
+    document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
+        let pages = "[[${pages}]]";
+        const pageNumber = parseInt(document.getElementById("pageNumber").value.trim(), 10);
+        if (isNaN(pageNumber)) {
+            event.preventDefault();
+            document.getElementById("errorMessage").textContent = "Invalid input: Please enter a number";
+            document.getElementById("errorBox").classList.remove("d-none");
+        } else if (pageNumber > pages.length) {
+            event.preventDefault();
+            document.getElementById("errorMessage").textContent = "Invalid input: The page number is outside the range of available pages";
+            document.getElementById("errorBox").classList.remove("d-none");
+        }
+    })
 </script>
 </html>

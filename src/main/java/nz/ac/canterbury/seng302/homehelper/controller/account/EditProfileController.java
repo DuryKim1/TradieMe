@@ -80,19 +80,24 @@ public class EditProfileController {
                                 @RequestParam(name = "firstName") String firstName,
                                 @RequestParam(name = "lastName") String lastName,
                                 @RequestParam(name = "email") String email,
-                                HttpSession session) {
+                                Model model) {
 
-        User user = userService.getUserById(userId);
-        validationService.checkName(user.getFirstName());
-        validationService.checkName(user.getLastName());
-        validationService.checkEmailForm(user.getEmail());
-        validationService.checkPassword(user.getPassword());
-        userService.updateProfile(userId, email, firstName, lastName);
-        User updatedUser = userService.getUserById(userId);
-        Authentication auth = new UsernamePasswordAuthenticationToken(updatedUser.getEmail(),
-                updatedUser.getPassword(), updatedUser.getAuthorities());
-        SecurityContextHolder.getContext().setAuthentication(auth);
-        return "redirect:/profile";
-        //gets through all this (problem is in userprofilecontroller at /profile part)
+        try {
+            userService.checkUpdate(firstName, lastName, email);
+            userService.updateProfile(userId, email, firstName, lastName);
+            User updatedUser = userService.getUserById(userId);
+            Authentication auth = new UsernamePasswordAuthenticationToken(updatedUser.getEmail(),
+                    updatedUser.getPassword(), updatedUser.getAuthorities());
+            SecurityContextHolder.getContext().setAuthentication(auth);
+            return "redirect:/profile";
+            //gets through all this (problem is in userprofilecontroller at /profile part)
+        } catch(IllegalArgumentException e) {
+            logger.warn("Form submission error: " + e.getMessage());
+            model.addAttribute("firstName", firstName.trim());
+            model.addAttribute("lastName", lastName.trim());
+            model.addAttribute("email", email.trim());
+            model.addAttribute("errorMessage", e.getMessage());
+            return "editProfile";
+        }
     }
 }

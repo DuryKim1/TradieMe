@@ -94,6 +94,21 @@ public class UserService {
         }
     }
 
+    public void checkUpdate(String firstName, String lastName, String email) throws IllegalArgumentException{
+        if (validationService.checkStringEmpty(firstName)) {
+            throw new IllegalArgumentException("First name cannot be empty");
+        } else if (!validationService.checkName(firstName)){
+            throw new IllegalArgumentException("First name must only include letters, spaces, hyphens or apostrophes");
+        } else if (!validationService.checkNameLength(firstName)){
+            throw new IllegalArgumentException("First name must be 64 characters long or less");
+        } else if (!validationService.checkName(lastName)){
+            throw new IllegalArgumentException("Last name must only include letters, spaces, hyphens or apostrophes");
+        } else if (!validationService.checkNameLength(lastName)) {
+            throw new IllegalArgumentException("Last name must be 64 characters long or less");
+        } else if (!validationService.checkEmailForm(email)) {
+            throw new IllegalArgumentException("Email address must be in the form 'jane@doe.nz'");
+        }
+    }
     /**
      * checks if a user already has the email that is passed in
      * @param email the email that is going to be checked

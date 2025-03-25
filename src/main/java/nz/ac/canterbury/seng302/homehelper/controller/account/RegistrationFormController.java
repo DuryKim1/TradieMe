@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
@@ -19,6 +20,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.Random;
+
 /**
  * The Service Class for the registration form
  * Note the @link{Autowired} annotation giving us access to the @link{ValidationService} class automatically
@@ -29,6 +32,7 @@ public class RegistrationFormController {
 
     ValidationService validationService;
     UserService userService;
+    EmailService emailService;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -36,9 +40,10 @@ public class RegistrationFormController {
     private AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegistrationFormController(ValidationService validationService, UserService userService) {
+    public RegistrationFormController(ValidationService validationService, UserService userService, EmailService emailService) {
         this.validationService = validationService;
         this.userService = userService;
+        this.emailService = emailService;
     }
 
     /**
@@ -85,7 +90,6 @@ public class RegistrationFormController {
      *              with values being set to relevant parameters provided
      * @return thymeleaf "registrationForm" if there was an error else take them to their new profile page
      */
-    // TODO change the redirect upon Success to the right thing
     @PostMapping("/registrationForm")
     public String submitRegistration(@RequestParam(name = "firstName") String firstName,
                                      @RequestParam(name = "lastName") String lastName,
@@ -109,7 +113,11 @@ public class RegistrationFormController {
                 SecurityContextHolder.getContext().setAuthentication(auth);
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
             }
-            return "redirect:./profile";
+
+
+//            emailService.sendEmail(email, "test", "Here is your sign up code: \n\n" + verificationCode + "\n\nif you didn’t register, ignore this email, and your account will be deleted in 10 minutes.");
+
+            return "redirect:./registrationCode";
 
         } catch(IllegalArgumentException e){
             logger.warn("Form submission error: " + e.getMessage());

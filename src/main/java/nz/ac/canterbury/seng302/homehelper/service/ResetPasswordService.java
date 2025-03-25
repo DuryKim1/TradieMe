@@ -3,9 +3,13 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.ResetPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.repository.ResetPasswordTokenRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.concurrent.ScheduledExecutorService;
 
 
 /**
@@ -14,9 +18,7 @@ import java.security.SecureRandom;
  */
 @Service
 public class ResetPasswordService {
-
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    private static final long TEN_MINUTES = 600000; // in milliseconds
 
     private final ResetPasswordTokenRepository resetPasswordTokenRepository;
     private final SecureRandom secureRandom;
@@ -43,18 +45,21 @@ public class ResetPasswordService {
 
     public void addResetPasswordToken(ResetPasswordToken resetPasswordToken) {
         resetPasswordTokenRepository.save(resetPasswordToken);
-        new Thread(() -> { // maybe replace with a ScheduledExecutorService
-            try {
-                Thread.sleep(TEN_MINUTES);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-            removeResetPasswordToken(resetPasswordToken);
-        }).start();
+        new TenMinDatabaseCleaner<>(this::removeResetPasswordToken, resetPasswordToken);
+
+//        new Thread(() -> { // maybe replace with a ScheduledExecutorService
+//            try {
+//                Thread.sleep(TEN_MINUTES);
+//            } catch (InterruptedException e) {
+//                throw new RuntimeException(e);
+//            }
+//            removeResetPasswordToken(resetPasswordToken);
+//        }).start();
     }
 
-    public void removeResetPasswordToken(ResetPasswordToken resetPasswordToken) {
+    public Void removeResetPasswordToken(ResetPasswordToken resetPasswordToken) {
         resetPasswordTokenRepository.delete(resetPasswordToken);
+        return null;
     }
 
     public ResetPasswordToken getByToken(String token) {

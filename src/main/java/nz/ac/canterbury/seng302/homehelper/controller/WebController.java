@@ -27,7 +27,7 @@ public class WebController {
     @GetMapping("/")
     public String home() {
         logger.info("GET /");
-        return "redirect:./homePage";
+        return "redirect:./sign-in";
     }
 
     /**
@@ -35,15 +35,15 @@ public class WebController {
      * @param name url query parameter of user's name
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @param principal the currently authenticated user.
-     * @return thymeleaf homePage file
+     * @return thymeleaf signInHomeTemplate file
      */
-    @GetMapping("/homePage")
+    @GetMapping("/sign-in")
     public String getTemplate(@RequestParam(name = "name", required = false, defaultValue = "World") String name,  Model model, Principal principal) {
-        logger.info("GET /homePage");
+        logger.info("GET /sign-in");
 //        logger.info(String.valueOf(userService.userLoggedIn()));
         model.addAttribute("loggedIn", principal != null);
         model.addAttribute("name", name);
-        return "homePage";
+        return "signInHomeTemplate";
     }
 
 }

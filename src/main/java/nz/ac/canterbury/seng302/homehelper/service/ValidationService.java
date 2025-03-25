@@ -1,7 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Objects;
@@ -10,12 +8,9 @@ import java.util.regex.Pattern;
 
 @Service
 public class ValidationService {
-    private final UserRepository userRepository;
 
-    @Autowired
-    public ValidationService(UserRepository userRepository) {this.userRepository = userRepository;}
 
-    public ValidationService() {this.userRepository = null;}
+    public ValidationService() {}
 
     /**
      * Takes a password string and checks that it is not weak i.e checks it is longer than 8 characters,
@@ -75,6 +70,16 @@ public class ValidationService {
         return true;
     }
 
+    /**
+     * Checks if the name of a record includes any characters it's not supposed to have
+     * @param name String of the name of a renovation record
+     */
+    public boolean containsNonAlphaNumeric(String name) {
+        Pattern p = Pattern.compile("[^\\p{L}\\p{N} .,'-]"); //ChatGPT used to find how to make regular expression
+        return p.matcher(name).find();
+    }
+
+
 
     /**
      * Checks that a given name string is 64 characters long or less.
@@ -85,13 +90,15 @@ public class ValidationService {
         return (name.length() <= 64);
     }
 
+    public boolean checkDescriptionLength(String description){return description.length() < 512;}
+
     /**
      * Checks if a given string is empty.
      * @param string the string to be checked.
      * @return true if the string is empty, false otherwise.
      */
     public boolean checkStringEmpty(String string) {
-        return(string.isEmpty());
+        return(string == null || string.trim().isEmpty());
     }
 
     /**
@@ -100,21 +107,9 @@ public class ValidationService {
      * @return true if the email string is of the correct form, false otherwise.
      */
     public boolean checkEmailForm(String email) {
-        String emailRegex = "^[\\p{L}\\p{N}\\p{M}་-]+@[\\p{L}\\p{N}\\p{M}་-]+\\.[\\p{L}]{2,}$";
+        String emailRegex = "^[\\p{L}\\p{N}\\p{M}་!#$%&'*+/=?^_`{|}~-]+@[\\p{L}\\p{N}\\p{M}་.-]+\\.[a-zA-Z]{2,}$";
         Pattern pattern = Pattern.compile(emailRegex);
         Matcher matcher = pattern.matcher(email);
         return matcher.matches();
     }
-
-
-    /**
-     * checks if a user already has the email that is passed in
-     * @param email the email that is going to be checked
-     * @return true if there is no user that is already associated with that email
-     */
-    public boolean checkEmailUniqueness(String email){
-        return userRepository.findByEmailContainingIgnoreCase(email) == null;
-        //return userRepository.findUserByEmailNative(email) == null;
-    }
-
 }

@@ -10,7 +10,8 @@ import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.crypto.bcrypt.BCrypt;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
@@ -25,7 +26,9 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
     @Autowired
     private UserService userService;
     private ValidationService validationService = new ValidationService();
-    Logger logger = LoggerFactory.getLogger(CustomAuthenticationProvider.class);
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    Logger Logger = LoggerFactory.getLogger(CustomAuthenticationProvider.class);
+
     public CustomAuthenticationProvider() {
         super();
     }
@@ -51,7 +54,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         if (u == null) {
             throw new BadCredentialsException("The email address is unknown, or the password is invalid");
         }
-        if (!BCrypt.checkpw(password, u.getPassword()) || password.isEmpty()) {
+        if (!passwordEncoder.matches(password, u.getPassword()) || password.isEmpty()) {
             throw new BadCredentialsException("The email address is unknown, or the password is invalid");
         }
         return new UsernamePasswordAuthenticationToken(u.getEmail(), null, u.getAuthorities());

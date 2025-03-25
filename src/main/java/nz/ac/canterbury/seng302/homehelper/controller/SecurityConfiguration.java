@@ -37,7 +37,7 @@ public class SecurityConfiguration {
 //        http.authorizeHttpRequests(auth ->
 //                auth.requestMatchers("/css/**", "/static/**", "/resources/**","/.*.css", "/js/**", "/images/**").permitAll());
 //        http.authorizeHttpRequests(auth ->
-                .requestMatchers("/resources/**","/webjars/**","/", "/registrationForm", "/login", "homePage", "/login-error")
+                .requestMatchers("/resources/**","/webjars/**","/", "/registrationForm", "/login", "/sign-in", "/login-error", "/registrationCode")
                 .permitAll()
                 .requestMatchers("/admin")
                 .hasRole("ADMIN")

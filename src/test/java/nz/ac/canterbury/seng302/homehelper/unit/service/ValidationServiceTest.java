@@ -1,14 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 public class ValidationServiceTest {
 
-    private ValidationService validationService = new ValidationService(Mockito.mock(UserRepository.class));
+    private final ValidationService validationService = new ValidationService();
 
     @Test
     public void checkPasswordTest() {
@@ -84,4 +83,17 @@ public class ValidationServiceTest {
         Assertions.assertFalse(validationService.checkEmailForm(email6));
         Assertions.assertFalse(validationService.checkEmailForm(email7));
     }
+
+    @Test
+    void checkNonAlphaNumericRenovationName() {
+        String name = "Kitchen?";
+        Assertions.assertTrue(validationService.containsNonAlphaNumeric(name));
+    }
+
+    @Test
+    void checkAllowedNonAlphaRenovationName() {
+        String name = "Kitchen,.-' ";
+        Assertions.assertFalse(validationService.containsNonAlphaNumeric(name));
+    }
+
 }

@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 @Service
 public class TaskService {
     private final TaskRepository taskRepository;
-    private Integer numberOfTasks = 10;
+    private Integer numberOfTasks = 5;
 
     @Autowired
     public TaskService(TaskRepository taskRepository) {

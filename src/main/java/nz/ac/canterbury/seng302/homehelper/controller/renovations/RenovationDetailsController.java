@@ -7,7 +7,6 @@ import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,8 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
+
 
 /**
  * Controller for the renovation record details page
@@ -55,7 +53,13 @@ public class RenovationDetailsController {
             Model model) {
         RenovationRecord record = renovationRecordService.getRecordById(renoId);
         Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
-        List<Integer> pages = IntStream.range(1, (int)taskService.getNumPages(record)+1).boxed().toList();
+//        List<Integer> pages = IntStream.range(1, (int)taskService.getNumPages(record)+1).boxed().toList();
+//        if (pages.size() > 10) {
+//            List<Integer> finalPages = pages;
+//            RenovationRecord finalRecord = record;
+//            pages = Stream.of(1, taskPage - 2, taskPage - 1, taskPage, taskPage + 1, taskPage + 2, pages.get(pages.size() - 1)).filter(num -> num > 0 && num <= (int)taskService.getNumPages(finalRecord)).distinct().toList();
+//        }
+        List<Integer> pages = taskService.getPageList(taskPage, record);
         record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
         logger.info(pages.toString());
         if (record == null) {

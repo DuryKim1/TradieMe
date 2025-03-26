@@ -12,7 +12,10 @@ import org.springframework.stereotype.Service;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Service class for Tasks
@@ -21,7 +24,7 @@ import java.util.regex.Pattern;
 @Service
 public class TaskService {
     private final TaskRepository taskRepository;
-    private Integer numberOfTasks = 5;
+    private Integer numberOfTasks = 1;
     private final Integer userInputDifference = 1;
 
     @Autowired
@@ -96,12 +99,12 @@ public class TaskService {
      * @param record The RenovationRecord for which the tasks are being paginated.
      * @return The total number of pages to be displayed.
      */
-    public double getNumPages(RenovationRecord record) {
+    public int getNumPages(RenovationRecord record) {
 //        long numRecordTasks = taskRepository.countTasksForRenovation(record);
         if (numberOfTasks == 0 || record.getTasks() == null || record.getTasks().isEmpty()) {
             return 0;
         }
-        return Math.ceil((double) (record.getTasks().size()) / numberOfTasks);
+        return (int)Math.ceil((double) (record.getTasks().size()) / numberOfTasks);
     }
 
     /**
@@ -114,6 +117,27 @@ public class TaskService {
     public Slice<Task> getTaskPages (Integer page, RenovationRecord renovationRecord) {
         Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfTasks);
         return taskRepository.findAllFromRenovationRecord(renovationRecord, pageRequest);
+    }
+
+
+    /**
+     * Gets a list of the pages to be displayed for task pagination.
+     * If the list is more than 10 then it gets the 4 pages surrounding the current page and the final and first page and returns
+     * the list as distinct elements that are filtered to be between the final and 0.
+     * Makes the check and creates different lists in order to match the AC3 of UserStory 15
+     * Used by the RenovationDetailsController
+     * @param currentPage the currently active page to base the others off of.
+     * @param renovationRecord the record for which the tasks are from.
+     * @return A list of the visible pagination button pages.
+     */
+    public List<Integer> getPageList(Integer currentPage, RenovationRecord renovationRecord) {
+        int numPages = getNumPages(renovationRecord);
+        if (numPages > 10) {
+            return Stream.of(1, currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2, numPages)
+                    .filter(num -> num > 0 && num <= numPages).distinct().toList();
+        } else {
+            return IntStream.range(1, (numPages+1)).boxed().toList();
+        }
     }
 
 

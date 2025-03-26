@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.junit.jupiter.api.Assertions;
@@ -50,7 +51,7 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                 .param("title", "Test")
                 .param("description", "Valid Description")
                 .param("rooms", "")
@@ -69,7 +70,7 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                 .param("title", "Test")
                 .param("description", "Valid Description")
                 .param("rooms", "Kitchen`Bathroom")
@@ -85,7 +86,7 @@ public class RenovationFormControllerIntegrationTest {
         Assertions.assertEquals("Test", renovationRecord.getName());
         Assertions.assertEquals("Valid Description", renovationRecord.getDescription());
         Assertions.assertEquals(2, renovationRecord.getRooms().size());
-        Assertions.assertEquals(rooms, renovationRecord.getRooms());
+        Assertions.assertEquals(rooms, renovationRecord.getRooms().stream().map(Room::getName).toList());
     }
 
     @Test
@@ -93,7 +94,7 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "")
                         .param("description", "Valid Description")
                         .param("rooms", "")
@@ -110,7 +111,7 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "title?")
                         .param("description", "Valid Description")
                         .param("rooms", "")
@@ -128,7 +129,7 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "")
                         .param("rooms", "")
@@ -145,7 +146,7 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
                                 "WordsWordsWordsWordsWordsWordsWords" +
@@ -176,7 +177,7 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "Valid Description")
                         .param("rooms", "Kitchen?")
@@ -194,10 +195,11 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        RenovationRecord existingRenovation = new RenovationRecord("Test", "Existing Description", new ArrayList<>());
+        RenovationRecord existingRenovation = new RenovationRecord("Test", "Existing Description");
+        existingRenovation.setRooms(new ArrayList<>());
         when(renovationRecordRepository.findByName("Test")).thenReturn(Optional.of(existingRenovation));
 
-        mockMvc.perform(post("/CreateRenovation")
+        mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "Valid Description")
                         .param("rooms", "")

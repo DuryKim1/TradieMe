@@ -1,13 +1,18 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.regex.Pattern;
 
 /**
@@ -17,10 +22,20 @@ import java.util.regex.Pattern;
 @Service
 public class TaskService {
     private final TaskRepository taskRepository;
+    private final RoomRepository roomRepository;
 
     @Autowired
-    public TaskService(TaskRepository taskRepository) {
+    public TaskService(TaskRepository taskRepository, RoomRepository roomRepository) {
         this.taskRepository = taskRepository;
+        this.roomRepository = roomRepository;
+    }
+
+    /**
+     * Gets all tasks in database storage
+     * @return All tasks currently saved in storage
+     */
+    public List<Task> getTasks() {
+        return taskRepository.findAll();
     }
 
     /**
@@ -30,6 +45,52 @@ public class TaskService {
      */
     public Task addTask(Task task) throws IllegalArgumentException {
         return taskRepository.save(task);
+    }
+
+    /**
+     * Validates the new name, description and due date entered into the edit task form
+     * If all values are correct, then task is saved with new values
+     * Otherwise, throws an exception and displays all failed validations
+     * @param task task that is being edited
+     * @param newName new name to either be rejected or saved
+     * @param newDescription new description to either be rejected or saved
+     * @param newDueDate new due date to either be rejected or saved
+     */
+    public void editTask(Task task, String newName, String newDescription, String newDueDate) throws IllegalArgumentException, ParseException {
+        validateTask(new Task(newName, newDescription, newDueDate));
+        task.setName(newName);
+        task.setDescription(newDescription);
+        task.setDueDate(newDueDate);
+        taskRepository.save(task);
+    }
+
+    /**
+     * Looks through the room names entered into the edit task form to determine
+     * which will be removed from the task rooms and which will be added to the task rooms
+     * @param renovationRecord renovation record where all rooms belong to
+     * @param task task that is being edited
+     * @param roomNames list of room names that the task will be updated to have
+     */
+    public void editTaskRooms(RenovationRecord renovationRecord, Task task, List<String> roomNames) {
+        List<Room> roomsToRemove = new ArrayList<>();
+        for (Room room : task.getRooms()) {
+            if (!roomNames.contains(room.getName())) {
+                roomsToRemove.add(room);
+            }
+        }
+        for (Room room : roomsToRemove) {
+            task.getRooms().remove(room);
+            roomRepository.save(room);
+        }
+        for (String roomName : roomNames) {
+            for (Room room : renovationRecord.getRooms()) {
+                if (room.getName().equals(roomName)) {
+                    room.setTask(task);
+                    roomRepository.save(room);
+                    task.getRooms().add(room);
+                }
+            }
+        }
     }
 
     /**

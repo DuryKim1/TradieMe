@@ -144,20 +144,24 @@
             Add new task
         </a>
     </div>
-    <div th:if="${pages.size() <= 10 && pages.size() > 1}" class="d-flex align-items-start">
-        <ul class="pagination me-2">
-            <li th:each="page : ${pages}" class="page-item">
-                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:text="${page}"></a>
-            </li>
-        </ul>
-        <form th:action="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage}}" method="post">
-            <div class="input-group">
-                <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber" th:name="pageNumber">
-                <div class="input-group-append">
-                    <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go to page number</button>
+    <div class="d-flex align-items-start">
+        <div th:if="${pages.size() <= 10 && pages.size() > 1}" class="d-flex align-items-start">
+            <ul class="pagination me-2">
+                <li th:each="page : ${pages}" class="page-item">
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:text="${page}"></a>
+                </li>
+            </ul>
+        </div>
+        <div th:if="${pages.size() > 10}" class="mb-3">
+            <form  th:action="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage}}" method="post">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber" th:name="pageNumber">
+                    <div class="input-group-append">
+                        <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go to page number</button>
+                    </div>
                 </div>
-            </div>
-        </form>
+            </form>
+        </div>
     </div>
     <div id ="errorBox" th:classappend="${errorMessage == null or #strings.trim(errorMessage) == ''} ? 'd-none' : ''"
          class="alert alert-danger" role="alert">

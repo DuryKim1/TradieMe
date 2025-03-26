@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
@@ -12,6 +13,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.context.annotation.Import;
 
+import java.util.Arrays;
 import java.util.stream.Stream;
 
 import static org.mockito.Mockito.never;
@@ -76,4 +78,45 @@ public class TaskServiceTest {
 
         Mockito.verify(taskRepositorySpy, never()).findAll();
     }
+
+    private RenovationRecord establishRenovationRecord() {
+        RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList("room", "secondRoom"));
+        Task task = new Task("Test", "Test", "05/10/2049");
+        Task task2 = new Task("secondTest", "Test", "05/10/2049");
+        Task task3 = new Task("thirdTest", "Test", "05/10/2049");
+        Task task4 = new Task("fourthTest", "Test", "05/10/2049");
+        Task task5 = new Task("fifthTest", "Test", "05/10/2049");
+        renovationRecord.setTasks(Arrays.asList(task, task2, task3, task4, task5));
+
+        return renovationRecord;
+    }
+    @Test
+    public void getNumberOfTaskPages_DefaultTaskAmount_LessTasksThanFullPage() {
+        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy);
+        RenovationRecord renovationRecord = establishRenovationRecord();
+
+        Assertions.assertEquals(1, taskService.getNumPages(renovationRecord));
+    }
+
+    @Test
+    public void getNumberOfTaskPages_OneTaskPerPage_MoreTasksThanFullPage() {
+        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy);
+        taskService.setNumberOfTasks(1);
+        RenovationRecord renovationRecord = establishRenovationRecord();
+
+        Assertions.assertEquals(5, taskService.getNumPages(renovationRecord));
+    }
+
+    @Test
+    public void getNumberOfTaskPages_NoTasks() {
+        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy);
+        RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList("room", "secondRoom"));
+
+        Assertions.assertEquals(0, taskService.getNumPages(renovationRecord));
+    }
+
+
 }

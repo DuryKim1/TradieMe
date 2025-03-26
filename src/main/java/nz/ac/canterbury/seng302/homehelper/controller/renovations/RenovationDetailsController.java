@@ -50,13 +50,14 @@ public class RenovationDetailsController {
     public String getTemplate(
             @RequestParam(name = "name", required = false) String renoName,
             @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "task-page", required = false, defaultValue = "0") Integer taskPage,
+            @RequestParam(name = "task-page", required = false, defaultValue = "1") Integer taskPage,
             Principal principal,
             Model model) {
         RenovationRecord record = renovationRecordService.getRecordById(renoId);
         Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
-        List<Integer> pages = IntStream.range(0, (int)taskService.getNumPages(record)).boxed().toList();
+        List<Integer> pages = IntStream.range(1, (int)taskService.getNumPages(record)+1).boxed().toList();
         record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
+        logger.info(pages.toString());
         if (record == null) {
             logger.warn("Page is null for user error;");
             return "error";

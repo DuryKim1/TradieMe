@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
 public class TaskService {
     private final TaskRepository taskRepository;
     private Integer numberOfTasks = 5;
+    private final Integer userInputDifference = 1;
 
     @Autowired
     public TaskService(TaskRepository taskRepository) {
@@ -111,7 +112,7 @@ public class TaskService {
      * @return The Slice object containing the batch of tasks.
      */
     public Slice<Task> getTaskPages (Integer page, RenovationRecord renovationRecord) {
-        Pageable pageRequest  = PageRequest.of(page, numberOfTasks);
+        Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfTasks);
         return taskRepository.findAllFromRenovationRecord(renovationRecord, pageRequest);
     }
 

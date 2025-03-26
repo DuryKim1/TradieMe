@@ -158,7 +158,7 @@
     <div th:if="${pages.size() <= 10 && pages.size() > 1}">
         <ul  class="pagination">
             <li th:each="page : ${pages}" class="page-item">
-                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:text="${page}+1"></a>
+                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:text="${page}"></a>
             </li>
         </ul>
     </div>

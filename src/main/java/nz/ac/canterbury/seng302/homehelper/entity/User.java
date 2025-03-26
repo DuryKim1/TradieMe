@@ -32,6 +32,9 @@ public class User {
     @Column
     private LocalDateTime createdTimestamp;
 
+    @Column
+    private String RegistrationCode;
+
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")

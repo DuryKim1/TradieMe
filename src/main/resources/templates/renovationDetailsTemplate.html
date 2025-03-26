@@ -77,7 +77,7 @@
                     <div class="nav-item dropdown">
                         <a th:href="@{/my-renovations}" class="nav-link dropdown-toggle active">My Renovations</a>
                         <div class="dropdown-menu">
-                            <a class="dropdown-item" th:href="@{/CreateRenovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
+                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
                             <div class="list-group" th:each="record : ${renovationRecords}">
                                 <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
                             </div>
@@ -105,7 +105,7 @@
                             <span class="visually-hidden">Toggle Dropdown</span>
                         </button>
                         <div class="dropdown-menu position-absolute custom-dropdown" id="myRenosDropdown">
-                            <a class="dropdown-item" th:href="@{/CreateRenovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
+                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
                             <div class="list-group" th:each="record : ${renovationRecords}">
                                 <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
                             </div>
@@ -125,35 +125,36 @@
         </div>
     </div>
     <div class="container mb-4">
-        <p  class="text-break" th:text="${renoDescription}"></p>
+        <p class="text-break" th:text="${renoDescription}"></p>
     </div>
 
     <h3>Rooms</h3>
     <div class="container mb-4">
         <div th:if="${!rooms.isEmpty()}" class="row">
-            <div class="card" th:each="roomName : ${rooms}">
-                <img src="https://picsum.photos/300/200" th:alt="${roomName}">
-                <h5 class="text-break" th:text="${roomName}"></h5>
+            <div class="card" th:each="room : ${rooms}">
+                <img src="https://picsum.photos/300/200">
+                <h5 class="text-break" th:text="${room.getName()}"></h5>
             </div>
         </div>
     </div>
 
-    <div class="header-container mb-4">
+    <div class="header-container mb-3">
         <h3 class="me-4">Tasks</h3>
         <a th:href="@{'/my-renovations/create-task?name=' + ${renoName} + '&id=' + ${renoId}}" class="btn btn-primary">
             Add new task
         </a>
     </div>
-    <div class="container mb-4 d-flex flex-column">
-        <div th:each="task : ${tasks}" class="d-flex align-items-start mb-3">
-            <div class="card">
-                <img src="https://picsum.photos/300/200" th:alt="${task.getName()}">
-            </div>
-            <div class="ms-3 mt-3">
-                <h5 class="text-break" th:text="${task.getName()}"></h5>
-                <p class="text-break" th:text="${task.getDescription()}"></p>
-                <p th:if="${task.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${task.getDueDate()}"></p>
-            </div>
+    <div th:each="task : ${tasks}" class="d-flex align-items-start mb-3">
+        <div class="card">
+            <img src="https://picsum.photos/300/200">
+        </div>
+        <div class="ms-3 mt-3">
+            <h5 class="text-break" th:text="${task.getName()}"></h5>
+            <p class="text-break" th:text="${task.getDescription()}"></p>
+            <p th:if="${task.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${task.getDueDate()}"></p>
+            <a th:href="@{'/my-renovations/edit-task?name=' + ${renoName} + '&id=' + ${renoId} + '&taskName=' + ${task.getName()} + '&taskId=' + ${task.getId()}}" class="btn btn-secondary">
+                <i class="bi bi-x-circle"></i>Edit &#10000
+            </a>
         </div>
     </div>
 

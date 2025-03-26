@@ -24,7 +24,7 @@ import java.util.stream.Stream;
 @Service
 public class TaskService {
     private final TaskRepository taskRepository;
-    private Integer numberOfTasks = 1;
+    private Integer numberOfTasks = 5;
     private final Integer userInputDifference = 1;
 
     @Autowired

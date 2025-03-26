@@ -84,9 +84,8 @@ public class TaskServiceTest {
         Task task = new Task("Test", "Test", "05/10/2049");
         Task task2 = new Task("secondTest", "Test", "05/10/2049");
         Task task3 = new Task("thirdTest", "Test", "05/10/2049");
-        Task task4 = new Task("fourthTest", "Test", "05/10/2049");
-        Task task5 = new Task("fifthTest", "Test", "05/10/2049");
-        renovationRecord.setTasks(Arrays.asList(task, task2, task3, task4, task5));
+        Task task4 = new Task("fourthTest", "Test", "05/10/2049");;
+        renovationRecord.setTasks(Arrays.asList(task, task2, task3, task4));
 
         return renovationRecord;
     }
@@ -106,7 +105,7 @@ public class TaskServiceTest {
         taskService.setNumberOfTasks(1);
         RenovationRecord renovationRecord = establishRenovationRecord();
 
-        Assertions.assertEquals(5, taskService.getNumPages(renovationRecord));
+        Assertions.assertEquals(4, taskService.getNumPages(renovationRecord));
     }
 
     @Test

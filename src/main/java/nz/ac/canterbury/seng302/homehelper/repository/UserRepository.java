@@ -31,9 +31,11 @@
 
         @Transactional
         @Modifying
-        @Query("UPDATE User u SET u.email = :newEmail, u.firstName = :newFirstName, u.lastName = :newLastName WHERE u.id = :userId")
+        @Query("UPDATE User u SET u.email = :newEmail, u.firstName = :newFirstName, u.lastName = :newLastName, " +
+                "u.profilePictureFilename = :newProfileImage WHERE u.id = :userId")
         void updateDetails(@Param("userId") Long userId,
                            @Param("newEmail") String newEmail,
                            @Param("newFirstName") String newFirstName,
-                           @Param("newLastName") String newLastName);
+                           @Param("newLastName") String newLastName,
+                           @Param("newProfileImage") String newProfileImage);
     }

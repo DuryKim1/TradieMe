@@ -27,6 +27,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.security.Principal;
 
 @Controller
@@ -65,7 +66,6 @@ public class EditProfileController {
             return "redirect:/login";
         }
         String email = principal.getName();
-
         User user = userService.getUser(email);
         model.addAttribute("userId", user.getId());
         model.addAttribute("loggedIn", true);
@@ -97,8 +97,9 @@ public class EditProfileController {
 
         try {
             if (actionType.equals("updateUser")) {
+                User user = userService.getUserById(userId);
                 userService.checkUpdate(firstName, lastName, email);
-                userService.updateProfile(userId, email, firstName, lastName);
+                userService.updateProfile(userId, email, firstName, lastName, user.getProfilePicture());
                 User updatedUser = userService.getUserById(userId);
                 Authentication auth = new UsernamePasswordAuthenticationToken(updatedUser.getEmail(),
                         updatedUser.getPassword(), updatedUser.getAuthorities());
@@ -109,11 +110,20 @@ public class EditProfileController {
                 //problem with email is in profile part
             } else {
                 imageService.validateImage(submittedFile);
+                imageService.saveImage(submittedFile, userService.getUserById(userId));
                 return "redirect:/profile";
             }
 
         } catch(IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
+            User user = userService.getUserById(userId);
+            model.addAttribute("firstName", user.getFirstName().trim());
+            model.addAttribute("lastName", user.getLastName().trim());
+            model.addAttribute("email", user.getEmail().trim());
+            model.addAttribute("errorMessage", e.getMessage());
+            return "editProfile";
+        } catch (IOException e) {
+            logger.warn("Making new directory error: " + e.getMessage());
             User user = userService.getUserById(userId);
             model.addAttribute("firstName", user.getFirstName().trim());
             model.addAttribute("lastName", user.getLastName().trim());

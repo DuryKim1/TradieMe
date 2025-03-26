@@ -126,8 +126,8 @@ public class UserService {
      * @param newLastName user's updated last name
      */
     @Transactional
-    public void updateProfile(Long userId, String newEmail, String newFirstName, String newLastName) {
-        userRepository.updateDetails(userId, newEmail, newFirstName, newLastName);
+    public void updateProfile(Long userId, String newEmail, String newFirstName, String newLastName, String newProfileImage) throws IllegalArgumentException {
+        userRepository.updateDetails(userId, newEmail, newFirstName, newLastName, newProfileImage);
     }
 
 }

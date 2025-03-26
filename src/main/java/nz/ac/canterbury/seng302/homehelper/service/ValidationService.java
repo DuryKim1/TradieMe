@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 @Service
 public class ValidationService {
 
-    @Autowired
+
     public ValidationService() {}
 
     /**

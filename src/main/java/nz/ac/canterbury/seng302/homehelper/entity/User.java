@@ -32,6 +32,9 @@ public class User {
     @Column
     private LocalDateTime createdTimestamp;
 
+    @Column
+    private String profilePictureFilename;
+
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")
@@ -46,11 +49,12 @@ public class User {
      * @param email the user's email
      * @param password the hashed password for the user.
      */
-    public User(String firstName, String lastName, String email, String password) {
+    public User(String firstName, String lastName, String email, String password, String profilePictureFilename) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
+        this.profilePictureFilename = profilePictureFilename;
     }
 
     /**
@@ -159,4 +163,8 @@ public class User {
     public Long getId() {
         return id;
     }
+
+    public String getProfilePicture() {  return profilePictureFilename; }
+
+    public void setProfilePicture(String profilePicture) { this.profilePictureFilename = profilePicture; }
 }

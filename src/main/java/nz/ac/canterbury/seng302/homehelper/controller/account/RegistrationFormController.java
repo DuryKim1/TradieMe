@@ -97,11 +97,11 @@ public class RegistrationFormController {
         logger.info("POST /registration");
 
         try {
-            User checkerUser = new User(firstName, lastName, email, password);
+            User checkerUser = new User(firstName, lastName, email, password, null);
             userService.validateUser(checkerUser, secondPassword);
 
             String hashedPassword = passwordEncoder.encode(password);
-            User newUser = new User(firstName, lastName, email, hashedPassword);
+            User newUser = new User(firstName, lastName, email, hashedPassword, null);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email, password, newUser.getAuthorities());

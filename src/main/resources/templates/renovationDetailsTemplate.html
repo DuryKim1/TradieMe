@@ -164,8 +164,8 @@
         <span id ="errorMessage" th:text="${errorMessage}"></span>
     </div>
     <div class="container mb-4 d-flex flex-column">
-        <div th:each="task : ${tasks}" class="d-flex align-items-start mb-3">
-            <img src="https://picsum.photos/300/200" th:alt="${task.getName()}" class="img-fluid flex-shrink-0" style="width: 350px;">
+        <div th:each="task : ${tasks}" class="d-flex align-items-start mb-3" style = "height: 12vh" >
+            <img src="https://picsum.photos/300/200" th:alt="${task.getName()}" class="h-100 flex-shrink-0" style = "width: auto">
             <div class="ms-3">
                 <h5 class="text-break" th:text="${task.getName()}"></h5>
                 <p class="text-break" th:text="${task.getDescription()}"></p>

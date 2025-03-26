@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.ImageService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
@@ -23,6 +24,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.security.Principal;
 
@@ -33,15 +36,20 @@ public class EditProfileController {
     ValidationService validationService;
     UserService userService;
     UserRepository userRepository;
+    ImageService imageService;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
     @Autowired
     private AuthenticationManager authenticationManager;
+
+
+
     @Autowired
-    public EditProfileController(ValidationService validationService, UserService userService){
+    public EditProfileController(ValidationService validationService, UserService userService, ImageService imageService){
         this.validationService = validationService;
         this.userService = userService;
+        this.imageService = imageService;
     }
 
     /**
@@ -80,27 +88,36 @@ public class EditProfileController {
      */
     @PostMapping("/editProfile")
     public String updateProfile(@RequestParam(name = "userId") Long userId,
-                                @RequestParam(name = "firstName") String firstName,
-                                @RequestParam(name = "lastName") String lastName,
-                                @RequestParam(name = "email") String email,
+                                @RequestParam(name = "firstName", required = false) String firstName,
+                                @RequestParam(name = "lastName", required = false) String lastName,
+                                @RequestParam(name = "email", required = false) String email,
+                                @RequestParam(name = "actionType") String actionType,
+                                @RequestParam(name = "submittedFile", required = false) MultipartFile submittedFile,
                                 Model model) {
 
         try {
-            userService.checkUpdate(firstName, lastName, email);
-            userService.updateProfile(userId, email, firstName, lastName);
-            User updatedUser = userService.getUserById(userId);
-            Authentication auth = new UsernamePasswordAuthenticationToken(updatedUser.getEmail(),
-                    updatedUser.getPassword(), updatedUser.getAuthorities());
-            SecurityContextHolder.getContext().setAuthentication(auth);
-            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
-            request.getSession().setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
-            return "redirect:/profile";
-            //problem with email is in profile part
+            if (actionType.equals("updateUser")) {
+                userService.checkUpdate(firstName, lastName, email);
+                userService.updateProfile(userId, email, firstName, lastName);
+                User updatedUser = userService.getUserById(userId);
+                Authentication auth = new UsernamePasswordAuthenticationToken(updatedUser.getEmail(),
+                        updatedUser.getPassword(), updatedUser.getAuthorities());
+                SecurityContextHolder.getContext().setAuthentication(auth);
+                HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+                request.getSession().setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
+                return "redirect:/profile";
+                //problem with email is in profile part
+            } else {
+                imageService.validateImage(submittedFile);
+                return "redirect:/profile";
+            }
+
         } catch(IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
-            model.addAttribute("firstName", firstName.trim());
-            model.addAttribute("lastName", lastName.trim());
-            model.addAttribute("email", email.trim());
+            User user = userService.getUserById(userId);
+            model.addAttribute("firstName", user.getFirstName().trim());
+            model.addAttribute("lastName", user.getLastName().trim());
+            model.addAttribute("email", user.getEmail().trim());
             model.addAttribute("errorMessage", e.getMessage());
             return "editProfile";
         }

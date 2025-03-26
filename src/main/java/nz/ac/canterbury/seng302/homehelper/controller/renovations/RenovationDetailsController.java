@@ -41,10 +41,11 @@ public class RenovationDetailsController {
     /**
      * Gets the details of the renovation record with the associated ID and name and
      * displays the record's details on the page
-     * @param model (map-like) representation of data to be used in thymeleaf display\
+     * @param model (map-like) representation of data to be used in thymeleaf display
      * @param principal the currently authenticated user.
      * @param renoName Name of the renovation record
      * @param renoId ID of the renovation record
+     * @param taskPage Current task page the user is on
      * @return thymeleaf renovationDetailsTemplate
      */
     @GetMapping("/my-renovations/details")
@@ -76,6 +77,17 @@ public class RenovationDetailsController {
         return "renovationDetailsTemplate";
     }
 
+    /**
+     * Posts the task page number the user has inputted, validates the number
+     * then redirects to the corresponding task page
+     * @param renoName Name of the renovation record
+     * @param renoId ID of the renovation record
+     * @param taskPage Current task page the user is on
+     * @param pageNumber Task page number the user wants to go to
+     * @param principal The currently authenticated user
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @return thymeleaf renovationDetailsTemplate
+     */
     @PostMapping("/my-renovations/details")
     public String postTaskPageNumber(
             @RequestParam(name = "name", required = false) String renoName,

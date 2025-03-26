@@ -111,7 +111,7 @@ public class TaskService {
      * @return The Slice object containing the batch of tasks.
      */
     public Slice<Task> getTaskPages (Integer page, RenovationRecord renovationRecord) {
-        Pageable pageRequest  = PageRequest.of(page, numberOfTasks);
+        Pageable pageRequest  = PageRequest.of(page-1, numberOfTasks);
         return taskRepository.findAllFromRenovationRecord(renovationRecord, pageRequest);
     }
 

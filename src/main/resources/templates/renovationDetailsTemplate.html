@@ -144,10 +144,10 @@
             Add new task
         </a>
     </div>
-    <div th:if="${pages.size() <= 10 && pages.size() > 1}" class="d-flex align-items-start mb-4">
+    <div th:if="${pages.size() <= 10 && pages.size() > 1}" class="d-flex align-items-start">
         <ul class="pagination me-2">
             <li th:each="page : ${pages}" class="page-item">
-                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page + 1}}" th:text="${page}+1"></a>
+                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:text="${page}"></a>
             </li>
         </ul>
         <form th:action="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage}}" method="post">
@@ -158,10 +158,10 @@
                 </div>
             </div>
         </form>
-        <div id ="errorBox" th:classappend="${errorMessage == null or #strings.trim(errorMessage) == ''} ? 'd-none' : ''"
-             class="alert alert-danger mt-3" role="alert">
-            <span id ="errorMessage" th:text="${errorMessage}"></span>
-        </div>
+    </div>
+    <div id ="errorBox" th:classappend="${errorMessage == null or #strings.trim(errorMessage) == ''} ? 'd-none' : ''"
+         class="alert alert-danger" role="alert">
+        <span id ="errorMessage" th:text="${errorMessage}"></span>
     </div>
     <div class="container mb-4 d-flex flex-column">
         <div th:each="task : ${tasks}" class="d-flex align-items-start mb-3">
@@ -220,15 +220,10 @@
     window.onresize = toggleNavbar;
 
     document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
-        let pages = "[[${pages}]]";
-        const pageNumber = parseInt(document.getElementById("pageNumber").value.trim(), 10);
-        if (isNaN(pageNumber)) {
+        const pageNumber = document.getElementById("pageNumber").value.trim();
+        if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
             event.preventDefault();
             document.getElementById("errorMessage").textContent = "Invalid input: Please enter a number";
-            document.getElementById("errorBox").classList.remove("d-none");
-        } else if (pageNumber > pages.length) {
-            event.preventDefault();
-            document.getElementById("errorMessage").textContent = "Invalid input: The page number is outside the range of available pages";
             document.getElementById("errorBox").classList.remove("d-none");
         }
     })

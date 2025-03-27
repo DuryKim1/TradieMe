@@ -3,13 +3,11 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.ResetPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.repository.ResetPasswordTokenRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.concurrent.ScheduledExecutorService;
+import java.time.Instant;
 
 
 /**
@@ -19,13 +17,21 @@ import java.util.concurrent.ScheduledExecutorService;
 @Service
 public class ResetPasswordService {
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    private static final long TEN_MINUTES = 600000; // in milliseconds
 
     private final ResetPasswordTokenRepository resetPasswordTokenRepository;
+    private final TaskScheduler taskScheduler;
     private final SecureRandom secureRandom;
 
+    /**
+     * Constructor for the resetPasswordService.
+     * @param resetPasswordTokenRepository repo for the {@link ResetPasswordToken} entity.
+     * @param taskScheduler spring boot task scheduler.
+     */
     @Autowired
-    public ResetPasswordService(ResetPasswordTokenRepository resetPasswordTokenRepository) {
+    public ResetPasswordService(ResetPasswordTokenRepository resetPasswordTokenRepository, TaskScheduler taskScheduler) {
         this.resetPasswordTokenRepository = resetPasswordTokenRepository;
+        this.taskScheduler = taskScheduler;
         this.secureRandom = new SecureRandom();
     }
 
@@ -43,25 +49,29 @@ public class ResetPasswordService {
         return code.toString();
     }
 
+    /**
+     * Adds a resetPasswordToken to the repo and schedules a task to delete the token
+     * from the repo ten minutes later.
+     * @param resetPasswordToken the token being added to the repo
+     */
     public void addResetPasswordToken(ResetPasswordToken resetPasswordToken) {
         resetPasswordTokenRepository.save(resetPasswordToken);
-        new TenMinDatabaseCleaner<>(this::removeResetPasswordToken, resetPasswordToken);
-
-//        new Thread(() -> { // maybe replace with a ScheduledExecutorService
-//            try {
-//                Thread.sleep(TEN_MINUTES);
-//            } catch (InterruptedException e) {
-//                throw new RuntimeException(e);
-//            }
-//            removeResetPasswordToken(resetPasswordToken);
-//        }).start();
+        taskScheduler.schedule(()->removeResetPasswordToken(resetPasswordToken), Instant.now().plusMillis(TEN_MINUTES));
     }
 
-    public Void removeResetPasswordToken(ResetPasswordToken resetPasswordToken) {
+    /**
+     * Simply deletes a resetPasswordToken from the repo.
+     * @param resetPasswordToken the token being deleted.
+     */
+    public void removeResetPasswordToken(ResetPasswordToken resetPasswordToken) {
         resetPasswordTokenRepository.delete(resetPasswordToken);
-        return null;
     }
 
+    /**
+     * Searches the repo for a resetPasswordToken with the given token.
+     * @param token a 10 character string which is the token.
+     * @return The resetPasswordToken if found
+     */
     public ResetPasswordToken getByToken(String token) {
         return resetPasswordTokenRepository.findByToken(token).orElse(null);
     }

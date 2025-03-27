@@ -78,8 +78,7 @@ tasks.register("integration", Test) {
 tasks.register("cucumber", Test) {
 	group 'verification'
 	testLogging.showStandardStreams = true
-	systemProperty "spring.config.additional-location",
-			"classpath:/application.properties"
+	systemProperty "spring.config.additional-location", "classpath:/application.properties"
 	useJUnitPlatform()
 	filter {
 // Ensure this lines up with the package your cucumber tests are located in

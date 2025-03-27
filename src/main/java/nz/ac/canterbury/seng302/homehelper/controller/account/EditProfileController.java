@@ -98,6 +98,7 @@ public class EditProfileController {
             //problem with email is in profile part
         } catch(IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
+            model.addAttribute("userId", userId);
             model.addAttribute("firstName", firstName.trim());
             model.addAttribute("lastName", lastName.trim());
             model.addAttribute("email", email.trim());

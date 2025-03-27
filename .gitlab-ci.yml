@@ -69,16 +69,16 @@ integration-tests:
   script:
     - ./gradlew integration
   artifacts:
-  paths:
-    - build/jacoco/integration.exec
+    paths:
+      - build/jacoco/integration.exec
 
 cucumber-acceptance-tests:
   stage: test
   script:
     - ./gradlew cucumber
   artifacts:
-  paths:
-    - build/jacoco/cucumber.exec
+    paths:
+      - build/jacoco/cucumber.exec
 
 generate-test-coverage-reports:
   stage: test
@@ -89,5 +89,5 @@ generate-test-coverage-reports:
   script:
     ./gradlew jacocoTestReport
   artifacts:
-  paths:
-    - build/jacoco/*
+    paths:
+      - build/jacoco/*

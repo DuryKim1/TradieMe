@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.context.annotation.Import;
+import org.springframework.scheduling.TaskScheduler;
 
 @Import(UserService.class)
 public class UserServiceTest {
@@ -17,7 +18,8 @@ public class UserServiceTest {
     public void setupTests() {
         UserRepository userRepository = Mockito.mock(UserRepository.class);
         Mockito.when(userRepository.findVerificationCodeByVerificationCode(Mockito.any())).thenReturn(null);
-        userService = new UserService(userRepository);
+        TaskScheduler taskScheduler = Mockito.mock(TaskScheduler.class);
+        userService = new UserService(userRepository, taskScheduler);
     }
 
     @Test

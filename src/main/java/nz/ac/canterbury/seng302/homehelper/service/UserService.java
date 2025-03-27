@@ -4,9 +4,11 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -16,14 +18,16 @@ import java.util.*;
  */
 @Service
 public class UserService {
-    private static final long TEN_MINUTES = 600000; // in milliseconds 600000
+    private static final long TEN_MINUTES = 600000; // in milliseconds
 
     private final UserRepository userRepository;
     private final ValidationService validationService;
+    private final TaskScheduler taskScheduler;
 
     @Autowired
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, TaskScheduler taskScheduler) {
         this.userRepository = userRepository;
+        this.taskScheduler = taskScheduler;
         this.validationService = new ValidationService();
     }
 
@@ -54,18 +58,19 @@ public class UserService {
     public void addUser(User user) throws IllegalArgumentException {
         user.setCreatedTimestamp(LocalDateTime.now());
         userRepository.save(user);
-        new Thread(() -> { // Starts 10 min timer
-            try {
-                Thread.sleep(TEN_MINUTES);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
+        taskScheduler.schedule(() -> {
             if (user.getVerificationCode() != null) {
                 userRepository.delete(user);
             }
-        }).start();
+        }, Instant.now().plusMillis(TEN_MINUTES));
     }
 
+    /**
+     * Checks that the given details for a user entity creation are fit for our requirements for the repo.
+     * @param user The user with details being checked.
+     * @param secondPassword The string that is put in the {@code confirm password} field.
+     * @throws IllegalArgumentException if the details are invalid.
+     */
     public void validateUser(User user, String secondPassword) throws IllegalArgumentException {
         if (user == null) {
             throw new IllegalArgumentException("User object cannot be null.");
@@ -92,6 +97,11 @@ public class UserService {
         }
     }
 
+    /**
+     * Uses {@code getSecureRandomSixDigitCode(r)} to generate a random six-digit code. This function ensures it's not
+     * already in the database.
+     * @return a string of a six-digit code.
+     */
     public String generateValidationCode() {
         SecureRandom random = new SecureRandom();
         String verificationCode = getSecureRandomSixDigitCode(random);
@@ -101,6 +111,11 @@ public class UserService {
         return verificationCode;
     }
 
+    /**
+     * Generates a random six-digit code.
+     * @param random the random used to generate the code.
+     * @return string of a random six-digit code.
+     */
     public String getSecureRandomSixDigitCode(SecureRandom random) {
         return String.format("%06d", random.nextInt(999999));
     }

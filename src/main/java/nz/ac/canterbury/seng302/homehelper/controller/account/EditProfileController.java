@@ -73,6 +73,10 @@ public class EditProfileController {
         model.addAttribute("lastName", user.getLastName());
         model.addAttribute("email", user.getEmail());
         model.addAttribute("password", "");
+        if (user.getProfilePicture() != null) {
+            model.addAttribute("profileImage", "images/" + user.getProfilePicture());
+        }
+
 
         return "editProfile";
     }
@@ -88,48 +92,72 @@ public class EditProfileController {
      */
     @PostMapping("/editProfile")
     public String updateProfile(@RequestParam(name = "userId") Long userId,
-                                @RequestParam(name = "firstName", required = false) String firstName,
-                                @RequestParam(name = "lastName", required = false) String lastName,
-                                @RequestParam(name = "email", required = false) String email,
-                                @RequestParam(name = "actionType") String actionType,
-                                @RequestParam(name = "submittedFile", required = false) MultipartFile submittedFile,
+                                @RequestParam(name = "firstName") String firstName,
+                                @RequestParam(name = "lastName") String lastName,
+                                @RequestParam(name = "email") String email,
                                 Model model) {
-
         try {
-            if (actionType.equals("updateUser")) {
-                User user = userService.getUserById(userId);
-                userService.checkUpdate(firstName, lastName, email);
-                userService.updateProfile(userId, email, firstName, lastName, user.getProfilePicture());
-                User updatedUser = userService.getUserById(userId);
-                Authentication auth = new UsernamePasswordAuthenticationToken(updatedUser.getEmail(),
-                        updatedUser.getPassword(), updatedUser.getAuthorities());
-                SecurityContextHolder.getContext().setAuthentication(auth);
-                HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
-                request.getSession().setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
-                return "redirect:/profile";
+            User user = userService.getUserById(userId);
+            userService.checkUpdate(firstName, lastName, email);
+            userService.updateProfile(userId, email, firstName, lastName, user.getProfilePicture());
+            User updatedUser = userService.getUserById(userId);
+            Authentication auth = new UsernamePasswordAuthenticationToken(updatedUser.getEmail(),
+                    updatedUser.getPassword(), updatedUser.getAuthorities());
+            SecurityContextHolder.getContext().setAuthentication(auth);
+            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+            request.getSession().setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
+            return "redirect:/profile";
                 //problem with email is in profile part
-            } else {
-                imageService.validateImage(submittedFile);
-                imageService.saveImage(submittedFile, userService.getUserById(userId));
-                return "redirect:/profile";
-            }
-
-        } catch(IllegalArgumentException e) {
+        } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
-            User user = userService.getUserById(userId);
-            model.addAttribute("firstName", user.getFirstName().trim());
-            model.addAttribute("lastName", user.getLastName().trim());
-            model.addAttribute("email", user.getEmail().trim());
-            model.addAttribute("errorMessage", e.getMessage());
-            return "editProfile";
-        } catch (IOException e) {
-            logger.warn("Making new directory error: " + e.getMessage());
-            User user = userService.getUserById(userId);
-            model.addAttribute("firstName", user.getFirstName().trim());
-            model.addAttribute("lastName", user.getLastName().trim());
-            model.addAttribute("email", user.getEmail().trim());
+            model.addAttribute("userId", userId);
+            model.addAttribute("firstName", firstName.trim());
+            model.addAttribute("lastName", lastName.trim());
+            model.addAttribute("email", email.trim());
             model.addAttribute("errorMessage", e.getMessage());
             return "editProfile";
         }
     }
+
+    /**
+     * Updates the user profile picture
+     * @param userId The users ID stored in a hidden input in the form
+     * @param submittedFile The file which the user has submitted
+     * @param model The representation of data for the thymeleaf display
+     * @return The edit profile template
+     * @throws IOException Have to check if directory exists
+     */
+    @PostMapping("/updateImage")
+    public String updateUserImage(@RequestParam(name = "userId") Long userId,
+                                  @RequestParam(name = "submittedFile") MultipartFile submittedFile,
+                                  Model model) throws IOException {
+        try {
+            imageService.validateImage(submittedFile);
+            User user = userService.getUserById(userId);
+            imageService.saveImage(submittedFile, user);
+            User newImage = userService.getUserById(userId);
+            model.addAttribute("userId", user.getId());
+            model.addAttribute("userIdMain", user.getId());
+            model.addAttribute("firstName", user.getFirstName().trim());
+            model.addAttribute("lastName", user.getLastName().trim());
+            model.addAttribute("email", user.getEmail().trim());
+            if (user.getProfilePicture() != null) {
+                model.addAttribute("profileImage", "images/" + user.getProfilePicture());
+            }
+            return "redirect:/editProfile";
+        } catch (IOException | IllegalArgumentException e) {
+            User user = userService.getUserById(userId);
+            model.addAttribute("userId", user.getId());
+            model.addAttribute("firstName", user.getFirstName().trim());
+            model.addAttribute("lastName", user.getLastName().trim());
+            model.addAttribute("email", user.getEmail().trim());
+            model.addAttribute("errorMessage", e.getMessage());
+            if (user.getProfilePicture() != null) {
+                model.addAttribute("profileImage", "images/" + user.getProfilePicture());
+            }
+            return "editProfile";
+        }
+
+    }
+
 }

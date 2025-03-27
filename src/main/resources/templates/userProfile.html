@@ -6,7 +6,7 @@
     <title>Profile</title>
 </head>
 <body>
-    <img th:src="${profileImage}" alt="No image found">
+    <img th:src="${profileImage ?: 'images/DefaultProfileImage.png'}" alt="profile Image">
     <h1 class = "display-3" th:text = "${firstName} + '\'s Profile:'">Name's Profile</h1>
     <div>
         <ul class = "list-group list-group-flush">

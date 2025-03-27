@@ -157,26 +157,12 @@
     </div>
     <div th:if="${ pages.size() > 1}">
         <ul  class="pagination">
-            <li th:each="page : ${pages}" class="page-item">
+            <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == taskPage} ? 'active'">
                 <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:text="${page}"></a>
             </li>
         </ul>
     </div>
-<!--    <div th:if="${pages.size() > 10 }">-->
-<!--        <ul class="pagination">-->
-<!--            <li>-->
-<!--                &lt;!&ndash; First Page &ndash;&gt;-->
-<!--                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=1'}">1</a>-->
-<!--            </li>-->
-<!--            <li th:each="page : ${pages}" class="page-item">-->
-<!--                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:text="${page}"></a>-->
-<!--            </li>-->
-<!--            <li>-->
-<!--                &lt;!&ndash; Last Page &ndash;&gt;-->
-<!--                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${pages.size()-1}}" th:text="${pages.size()}"></a>-->
-<!--            </li>-->
-<!--        </ul>-->
-<!--    </div>-->
+
 
 
 </div>

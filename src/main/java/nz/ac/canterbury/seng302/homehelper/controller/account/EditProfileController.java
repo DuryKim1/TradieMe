@@ -29,15 +29,8 @@ import java.security.Principal;
 @Controller
 public class EditProfileController {
     private static final Logger logger = LoggerFactory.getLogger(EditProfileController.class);
-
     ValidationService validationService;
     UserService userService;
-    UserRepository userRepository;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-    @Autowired
-    private AuthenticationManager authenticationManager;
     @Autowired
     public EditProfileController(ValidationService validationService, UserService userService){
         this.validationService = validationService;

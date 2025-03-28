@@ -98,9 +98,10 @@ public class UserService {
         }
     }
 
-    public void checkUpdate(String firstName, String lastName, String email) throws IllegalArgumentException{
-        if (checkEmailUnique(email)) {
-            throw new IllegalArgumentException("Email address already in use");
+    public void checkUpdate(Long userId, String firstName, String lastName, String email) throws IllegalArgumentException{
+        if (!getUserById(userId).getEmail().equals(email)) {
+            if (checkEmailUnique(email)) {
+                throw new IllegalArgumentException("Email address already in use");}
         } else if (validationService.checkStringEmpty(firstName)) {
             throw new IllegalArgumentException("First name cannot be empty");
         } else if (!validationService.checkName(firstName)){

@@ -79,7 +79,16 @@ public class EditProfileController {
                                 Model model) {
 
         try {
-            userService.checkUpdate(firstName, lastName, email);
+            try {
+                userService.checkUpdate(userId, firstName, lastName, email);
+            } catch (IllegalArgumentException e) {
+                model.addAttribute("userId", userId);
+                model.addAttribute("firstName", firstName.trim());
+                model.addAttribute("lastName", lastName.trim());
+                model.addAttribute("email", email.trim());
+                model.addAttribute("errorMessage", e.getMessage());
+                return "editProfile";
+            }
             userService.updateProfile(userId, email, firstName, lastName);
             User updatedUser = userService.getUserById(userId);
             Authentication auth = new UsernamePasswordAuthenticationToken(updatedUser.getEmail(),

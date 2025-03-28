@@ -25,7 +25,7 @@ import java.util.*;
  */
 @Service
 public class UserService {
-    private static final long TEN_MINUTES = 600000; // in milliseconds
+    private static final long TEN_MINUTES = 10000; // in milliseconds
 
     private final UserRepository userRepository;
     private final ValidationService validationService;

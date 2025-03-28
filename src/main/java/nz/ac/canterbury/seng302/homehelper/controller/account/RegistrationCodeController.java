@@ -53,13 +53,15 @@ public class RegistrationCodeController {
             Principal principal,
             Model model) {
         // redirecting users that are not logged in or don't need their account verified
-        if (principal != null && (userService.getUser(principal.getName())) == null) {
-            return "expiredCodePage";
-        }
-        if (principal == null || (userService.getUser(principal.getName())).getVerificationCode() == null) {
+//        if (principal != null && (userService.getUser(principal.getName())) == null) {
+//            logger.info("GET /registrationCode");
+//            model.addAttribute("verificationCode", verificationCode.trim());
+//            model.addAttribute("errorMessage", errorMessage);
+//            return "registrationCode";
+//        } else
+            if (principal != null && userService.getUser(principal.getName()) != null &&(userService.getUser(principal.getName())).getVerificationCode() == null) {
             return "redirect:/home";
         }
-
         logger.info("GET /registrationCode");
         model.addAttribute("verificationCode", verificationCode.trim());
         model.addAttribute("errorMessage", errorMessage);
@@ -80,14 +82,22 @@ public class RegistrationCodeController {
             Principal principal,
             Model model) {
         logger.info("POST /registrationCode");
-        if (principal != null && (userService.getUser(principal.getName())) == null) {
-            return "expiredCodePage";
-        }
-        User currentUser = userService.getUser(principal.getName());
-        if (verificationCode.equals(currentUser.getVerificationCode())) {
+//        if (principal != null && (userService.getUser(principal.getName())) == null) {
+//            String errorMessage = "Signup code invalid";
+//            model.addAttribute("verificationCode", verificationCode.trim());
+//            model.addAttribute("errorMessage", errorMessage);
+//            return "registrationCode";
+//        }
+//        User currentUser = userService.getUser(principal.getName());
+
+        try {
+            User currentUser = userService.getUser(principal.getName());
+            if (!verificationCode.equals(currentUser.getVerificationCode())) {
+                throw new RuntimeException("Error when validating verification code");
+            }
             userService.updateUserToBeVerified(currentUser);
             return "redirect:/logout?error=Your account has been activated, please log in";
-        } else {
+        } catch (Exception e) {
             String errorMessage = "Signup code invalid";
             model.addAttribute("verificationCode", verificationCode.trim());
             model.addAttribute("errorMessage", errorMessage);

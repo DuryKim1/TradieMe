@@ -157,8 +157,10 @@
     </div>
     <div th:if="${ pages.size() > 1}">
         <ul  class="pagination">
-            <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == taskPage} ? 'active'">
-                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:text="${page}"></a>
+            <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == taskPage} ? 'active'" th:switch="${page}">
+                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="1" th:text="'First: 1'"></a>
+                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
+                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="*" th:text="${page}"></a>
             </li>
         </ul>
     </div>

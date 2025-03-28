@@ -74,6 +74,7 @@ public class RenovationDetailsController {
         model.addAttribute("tasks", taskSlice.getContent());
         model.addAttribute("pages", pages);
         model.addAttribute("taskPage", taskPage);
+        model.addAttribute("lastPage", taskService.getNumPages(record));
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         return "renovationDetailsTemplate";
     }

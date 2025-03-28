@@ -27,18 +27,18 @@ public class DataLoader implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-//        if (userService.getUser("john@example.com") == null) {
-//            String hashedPassword = passwordEncoder.encode("P4$$word");
-//            User newUser = new User("John", "Doe", "john@example.com", hashedPassword);
-//            newUser.grantAuthority("ROLE_USER");
-//            userService.addUser(newUser);
-//        }
-//        if (userService.getUser("jane@example.com") == null) {
-//            String hashedPassword = passwordEncoder.encode("P4$$word");
-//            User newUser = new User("Jane", "Doe", "jane@example.com", hashedPassword);
-//            newUser.grantAuthority("ROLE_USER");
-//            userService.addUser(newUser);
-//        }
+        if (userService.getUser("john@example.com") == null) {
+            String hashedPassword = passwordEncoder.encode("P4$$word");
+            User newUser = new User("John", "Doe", "john@example.com", hashedPassword);
+            newUser.grantAuthority("ROLE_USER");
+            userService.addUser(newUser);
+        }
+        if (userService.getUser("jane@example.com") == null) {
+            String hashedPassword = passwordEncoder.encode("P4$$word");
+            User newUser = new User("Jane", "Doe", "jane@example.com", hashedPassword);
+            newUser.grantAuthority("ROLE_USER");
+            userService.addUser(newUser);
+        }
 //
 //        if (renovationRecordService.getRenovationRecordsByOwner("john@example.com").isEmpty()) {
 //            RenovationRecord renovationRecord = new RenovationRecord("test", "example", List.of(), "john@example.com" );

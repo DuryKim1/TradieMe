@@ -164,7 +164,7 @@
         <span id ="errorMessage" th:text="${errorMessage}"></span>
     </div>
     <div class="d-flex align-items-start">
-        <div th:if="${ pages.size() > 1}">
+        <div th:if="${pages.size() > 1}">
             <ul  class="pagination">
                 <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == taskPage} ? 'active'" th:switch="${page}">
                     <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="1" th:text="'First: 1'"></a>
@@ -179,7 +179,7 @@
                 </li>
             </ul>
         </div>
-        <div th:if="${pages.getLast() > 10}" class="ms-2 mb-3">
+        <div th:if="${pages.size() > 1 && pages.getLast() > 10}" class="ms-2 mb-3">
             <form th:action="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage}}" method="post">
                 <div class="input-group">
                     <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber" th:name="pageNumber">

@@ -159,12 +159,18 @@
         <span id ="errorMessage" th:text="${errorMessage}"></span>
     </div>
     <div class="d-flex align-items-start">
-        <div th:if="${pages.size() > 1}">
-            <ul class="pagination">
+        <div th:if="${ pages.size() > 1}">
+            <ul  class="pagination">
                 <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == taskPage} ? 'active'" th:switch="${page}">
                     <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="1" th:text="'First: 1'"></a>
                     <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
                     <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="*" th:text="${page}"></a>
+                </li>
+                <li th:class="page-item" th:classappend="${taskPage == 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage - 1}}" th:text="'Prev'"></a>
+                </li>
+                <li th:class="page-item" th:classappend="${taskPage == lastPage} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage + 1}}" th:text="'Next'"></a>
                 </li>
             </ul>
         </div>

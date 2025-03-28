@@ -19,7 +19,6 @@ import java.net.URISyntaxException;
 import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.IntStream;
 
 /**
  * Controller for the renovation record details page
@@ -59,7 +58,13 @@ public class RenovationDetailsController {
 
         RenovationRecord record = renovationRecordService.getRecordById(renoId);
         Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
-        List<Integer> pages = IntStream.range(1, (int)taskService.getNumPages(record)+1).boxed().toList();
+//        List<Integer> pages = IntStream.range(1, (int)taskService.getNumPages(record)+1).boxed().toList();
+//        if (pages.size() > 10) {
+//            List<Integer> finalPages = pages;
+//            RenovationRecord finalRecord = record;
+//            pages = Stream.of(1, taskPage - 2, taskPage - 1, taskPage, taskPage + 1, taskPage + 2, pages.get(pages.size() - 1)).filter(num -> num > 0 && num <= (int)taskService.getNumPages(finalRecord)).distinct().toList();
+//        }
+        List<Integer> pages = taskService.getPageList(taskPage, record);
         record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
         if (record == null) {
             logger.warn("Page is null for user error;");
@@ -73,6 +78,7 @@ public class RenovationDetailsController {
         model.addAttribute("tasks", taskSlice.getContent());
         model.addAttribute("pages", pages);
         model.addAttribute("taskPage", taskPage);
+        model.addAttribute("lastPage", taskService.getNumPages(record));
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         return "renovationDetailsTemplate";
     }
@@ -100,7 +106,7 @@ public class RenovationDetailsController {
 
         RenovationRecord record = renovationRecordService.getRecordById(renoId);
         Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
-        List<Integer> pages = IntStream.range(1, (int)taskService.getNumPages(record)+1).boxed().toList();
+        List<Integer> pages = taskService.getPageList(taskPage, record);
         record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
         if (record == null) {
             logger.warn("Page is null for user error;");
@@ -109,7 +115,7 @@ public class RenovationDetailsController {
 
         try {
             int taskPageNumber = Integer.parseInt(pageNumber);
-            if (!pages.contains(taskPageNumber)) {
+            if (!(pages.getFirst() <= taskPageNumber) || !(taskPageNumber <= pages.getLast())) {
                 throw new IllegalArgumentException("Invalid input: The page number is outside the range of available pages");
             }
             return "redirect:/my-renovations/details?name="

@@ -5,15 +5,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import jakarta.transaction.Transactional;
 
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -30,7 +23,6 @@ import java.util.*;
 @Service
 public class UserService {
     private static final long TEN_MINUTES = 600000; // in milliseconds
-    private static final Logger logger = LoggerFactory.getLogger(UserService.class);
 
     private final UserRepository userRepository;
     private final ValidationService validationService;
@@ -68,7 +60,6 @@ public class UserService {
     /**
      * Adds a new user to the database.
      * @param user the new user to be added.
-     * @return the user added.
      * @throws IllegalArgumentException when the inputs for the user details do not pass the required checks.
      */
     public void addUser(User user) throws IllegalArgumentException {
@@ -157,6 +148,14 @@ public class UserService {
         userRepository.save(user);
     }
 
+    /**
+     * Checks the new details when the user tries to update their profile information.
+     * @param userId The id of the user wishing to update.
+     * @param firstName The new first name to check
+     * @param lastName The new last name to check
+     * @param email The new email to check
+     * @throws IllegalArgumentException throws when an input does not meet the validation checks.
+     */
     public void checkUpdate(Long userId, String firstName, String lastName, String email) throws IllegalArgumentException{
         if (validationService.checkStringEmpty(firstName)) {
             throw new IllegalArgumentException("First name cannot be empty");

@@ -4,16 +4,15 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
+
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.security.web.context.SecurityContextRepository;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,15 +24,10 @@ import java.security.Principal;
 @Controller
 public class EditProfileController {
     private static final Logger logger = LoggerFactory.getLogger(EditProfileController.class);
-    ValidationService validationService;
     UserService userService;
-    private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
     @Autowired
-    private AuthenticationManager authenticationManager;
-    @Autowired
-    public EditProfileController(ValidationService validationService, UserService userService, AuthenticationManager authenticationManager){
-        this.validationService = validationService;
+    public EditProfileController(UserService userService){
         this.userService = userService;
     }
 
@@ -92,19 +86,15 @@ public class EditProfileController {
             }
             userService.updateProfile(userId, email, firstName, lastName);
             User updatedUser = userService.getUserById(userId);
-            logger.info(updatedUser.getId().toString());
-            logger.info(email);
 
             try {
                 Authentication authentication = new UsernamePasswordAuthenticationToken(email, updatedUser.getPassword(), updatedUser.getAuthorities());
-//                Authentication auth = authenticationManager.authenticate(authentication);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             } catch(Exception e) {
                 logger.info(e.getMessage());
             }
 
             logger.info("Updated Authentication: " + SecurityContextHolder.getContext().getAuthentication().getPrincipal());
-
             return "redirect:./profile";
 
 

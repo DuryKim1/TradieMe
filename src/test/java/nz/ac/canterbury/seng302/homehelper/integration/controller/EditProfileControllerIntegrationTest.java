@@ -39,8 +39,8 @@ public class EditProfileControllerIntegrationTest {
     private MockMvc mockMvc;
 
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-    private final User testUser = new User("John", "Doe", "john@example.com", passwordEncoder.encode("P4$$word"));
-    private final User updatedUser = new User("John", "Cena", "john@example.com", passwordEncoder.encode("P4$$word"));
+    private final User testUser = new User("John", "Doe", "john@example.com", passwordEncoder.encode("P4$$word"), null);
+    private final User updatedUser = new User("John", "Cena", "john@example.com", passwordEncoder.encode("P4$$word"), null);
     private Principal authentication;
 
 
@@ -236,7 +236,7 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     public void testEditProfileForm_NotUniqueEmail() throws Exception {
-        User secondUser = new User("Not", "Unique", "email@email.com", "P4$$word");
+        User secondUser = new User("Not", "Unique", "email@email.com", "P4$$word", null);
         secondUser.setId(8888L);
 
         when(userService.getUser(authentication.getName())).thenReturn(testUser);

@@ -107,7 +107,7 @@ public class ValidationService {
      * @return true if the email string is of the correct form, false otherwise.
      */
     public boolean checkEmailForm(String email) {
-        String emailRegex = "^[\\p{L}\\p{N}\\p{M}་!#$%&'*+/=?^_`{|}~-]+@[\\p{L}\\p{N}\\p{M}་.-]+\\.[a-zA-Z]{2,}$";
+        String emailRegex = "^[\\p{L}\\p{N}\\p{M}་!#$%&'*+/=?^_`{|}~.-]+@[\\p{L}\\p{N}\\p{M}་.-]+\\.[a-zA-Z]{2,}$";
         Pattern pattern = Pattern.compile(emailRegex);
         Matcher matcher = pattern.matcher(email);
         return matcher.matches();

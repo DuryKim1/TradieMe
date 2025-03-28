@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.junit.jupiter.api.Assertions;
@@ -26,9 +27,10 @@ public class TaskServiceTest {
     @Test
     public void addTaskTest_WithDueDate() {
         TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
         Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(taskRepositorySpy).save(Mockito.any(Task.class));
 
-        TaskService taskService = new TaskService(taskRepositorySpy);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         taskService.addTask(new Task("Task 1", "First task", "01/01/3025"));
 
         ArgumentCaptor<Task> formResultCaptor = ArgumentCaptor.forClass(Task.class);
@@ -44,9 +46,10 @@ public class TaskServiceTest {
     @Test
     public void addTaskTest_WithoutDueDate() {
         TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
         Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(taskRepositorySpy).save(Mockito.any(Task.class));
 
-        TaskService taskService = new TaskService(taskRepositorySpy);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         taskService.addTask(new Task("Task 2", "Second task", null));
 
         ArgumentCaptor<Task> formResultCaptor = ArgumentCaptor.forClass(Task.class);
@@ -74,7 +77,8 @@ public class TaskServiceTest {
     @MethodSource("invalidFormInputs")
     public void addTaskTest_invalidInputs(String name, String description, String dueDate) {
         TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
                 taskService.validateTask(new Task(name , description , dueDate)));

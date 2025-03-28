@@ -167,4 +167,10 @@ public class User {
     public String getProfilePicture() {  return profilePictureFilename; }
 
     public void setProfilePicture(String profilePicture) { this.profilePictureFilename = profilePicture; }
+
+    /**
+     * Set the user id for testing purposes only
+     * @param id A long
+     */
+    public void setId(Long id) {this.id = id;};
 }

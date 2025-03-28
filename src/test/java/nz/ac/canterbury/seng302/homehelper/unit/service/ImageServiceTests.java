@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper;
+package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.service.ImageService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -23,6 +23,5 @@ public class ImageServiceTests {
         assertThrows(IllegalArgumentException.class, () -> {
             imageService.validateImage(file);
         }, "Image must be of type png, jpg or svg");
-
     }
 }

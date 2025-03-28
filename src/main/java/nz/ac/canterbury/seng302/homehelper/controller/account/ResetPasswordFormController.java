@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import nz.ac.canterbury.seng302.homehelper.entity.ResetPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.ResetPasswordService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.ui.Model;
@@ -14,6 +15,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import java.security.Principal;
 
 /**
  * Controller for the resetting password form
@@ -29,6 +32,8 @@ public class ResetPasswordFormController {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private EmailService emailService;
 
     @Autowired
     public ResetPasswordFormController(
@@ -50,11 +55,9 @@ public class ResetPasswordFormController {
                                 Model model) {
         logger.info("get /ResetPassword");
         if (resetPasswordService.getByToken(token) == null) {
-            logger.info("yyoyoyoyoyoyo");
             return "redirect:/login";
         }
         model.addAttribute("token", token);
-        logger.info("skibidi");
         return "resetPasswordFormTemplate";
     }
 
@@ -62,6 +65,7 @@ public class ResetPasswordFormController {
     public String submitReset(@RequestParam(name = "password") String password,
                               @RequestParam(name = "confirmPassword") String confirmPassword,
                               @RequestParam(name = "token") String token,
+                              Principal principal,
                               Model model) {
 
         logger.info("post /ResetPassword");
@@ -82,7 +86,9 @@ public class ResetPasswordFormController {
             model.addAttribute("errorMessage", "The passwords do not match");
             return "resetPasswordFormTemplate";
         }
-        logger.info("ahhhhhhhhhhh");
+        emailService.sendEmail(principal.getName(), "Password Reset", "Your password has been updated \n\nIf" +
+                " you made this change, no further action is required \n\nIf you didn't intend to change your password, " +
+                "please reset your password as soon as possible" );
         ResetPasswordToken resetPasswordToken = resetPasswordService.getByToken(token);
         userService.updatePassword(resetPasswordToken.getUserEmail(), passwordEncoder.encode(password));
         resetPasswordService.removeResetPasswordToken(resetPasswordToken);

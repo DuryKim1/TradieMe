@@ -54,37 +54,20 @@ public class RegistrationCodeController {
     public String registrationCodeSubmit(
             @RequestParam(name = "verificationCode", required = false, defaultValue = "") String verificationCode,
             Principal principal,
-            Model model,
-            HttpServletRequest request) {
+            Model model) {
         logger.info("POST /registrationCode");
 
         User currentUser = userService.getUser(principal.getName());
         if (verificationCode.equals(currentUser.getVerificationCode())) {
             userService.updateUserToBeVerified(currentUser);
-//        currentUser.grantAuthority("ROLE_USER");
-//        userService.addUser(currentUser);
-//        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(currentUser.getEmail(), currentUser.getPassword(), currentUser.getAuthorities());
-//        Authentication auth = authenticationManager.authenticate(token);
-//        if (auth.isAuthenticated()) {
-//            SecurityContextHolder.getContext().setAuthentication(auth);
-//            request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
-//        }
 
             return "redirect:./profile";
         } else {
-            String errorMessage = "Wrong code!";
+            String errorMessage = "Signup code invalid";
             model.addAttribute("verificationCode", verificationCode.trim());
             model.addAttribute("errorMessage", errorMessage);
             return "redirect:./registrationCode";
         }
-//        user.grantAuthority("ROLE_USER");
-//        userService.addUser(newUser);
-//        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email, password, newUser.getAuthorities());
-//        Authentication auth = authenticationManager.authenticate(token);
-//        if (auth.isAuthenticated()) {
-//            SecurityContextHolder.getContext().setAuthentication(auth);
-//            request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
-//        }
     }
 }
 

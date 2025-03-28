@@ -106,9 +106,6 @@ public class RegistrationFormController {
 
             String hashedPassword = passwordEncoder.encode(password);
             User newUser = new User(firstName, lastName, email, hashedPassword, verificationCode);
-
-            //TODO: start the 10 min timer
-
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email, password, newUser.getAuthorities());
@@ -119,7 +116,7 @@ public class RegistrationFormController {
             }
 
 
-//            emailService.sendEmail(email, "test", "Here is your sign up code: \n\n" + verificationCode + "\n\nif you didn’t register, ignore this email, and your account will be deleted in 10 minutes.");
+            emailService.sendEmail(email, "Home helper verification code", "Here is your sign up code: \n\n" + verificationCode + "\n\nif you didn’t register, ignore this email, and your account will be deleted in 10 minutes.");
 
             return "redirect:./registrationCode";
 

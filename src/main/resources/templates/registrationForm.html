@@ -39,13 +39,11 @@
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
                 <span th:text="${errorMessage}"></span>
             </div>
-
-
-            <button class="btn btn-primary" type="submit">Sign up</button>
-            <a class="btn btn-primary" th:href="@{login}" role="button">Login</a>
-
+            <div class="mt-2 mb-2">
+                <button class="btn btn-primary" type="submit">Sign up</button>
+                <a class="btn btn-primary" th:href="@{login}" role="button">Login</a>
+            </div>
         </form>
-
     <a class="btn btn-primary" th:href="@{homepage}" role="button">Cancel</a>
     </div>
 </div>

@@ -23,8 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.util.Random;
 
 /**
- * The Service Class for the registration form
- * Note the @link{Autowired} annotation giving us access to the @link{ValidationService} class automatically
+ * Controller for the registration form
  */
 @Controller
 public class RegistrationFormController {
@@ -55,7 +54,7 @@ public class RegistrationFormController {
      * @param password previous password entered into form to be displayed
      * @param secondPassword previous secondPassword entered into form to be displayed
      * @param errorMessage previous error message from the last submitted form
-     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf registrationForm
      */
     @GetMapping("/registrationForm")

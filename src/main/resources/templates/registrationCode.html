@@ -7,7 +7,6 @@
 </head>
 <body>
 <div class="container mt-5">
-
     <div class="card p-4 shadow-sm">
         <h4 class="card-title mb-4">Please Verify</h4>
         <div th:if="${errorMessage}" class="alert alert-danger">
@@ -16,7 +15,7 @@
         <form th:action="@{registrationCode}" method="post">
             <div>
                 <label for="verificationCode">Registration Code:</label>
-                <input type="text" class="form-control" id="verificationCode" placeholder="code"
+                <input type="text" class="form-control" id="verificationCode" placeholder="Code"
                        th:name="verificationCode" th:value="*{verificationCode}">
             </div>
             <button class="btn btn-primary mt-3" type="submit">Confirm</button>

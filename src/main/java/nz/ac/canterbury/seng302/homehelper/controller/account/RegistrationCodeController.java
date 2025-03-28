@@ -20,6 +20,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
 
+/**
+ * Controller for the registration code form
+ */
 @Controller
 public class RegistrationCodeController {
 
@@ -34,6 +37,15 @@ public class RegistrationCodeController {
         this.validationService = validationService;
     }
 
+    /**
+     * Displays the form for inputting the verification code sent by a registatration email
+     * If code is expired, expired code page is displayed instead
+     * @param verificationCode verifitcation code
+     * @param errorMessage error message
+     * @param principal the currently authenticated user
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @return thymeleaf registrationCode
+     */
     @GetMapping("/registrationCode")
     public String registrationCode(
             @RequestParam(name = "verificationCode", required = false, defaultValue = "") String verificationCode,
@@ -54,6 +66,14 @@ public class RegistrationCodeController {
         return "registrationCode";
     }
 
+    /**
+     * Posts the verification code to activate the user's account
+     * If code is expired, expired code page is displayed instead
+     * @param verificationCode verification code entered int the form
+     * @param principal the currently authenticated user
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @return thymeleaf registrationCode
+     */
     @PostMapping("registrationCode")
     public String registrationCodeSubmit(
             @RequestParam(name = "verificationCode", required = false, defaultValue = "") String verificationCode,

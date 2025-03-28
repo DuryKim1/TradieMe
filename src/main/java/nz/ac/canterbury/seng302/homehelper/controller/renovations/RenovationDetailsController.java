@@ -11,12 +11,14 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
-
 
 /**
  * Controller for the renovation record details page
@@ -38,10 +40,11 @@ public class RenovationDetailsController {
     /**
      * Gets the details of the renovation record with the associated ID and name and
      * displays the record's details on the page
-     * @param model (map-like) representation of data to be used in thymeleaf display\
+     * @param model (map-like) representation of data to be used in thymeleaf display
      * @param principal the currently authenticated user.
      * @param renoName Name of the renovation record
      * @param renoId ID of the renovation record
+     * @param taskPage Current task page the user is on
      * @return thymeleaf renovationDetailsTemplate
      */
     @GetMapping("/my-renovations/details")
@@ -51,6 +54,8 @@ public class RenovationDetailsController {
             @RequestParam(name = "task-page", required = false, defaultValue = "1") Integer taskPage,
             Principal principal,
             Model model) {
+        logger.info("GET /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage);
+
         RenovationRecord record = renovationRecordService.getRecordById(renoId);
         Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
 //        List<Integer> pages = IntStream.range(1, (int)taskService.getNumPages(record)+1).boxed().toList();
@@ -61,12 +66,11 @@ public class RenovationDetailsController {
 //        }
         List<Integer> pages = taskService.getPageList(taskPage, record);
         record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
-        logger.info(pages.toString());
         if (record == null) {
             logger.warn("Page is null for user error;");
             return "error";
         }
-        logger.info("GET /my-renovations/details?name={}&id={}", renoName, renoId);
+
         model.addAttribute("renoName", record.getName());
         model.addAttribute("renoId", record.getId());
         model.addAttribute("renoDescription", record.getDescription());
@@ -77,5 +81,58 @@ public class RenovationDetailsController {
         model.addAttribute("lastPage", taskService.getNumPages(record));
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         return "renovationDetailsTemplate";
+    }
+
+    /**
+     * Posts the task page number the user has inputted, validates the number
+     * then redirects to the corresponding task page
+     * @param renoName Name of the renovation record
+     * @param renoId ID of the renovation record
+     * @param taskPage Current task page the user is on
+     * @param pageNumber Task page number the user wants to go to
+     * @param principal The currently authenticated user
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @return thymeleaf renovationDetailsTemplate
+     */
+    @PostMapping("/my-renovations/details")
+    public String postTaskPageNumber(
+            @RequestParam(name = "name", required = false) String renoName,
+            @RequestParam(name = "id", required = false) long renoId,
+            @RequestParam(name = "task-page", required = false, defaultValue = "1") Integer taskPage,
+            @RequestParam(name = "pageNumber") String pageNumber,
+            Principal principal,
+            Model model) {
+        logger.info("POST /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage + 1);
+
+        RenovationRecord record = renovationRecordService.getRecordById(renoId);
+        Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
+        List<Integer> pages = taskService.getPageList(taskPage, record);
+        record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
+        if (record == null) {
+            logger.warn("Page is null for user error;");
+            return "error";
+        }
+
+        try {
+            int taskPageNumber = Integer.parseInt(pageNumber);
+            if (!(pages.getFirst() <= taskPageNumber) || !(taskPageNumber <= pages.getLast())) {
+                throw new IllegalArgumentException("Invalid input: The page number is outside the range of available pages");
+            }
+            return "redirect:/my-renovations/details?name="
+                    +new URI(null, null, record.getName(), null).toASCIIString()
+                    +"&id="+record.getId()
+                    +"&task-page="+pageNumber;
+        } catch (IllegalArgumentException | URISyntaxException e) {
+            model.addAttribute("renoName", record.getName());
+            model.addAttribute("renoId", record.getId());
+            model.addAttribute("renoDescription", record.getDescription());
+            model.addAttribute("rooms", record.getRooms());
+            model.addAttribute("tasks", taskSlice.getContent());
+            model.addAttribute("pages", pages);
+            model.addAttribute("taskPage", taskPage);
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            model.addAttribute("errorMessage", e.getMessage());
+            return "renovationDetailsTemplate";
+        }
     }
 }

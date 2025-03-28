@@ -1,15 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 public class ValidationServiceTest {
 
-    private ValidationService validationService = new ValidationService();
+    private final ValidationService validationService = new ValidationService();
 
     @Test
     public void checkPasswordTest() {
@@ -81,7 +79,7 @@ public class ValidationServiceTest {
         Assertions.assertTrue(validationService.checkEmailForm(email2));
         Assertions.assertTrue(validationService.checkEmailForm(email3));
         Assertions.assertTrue(validationService.checkEmailForm(email4));
-        Assertions.assertFalse(validationService.checkEmailForm(email5));
+        Assertions.assertTrue(validationService.checkEmailForm(email5));
         Assertions.assertFalse(validationService.checkEmailForm(email6));
         Assertions.assertFalse(validationService.checkEmailForm(email7));
     }

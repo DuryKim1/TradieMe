@@ -11,7 +11,6 @@ import java.util.List;
 @Entity
 @Table(name = "tab_user")
 public class User {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "user_id")
@@ -32,6 +31,9 @@ public class User {
     @Column
     private LocalDateTime createdTimestamp;
 
+    @Column
+    private String verificationCode;
+
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")
@@ -46,11 +48,12 @@ public class User {
      * @param email the user's email
      * @param password the hashed password for the user.
      */
-    public User(String firstName, String lastName, String email, String password) {
+    public User(String firstName, String lastName, String email, String password, String verificationCode) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
+        this.verificationCode = verificationCode;
     }
 
     /**
@@ -64,7 +67,7 @@ public class User {
     }
 
     /**
-     * Gets the authorities currently given to the user.
+     * Gets a copy of the authorities currently given to the user.
      * @return a list of granted authorities.
      */
     public List<GrantedAuthority> getAuthorities(){
@@ -134,6 +137,21 @@ public class User {
      */
     public LocalDateTime getCreatedTimestamp() {
         return createdTimestamp;
+    }
+
+    /**
+     * Gets the user's verification code.
+     * @return The user's verification code as a string
+     */
+    public String getVerificationCode() {
+        return verificationCode;
+    }
+
+    /**
+     * Sets the users verification code to be null, this means the user is verified
+     */
+    public void setUserVerifyCodeNull() {
+        this.verificationCode = null;
     }
 
     /**

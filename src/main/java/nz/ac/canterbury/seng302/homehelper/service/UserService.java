@@ -1,23 +1,27 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 
-import jakarta.transaction.Transactional;
-
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import jakarta.transaction.Transactional;
 
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-
+import org.springframework.scheduling.TaskScheduler;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-
+import java.security.SecureRandom;
+import java.time.Instant;
 import java.time.LocalDateTime;
-
-
-import java.util.Objects;
-
+import java.util.*;
 
 /**
  * Service class for User, defined by the @link{Service} annotation.
@@ -25,14 +29,20 @@ import java.util.Objects;
  */
 @Service
 public class UserService {
+    private static final long TEN_MINUTES = 600000; // in milliseconds
     private static final Logger logger = LoggerFactory.getLogger(UserService.class);
+
     private final UserRepository userRepository;
     private final ValidationService validationService;
+    private final PasswordEncoder passwordEncoder;
+    private final TaskScheduler taskScheduler;
 
     @Autowired
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler) {
         this.userRepository = userRepository;
-        this.validationService = new ValidationService();
+        this.passwordEncoder = new BCryptPasswordEncoder();
+        this.validationService = validationService;
+        this.taskScheduler = taskScheduler;
     }
 
     /**
@@ -61,11 +71,33 @@ public class UserService {
      * @return the user added.
      * @throws IllegalArgumentException when the inputs for the user details do not pass the required checks.
      */
-    public User addUser(User user) throws IllegalArgumentException {
+    public void addUser(User user) throws IllegalArgumentException {
         user.setCreatedTimestamp(LocalDateTime.now());
-        return userRepository.save(user);
+        userRepository.save(user);
+        taskScheduler.schedule(() -> {
+            if (user.getVerificationCode() != null) {
+                userRepository.delete(user);
+            }
+        }, Instant.now().plusMillis(TEN_MINUTES));
     }
 
+    /**
+     * Takes a new user password and encodes it and then updates the user details for the user with the given email so that
+     * the new hashed password is stored instead of their old one.
+     * @param email the email of the user whose password is being updated.
+     * @param newPassword the new plaintext password.
+     * @throws IllegalArgumentException in the case that there is any problems updating the database.
+     */
+    public void updateUserPassword(String email, String newPassword) throws IllegalArgumentException {
+        userRepository.updatePasswordWithUserEmail(email, passwordEncoder.encode(newPassword));
+    }
+
+    /**
+     * Validates the given user details to ensure the comply with the validation checks.
+     * @param user the user to validate.
+     * @param secondPassword the user's password confirmation.
+     * @throws IllegalArgumentException throws an error if the user details do not comply with any of the checks.
+     */
     public void validateUser(User user, String secondPassword) throws IllegalArgumentException {
         if (user == null) {
             throw new IllegalArgumentException("User object cannot be null.");
@@ -81,7 +113,7 @@ public class UserService {
             throw new IllegalArgumentException("Last name must be 64 characters long or less");
         } else if (!validationService.checkEmailForm(user.getEmail())) {
             throw new IllegalArgumentException("Email address must be in the form 'jane@doe.nz'");
-        } else if (checkEmailUnique(user.getEmail())) {
+        } else if (!checkEmailIsUnique(user.getEmail())) {
             throw new IllegalArgumentException("This email address is already in use");
         } else if (!validationService.checkPassword(user.getPassword())) {
             throw new IllegalArgumentException("Your password must be at least 8 " +
@@ -92,9 +124,40 @@ public class UserService {
         }
     }
 
+    /**
+     * Uses {@code getSecureRandomSixDigitCode(r)} to generate a random six-digit code. This function ensures it's not
+     * already in the database.
+     * @return a string of a six-digit code.
+     */
+    public String generateValidationCode() {
+        SecureRandom random = new SecureRandom();
+        String verificationCode = getSecureRandomSixDigitCode(random);
+        while (Objects.equals(verificationCode, userRepository.findVerificationCodeByVerificationCode(verificationCode))) {
+            verificationCode = getSecureRandomSixDigitCode(random);
+        }
+        return verificationCode;
+    }
+
+    /**
+     * Generates a random six-digit code.
+     * @param random the random used to generate the code.
+     * @return string of a random six-digit code.
+     */
+    public String getSecureRandomSixDigitCode(SecureRandom random) {
+        return String.format("%06d", random.nextInt(999999));
+    }
+
+    /**
+     * Sets the users verify code to be null, this should happen when the user is being verified.
+     * @param user to be verified
+     */
+    public void updateUserToBeVerified(User user) {
+        user.grantAuthority("ROLE_USER");
+        user.setUserVerifyCodeNull(); // If an account is verified its code is null
+        userRepository.save(user);
+    }
+
     public void checkUpdate(Long userId, String firstName, String lastName, String email) throws IllegalArgumentException{
-
-
         if (validationService.checkStringEmpty(firstName)) {
             throw new IllegalArgumentException("First name cannot be empty");
         }
@@ -116,20 +179,22 @@ public class UserService {
         else if (!validationService.checkEmailForm(email)) {
             throw new IllegalArgumentException("Email address must be in the form 'jane@doe.nz'");
         }
-        else if (checkEmailUnique(email)) {
+        else if (!checkEmailIsUnique(email)) {
             User checkUser = getUser(email);
             if (!Objects.equals(checkUser.getId(), userId)) {
                 throw new IllegalArgumentException("Email address already in use");
             }
         }
     }
+
+
     /**
      * checks if a user already has the email that is passed in
      * @param email the email that is going to be checked
-     * @return true if there is a user that is already associated with that email
+     * @return true if there is no user that is already associated with that email
      */
-    public boolean checkEmailUnique(String email){
-        return userRepository.findByEmailContainingIgnoreCase(email) != null;
+    public boolean checkEmailIsUnique(String email){
+        return userRepository.findByEmailContainingIgnoreCase(email) == null;
     }
 
     /**

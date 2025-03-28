@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.CustomAuthenticationProvider;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-//import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
@@ -21,9 +21,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.Random;
+
 /**
- * The Service Class for the registration form
- * Note the @link{Autowired} annotation giving us access to the @link{ValidationService} class automatically
+ * Controller for the registration form
  */
 @Controller
 public class RegistrationFormController {
@@ -31,15 +32,18 @@ public class RegistrationFormController {
 
     ValidationService validationService;
     UserService userService;
+    EmailService emailService;
+
     @Autowired
     private PasswordEncoder passwordEncoder;
     @Autowired
     private AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegistrationFormController(ValidationService validationService, UserService userService) {
+    public RegistrationFormController(ValidationService validationService, UserService userService, EmailService emailService) {
         this.validationService = validationService;
         this.userService = userService;
+        this.emailService = emailService;
     }
 
     /**
@@ -51,7 +55,7 @@ public class RegistrationFormController {
      * @param password previous password entered into form to be displayed
      * @param secondPassword previous secondPassword entered into form to be displayed
      * @param errorMessage previous error message from the last submitted form
-     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf registrationForm
      */
     @GetMapping("/registrationForm")
@@ -86,7 +90,6 @@ public class RegistrationFormController {
      *              with values being set to relevant parameters provided
      * @return thymeleaf "registrationForm" if there was an error else take them to their new profile page
      */
-    // TODO change the redirect upon Success to the right thing
     @PostMapping("/registrationForm")
     public String submitRegistration(@RequestParam(name = "firstName") String firstName,
                                      @RequestParam(name = "lastName") String lastName,
@@ -97,11 +100,12 @@ public class RegistrationFormController {
         logger.info("POST /registration");
 
         try {
-            User checkerUser = new User(firstName, lastName, email, password);
+            String verificationCode = userService.generateValidationCode();
+            User checkerUser = new User(firstName, lastName, email, password, verificationCode);
             userService.validateUser(checkerUser, secondPassword);
 
             String hashedPassword = passwordEncoder.encode(password);
-            User newUser = new User(firstName, lastName, email, hashedPassword);
+            User newUser = new User(firstName, lastName, email, hashedPassword, verificationCode);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email, password, newUser.getAuthorities());
@@ -110,7 +114,11 @@ public class RegistrationFormController {
                 SecurityContextHolder.getContext().setAuthentication(auth);
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
             }
-            return "redirect:./profile";
+
+
+            emailService.sendEmail(email, "Home helper verification code", "Here is your sign up code: \n\n" + verificationCode + "\n\nif you didn’t register, ignore this email, and your account will be deleted in 10 minutes.");
+
+            return "redirect:./registrationCode";
 
         } catch(IllegalArgumentException e){
             logger.warn("Form submission error: " + e.getMessage());

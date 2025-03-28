@@ -1,8 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
@@ -17,6 +21,8 @@ import java.util.regex.Pattern;
 @Service
 public class TaskService {
     private final TaskRepository taskRepository;
+    private Integer numberOfTasks = 5;
+    private final Integer userInputDifference = 1;
 
     @Autowired
     public TaskService(TaskRepository taskRepository) {
@@ -71,5 +77,44 @@ public class TaskService {
         Pattern p = Pattern.compile("[^\\p{L}\\p{N} .,'-]"); //ChatGPT used to find how to make regular expression
         return p.matcher(name).find();
     }
+
+    /**
+     * Sets the number of tasks to show in one page.
+     * This value is then used in the getNumPages and getTaskPages methods and when
+     * finding the number of pages and calling the taskRepository to get a Slice object for the tasks.
+     * -> User selected task amount is not yet implemented.
+     *
+     * @param numberOfTasks The number of tasks to be displayed on a single page.
+     */
+    public void setNumberOfTasks(Integer numberOfTasks) {
+        this.numberOfTasks = numberOfTasks;
+    }
+
+    /**
+     * Gets the total number of pages of tasks when paginating by the set numberOfTasks
+     * Uses Math.ceil to round up the result so that the remaining tasks have a page.
+     * @param record The RenovationRecord for which the tasks are being paginated.
+     * @return The total number of pages to be displayed.
+     */
+    public double getNumPages(RenovationRecord record) {
+//        long numRecordTasks = taskRepository.countTasksForRenovation(record);
+        if (numberOfTasks == 0 || record.getTasks() == null || record.getTasks().isEmpty()) {
+            return 0;
+        }
+        return Math.ceil((double) (record.getTasks().size()) / numberOfTasks);
+    }
+
+    /**
+     * Gets the Slice batch object of Tasks on the given page.
+     * Uses the set numberOfTasks to determine the number of tasks to be included in the Slice.
+     * @param page The page number to select. (Offset for the database query.)
+     * @param renovationRecord The RenovationRecord for the tasks to be selected.
+     * @return The Slice object containing the batch of tasks.
+     */
+    public Slice<Task> getTaskPages (Integer page, RenovationRecord renovationRecord) {
+        Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfTasks);
+        return taskRepository.findAllFromRenovationRecord(renovationRecord, pageRequest);
+    }
+
 
 }

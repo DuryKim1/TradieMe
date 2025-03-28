@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <title>Error</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+</head>
+<body>
+<div class="container mt-5">
+    <div class="jumbotron text-center">
+        <h4 class="display-4">ERROR</h4>
+    </div>
+    Code and account has expired
+    <form th:action="@{logout}" method="post" class="btn btn-secondary mb-2 w-100">
+        <button type="submit" class="btn btn-secondary mb-2 w-100">Create New account</button>
+    </form>
+</div>
+</body>
+</html>

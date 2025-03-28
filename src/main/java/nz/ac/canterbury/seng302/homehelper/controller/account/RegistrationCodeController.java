@@ -41,6 +41,9 @@ public class RegistrationCodeController {
             Principal principal,
             Model model) {
         // redirecting users that are not logged in or don't need their account verified
+        if (principal != null && (userService.getUser(principal.getName())) == null) {
+            return "expiredCodePage";
+        }
         if (principal == null || (userService.getUser(principal.getName())).getVerificationCode() == null) {
             return "redirect:./home";
         }
@@ -57,11 +60,15 @@ public class RegistrationCodeController {
             Model model) {
         logger.info("POST /registrationCode");
 
+        if (principal != null && (userService.getUser(principal.getName())) == null) {
+            return "expiredCodePage";
+        }
+
         User currentUser = userService.getUser(principal.getName());
         if (verificationCode.equals(currentUser.getVerificationCode())) {
             userService.updateUserToBeVerified(currentUser);
 
-            return "redirect:./profile";
+            return "redirect:./logout?error=Your account has been activated, please log in";
         } else {
             String errorMessage = "Signup code invalid";
             model.addAttribute("verificationCode", verificationCode.trim());

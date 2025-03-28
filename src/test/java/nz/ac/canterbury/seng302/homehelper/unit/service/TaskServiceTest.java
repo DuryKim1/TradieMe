@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
@@ -87,7 +88,7 @@ public class TaskServiceTest {
     }
 
     private RenovationRecord establishRenovationRecord() {
-        RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList("room", "secondRoom"));
+        RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
         Task task = new Task("Test", "Test", "05/10/2049");
         Task task2 = new Task("secondTest", "Test", "05/10/2049");
         Task task3 = new Task("thirdTest", "Test", "05/10/2049");
@@ -99,7 +100,8 @@ public class TaskServiceTest {
     @Test
     public void getNumberOfTaskPages_DefaultTaskAmount_LessTasksThanFullPage() {
         TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecord();
 
         Assertions.assertEquals(1, taskService.getNumPages(renovationRecord));
@@ -108,7 +110,8 @@ public class TaskServiceTest {
     @Test
     public void getNumberOfTaskPages_OneTaskPerPage_MoreTasksThanFullPage() {
         TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         taskService.setNumberOfTasks(1);
         RenovationRecord renovationRecord = establishRenovationRecord();
 
@@ -118,14 +121,16 @@ public class TaskServiceTest {
     @Test
     public void getNumberOfTaskPages_NoTasks() {
         TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy);
-        RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList("room", "secondRoom"));
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
+        RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
 
         Assertions.assertEquals(0, taskService.getNumPages(renovationRecord));
     }
 
     private RenovationRecord establishRenovationRecordMoreThanTenTasks() {
-        RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList("room", "secondRoom"));
+
+        RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
         Task task = new Task("Test", "Test", "05/10/2049");
         Task task2 = new Task("secondTest", "Test", "05/10/2049");
         Task task3 = new Task("thirdTest", "Test", "05/10/2049");
@@ -143,7 +148,7 @@ public class TaskServiceTest {
     }
 
     private RenovationRecord establishRenovationRecordTenTasks() {
-        RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList("room", "secondRoom"));
+        RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
         Task task = new Task("Test", "Test", "05/10/2049");
         Task task2 = new Task("secondTest", "Test", "05/10/2049");
         Task task3 = new Task("thirdTest", "Test", "05/10/2049");
@@ -163,7 +168,8 @@ public class TaskServiceTest {
     @Test
     public void getVisiblePaginationPages_GreaterThan10_FinalPage() {
         TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenTasks();
         taskService.setNumberOfTasks(1);
         int currentPage = 11;
@@ -177,7 +183,8 @@ public class TaskServiceTest {
     @Test
     public void getVisiblePaginationPages_GreaterThan10_FirstPage() {
         TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenTasks();
         taskService.setNumberOfTasks(1);
         int currentPage = 1;
@@ -189,7 +196,8 @@ public class TaskServiceTest {
     @Test
     public void getVisiblePaginationPages_GreaterThan10_TwoFromFirstPage() {
         TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenTasks();
         taskService.setNumberOfTasks(1);
         int currentPage = 3;
@@ -201,7 +209,8 @@ public class TaskServiceTest {
     @Test
     public void getVisiblePaginationPages_GreaterThan10_TwoFromFinalPage() {
         TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenTasks();
         taskService.setNumberOfTasks(1);
         int currentPage = 9;
@@ -213,7 +222,8 @@ public class TaskServiceTest {
     @Test
     public void getVisiblePaginationPages_GreaterThan10_MiddlePage() {
         TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenTasks();
         taskService.setNumberOfTasks(1);
         int currentPage = 6;
@@ -225,7 +235,8 @@ public class TaskServiceTest {
     @Test
     public void getVisiblePaginationPages_10Pages() {
         TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecordTenTasks();
         taskService.setNumberOfTasks(1);
         int currentPage = 9;
@@ -237,7 +248,8 @@ public class TaskServiceTest {
     @Test
     public void getVisiblePaginationPages_LessThan10Pages() {
         TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecord();
         taskService.setNumberOfTasks(1);
         int currentPage = 2;

@@ -145,12 +145,14 @@
         </a>
     </div>
     <div class="container mb-4 d-flex flex-column">
-        <div th:each="task : ${tasks}" class="d-flex align-items-start mb-3" style = "height: 12vh" >
+        <div th:each="task : ${tasks}" class="d-flex align-items-start mb-4" style = "height: 12vh" >
             <img src="https://picsum.photos/300/200" th:alt="${task.getName()}" class="h-100 flex-shrink-0" style = "width: auto">
+            <div class="ms-3 h-100" >
+                <h5 class="text-break h-25" th:text="${task.getName()}"></h5>
+                <p class=" text-break mb-2 h-25" th:text="${task.getDescription()}" ></p>
+                <p th:if="${task.getDueDate() != null}" class="text-break h-25" th:text="'Due Date: ' + ${task.getDueDate()}"></p>
+            </div>
             <div class="ms-3">
-                <h5 class="text-break" th:text="${task.getName()}"></h5>
-                <p class="text-break" th:text="${task.getDescription()}"></p>
-                <p th:if="${task.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${task.getDueDate()}"></p>
                 <a th:href="@{'/my-renovations/edit-task?name=' + ${renoName} + '&id=' + ${renoId} + '&taskName=' + ${task.getName()} + '&taskId=' + ${task.getId()}}" class="btn btn-secondary">
                     <i class="bi bi-x-circle"></i>Edit &#10000
                 </a>

@@ -39,13 +39,16 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         String email = String.valueOf(authentication.getName());
         String password = String.valueOf(authentication.getCredentials());
         if (email == null || email.isEmpty() || password == null || password.isEmpty()) {
+            logger.info("Bad credentials");
             throw new BadCredentialsException("Bad credentials");
         }
         User u = userService.getUser(email);
         if (u == null) {
+            logger.info("Invalid username or password");
             throw new BadCredentialsException("Invalid username or password");
         }
         if (!BCrypt.checkpw(password, u.getPassword())) {
+            logger.info("Wrong password.");
             throw new BadCredentialsException("Wrong password.");
         }
         return new UsernamePasswordAuthenticationToken(u.getEmail(), null, u.getAuthorities());

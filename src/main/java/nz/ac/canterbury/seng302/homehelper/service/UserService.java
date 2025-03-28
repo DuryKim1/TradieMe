@@ -2,28 +2,22 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
+
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.FormRepository;
+
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
+
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.ExceptionHandler;
+
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+
+
 import java.util.Objects;
-import java.util.Optional;
+
 
 /**
  * Service class for User, defined by the @link{Service} annotation.
@@ -99,23 +93,34 @@ public class UserService {
     }
 
     public void checkUpdate(Long userId, String firstName, String lastName, String email) throws IllegalArgumentException{
-        if (!getUserById(userId).getEmail().equals(email)) {
-            if (checkEmailUnique(email)) {
-                throw new IllegalArgumentException("Email address already in use");}
-        } else if (validationService.checkStringEmpty(firstName)) {
+
+
+        if (validationService.checkStringEmpty(firstName)) {
             throw new IllegalArgumentException("First name cannot be empty");
-        } else if (!validationService.checkName(firstName)){
+        }
+        else if (!validationService.checkName(firstName)){
             throw new IllegalArgumentException("First name must only include letters, spaces, hyphens or apostrophes");
-        } else if (!validationService.checkNameLength(firstName)) {
+        }
+        else if (!validationService.checkNameLength(firstName)) {
             throw new IllegalArgumentException("First name must be 64 characters long or less");
-        } else if (validationService.checkStringEmpty(lastName)) {
+        }
+        else if (validationService.checkStringEmpty(lastName)) {
             throw new IllegalArgumentException("Last name cannot be empty");
-        } else if (!validationService.checkName(lastName)){
+        }
+        else if (!validationService.checkName(lastName)){
             throw new IllegalArgumentException("Last name must only include letters, spaces, hyphens or apostrophes");
-        } else if (!validationService.checkNameLength(lastName)) {
+        }
+        else if (!validationService.checkNameLength(lastName)) {
             throw new IllegalArgumentException("Last name must be 64 characters long or less");
-        } else if (!validationService.checkEmailForm(email)) {
+        }
+        else if (!validationService.checkEmailForm(email)) {
             throw new IllegalArgumentException("Email address must be in the form 'jane@doe.nz'");
+        }
+        else if (checkEmailUnique(email)) {
+            User checkUser = getUser(email);
+            if (!Objects.equals(checkUser.getId(), userId)) {
+                throw new IllegalArgumentException("Email address already in use");
+            }
         }
     }
     /**

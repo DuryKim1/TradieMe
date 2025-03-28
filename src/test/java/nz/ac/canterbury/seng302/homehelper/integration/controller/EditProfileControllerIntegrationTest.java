@@ -218,12 +218,11 @@ public class EditProfileControllerIntegrationTest {
                         .param("email", "testemailtest.com")
                         .param("firstName", updatedUser.getFirstName())
                         .param("lastName", updatedUser.getLastName()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:./profile"))
+                .andExpect(view().name("editProfileTemplate"))
                 .andExpect(model().attribute("email", "testemailtest.com"))
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
-                .andExpect(model().attribute("errorMessage", "Invalid email format"));
+                .andExpect(model().attribute("errorMessage", "Email address must be in the form 'jane@doe.nz'"));
     }
 
     //TODO: Need to write tests for AC6 and AC7

@@ -1,8 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
+
+
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
@@ -43,7 +42,7 @@ public class EditProfileController {
      * Fetches user data and model is used to display it on the edit profile page.
      * @param model shows previously existing details
      * @param principal is used to access details from currently authenticated user
-     * @return
+     * @return the editProfileTemplate to display to the user.
      */
     @GetMapping("/edit-profile")
     public String editProfile(Model model, Principal principal){
@@ -77,7 +76,7 @@ public class EditProfileController {
                               @RequestParam(name = "firstName") String firstName,
                               @RequestParam(name = "lastName") String lastName,
                               @RequestParam(name = "email") String email,
-                              Model model, HttpServletRequest request, HttpServletResponse response) {
+                              Model model) {
 
         try {
             try {
@@ -96,17 +95,17 @@ public class EditProfileController {
             logger.info(updatedUser.getId().toString());
             logger.info(email);
 
-            //SecurityContextHolder.clearContext();
-
-            Authentication authentication = new UsernamePasswordAuthenticationToken(email, updatedUser.getPassword(), updatedUser.getAuthorities());
-            Authentication auth = authenticationManager.authenticate(authentication);
-            SecurityContextHolder.getContext().setAuthentication(auth);
+            try {
+                Authentication authentication = new UsernamePasswordAuthenticationToken(email, updatedUser.getPassword(), updatedUser.getAuthorities());
+//                Authentication auth = authenticationManager.authenticate(authentication);
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+            } catch(Exception e) {
+                logger.info(e.getMessage());
+            }
 
             logger.info("Updated Authentication: " + SecurityContextHolder.getContext().getAuthentication().getPrincipal());
 
-
-            logger.info("redirect");
-            return "redirect:/profile";
+            return "redirect:./profile";
 
 
         } catch(IllegalArgumentException e) {

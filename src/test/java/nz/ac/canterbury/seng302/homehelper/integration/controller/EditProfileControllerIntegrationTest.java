@@ -2,26 +2,32 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.account.EditProfileController;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
+
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import java.security.Principal;
-import java.util.stream.Stream;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
 @SpringBootTest
 public class EditProfileControllerIntegrationTest {
     @Autowired
@@ -30,11 +36,27 @@ public class EditProfileControllerIntegrationTest {
     private UserService userService;
     @Autowired
     private EditProfileController editProfileController;
+
+    @MockBean
+    private UserRepository userRepository;
+
+
     private MockMvc mockMvc;
+
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final User testUser = new User("John", "Doe", "john@example.com", passwordEncoder.encode("P4$$word"));
+    private final User updatedUser = new User("John", "Cena", "john@example.com", passwordEncoder.encode("P4$$word"));
+    private Principal authentication;
+
 
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(editProfileController).build();
+        updatedUser.grantAuthority("ROLE_USER");
+        testUser.grantAuthority("ROLE_USER");
+        testUser.setId(9999L);
+        updatedUser.setId(9999L);
+        authentication = new UsernamePasswordAuthenticationToken(testUser.getEmail(), null, testUser.getAuthorities());
     }
 
     @BeforeEach
@@ -44,60 +66,92 @@ public class EditProfileControllerIntegrationTest {
     }
 
     @Test
-    void testEditProfileForm_WithValidValues() throws Exception {
-        mockMvc.perform(get("/editProfile")
-                        .param("email", "testemail@test.com")
-                        .param("firstName", "John")
-                        .param("lastName", "Cena"))
+    public void testGetEditProfile_DefaultValues() throws Exception {
+        when(userService.getUser(authentication.getName())).thenReturn(testUser);
+
+        mockMvc.perform(get("/edit-profile")
+                        .sessionAttr(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, authentication)
+                        .principal(authentication))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("email", "testemail@test.com"))
-                .andExpect(model().attribute("firstName", "John"))
-                .andExpect(model().attribute("lastName", "Cena"));
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("firstName", testUser.getFirstName()))
+                .andExpect(model().attribute("lastName", testUser.getLastName()))
+                .andExpect(model().attribute("email", testUser.getEmail()));
+    }
+
+    @Test
+    public void testEditProfileForm_WithValidValues() throws Exception {
+        when(userService.getUser(authentication.getName())).thenReturn(testUser);
+        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("firstName", updatedUser.getFirstName())
+                        .param("lastName", updatedUser.getLastName())
+                        .param("email", updatedUser.getEmail())
+                        .principal(authentication))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:./profile"));
+
+        verify(userRepository).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), updatedUser.getLastName());
     }
 
     @Test
     void testEditProfileForm_WithBlankFirstName() throws Exception {
-        mockMvc.perform(get("/editProfile")
-                        .param("email", "testemail@test.com")
+        when(userService.getUser(authentication.getName())).thenReturn(testUser);
+        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
                         .param("firstName", "")
-                        .param("lastName", "Cena"))
+                        .param("lastName", updatedUser.getLastName()))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("email", "testemail@test.com"))
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", ""))
-                .andExpect(model().attribute("lastName", "Cena"))
-                .andExpect(model().attribute("errorMessage", "First name cannot by empty"));
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
+                .andExpect(model().attribute("errorMessage", "First name cannot be empty"));
     }
 
     @Test
     void testEditProfileForm_WithBlankLastName() throws Exception {
-        mockMvc.perform(get("/editProfile")
-                        .param("email", "testemail@test.com")
-                        .param("firstName", "John")
+        when(userService.getUser(authentication.getName())).thenReturn(testUser);
+        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
+                        .param("firstName", updatedUser.getFirstName())
                         .param("lastName", ""))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("email", "testemail@test.com"))
-                .andExpect(model().attribute("firstName", "John"))
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", ""))
-                .andExpect(model().attribute("errorMessage", "Last name cannot by empty"));
+                .andExpect(model().attribute("errorMessage", "Last name cannot be empty"));
     }
 
     @Test
     void testEditProfileForm_InvalidCharacterFirstName() throws Exception {
-        mockMvc.perform(get("/editProfile")
-                        .param("email", "testemail@test.com")
+        when(userService.getUser(authentication.getName())).thenReturn(testUser);
+        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
                         .param("firstName", "John!")
-                        .param("lastName", "Cena"))
+                        .param("lastName", updatedUser.getLastName()))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("email", "testemail@test.com"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", "John!"))
-                .andExpect(model().attribute("lastName", "Cena"))
-                .andExpect(model().attribute("errorMessage", "First name must " +
-                        "only include letters, spaces, hyphens or apostrophe"));
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
+                .andExpect(model().attribute("errorMessage", "First name must only include letters, spaces, hyphens or apostrophes"));
     }
 
     @Test
     void testEditProfileForm_InvalidCharacterLastName() throws Exception {
-        mockMvc.perform(get("/editProfile")
+        mockMvc.perform(post("/edit-profile")
                         .param("email", "testemail@test.com")
                         .param("firstName", "John")
                         .param("lastName", "Cena$"))
@@ -111,7 +165,7 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     void testEditProfileForm_FirstNameTooLong() throws Exception {
-        mockMvc.perform(get("/editProfile")
+        mockMvc.perform(post("/edit-profile")
                         .param("email", "testemail@test.com")
                         .param("firstName", "A" .repeat(100))
                         .param("lastName", "Cena"))
@@ -124,7 +178,7 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     void testEditProfileForm_LastNameTooLong() throws Exception {
-        mockMvc.perform(get("/editProfile")
+        mockMvc.perform(post("/edit-profile")
                         .param("email", "testemail@test.com")
                         .param("firstName", "John")
                         .param("lastName", "B" .repeat(100)))
@@ -137,7 +191,7 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     void testEditProfileForm_InvalidEmail() throws Exception {
-        mockMvc.perform(get("/editProfile")
+        mockMvc.perform(post("/edit-profile")
                         .param("email", "testemailtest.com")
                         .param("firstName", "John")
                         .param("lastName", "Cena"))

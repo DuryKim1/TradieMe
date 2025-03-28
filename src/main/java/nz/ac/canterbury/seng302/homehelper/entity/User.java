@@ -159,4 +159,13 @@ public class User {
     public Long getId() {
         return id;
     }
+
+    /**
+     * Sets the user id value
+     * SHOULD ONLY BE USED FOR TESTING
+     * @param id the new id.
+     */
+    public void setId(Long id) {
+        this.id = id;
+    }
 }

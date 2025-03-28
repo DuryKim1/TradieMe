@@ -1,21 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -44,7 +38,7 @@ public class EditProfileController {
      * @param principal is used to access details from currently authenticated user
      * @return
      */
-    @GetMapping("/editProfile")
+    @GetMapping("/edit-profile")
     public String editProfile(Model model, Principal principal){
         if (principal == null) {
             return "redirect:/login";
@@ -59,7 +53,7 @@ public class EditProfileController {
         model.addAttribute("email", user.getEmail());
         model.addAttribute("password", "");
 
-        return "editProfile";
+        return "editProfileTemplate";
     }
 
     /**
@@ -71,7 +65,7 @@ public class EditProfileController {
      * @param email user email
      * @return s the user back to profile page once submit button pressed
      */
-    @PostMapping("/editProfile")
+    @PostMapping("/edit-profile")
     public String updateProfile(@RequestParam(name = "userId") Long userId,
                                 @RequestParam(name = "firstName") String firstName,
                                 @RequestParam(name = "lastName") String lastName,
@@ -87,7 +81,7 @@ public class EditProfileController {
                 model.addAttribute("lastName", lastName.trim());
                 model.addAttribute("email", email.trim());
                 model.addAttribute("errorMessage", e.getMessage());
-                return "editProfile";
+                return "editProfileTemplate";
             }
             userService.updateProfile(userId, email, firstName, lastName);
             User updatedUser = userService.getUserById(userId);
@@ -96,7 +90,7 @@ public class EditProfileController {
             SecurityContextHolder.getContext().setAuthentication(auth);
             HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
             request.getSession().setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
-            return "redirect:/profile";
+            return "redirect:./profile";
         } catch(IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("userId", userId);
@@ -104,7 +98,7 @@ public class EditProfileController {
             model.addAttribute("lastName", lastName.trim());
             model.addAttribute("email", email.trim());
             model.addAttribute("errorMessage", e.getMessage());
-            return "editProfile";
+            return "editProfileTemplate";
         }
     }
 }

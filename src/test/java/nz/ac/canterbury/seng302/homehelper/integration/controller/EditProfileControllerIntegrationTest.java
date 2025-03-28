@@ -20,10 +20,9 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 import java.security.Principal;
 
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -130,6 +129,8 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", ""))
                 .andExpect(model().attribute("errorMessage", "Last name cannot be empty"));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "");
     }
 
     @Test
@@ -143,6 +144,7 @@ public class EditProfileControllerIntegrationTest {
                         .param("firstName", "John!")
                         .param("lastName", updatedUser.getLastName()))
                 .andExpect(status().isOk())
+                .andExpect(view().name("editProfileTemplate"))
                 .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", "John!"))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
@@ -151,54 +153,76 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     void testEditProfileForm_InvalidCharacterLastName() throws Exception {
+        when(userService.getUser(authentication.getName())).thenReturn(testUser);
+        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+
+
         mockMvc.perform(post("/edit-profile")
-                        .param("email", "testemail@test.com")
-                        .param("firstName", "John")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
+                        .param("firstName", updatedUser.getFirstName())
                         .param("lastName", "Cena$"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("email", "testemail@test.com"))
-                .andExpect(model().attribute("firstName", "John"))
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", "Cena$"))
-                .andExpect(model().attribute("errorMessage", "Last name must " +
-                        "only include letters, spaces, hyphens or apostrophe"));
+                .andExpect(model().attribute("errorMessage", "Last name must only include letters, spaces, hyphens or apostrophes"));
     }
 
     @Test
     void testEditProfileForm_FirstNameTooLong() throws Exception {
+        when(userService.getUser(authentication.getName())).thenReturn(testUser);
+        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+
         mockMvc.perform(post("/edit-profile")
-                        .param("email", "testemail@test.com")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
                         .param("firstName", "A" .repeat(100))
-                        .param("lastName", "Cena"))
+                        .param("lastName", updatedUser.getLastName()))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("email", "testemail@test.com"))
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", "A" .repeat(100)))
-                .andExpect(model().attribute("lastName", "Cena"))
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
                 .andExpect(model().attribute("errorMessage", "First name must be 64 characters long or less"));
     }
 
     @Test
     void testEditProfileForm_LastNameTooLong() throws Exception {
+        when(userService.getUser(authentication.getName())).thenReturn(testUser);
+        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+
         mockMvc.perform(post("/edit-profile")
-                        .param("email", "testemail@test.com")
-                        .param("firstName", "John")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
+                        .param("firstName", updatedUser.getFirstName())
                         .param("lastName", "B" .repeat(100)))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("email", "testemail@test.com"))
-                .andExpect(model().attribute("firstName", "John"))
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", "B" .repeat(100)))
                 .andExpect(model().attribute("errorMessage", "Last name must be 64 characters long or less"));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100));
     }
 
     @Test
     void testEditProfileForm_InvalidEmail() throws Exception {
+        when(userService.getUser(authentication.getName())).thenReturn(testUser);
+        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+
         mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
                         .param("email", "testemailtest.com")
-                        .param("firstName", "John")
-                        .param("lastName", "Cena"))
-                .andExpect(status().isOk())
+                        .param("firstName", updatedUser.getFirstName())
+                        .param("lastName", updatedUser.getLastName()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:./profile"))
                 .andExpect(model().attribute("email", "testemailtest.com"))
-                .andExpect(model().attribute("firstName", "John"))
-                .andExpect(model().attribute("lastName", "Cena"))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
                 .andExpect(model().attribute("errorMessage", "Invalid email format"));
     }
 

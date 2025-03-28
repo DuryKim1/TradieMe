@@ -39,12 +39,13 @@ public class UpdatePasswordIntegrationTest {
     private UserRepository userRepository;
 
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-    private final User  testUser = new User("Jane", "Doe", "jane@example.com", passwordEncoder.encode("P4$$word"), userService.generateValidationCode());
+    private User testUser;
     private Principal authentication;
 
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(updatePasswordController).build();
+        testUser = new User("Jane", "Doe", "jane@example.com", passwordEncoder.encode("P4$$word"), userService.generateValidationCode());
         testUser.grantAuthority("ROLE_USER");
         authentication = new UsernamePasswordAuthenticationToken(testUser.getEmail(), null, testUser.getAuthorities());
     }

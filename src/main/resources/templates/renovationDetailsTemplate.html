@@ -162,6 +162,12 @@
                 <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
                 <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="*" th:text="${page}"></a>
             </li>
+            <li th:class="page-item" th:classappend="${taskPage == 1} ? 'disabled'">
+                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage - 1}}" th:text="'Prev'"></a>
+            </li>
+            <li th:class="page-item" th:classappend="${taskPage == lastPage} ? 'disabled'">
+                <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage + 1}}" th:text="'Next'"></a>
+            </li>
         </ul>
     </div>
 

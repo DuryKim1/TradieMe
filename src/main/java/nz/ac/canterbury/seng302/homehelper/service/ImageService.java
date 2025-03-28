@@ -41,16 +41,15 @@ public class ImageService {
     public void saveImage(MultipartFile file, User user) throws IOException {
         String uniqueFileName = "user" + user.getId().toString() + file.getOriginalFilename();
 
-        Path currentDir = Paths.get("").toAbsolutePath();
-        Path uploadPath = currentDir.resolve("src/main/resources/static/images");
-
-        Path filePath = uploadPath.resolve(uniqueFileName);
+        Path uploadPath = Paths.get("uploads/images");
 
         if (!Files.exists(uploadPath)) {
             Files.createDirectories(uploadPath);
         }
 
+        Path filePath = uploadPath.resolve(uniqueFileName);
         Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+        System.out.println("Saving image at: " + filePath.toAbsolutePath());
 
         userService.updateProfile(user.getId(), user.getEmail(), user.getFirstName(), user.getLastName(), uniqueFileName);
     }

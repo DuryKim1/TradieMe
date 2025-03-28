@@ -74,10 +74,8 @@ public class EditProfileController {
         model.addAttribute("email", user.getEmail());
         model.addAttribute("password", "");
         if (user.getProfilePicture() != null) {
-            model.addAttribute("profileImage", "images/" + user.getProfilePicture());
+            model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
-
-
         return "editProfile";
     }
 
@@ -135,15 +133,6 @@ public class EditProfileController {
             imageService.validateImage(submittedFile);
             User user = userService.getUserById(userId);
             imageService.saveImage(submittedFile, user);
-            User newImage = userService.getUserById(userId);
-            model.addAttribute("userId", user.getId());
-            model.addAttribute("userIdMain", user.getId());
-            model.addAttribute("firstName", user.getFirstName().trim());
-            model.addAttribute("lastName", user.getLastName().trim());
-            model.addAttribute("email", user.getEmail().trim());
-            if (user.getProfilePicture() != null) {
-                model.addAttribute("profileImage", "images/" + user.getProfilePicture());
-            }
             return "redirect:/editProfile";
         } catch (IOException | IllegalArgumentException e) {
             User user = userService.getUserById(userId);
@@ -153,7 +142,7 @@ public class EditProfileController {
             model.addAttribute("email", user.getEmail().trim());
             model.addAttribute("errorMessage", e.getMessage());
             if (user.getProfilePicture() != null) {
-                model.addAttribute("profileImage", "images/" + user.getProfilePicture());
+                model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
             return "editProfile";
         }

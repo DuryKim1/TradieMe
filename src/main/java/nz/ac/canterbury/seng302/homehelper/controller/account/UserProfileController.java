@@ -42,7 +42,7 @@ public class UserProfileController {
         model.addAttribute("lastName", user.getLastName());
         model.addAttribute("creationDate", user.getCreatedTimestamp());
         if (user.getProfilePicture() != null) {
-            model.addAttribute("profileImage", "images/" + user.getProfilePicture());
+            model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
         return "userProfile";
     }

@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +23,7 @@ public class RenovationDetailsController {
 
     private final RenovationRecordService renovationRecordService;
 
+    @Autowired
     public RenovationDetailsController(RenovationRecordService renovationRecordService) {
         this.renovationRecordService = renovationRecordService;
     }
@@ -52,6 +54,7 @@ public class RenovationDetailsController {
         model.addAttribute("renoId", record.getId());
         model.addAttribute("renoDescription", record.getDescription());
         model.addAttribute("rooms", record.getRooms());
+        model.addAttribute("tasks", record.getTasks());
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         return "renovationDetailsTemplate";
     }

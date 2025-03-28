@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,8 @@ public class UserServiceTest {
         UserRepository userRepository = Mockito.mock(UserRepository.class);
         Mockito.when(userRepository.findVerificationCodeByVerificationCode(Mockito.any())).thenReturn(null);
         TaskScheduler taskScheduler = Mockito.mock(TaskScheduler.class);
-        userService = new UserService(userRepository, taskScheduler);
+        ValidationService validationService = Mockito.mock(ValidationService.class);
+        userService = new UserService(userRepository, validationService, taskScheduler);
     }
 
     @Test

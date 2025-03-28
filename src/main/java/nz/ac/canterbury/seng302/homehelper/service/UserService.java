@@ -1,10 +1,17 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 
+import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.FormRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
@@ -22,13 +29,15 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final ValidationService validationService;
+    private final PasswordEncoder passwordEncoder;
     private final TaskScheduler taskScheduler;
 
     @Autowired
-    public UserService(UserRepository userRepository, TaskScheduler taskScheduler) {
+    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler) {
         this.userRepository = userRepository;
+        this.passwordEncoder = new BCryptPasswordEncoder();
+        this.validationService = validationService;
         this.taskScheduler = taskScheduler;
-        this.validationService = new ValidationService();
     }
 
     /**
@@ -66,10 +75,21 @@ public class UserService {
     }
 
     /**
-     * Checks that the given details for a user entity creation are fit for our requirements for the repo.
-     * @param user The user with details being checked.
-     * @param secondPassword The string that is put in the {@code confirm password} field.
-     * @throws IllegalArgumentException if the details are invalid.
+     * Takes a new user password and encodes it and then updates the user details for the user with the given email so that
+     * the new hashed password is stored instead of their old one.
+     * @param email the email of the user whose password is being updated.
+     * @param newPassword the new plaintext password.
+     * @throws IllegalArgumentException in the case that there is any problems updating the database.
+     */
+    public void updateUserPassword(String email, String newPassword) throws IllegalArgumentException {
+        userRepository.updatePasswordWithUserEmail(email, passwordEncoder.encode(newPassword));
+    }
+
+    /**
+     * Validates the given user details to ensure the comply with the validation checks.
+     * @param user the user to validate.
+     * @param secondPassword the user's password confirmation.
+     * @throws IllegalArgumentException throws an error if the user details do not comply with any of the checks.
      */
     public void validateUser(User user, String secondPassword) throws IllegalArgumentException {
         if (user == null) {
@@ -86,7 +106,7 @@ public class UserService {
             throw new IllegalArgumentException("Last name must be 64 characters long or less");
         } else if (!validationService.checkEmailForm(user.getEmail())) {
             throw new IllegalArgumentException("Email address must be in the form 'jane@doe.nz'");
-        } else if (checkEmailUnique(user.getEmail())) {
+        } else if (!checkEmailUnique(user.getEmail())) {
             throw new IllegalArgumentException("This email address is already in use");
         } else if (!validationService.checkPassword(user.getPassword())) {
             throw new IllegalArgumentException("Your password must be at least 8 " +
@@ -136,6 +156,6 @@ public class UserService {
      * @return true if there is no user that is already associated with that email
      */
     public boolean checkEmailUnique(String email){
-        return userRepository.findByEmailContainingIgnoreCase(email) != null;
+        return userRepository.findByEmailContainingIgnoreCase(email) == null;
     }
 }

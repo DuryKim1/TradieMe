@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -11,9 +12,10 @@ import java.util.List;
 public class RenovationRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "renovation_record_id")
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 60)
     private String name;
 
     @Column(nullable = false)
@@ -22,8 +24,13 @@ public class RenovationRecord {
     @Column(nullable = false, length = 512)
     private String description;
 
-    @ElementCollection
-    private List<String> rooms;
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "renovation_record_id")
+    private List<Room> rooms;
+
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "renovation_record_id")
+    private List<Task> tasks;
 
     /**
      * JPA required no-args constructor
@@ -35,13 +42,14 @@ public class RenovationRecord {
      * @param name name of the renovation record
      * @param description description of the renovation in the record
      */
-    public RenovationRecord(String name, String description, List<String> rooms) {
+    public RenovationRecord(String name, String description) {
         this.name = name;
         this.description = description;
-        this.rooms = rooms;
+        this.rooms = new ArrayList<>();
+        this.tasks = new ArrayList<>();
     }
 
-    public RenovationRecord(String name, String description, List<String> rooms, String userEmail) {
+    public RenovationRecord(String name, String description, List<Room> rooms, String userEmail) {
         this.name = name;
         this.description = description;
         this.rooms = rooms;
@@ -56,25 +64,33 @@ public class RenovationRecord {
         return name;
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
     public String getDescription() {
         return description;
+    }
+
+    public List<Room> getRooms() {
+        return rooms;
+    }
+
+    public List<Task> getTasks() {
+        return tasks;
+    }
+
+    public void setId(Long id) {this.id = id;}
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     public void setDescription(String description) {
         this.description = description;
     }
 
-    public List<String> getRooms() {
-        return rooms;
-    }
-
-    public void setRooms(List<String> rooms) {
+    public void setRooms(List<Room> rooms) {
         this.rooms = rooms;
     }
+
+    public void setTasks(List<Task> tasks) {this.tasks = tasks;}
 
     public String getUserEmail() {
         return this.userEmail;

@@ -39,7 +39,7 @@ public class SecurityConfiguration {
                 .headers(headers -> headers.frameOptions().disable())
                 .csrf(csrf -> csrf.ignoringRequestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")))
                 .authorizeHttpRequests()
-                .requestMatchers("/resources/**","/webjars/**","/", "/registrationForm", "/login", "/sign-in", "/registrationCode")
+                .requestMatchers("/resources/**","/webjars/**","/", "/registrationForm", "/login", "/sign-in", "/login-error", "/registrationCode")
                 .permitAll()
                 .requestMatchers("/admin")
                 .hasRole("ADMIN")
@@ -57,7 +57,7 @@ public class SecurityConfiguration {
                     return new AuthorizationDecision(user != null && user.getVerificationCode() == null); // Allow only if code == null
                 })
                 .and()
-                .formLogin().loginPage("/login").loginProcessingUrl("/login").defaultSuccessUrl("/home")
+                .formLogin().loginPage("/login").loginProcessingUrl("/login").defaultSuccessUrl("/home").failureUrl("/login-error")
                 .and()
                 .logout().logoutUrl("/logout").logoutSuccessUrl("/login").invalidateHttpSession(true).deleteCookies("JSESSIONID")
                 .and().exceptionHandling().accessDeniedHandler((request,response,accessDeniedException) -> response.sendRedirect("/registrationCode"));

@@ -179,7 +179,7 @@
                 </li>
             </ul>
         </div>
-        <div th:if="${pages.size() > 1 && pages.getLast() > 10}" class="ms-2 mb-3">
+        <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3">
             <form th:action="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage}}" method="post">
                 <div class="input-group">
                     <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber" th:name="pageNumber">

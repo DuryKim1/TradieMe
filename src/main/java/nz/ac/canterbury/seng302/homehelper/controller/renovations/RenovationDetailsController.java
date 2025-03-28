@@ -115,7 +115,7 @@ public class RenovationDetailsController {
 
         try {
             int taskPageNumber = Integer.parseInt(pageNumber);
-            if (!(pages.getFirst() <= taskPageNumber) || !(taskPageNumber <= pages.getLast())) {
+            if (!(pages.get(0) <= taskPageNumber) || !(taskPageNumber <= pages.get(pages.size() - 1))) {
                 throw new IllegalArgumentException("Invalid input: The page number is outside the range of available pages");
             }
             return "redirect:/my-renovations/details?name="

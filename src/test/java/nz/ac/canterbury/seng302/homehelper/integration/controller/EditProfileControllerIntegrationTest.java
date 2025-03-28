@@ -5,7 +5,6 @@ import nz.ac.canterbury.seng302.homehelper.controller.account.EditProfileControl
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -29,16 +28,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 public class EditProfileControllerIntegrationTest {
-    @Autowired
-    private ValidationService validationService;
+
     @Autowired
     private UserService userService;
     @Autowired
     private EditProfileController editProfileController;
-
     @MockBean
     private UserRepository userRepository;
-
 
     private MockMvc mockMvc;
 
@@ -111,6 +107,8 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("firstName", ""))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
                 .andExpect(model().attribute("errorMessage", "First name cannot be empty"));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), "", updatedUser.getLastName());
     }
 
     @Test
@@ -149,6 +147,9 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("firstName", "John!"))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
                 .andExpect(model().attribute("errorMessage", "First name must only include letters, spaces, hyphens or apostrophes"));
+
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), "John!", updatedUser.getLastName());
     }
 
     @Test
@@ -168,6 +169,9 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", "Cena$"))
                 .andExpect(model().attribute("errorMessage", "Last name must only include letters, spaces, hyphens or apostrophes"));
+
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "Cena$");
     }
 
     @Test
@@ -186,6 +190,8 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("firstName", "A" .repeat(100)))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
                 .andExpect(model().attribute("errorMessage", "First name must be 64 characters long or less"));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), "A" .repeat(100), updatedUser.getLastName());
     }
 
     @Test
@@ -223,7 +229,33 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
                 .andExpect(model().attribute("errorMessage", "Email address must be in the form 'jane@doe.nz'"));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), "testemailtest.com", updatedUser.getFirstName(), updatedUser.getLastName());
     }
 
-    //TODO: Need to write tests for AC6 and AC7
+
+    @Test
+    public void testEditProfileForm_NotUniqueEmail() throws Exception {
+        User secondUser = new User("Not", "Unique", "email@email.com", "P4$$word");
+        secondUser.setId(8888L);
+
+        when(userService.getUser(authentication.getName())).thenReturn(testUser);
+        when(userService.getUser("email@email.com")).thenReturn(secondUser);
+        when(userRepository.findByEmailContainingIgnoreCase("email@email.com")).thenReturn(secondUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", "email@email.com")
+                        .param("firstName", updatedUser.getFirstName())
+                        .param("lastName", updatedUser.getLastName()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", "email@email.com"))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
+                .andExpect(model().attribute("errorMessage", "Email address already in use"));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), "email@email.com", updatedUser.getFirstName(), updatedUser.getLastName());
+    }
+
 }

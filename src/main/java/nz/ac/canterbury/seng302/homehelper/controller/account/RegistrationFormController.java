@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.Random;
 
 /**
  * Controller for the registration form
@@ -99,10 +98,12 @@ public class RegistrationFormController {
         logger.info("POST /registration");
 
         try {
-            String verificationCode = userService.generateValidationCode();
-            User checkerUser = new User(firstName, lastName, email, password, verificationCode);
-            userService.validateUser(checkerUser, secondPassword);
+//            User checkerUser = new User(firstName, lastName, email, password, verificationCode);
+            userService.validateUser(email, firstName, lastName);
+            userService.validatePassword(password, secondPassword);
+            userService.checkEmailNotUsed(null, email);
 
+            String verificationCode = userService.generateValidationCode();
             String hashedPassword = passwordEncoder.encode(password);
             User newUser = new User(firstName, lastName, email, hashedPassword, verificationCode);
             newUser.grantAuthority("ROLE_USER");

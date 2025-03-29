@@ -85,6 +85,14 @@ public class User {
     }
 
     /**
+     * Sets the user's first name.
+     * @param firstName
+     */
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    /**
      * Gets the user's last name.
      * @return The user's last name as a String
      */
@@ -93,11 +101,26 @@ public class User {
     }
 
     /**
+     * sets the user's last name
+     * @param lastName
+     */
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+    /**
      * Gets the user's email.
      * @return The user's email as a String.
      */
     public String getEmail() {
         return email;
+    }
+
+    /**
+     * Sets user email.
+     * @param email
+     */
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     /**
@@ -153,5 +176,14 @@ public class User {
      */
     public Long getId() {
         return id;
+    }
+
+    /**
+     * Sets the user id value
+     * SHOULD ONLY BE USED FOR TESTING
+     * @param id the new id.
+     */
+    public void setId(Long id) {
+        this.id = id;
     }
 }

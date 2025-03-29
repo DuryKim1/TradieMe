@@ -65,12 +65,10 @@ public class ResetPasswordFormController {
     public String submitReset(@RequestParam(name = "password") String password,
                               @RequestParam(name = "confirmPassword") String confirmPassword,
                               @RequestParam(name = "token") String token,
-                              Principal principal,
                               Model model) {
 
         logger.info("post /ResetPassword");
         if (resetPasswordService.getByToken(token) == null) {
-            logger.info("1");
             return "redirect:/login";
         }
         if (!validationService.checkPassword(password)) {
@@ -86,11 +84,12 @@ public class ResetPasswordFormController {
             model.addAttribute("errorMessage", "The passwords do not match");
             return "resetPasswordFormTemplate";
         }
-        emailService.sendEmail(principal.getName(), "Password Reset", "Your password has been updated \n\nIf" +
+        ResetPasswordToken resetPasswordToken = resetPasswordService.getByToken(token);
+        String userEmail = resetPasswordToken.getUserEmail();
+        emailService.sendEmail(userEmail, "Password Reset", "Your password has been updated \n\nIf" +
                 " you made this change, no further action is required \n\nIf you didn't intend to change your password, " +
                 "please reset your password as soon as possible" );
-        ResetPasswordToken resetPasswordToken = resetPasswordService.getByToken(token);
-        userService.updatePassword(resetPasswordToken.getUserEmail(), passwordEncoder.encode(password));
+        userService.updatePassword(userEmail, passwordEncoder.encode(password));
         resetPasswordService.removeResetPasswordToken(resetPasswordToken);
         return "redirect:/login";
     }

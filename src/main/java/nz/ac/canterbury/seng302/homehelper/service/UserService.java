@@ -57,8 +57,8 @@ public class UserService {
     public void addUser(User user) throws IllegalArgumentException {
         user.setCreatedTimestamp(LocalDateTime.now());
         userRepository.save(user);
-        User inDatabaseUser = userRepository.findByEmailContainingIgnoreCase(user.getEmail());
         taskScheduler.schedule(() -> {
+            User inDatabaseUser = userRepository.findByEmailContainingIgnoreCase(user.getEmail());
             if (inDatabaseUser.getVerificationCode() != null) {
                 userRepository.delete(user);
             }
@@ -77,34 +77,63 @@ public class UserService {
     }
 
     /**
-     * Validates the given user details to ensure they comply with the validation checks.
-     * @param user the user to validate.
-     * @param secondPassword the user's password confirmation.
-     * @throws IllegalArgumentException throws an error if the user details do not comply with any of the checks.
+     * Checks the user details to ensure that they meet the validation criteria.
+     * @param email The user email to check
+     * @param firstName The user first name to check
+     * @param lastName The user last name to check
+     * @throws IllegalArgumentException throws if any of the inputs are invalid.
      */
-    public void validateUser(User user, String secondPassword) throws IllegalArgumentException {
-        if (user == null) {
-            throw new IllegalArgumentException("User object cannot be null.");
-        } else if (validationService.checkStringEmpty(user.getFirstName())) {
+    public void validateUser(String email, String firstName, String lastName) throws IllegalArgumentException {
+
+        if (validationService.checkStringEmpty(firstName)) {
             throw new IllegalArgumentException("First name cannot be empty");
-        } else if (!validationService.checkName(user.getFirstName())) {
+        }
+        else if (!validationService.checkName(firstName)) {
             throw new IllegalArgumentException("First name must only include letters, spaces, hyphens or apostrophes");
-        } else if (!validationService.checkNameLength(user.getFirstName())) {
+        }
+        else if (!validationService.checkNameLength(firstName)) {
             throw new IllegalArgumentException("First name must be 64 characters long or less");
-        } else if (!validationService.checkName(user.getLastName())) {
+        }
+        else if (!validationService.checkName(lastName)) {
             throw new IllegalArgumentException("Last name must only include letters, spaces, hyphens or apostrophes");
-        } else if (!validationService.checkNameLength(user.getLastName())) {
+        }
+        else if (!validationService.checkNameLength(lastName)) {
             throw new IllegalArgumentException("Last name must be 64 characters long or less");
-        } else if (!validationService.checkEmailForm(user.getEmail())) {
+        }
+        else if (!validationService.checkEmailForm(email)) {
             throw new IllegalArgumentException("Email address must be in the form 'jane@doe.nz'");
-        } else if (!checkEmailIsUnique(user.getEmail())) {
-            throw new IllegalArgumentException("This email address is already in use");
-        } else if (!validationService.checkPassword(user.getPassword())) {
+        }
+    }
+
+    /**
+     * Checks the user password inputs when a new user is being registered.
+     * @param firstPassword The first password input
+     * @param secondPassword The second password input
+     * @throws IllegalArgumentException Throws if the password inputs do not meet the validation checks.
+     */
+    public void validatePassword(String firstPassword, String secondPassword) throws IllegalArgumentException {
+        if (!validationService.checkPassword(firstPassword)) {
             throw new IllegalArgumentException("Your password must be at least 8 " +
                     "characters long and include at least one uppercase letter, one lowercase letter, one number" +
                     ", and one special character.");
-        } else if (!validationService.passwordMatch(user.getPassword(), secondPassword)) {
+        } else if (!validationService.passwordMatch(firstPassword, secondPassword)) {
             throw new IllegalArgumentException("Passwords do not match");
+        }
+    }
+
+    /**
+     * Checks that the email entered is not being used by another email.
+     * @param userId The user id of the user trying to use the input email.
+     *               Enter as null when registering a new user.
+     * @param email The email to check
+     * @throws IllegalArgumentException Throws if the email is being used already.
+     */
+    public void checkEmailNotUsed(Long userId, String email) throws IllegalArgumentException {
+        if (!checkEmailIsUnique(email)) {
+            User checkUser = getUser(email);
+            if (!Objects.equals(checkUser.getId(), userId)) {
+                throw new IllegalArgumentException("Email address already in use");
+            }
         }
     }
 
@@ -140,45 +169,6 @@ public class UserService {
         user.setUserVerifyCodeNull(); // If an account is verified its code is null
         userRepository.save(user);
     }
-
-    /**
-     * Checks the new details when the user tries to update their profile information.
-     * @param userId The id of the user wishing to update.
-     * @param firstName The new first name to check
-     * @param lastName The new last name to check
-     * @param email The new email to check
-     * @throws IllegalArgumentException throws when an input does not meet the validation checks.
-     */
-    public void checkUpdate(Long userId, String firstName, String lastName, String email) throws IllegalArgumentException{
-        if (validationService.checkStringEmpty(firstName)) {
-            throw new IllegalArgumentException("First name cannot be empty");
-        }
-        else if (!validationService.checkName(firstName)){
-            throw new IllegalArgumentException("First name must only include letters, spaces, hyphens or apostrophes");
-        }
-        else if (!validationService.checkNameLength(firstName)) {
-            throw new IllegalArgumentException("First name must be 64 characters long or less");
-        }
-        else if (validationService.checkStringEmpty(lastName)) {
-            throw new IllegalArgumentException("Last name cannot be empty");
-        }
-        else if (!validationService.checkName(lastName)){
-            throw new IllegalArgumentException("Last name must only include letters, spaces, hyphens or apostrophes");
-        }
-        else if (!validationService.checkNameLength(lastName)) {
-            throw new IllegalArgumentException("Last name must be 64 characters long or less");
-        }
-        else if (!validationService.checkEmailForm(email)) {
-            throw new IllegalArgumentException("Email address must be in the form 'jane@doe.nz'");
-        }
-        else if (!checkEmailIsUnique(email)) {
-            User checkUser = getUser(email);
-            if (!Objects.equals(checkUser.getId(), userId)) {
-                throw new IllegalArgumentException("Email address already in use");
-            }
-        }
-    }
-
 
     /**
      * checks if a user already has the email that is passed in

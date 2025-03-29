@@ -121,14 +121,10 @@ public class EditProfileControllerIntegrationTest {
                         .param("email", updatedUser.getEmail())
                         .param("firstName", updatedUser.getFirstName())
                         .param("lastName", ""))
-                .andExpect(status().isOk())
-                .andExpect(view().name("editProfileTemplate"))
-                .andExpect(model().attribute("email", updatedUser.getEmail()))
-                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
-                .andExpect(model().attribute("lastName", ""))
-                .andExpect(model().attribute("errorMessage", "Last name cannot be empty"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:./profile"));
 
-        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "");
+        verify(userRepository).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "");
     }
 
     @Test

@@ -47,11 +47,9 @@ public class EditProfileController {
 
         User user = userService.getUser(email);
         model.addAttribute("userId", user.getId());
-        model.addAttribute("loggedIn", true);
         model.addAttribute("firstName", user.getFirstName());
         model.addAttribute("lastName", user.getLastName());
         model.addAttribute("email", user.getEmail());
-        model.addAttribute("password", "");
 
         return "editProfileTemplate";
     }
@@ -72,34 +70,14 @@ public class EditProfileController {
                               @RequestParam(name = "email") String email,
                               Model model) {
 
+
         try {
-            try {
-                userService.checkUpdate(userId, firstName, lastName, email);
-            } catch (IllegalArgumentException e) {
-                logger.info("Exception caught");
-                model.addAttribute("userId", userId);
-                model.addAttribute("firstName", firstName.trim());
-                model.addAttribute("lastName", lastName.trim());
-                model.addAttribute("email", email.trim());
-                model.addAttribute("errorMessage", e.getMessage());
-                return "editProfileTemplate";
-            }
-            userService.updateProfile(userId, email, firstName, lastName);
-            User updatedUser = userService.getUserById(userId);
-
-            try {
-                Authentication authentication = new UsernamePasswordAuthenticationToken(email, updatedUser.getPassword(), updatedUser.getAuthorities());
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-            } catch(Exception e) {
-                logger.info(e.getMessage());
-            }
-
-            logger.info("Updated Authentication: " + SecurityContextHolder.getContext().getAuthentication().getPrincipal());
-            return "redirect:./profile";
-
-
-        } catch(IllegalArgumentException e) {
-            logger.warn("Form submission error: " + e.getMessage());
+//            User updateUser = new User(firstName, lastName, email, null, null);
+//            userService.checkUpdate(userId, firstName, lastName, email);
+            userService.validateUser(email, firstName, lastName);
+            userService.checkEmailNotUsed(userId, email);
+        } catch (IllegalArgumentException e) {
+            logger.info("Exception caught");
             model.addAttribute("userId", userId);
             model.addAttribute("firstName", firstName.trim());
             model.addAttribute("lastName", lastName.trim());
@@ -107,5 +85,20 @@ public class EditProfileController {
             model.addAttribute("errorMessage", e.getMessage());
             return "editProfileTemplate";
         }
+        userService.updateProfile(userId, email, firstName, lastName);
+        User updatedUser = userService.getUserById(userId);
+
+        try {
+            Authentication authentication = new UsernamePasswordAuthenticationToken(email, updatedUser.getPassword(), updatedUser.getAuthorities());
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+        } catch(Exception e) {
+            logger.info(e.getMessage());
+        }
+
+        logger.info("Updated Authentication: " + SecurityContextHolder.getContext().getAuthentication().getPrincipal());
+        return "redirect:./profile";
+
+
+
     }
 }

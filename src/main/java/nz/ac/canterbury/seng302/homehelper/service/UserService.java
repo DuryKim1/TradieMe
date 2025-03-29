@@ -48,14 +48,6 @@ public class UserService {
     public User getUserById(Long id) {
         return userRepository.findUserById(id);
     }
-    /**
-     * Gets the hashed user password from the database using the user's email.
-     * @param email the user email to search with.
-     * @return the hashed user password.
-     */
-    public String getPassword(String email) {
-        return userRepository.findPasswordByEmailIgnoreCase(email);
-    }
 
     /**
      * Adds a new user to the database.
@@ -65,8 +57,9 @@ public class UserService {
     public void addUser(User user) throws IllegalArgumentException {
         user.setCreatedTimestamp(LocalDateTime.now());
         userRepository.save(user);
+        User inDatabaseUser = userRepository.findByEmailContainingIgnoreCase(user.getEmail());
         taskScheduler.schedule(() -> {
-            if (user.getVerificationCode() != null) {
+            if (inDatabaseUser.getVerificationCode() != null) {
                 userRepository.delete(user);
             }
         }, Instant.now().plusMillis(TEN_MINUTES));
@@ -84,7 +77,7 @@ public class UserService {
     }
 
     /**
-     * Validates the given user details to ensure the comply with the validation checks.
+     * Validates the given user details to ensure they comply with the validation checks.
      * @param user the user to validate.
      * @param secondPassword the user's password confirmation.
      * @throws IllegalArgumentException throws an error if the user details do not comply with any of the checks.

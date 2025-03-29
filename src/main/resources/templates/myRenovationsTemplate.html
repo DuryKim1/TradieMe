@@ -34,7 +34,7 @@
           <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <img src="https://picsum.photos/300/300" class="avatar" alt="" loading="lazy">
+                <img th:src="${profileImage ?: 'images/DefaultProfileImage.png'}" class="avatar" alt="" loading="lazy">
               </a>
               <ul class="dropdown-menu" id="myProfileDropdown" aria-labelledby="navbarDropdown">
                 <li><a class="dropdown-item" th:href="@{profile}">My Profile</a></li>
@@ -64,7 +64,7 @@
             <a th:href="@{my-renovations}" class="nav-link active">My Renovations</a>
             <div>
               <button class="btn dropdown-toggle" type="button" onclick="toggleDropdown()"
-                      aria-expanded="false" id="dropdownMenuButton">
+                      aria-expanded="false" id="dropdownMenuButton">user.getProfilePicture()
                 <span class="visually-hidden">Toggle Dropdown</span>
               </button>
               <div class="dropdown-menu position-absolute custom-dropdown" id="myRenosDropdown">

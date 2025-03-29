@@ -4,12 +4,19 @@
   <meta charset="UTF-8">
   <title>Title</title>
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+
+  <style>
+    img {
+      width: 20%;
+      height: 15%;
+    }
+  </style>
 </head>
 <body>
 <div class="container mt-5">
   <div class="card p-4 shadow-sm">
     <h4 class="card-title mb-4">Edit Profile</h4>
-    <img th:src="${profileImage ?: 'images/DefaultProfileImage.png'}" alt="Profile Picture" width="250" height="200" class="mb-3">
+    <img th:src="${profileImage ?: 'images/DefaultProfileImage.png'}" alt="Profile Picture" class="mb-3">
     <button type="button" id="modalButton" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadImageModal">Edit Profile Picture</button>
     <form th:action="@{editProfile}" method="post">
       <input type="hidden" name="actionType" value="updateUser" th:name="actionType">

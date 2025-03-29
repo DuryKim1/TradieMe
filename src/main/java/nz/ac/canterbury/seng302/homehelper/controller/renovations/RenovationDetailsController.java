@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,10 +24,12 @@ public class RenovationDetailsController {
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
     private final RenovationRecordService renovationRecordService;
+    private final UserService userService;
 
     @Autowired
-    public RenovationDetailsController(RenovationRecordService renovationRecordService) {
+    public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService) {
         this.renovationRecordService = renovationRecordService;
+        this.userService = userService;
     }
 
     /**
@@ -55,6 +59,9 @@ public class RenovationDetailsController {
         model.addAttribute("renoDescription", record.getDescription());
         model.addAttribute("rooms", record.getRooms());
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+        String email = principal.getName();
+        User user = userService.getUser(email);
+        model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         return "renovationDetailsTemplate";
     }
 }

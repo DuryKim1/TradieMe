@@ -50,7 +50,7 @@ public class UpdateProfileImageIntegrationTest {
 
         MockMultipartFile file = new MockMultipartFile("submittedFile", "test.gif", "image/gif", "test".getBytes());
 
-        mockMvc.perform(multipart("/updateImage")
+        mockMvc.perform(multipart("/update-image")
                     .file(file)
                     .param("userId", "1"))
                 .andExpect(status().isOk())
@@ -66,7 +66,7 @@ public class UpdateProfileImageIntegrationTest {
 
         MockMultipartFile file = new MockMultipartFile("submittedFile", "test.png", "image/png", "test".getBytes());
 
-        mockMvc.perform(multipart("/updateImage")
+        mockMvc.perform(multipart("/update-image")
                 .file(file)
                 .param("userId", "1"));
 
@@ -82,7 +82,7 @@ public class UpdateProfileImageIntegrationTest {
 
         MockMultipartFile file = new MockMultipartFile("submittedFile", "test.jpg", "image/jpeg", "test".getBytes());
 
-        mockMvc.perform(multipart("/updateImage")
+        mockMvc.perform(multipart("/update-image")
                 .file(file)
                 .param("userId", "1"));
 
@@ -98,7 +98,7 @@ public class UpdateProfileImageIntegrationTest {
 
         MockMultipartFile file = new MockMultipartFile("submittedFile", "test.svg", "image/svg", "test".getBytes());
 
-        mockMvc.perform(multipart("/updateImage")
+        mockMvc.perform(multipart("/update-image")
                 .file(file)
                 .param("userId", "1"));
 
@@ -114,7 +114,7 @@ public class UpdateProfileImageIntegrationTest {
 
         MockMultipartFile file = new MockMultipartFile("submittedFile", "test.svg", "image/svg", "test".getBytes());
 
-        mockMvc.perform(multipart("/updateImage")
+        mockMvc.perform(multipart("/update-image")
                 .file(file)
                 .param("userId", "1"));
 

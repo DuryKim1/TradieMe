@@ -1,14 +1,17 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
 
 public class ValidationServiceTest {
 
-    private ValidationService validationService = new ValidationService(Mockito.mock(UserRepository.class));
+    private ValidationService validationService = new ValidationService();
 
     @Test
     public void checkPasswordTest() {
@@ -80,8 +83,39 @@ public class ValidationServiceTest {
         Assertions.assertTrue(validationService.checkEmailForm(email2));
         Assertions.assertTrue(validationService.checkEmailForm(email3));
         Assertions.assertTrue(validationService.checkEmailForm(email4));
-        Assertions.assertTrue(validationService.checkEmailForm(email5));
+        Assertions.assertFalse(validationService.checkEmailForm(email5));
         Assertions.assertFalse(validationService.checkEmailForm(email6));
         Assertions.assertFalse(validationService.checkEmailForm(email7));
     }
+
+    @Test
+    void checkNonAlphaNumericRenovationName() {
+        String name = "Kitchen?";
+        Assertions.assertTrue(validationService.containsNonAlphaNumeric(name));
+    }
+
+    @Test
+    void checkAllowedNonAlphaRenovationName() {
+        String name = "Kitchen,.-' ";
+        Assertions.assertFalse(validationService.containsNonAlphaNumeric(name));
+    }
+
+    @Test
+    void validateImage_ValidTypeJpg_ReturnsTrue() {
+        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.jpg", "image/jpeg", "test".getBytes());
+        Assertions.assertTrue(validationService.checkImageType(file));
+    }
+
+    @Test
+    void validateImage_ValidTypeSvg_ReturnsTrue() {
+        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.svg", "image/svg", "test".getBytes());
+        Assertions.assertTrue(validationService.checkImageType(file));
+    }
+
+    @Test
+    void validateImage_ValidTypePng_ReturnsTrue() {
+        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.png", "image/png", "test".getBytes());
+        Assertions.assertTrue(validationService.checkImageType(file));
+    }
+
 }

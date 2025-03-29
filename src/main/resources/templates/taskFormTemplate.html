@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add Task</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+    <div class="jumbotron text-center">
+        <h1 class="display-1">Add Task</h1>
+    </div>
+    <form th:action="@{${'/my-renovations/create-task?name=' + renoName + '&id=' + renoId}}" method="post">
+        <div class="form-floating mb-3">
+            <input type="text" class="form-control" id="taskName"
+                   th:name="taskName" th:value="${taskName}">
+            <label for="taskName">Name</label>
+        </div>
+        <div class="form-floating">
+            <input type="text" class="form-control" id="taskDescription"
+                   th:name="taskDescription" th:value="${taskDescription}">
+            <label for="taskDescription">Description</label>
+        </div>
+        <div id="descriptionHelpBlock" class="form-text mb-3" th:text="${descriptionLength}">
+            0/512
+        </div>
+        <div class="form-floating mb-3">
+            <input type="date" class="form-control" id="taskDueDate"
+                   th:name="taskDueDate" th:value="${taskDueDate}">
+            <label for="taskDueDate">Due Date</label>
+        </div>
+        <div th:if="${renoRooms != '[]'}">
+            <div class="text-center">
+                <h4 class="display-4">Select Rooms</h4>
+            </div>
+            <ul id="displayRoomList" class="list-group"></ul>
+            <input type="hidden" th:name="rooms" id="hiddenRoomsList">
+            <ul hidden="hidden" id="selectedRoomList" class="list-group"></ul>
+            <input type="hidden" th:name="selectedRooms" id="hiddenSelectedRoomsList">
+        </div>
+        <div id ="errorBox" th:classappend="${errorMessage == null or #strings.trim(errorMessage) == ''} ? 'd-none' : ''"
+             class="alert alert-danger mt-3" role="alert">
+            <span id ="errorMessage" th:text="${errorMessage}"></span>
+        </div>
+        <div class="mt-3">
+            <a th:href="@{${'/my-renovations/details?name=' + renoName + '&id=' + renoId}}"><button type="button" class="btn btn-primary">Cancel</button></a>
+            <button id="createTaskBtn" type="submit" class="btn btn-primary">Create</button>
+        </div>
+    </form>
+</div>
+</body>
+<script>
+    window.onload = function() {
+        prepopulateDisplayRoomsList();
+    };
+
+    function prepopulateDisplayRoomsList() {
+        let rooms = "[[${renoRooms}]]";
+        rooms = rooms.slice(1, -1)
+        if (rooms != "") {
+            const roomArray = rooms.split('`').map(room => room.trim());
+            for (let room of roomArray) {
+                addDisplayRoom(""+room);
+            }
+        }
+    }
+
+    function addDisplayRoom(roomName) {
+        const roomList = document.getElementById("displayRoomList");
+        const roomItem = document.createElement("li");
+        const selectedRoomList = document.getElementById("selectedRoomList");
+        const selectedRoomItem = document.createElement("li");
+        roomItem.textContent = roomName;
+        roomItem.className = "list-group-item d-flex justify-content-between align-item-center";
+        selectedRoomItem.textContent = roomName;
+        const selectButton = document.createElement("button");
+        selectButton.textContent = "Select";
+        selectButton.className = "btn btn-primary btn-sm ";
+        selectButton.type = "button"
+        selectButton.addEventListener("click", function () {
+            if (selectButton.textContent === "Select") {
+                selectedRoomList.appendChild(selectedRoomItem);
+                selectButton.textContent = "Remove";
+                selectButton.className = "btn btn-danger btn-sm ";
+            } else if (selectButton.textContent === "Remove") {
+                selectedRoomList.removeChild(selectedRoomItem);
+                selectButton.textContent = "Select"
+                selectButton.className = "btn btn-primary btn-sm ";
+            }
+            updateHiddenRoomList();
+            updateHiddenSelectedRoomList();
+        })
+        roomItem.appendChild(selectButton);
+        roomList.appendChild(roomItem);
+        updateHiddenRoomList();
+    }
+
+    //The following code for getting the list of rooms entered into the form was created with the help of ChatGPT
+    function updateHiddenRoomList() {
+        let listItems = Array.from(document.querySelectorAll("#displayRoomList li"))
+            .map(li => li.textContent.slice(0, li.textContent.length - 6)).join("`");
+
+        document.getElementById("hiddenRoomsList").value = JSON.stringify(listItems);
+    }
+
+    function updateHiddenSelectedRoomList() {
+        let selectedListItems = Array.from(document.querySelectorAll("#selectedRoomList li"))
+            .map(li => li.textContent.slice(0, li.textContent.length)).join("`");
+
+        document.getElementById("hiddenSelectedRoomsList").value = JSON.stringify(selectedListItems);
+    }
+
+    document.getElementById("taskDescription").addEventListener("input", function() {
+        const text = document.getElementById("taskDescription").value;
+        const length = text.length;
+        document.getElementById("descriptionHelpBlock").textContent = length + "/512";
+    })
+</script>
+</html>

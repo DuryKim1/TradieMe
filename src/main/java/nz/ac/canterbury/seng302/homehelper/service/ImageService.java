@@ -38,6 +38,12 @@ public class ImageService {
         }
     }
 
+    /**
+     * Saves the image the user uploaded to server side storage and saves the name of the file to the users profile
+     * @param file Img file which the user has uploaded
+     * @param user The logged-in user who is changing their profile picture
+     * @throws IOException Error which can be thrown due to creating new directory
+     */
     public void saveImage(MultipartFile file, User user) throws IOException {
         String uniqueFileName = "user" + user.getId().toString() + file.getOriginalFilename();
 

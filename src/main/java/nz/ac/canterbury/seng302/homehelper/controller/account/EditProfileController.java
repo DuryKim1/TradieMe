@@ -125,7 +125,7 @@ public class EditProfileController {
      * @return The edit profile template
      * @throws IOException Have to check if directory exists
      */
-    @PostMapping("/updateImage")
+    @PostMapping("/update-image")
     public String updateUserImage(@RequestParam(name = "userId") Long userId,
                                   @RequestParam(name = "submittedFile") MultipartFile submittedFile,
                                   Model model) throws IOException {

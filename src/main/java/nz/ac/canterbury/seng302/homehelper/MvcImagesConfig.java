@@ -8,7 +8,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class MvcImagesConfig implements WebMvcConfigurer {
 
     /**
-     * Sets up profile images as a way to access uploaded images from the user for user profiles.
+     * ChatGPT code, Sets up profile images as a way to access uploaded images from the user for user profiles.
      * @param registry Stores registrations of resource handles for serving static resources
      */
     @Override

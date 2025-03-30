@@ -63,3 +63,31 @@ deploy-production:
       - build/libs
   only:
     - tags
+
+integration-tests:
+  stage: test
+  script:
+    - ./gradlew integration
+  artifacts:
+    paths:
+      - build/jacoco/integration.exec
+
+cucumber-acceptance-tests:
+  stage: test
+  script:
+    - ./gradlew cucumber
+  artifacts:
+    paths:
+      - build/jacoco/cucumber.exec
+
+generate-test-coverage-reports:
+  stage: test
+  dependencies:
+    - junit
+    - integration-tests
+    - cucumber-acceptance-tests
+  script:
+    - ./gradlew jacocoTestReport
+  artifacts:
+    paths:
+      - build/jacoco/*

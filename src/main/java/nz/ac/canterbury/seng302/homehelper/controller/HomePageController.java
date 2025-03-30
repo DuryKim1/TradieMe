@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
-import java.util.Objects;
 
 /**
  * Controller for the home page
@@ -29,6 +28,17 @@ public class HomePageController {
     }
 
     /**
+     * Redirects GET default url '/' to '/demo'
+     * @return redirect to /demo
+     */
+    @GetMapping("/")
+    public String home() {
+        logger.info("GET /");
+        return "redirect:./home";
+    }
+
+
+    /**
      * Gets the thymeleaf page representing the /demo page (a basic welcome screen with some links)
      * @param name url query parameter of user's name
      * @param principal the currently authenticated user.
@@ -41,14 +51,17 @@ public class HomePageController {
             Principal principal,
             Model model) {
         logger.info("GET /home");
-        model.addAttribute("name", name);
-        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-        String email = principal.getName();
-        User user = userService.getUser(email);
-        if (user.getProfilePicture() != null) {
-            model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
-        }
+        model.addAttribute("loggedIn", principal != null);
+        if (principal != null) {
+            model.addAttribute("name", name);
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            String email = principal.getName();
+            User user = userService.getUser(email);
+            if (user.getProfilePicture() != null) {
+                model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+            }
 
+        }
         return "homepage";
     }
 }

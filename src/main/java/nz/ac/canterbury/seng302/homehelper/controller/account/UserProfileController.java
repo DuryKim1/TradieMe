@@ -36,7 +36,6 @@ public class UserProfileController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
         model.addAttribute("email", email);
-        // problem is getuser is null as the old email has been changed.
         User user = userService.getUser(email);
         model.addAttribute("firstName", user.getFirstName());
         model.addAttribute("lastName", user.getLastName());

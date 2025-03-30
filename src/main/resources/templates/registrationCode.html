@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Verify Registration Code</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+</head>
+<body>
+<div class="container mt-5">
+    <div class="card p-4 shadow-sm">
+        <h4 class="card-title mb-4">Please Verify</h4>
+        <div th:if="${errorMessage}" class="alert alert-danger">
+            <span th:text="${errorMessage}"></span>
+        </div>
+        <form th:action="@{registration-code}" method="post">
+            <div>
+                <label for="verificationCode">Registration Code:</label>
+                <input type="text" class="form-control" id="verificationCode" placeholder="Code"
+                       th:name="verificationCode" th:value="*{verificationCode}">
+            </div>
+            <button class="btn btn-primary mt-3" type="submit">Confirm</button>
+        </form>
+    </div>
+    <a class="btn btn-primary mt-3" th:href="@{home}" role="button">Cancel</a>
+</div>
+</body>
+</html>

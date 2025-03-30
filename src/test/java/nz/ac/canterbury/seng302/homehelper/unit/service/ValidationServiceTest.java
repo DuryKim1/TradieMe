@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -11,7 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 public class ValidationServiceTest {
 
-    private ValidationService validationService = new ValidationService();
+    private final ValidationService validationService = new ValidationService();
 
     @Test
     public void checkPasswordTest() {

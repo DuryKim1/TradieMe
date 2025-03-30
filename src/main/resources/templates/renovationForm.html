@@ -3,7 +3,7 @@
 <head>
   <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Create Renovation Record</title>
+  <title th:text="${mode == 'edit' ? 'Edit Renovation' : 'Add Renovation'}"></title>
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
   <link th:href="@{/css/styles.css}" rel="stylesheet">
 </head>
@@ -12,7 +12,7 @@
     <div class="jumbotron text-center">
       <h1 class="display-1" th:text="${mode == 'edit' ? 'Edit Renovation' : 'Add Renovation'}"></h1>
     </div>
-    <form th:action="@{${mode == 'edit' ? '/my-renovations/edit?name=' + oldName + '&id=' + renoId : '/CreateRenovation'}}" method="post">
+    <form th:action="@{${mode == 'edit' ? '/my-renovations/edit?name=' + oldName + '&id=' + renoId : '/my-renovations/create-renovation'}}" method="post">
       <div class="form-floating mb-3">
         <input type="text" class="form-control" id="title"
                th:name="title" th:value="${renoName}" data-cy="title" >
@@ -86,17 +86,22 @@
 
   document.getElementById("addRoomBtn").addEventListener("click", function (){
     const roomName = document.getElementById("inputRoom").value.trim()
+    const roomNameList = Array.from(document.querySelectorAll("#displayRoomList li"))
+            .map(li => li.textContent.slice(0, li.textContent.length - 6));
     const maxRoomNameLength = 150;
     const regex = /[^\p{L}\p{N} .,'-]/gu; //Regex found from ChatGPT
     if (roomName === "") {
-      document.getElementById("errorMessage").textContent = "Please enter a room name.";
+      document.getElementById("errorMessage").textContent = "Invalid input: Please enter a room name.";
       document.getElementById("errorBox").classList.remove("d-none");
     } else if (regex.test(roomName)) {
-      document.getElementById("errorMessage").textContent = "Renovation record room names must only include letters, " +
+      document.getElementById("errorMessage").textContent = "Invalid input: Renovation record room names must only include letters, " +
               "numbers, spaces, dots, commas, hyphens or apostrophes"
       document.getElementById("errorBox").classList.remove("d-none");
+    } else if (roomNameList.includes(roomName)) {
+      document.getElementById("errorMessage").textContent = "Invalid input: Room name is not unique";
+      document.getElementById("errorBox").classList.remove("d-none");
     } else if (roomName.length > maxRoomNameLength) {
-      document.getElementById("errorMessage").textContent = "Renovation record room names must be 150 characters or less"
+      document.getElementById("errorMessage").textContent = " Invalid input: Renovation record room names must be 150 characters or less"
       document.getElementById("errorBox").classList.remove("d-none");
     } else {
       document.getElementById("inputRoom").value = "";

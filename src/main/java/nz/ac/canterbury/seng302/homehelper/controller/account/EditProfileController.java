@@ -1,22 +1,20 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
+
+
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ImageService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
+
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.security.web.context.SecurityContextRepository;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,8 +31,6 @@ import java.security.Principal;
 @Controller
 public class EditProfileController {
     private static final Logger logger = LoggerFactory.getLogger(EditProfileController.class);
-
-    ValidationService validationService;
     UserService userService;
     UserRepository userRepository;
     ImageService imageService;
@@ -47,8 +43,7 @@ public class EditProfileController {
 
 
     @Autowired
-    public EditProfileController(ValidationService validationService, UserService userService, ImageService imageService){
-        this.validationService = validationService;
+    public EditProfileController(UserService userService){
         this.userService = userService;
         this.imageService = imageService;
     }
@@ -58,9 +53,9 @@ public class EditProfileController {
      * Fetches user data and model is used to display it on the edit profile page.
      * @param model shows previously existing details
      * @param principal is used to access details from currently authenticated user
-     * @return
+     * @return the editProfileTemplate to display to the user.
      */
-    @GetMapping("/editProfile")
+    @GetMapping("/edit-profile")
     public String editProfile(Model model, Principal principal){
         if (principal == null) {
             return "redirect:/login";
@@ -68,53 +63,61 @@ public class EditProfileController {
         String email = principal.getName();
         User user = userService.getUser(email);
         model.addAttribute("userId", user.getId());
-        model.addAttribute("loggedIn", true);
         model.addAttribute("firstName", user.getFirstName());
         model.addAttribute("lastName", user.getLastName());
         model.addAttribute("email", user.getEmail());
-        model.addAttribute("password", "");
         if (user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
-        return "editProfile";
+        return "editProfileTemplate";
     }
 
     /**
      * Updates user profile with new details
      * updates old principal with new one by re-authenticating
-     * @param userId user id (does not change)
+     *
+     * @param userId    user id (does not change)
      * @param firstName user first name
-     * @param lastName user lastname
-     * @param email user email
-     * @return s the user back to profile page once submit button pressed
+     * @param lastName  user lastname
+     * @param email     user email
      */
-    @PostMapping("/editProfile")
+    @PostMapping("/edit-profile")
     public String updateProfile(@RequestParam(name = "userId") Long userId,
-                                @RequestParam(name = "firstName") String firstName,
-                                @RequestParam(name = "lastName") String lastName,
-                                @RequestParam(name = "email") String email,
-                                Model model) {
+                              @RequestParam(name = "firstName") String firstName,
+                              @RequestParam(name = "lastName") String lastName,
+                              @RequestParam(name = "email") String email,
+                              Model model) {
+
+
         try {
-            User user = userService.getUserById(userId);
-            userService.checkUpdate(firstName, lastName, email);
-            userService.updateProfile(userId, email, firstName, lastName, user.getProfilePicture());
-            User updatedUser = userService.getUserById(userId);
-            Authentication auth = new UsernamePasswordAuthenticationToken(updatedUser.getEmail(),
-                    updatedUser.getPassword(), updatedUser.getAuthorities());
-            SecurityContextHolder.getContext().setAuthentication(auth);
-            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
-            request.getSession().setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
-            return "redirect:/profile";
-                //problem with email is in profile part
+//            User updateUser = new User(firstName, lastName, email, null, null);
+//            userService.checkUpdate(userId, firstName, lastName, email);
+            userService.validateUser(email, firstName, lastName);
+            userService.checkEmailNotUsed(userId, email);
         } catch (IllegalArgumentException e) {
-            logger.warn("Form submission error: " + e.getMessage());
+            logger.info("Exception caught");
             model.addAttribute("userId", userId);
             model.addAttribute("firstName", firstName.trim());
             model.addAttribute("lastName", lastName.trim());
             model.addAttribute("email", email.trim());
             model.addAttribute("errorMessage", e.getMessage());
-            return "editProfile";
+            return "editProfileTemplate";
         }
+        userService.updateProfile(userId, email, firstName, lastName);
+        User updatedUser = userService.getUserById(userId);
+
+        try {
+            Authentication authentication = new UsernamePasswordAuthenticationToken(email, updatedUser.getPassword(), updatedUser.getAuthorities());
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+        } catch(Exception e) {
+            logger.info(e.getMessage());
+        }
+
+        logger.info("Updated Authentication: " + SecurityContextHolder.getContext().getAuthentication().getPrincipal());
+        return "redirect:./profile";
+
+
+
     }
 
     /**

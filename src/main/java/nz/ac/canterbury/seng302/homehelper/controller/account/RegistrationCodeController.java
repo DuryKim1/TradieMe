@@ -1,17 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
-import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,17 +21,14 @@ public class RegistrationCodeController {
 
     private final Logger logger = LoggerFactory.getLogger(RegistrationCodeController.class);
     private final UserService userService;
-    private final ValidationService validationService;
-    private AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegistrationCodeController(UserService userService, ValidationService validationService) {
+    public RegistrationCodeController(UserService userService) {
         this.userService = userService;
-        this.validationService = validationService;
     }
 
     /**
-     * Displays the form for inputting the verification code sent by a registatration email
+     * Displays the form for inputting the verification code sent by a registration email
      * If code is expired, expired code page is displayed instead
      * @param verificationCode verification code
      * @param errorMessage error message

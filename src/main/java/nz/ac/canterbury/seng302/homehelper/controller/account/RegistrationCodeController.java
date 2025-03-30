@@ -40,29 +40,22 @@ public class RegistrationCodeController {
     /**
      * Displays the form for inputting the verification code sent by a registatration email
      * If code is expired, expired code page is displayed instead
-     * @param verificationCode verifitcation code
+     * @param verificationCode verification code
      * @param errorMessage error message
      * @param principal the currently authenticated user
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf registrationCode
      */
-    @GetMapping("/registrationCode")
+    @GetMapping("/registration-code")
     public String registrationCode(
             @RequestParam(name = "verificationCode", required = false, defaultValue = "") String verificationCode,
             @RequestParam(name = "errorMessage", required = false) String errorMessage,
             Principal principal,
             Model model) {
-        // redirecting users that are not logged in or don't need their account verified
-//        if (principal != null && (userService.getUser(principal.getName())) == null) {
-//            logger.info("GET /registrationCode");
-//            model.addAttribute("verificationCode", verificationCode.trim());
-//            model.addAttribute("errorMessage", errorMessage);
-//            return "registrationCode";
-//        } else
-            if (principal != null && userService.getUser(principal.getName()) != null &&(userService.getUser(principal.getName())).getVerificationCode() == null) {
+        if (principal != null && userService.getUser(principal.getName()) != null &&(userService.getUser(principal.getName())).getVerificationCode() == null) {
             return "redirect:/home";
         }
-        logger.info("GET /registrationCode");
+        logger.info("GET /registration-code");
         model.addAttribute("verificationCode", verificationCode.trim());
         model.addAttribute("errorMessage", errorMessage);
         return "registrationCode";
@@ -76,20 +69,12 @@ public class RegistrationCodeController {
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf registrationCode
      */
-    @PostMapping("registrationCode")
+    @PostMapping("/registration-code")
     public String registrationCodeSubmit(
             @RequestParam(name = "verificationCode", required = false, defaultValue = "") String verificationCode,
             Principal principal,
             Model model) {
-        logger.info("POST /registrationCode");
-//        if (principal != null && (userService.getUser(principal.getName())) == null) {
-//            String errorMessage = "Signup code invalid";
-//            model.addAttribute("verificationCode", verificationCode.trim());
-//            model.addAttribute("errorMessage", errorMessage);
-//            return "registrationCode";
-//        }
-//        User currentUser = userService.getUser(principal.getName());
-
+        logger.info("POST /registration-code");
         try {
             User currentUser = userService.getUser(principal.getName());
             if (!verificationCode.equals(currentUser.getVerificationCode())) {

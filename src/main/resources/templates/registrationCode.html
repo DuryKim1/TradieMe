@@ -12,7 +12,7 @@
         <div th:if="${errorMessage}" class="alert alert-danger">
             <span th:text="${errorMessage}"></span>
         </div>
-        <form th:action="@{registrationCode}" method="post">
+        <form th:action="@{registration-code}" method="post">
             <div>
                 <label for="verificationCode">Registration Code:</label>
                 <input type="text" class="form-control" id="verificationCode" placeholder="Code"
@@ -21,7 +21,7 @@
             <button class="btn btn-primary mt-3" type="submit">Confirm</button>
         </form>
     </div>
-    <a class="btn btn-primary mt-3" th:href="@{sign-in}" role="button">Cancel</a>
+    <a class="btn btn-primary mt-3" th:href="@{home}" role="button">Cancel</a>
 </div>
 </body>
 </html>

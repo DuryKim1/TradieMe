@@ -1,50 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <title>Sign Up</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" />
 </head>
 <body>
-<div class="container mt-5">
-    <div class="card p-4 shadow-sm">
-        <h4 class="card-title mb-4">Sign Up</h4>
-        <form th:action="@{registrationForm}" method="post">
-            <div>
-                <label for="firstName" >First Name:</label>
-                <input type="text" class="form-control" id="firstName" placeholder="Peter"
-                       th:name="firstName" th:value="*{firstName}" autofocus>
-
+<div class="container d-flex justify-content-center align-items-center vh-100">
+    <div class="card p-4 shadow-sm  mx-auto">
+        <div class="text-center mb-4">
+            <h4 class="display-5">Sign Up</h4>
+        </div>
+        <form th:action="@{registration-form}" method="post">
+            <div class="mb-3">
+                <label for="firstName" class="form-label">First Name:</label>
+                <input type="text" class="form-control form-control-lg" id="firstName" placeholder="Peter"
+                       th:name="firstName" th:value="*{firstName}" required>
             </div>
-            <div>
-                <label for="lastName" >Last Name:</label>
-                <input type="text" class="form-control" id="lastName" placeholder="Parker"
+            <div class="mb-3">
+                <label for="lastName" class="form-label">Last Name:</label>
+                <input type="text" class="form-control form-control-lg" id="lastName" placeholder="Parker"
                        th:name="lastName" th:value="*{lastName}">
             </div>
-            <div>
-                <label for="email" >Email:</label>
-                <input type="text" class="form-control" id="email" placeholder="Email"
-                       th:name="email" th:value="*{email}">
+            <div class="mb-3">
+                <label for="email" class="form-label">Email:</label>
+                <input type="email" class="form-control form-control-lg" id="email" placeholder="Email"
+                       th:name="email" th:value="*{email}" required>
             </div>
-            <div>
-                <label for = "password">Password:</label>
-                <input type="password" class="form-control" id="password" placeholder="Password"
-                       th:name="password" th:value="*{password}" data-cy="password">
+            <div class="mb-3">
+                <label for="password" class="form-label">Password:</label>
+                <input type="password" class="form-control form-control-lg" id="password" placeholder="Password"
+                       th:name="password" th:value="*{password}" required>
             </div>
-            <div>
-                <label for = "secondPassword">Re-enter your password:</label>
-                <input type="password" class="form-control" id="secondPassword" placeholder="Password"
-                       th:name="secondPassword" th:value="*{secondPassword}" data-cy="password">
+            <div class="mb-3">
+                <label for="secondPassword" class="form-label">Re-enter Password:</label>
+                <input type="password" class="form-control form-control-lg" id="secondPassword" placeholder="Confirm Password"
+                       th:name="secondPassword" th:value="*{secondPassword}" required>
             </div>
-            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
+            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
+                 class="alert alert-danger mt-3" role="alert">
                 <span th:text="${errorMessage}"></span>
             </div>
-            <div class="mt-2 mb-2">
-                <button class="btn btn-primary" type="submit">Sign up</button>
-                <a class="btn btn-primary" th:href="@{login}" role="button">Login</a>
-            </div>
+            <button type="submit" class="btn btn-primary w-100 btn-lg mt-3">Sign Up</button>
         </form>
-    <a class="btn btn-primary" th:href="@{home}" role="button">Cancel</a>
+        <div class="d-flex flex-column text-center mt-3">
+            <a class="btn btn-secondary mb-2" th:href="@{home}" role="button">Cancel</a>
+            <a class="btn btn-outline-primary btn-lg" th:href="@{login}" role="button">Already have an account? Login</a>
+
+        </div>
     </div>
 </div>
 </body>

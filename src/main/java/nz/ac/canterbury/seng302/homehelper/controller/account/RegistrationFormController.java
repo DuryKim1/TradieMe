@@ -56,7 +56,7 @@ public class RegistrationFormController {
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf registrationForm
      */
-    @GetMapping("/registrationForm")
+    @GetMapping("/registration-form")
     public String registration(@RequestParam(name = "firstName", required = false, defaultValue = "") String firstName,
                                @RequestParam(name = "lastName", required = false, defaultValue = "") String lastName,
                                @RequestParam(name = "email", required = false, defaultValue = "") String email,
@@ -88,7 +88,7 @@ public class RegistrationFormController {
      *              with values being set to relevant parameters provided
      * @return thymeleaf "registrationForm" if there was an error else take them to their new profile page
      */
-    @PostMapping("/registrationForm")
+    @PostMapping("/registration-form")
     public String submitRegistration(@RequestParam(name = "firstName") String firstName,
                                      @RequestParam(name = "lastName") String lastName,
                                      @RequestParam(name = "email") String email,
@@ -118,7 +118,7 @@ public class RegistrationFormController {
 
             emailService.sendEmail(email, "Home helper verification code", "Here is your sign up code: \n\n" + verificationCode + "\n\nif you didn’t register, ignore this email, and your account will be deleted in 10 minutes.");
 
-            return "redirect:./registrationCode";
+            return "redirect:./registration-code";
 
         } catch(IllegalArgumentException e){
             logger.warn("Form submission error: " + e.getMessage());

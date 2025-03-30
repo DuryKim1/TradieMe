@@ -39,7 +39,7 @@ public class SecurityConfiguration {
                 .headers(headers -> headers.frameOptions().disable())
                 .csrf(csrf -> csrf.ignoringRequestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")))
                 .authorizeHttpRequests()
-                .requestMatchers("/resources/**","/webjars/**","/", "/registrationForm", "/login", "/sign-in", "/login-error", "/registrationCode")
+                .requestMatchers("/home","/webjars/**","/", "/registration-form", "/login", "/login-error", "/registration-code","/resources/**", "/css/**")
                 .permitAll()
                 .requestMatchers("/admin")
                 .hasRole("ADMIN")
@@ -60,18 +60,7 @@ public class SecurityConfiguration {
                 .formLogin().loginPage("/login").loginProcessingUrl("/login").defaultSuccessUrl("/home").failureUrl("/login-error")
                 .and()
                 .logout().logoutUrl("/logout").logoutSuccessUrl("/login").invalidateHttpSession(true).deleteCookies("JSESSIONID")
-                .and().exceptionHandling().accessDeniedHandler((request,response,accessDeniedException) -> response.sendRedirect("/registrationCode"));
-//        http.authorizeHttpRequests(auth ->
-//                auth.requestMatchers("/css/**", "/static/**", "/resources/**","/.*.css", "/js/**", "/images/**").permitAll());
-//        http.authorizeHttpRequests(auth ->
-//        http.formLogin(fL -> fL.loginPage("/login").permitAll());
-//        http.logout(lOut -> {
-//            lOut.invalidateHttpSession(true)
-//                    .clearAuthentication(true)
-//                    .logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
-//                    .logoutSuccessUrl("/login?logout")
-//                    .permitAll();
-//        });
+                .and().exceptionHandling().accessDeniedHandler((request,response,accessDeniedException) -> response.sendRedirect("/registration-code"));
         return http.build();
     }
 

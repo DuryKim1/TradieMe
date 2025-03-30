@@ -11,10 +11,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -90,8 +92,6 @@ public class EditProfileController {
 
 
         try {
-//            User updateUser = new User(firstName, lastName, email, null, null);
-//            userService.checkUpdate(userId, firstName, lastName, email);
             userService.validateUser(email, firstName, lastName);
             userService.checkEmailNotUsed(userId, email);
         } catch (IllegalArgumentException e) {
@@ -103,7 +103,8 @@ public class EditProfileController {
             model.addAttribute("errorMessage", e.getMessage());
             return "editProfileTemplate";
         }
-        userService.updateProfile(userId, email, firstName, lastName);
+        User user = userService.getUserById(userId);
+        userService.updateProfile(userId, email, firstName, lastName, user.getProfilePicture());
         User updatedUser = userService.getUserById(userId);
 
         try {

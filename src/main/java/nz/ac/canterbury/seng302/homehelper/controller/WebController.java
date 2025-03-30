@@ -27,7 +27,7 @@ public class WebController {
     @GetMapping("/")
     public String home() {
         logger.info("GET /");
-        return "redirect:./sign-in";
+        return "redirect:./home";
     }
 
     /**
@@ -40,7 +40,6 @@ public class WebController {
     @GetMapping("/sign-in")
     public String getTemplate(@RequestParam(name = "name", required = false, defaultValue = "World") String name,  Model model, Principal principal) {
         logger.info("GET /sign-in");
-//        logger.info(String.valueOf(userService.userLoggedIn()));
         model.addAttribute("loggedIn", principal != null);
         model.addAttribute("name", name);
         return "signInHomeTemplate";

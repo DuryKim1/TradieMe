@@ -37,8 +37,11 @@ public class HomePageController {
             Principal principal,
             Model model) {
         logger.info("GET /home");
-        model.addAttribute("name", name);
-        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+        model.addAttribute("loggedIn", principal != null);
+        if (principal != null) {
+            model.addAttribute("name", name);
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+        }
         return "homepage";
     }
 }

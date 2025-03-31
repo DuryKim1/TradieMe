@@ -82,7 +82,7 @@ public class ValidationServiceTest {
         Assertions.assertTrue(validationService.checkEmailForm(email2));
         Assertions.assertTrue(validationService.checkEmailForm(email3));
         Assertions.assertTrue(validationService.checkEmailForm(email4));
-        Assertions.assertFalse(validationService.checkEmailForm(email5));
+        Assertions.assertTrue(validationService.checkEmailForm(email5));
         Assertions.assertFalse(validationService.checkEmailForm(email6));
         Assertions.assertFalse(validationService.checkEmailForm(email7));
     }

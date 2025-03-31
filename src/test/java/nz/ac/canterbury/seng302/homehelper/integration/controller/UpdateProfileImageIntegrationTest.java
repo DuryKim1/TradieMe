@@ -46,7 +46,7 @@ public class UpdateProfileImageIntegrationTest {
 
     @Test
     void addProfileImage_InvalidImageType_ReturnsError() throws Exception {
-        when(userRepository.findUserById((long) 1)).thenReturn(new User("F", "O", "fo@gmail.com", "Ab123!", null));
+        when(userRepository.findUserById((long) 1)).thenReturn(new User("F", "O", "fo@gmail.com", "Ab123!", null, null));
 
         MockMultipartFile file = new MockMultipartFile("submittedFile", "test.gif", "image/gif", "test".getBytes());
 
@@ -60,7 +60,7 @@ public class UpdateProfileImageIntegrationTest {
 
     @Test
     void addProfileImage_ValidImagePng_UploadsImage() throws Exception {
-        User user = new User("F", "O", "fo@gmail.com", "Ab123!", null);
+        User user = new User("F", "O", "fo@gmail.com", "Ab123!", null, null);
         user.setId((long) 1);
         when(userRepository.findUserById((long) 1)).thenReturn(user);
 
@@ -76,7 +76,7 @@ public class UpdateProfileImageIntegrationTest {
 
     @Test
     void addProfileImage_ValidImageJpg_UploadsImage() throws Exception {
-        User user = new User("F", "O", "fo@gmail.com", "Ab123!", null);
+        User user = new User("F", "O", "fo@gmail.com", "Ab123!", null, null);
         user.setId((long) 1);
         when(userRepository.findUserById((long) 1)).thenReturn(user);
 
@@ -92,7 +92,7 @@ public class UpdateProfileImageIntegrationTest {
 
     @Test
     void addProfileImage_ValidImageSvg_UploadsImage() throws Exception {
-        User user = new User("F", "O", "fo@gmail.com", "Ab123!", null);
+        User user = new User("F", "O", "fo@gmail.com", "Ab123!", null, null);
         user.setId((long) 1);
         when(userRepository.findUserById((long) 1)).thenReturn(user);
 
@@ -108,7 +108,7 @@ public class UpdateProfileImageIntegrationTest {
 
     @Test
     void addProfileImage_UserAlreadyHasProfile_UploadsImage() throws Exception {
-        User user = new User("F", "O", "fo@gmail.com", "Ab123!", "user1CoolPhoto.png");
+        User user = new User("F", "O", "fo@gmail.com", "Ab123!", "user1CoolPhoto.png", null);
         user.setId((long) 1);
         when(userRepository.findUserById((long) 1)).thenReturn(user);
 

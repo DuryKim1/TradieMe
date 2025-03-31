@@ -45,7 +45,8 @@ public class UpdatePasswordIntegrationTest {
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(updatePasswordController).build();
-        testUser = new User("Jane", "Doe", "jane@example.com", passwordEncoder.encode("P4$$word"), userService.generateValidationCode());
+        testUser = new User("Jane", "Doe", "jane@example.com", passwordEncoder.encode("P4$$word"),
+                null, userService.generateValidationCode());
         testUser.grantAuthority("ROLE_USER");
         authentication = new UsernamePasswordAuthenticationToken(testUser.getEmail(), null, testUser.getAuthorities());
     }

@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import jakarta.transaction.Transactional;
-
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
@@ -45,6 +44,7 @@ public class UserService {
     public User getUser(String email) {
         return userRepository.findByEmailContainingIgnoreCase(email);
     }
+
     public User getUserById(Long id) {
         return userRepository.findUserById(id);
     }

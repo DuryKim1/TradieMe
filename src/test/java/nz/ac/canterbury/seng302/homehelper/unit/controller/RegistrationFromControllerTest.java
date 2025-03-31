@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.ui.Model;
 
 public class RegistrationFromControllerTest {
@@ -17,7 +18,8 @@ public class RegistrationFromControllerTest {
         UserService userService = Mockito.mock(UserService.class);
         ValidationService validationService = Mockito.mock(ValidationService.class);
         EmailService emailService = Mockito.mock(EmailService.class);
-        RegistrationFormController registrationFormController = new RegistrationFormController(validationService, userService, emailService);
+        TaskScheduler taskScheduler = Mockito.mock(TaskScheduler.class);
+        RegistrationFormController registrationFormController = new RegistrationFormController(validationService, userService, emailService, taskScheduler);
 
         Model model = Mockito.mock(Model.class);
 

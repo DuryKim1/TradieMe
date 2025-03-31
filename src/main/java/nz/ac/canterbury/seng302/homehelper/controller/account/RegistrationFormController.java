@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -20,6 +21,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.time.Instant;
+
 
 /**
  * Controller for the registration form
@@ -31,6 +34,7 @@ public class RegistrationFormController {
     ValidationService validationService;
     UserService userService;
     EmailService emailService;
+    private final TaskScheduler taskScheduler;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -39,10 +43,11 @@ public class RegistrationFormController {
     private AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegistrationFormController(ValidationService validationService, UserService userService, EmailService emailService) {
+    public RegistrationFormController(ValidationService validationService, UserService userService, EmailService emailService, TaskScheduler taskScheduler) {
         this.validationService = validationService;
         this.userService = userService;
         this.emailService = emailService;
+        this.taskScheduler = taskScheduler;
     }
 
     /**
@@ -116,8 +121,10 @@ public class RegistrationFormController {
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
             }
 
-
-            emailService.sendEmail(email, "Home helper verification code", "Here is your sign up code: \n\n" + verificationCode + "\n\nif you didn’t register, ignore this email, and your account will be deleted in 10 minutes.");
+            taskScheduler.schedule(
+                    () -> emailService.sendConfirmRegistrationEmail(email, verificationCode),
+                    Instant.now()
+            );
 
             return "redirect:./registration-code";
 

@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,7 +29,7 @@ public class User {
     private String password;
 
     @Column
-    private LocalDateTime createdTimestamp;
+    private LocalDate createdTimestamp;
 
     @Column
     private String verificationCode;
@@ -137,9 +137,9 @@ public class User {
 
     /**
      * Gets the timestamp for the creation of the users profile.
-     * @return The timestamp for user creation as a LocalDateTime
+     * @return The timestamp for user creation as a LocalDate
      */
-    public LocalDateTime getCreatedTimestamp() {
+    public LocalDate getCreatedTimestamp() {
         return createdTimestamp;
     }
 
@@ -160,9 +160,9 @@ public class User {
 
     /**
      * Sets the creation timestamp for the user.
-     * @param now the LocalDateTime for the user creation
+     * @param now the LocalDate for the user creation
      */
-    public void setCreatedTimestamp(LocalDateTime now) {
+    public void setCreatedTimestamp(LocalDate now) {
         createdTimestamp = now;
     }
 

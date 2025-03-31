@@ -150,7 +150,7 @@
     <div class="container mb-4">
         <div th:if="${!rooms.isEmpty()}" class="row">
             <div class="card" th:each="room : ${rooms}">
-                <img src="https://picsum.photos/300/200">
+                <img src="https://picsum.photos/300/200" loading="lazy">
                 <h5 class="text-break" th:text="${room.getName()}"></h5>
             </div>
         </div>
@@ -164,7 +164,7 @@
     </div>
     <div class="container mb-4 d-flex flex-column">
         <div th:each="task : ${tasks}" class="d-flex align-items-start mb-4" style = "height: 12vh" >
-            <img src="https://picsum.photos/300/200" th:alt="${task.getName()}" class="h-100 flex-shrink-0" style = "width: auto">
+            <img src="https://picsum.photos/300/200" th:alt="${task.getName()}" class="h-100 flex-shrink-0" style = "width: auto" loading="lazy">
             <div class="ms-3 h-100" >
                 <h5 class="text-break h-25" th:text="${task.getName()}"></h5>
                 <p class=" text-break mb-2 h-25" th:text="${task.getDescription()}" ></p>

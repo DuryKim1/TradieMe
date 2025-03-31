@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -26,6 +28,15 @@ import java.util.Objects;
  */
 @Controller
 public class RenovationDetailsController {
+    public static final List<String> ICON_LIST = List.of(
+            "fa-solid fa-paint-roller",
+            "fa-solid fa-hammer",
+            "fa-solid fa-faucet",
+            "fa-solid fa-broom",
+            "fa-solid fa-bolt",
+            "fa-solid fa-house-damage"
+    );
+
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
     private final RenovationRecordService renovationRecordService;
@@ -80,6 +91,7 @@ public class RenovationDetailsController {
         model.addAttribute("taskPage", taskPage);
         model.addAttribute("lastPage", taskService.getNumPages(record));
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+        model.addAttribute("icons", ICON_LIST);
         return "renovationDetailsTemplate";
     }
 
@@ -136,4 +148,25 @@ public class RenovationDetailsController {
             return "renovationDetailsTemplate";
         }
     }
+
+    @PostMapping("/my-renovations/details/update-icon")
+    public String updateTaskIcon(
+            @RequestParam(name = "id", required = false) long renoId,
+            @RequestParam("taskId") Long taskId,
+            @RequestParam("selectedIcon") String selectedIcon,
+            Principal principal,
+            HttpServletRequest request) {
+        RenovationRecord record = renovationRecordService.getRecordById(renoId);
+        record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
+        if (record == null || record.getTasks().stream().filter(t -> Objects.equals(t.getId(), taskId)).findFirst().orElse(null) == null) {
+            logger.warn("Page is null for user error;");
+            return "error";
+        }
+        selectedIcon = selectedIcon.isEmpty() ? "" : selectedIcon.substring(1);
+        logger.info("/my-renovations/details/update-icon?id="+renoId+"&taskId="+taskId+"&selectedIcon="+selectedIcon);
+        taskService.editIcon(taskId, selectedIcon.isEmpty() ? null : selectedIcon);
+        return "redirect:" + request.getHeader("Referer");
+    }
+
+
 }

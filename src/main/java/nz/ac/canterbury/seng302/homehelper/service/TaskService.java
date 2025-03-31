@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
@@ -69,6 +70,16 @@ public class TaskService {
         task.setDescription(newDescription);
         task.setDueDate(newDueDate);
         taskRepository.save(task);
+    }
+
+    public void editIcon(long taskId, String icon) {
+        if (icon == null || RenovationDetailsController.ICON_LIST.contains(icon)) {
+            Task task = taskRepository.findById(taskId).isPresent() ? taskRepository.findById(taskId).get():null;
+            if (task != null) {
+                task.setIcon(icon);
+                taskRepository.save(task);
+            }
+        }
     }
 
     /**

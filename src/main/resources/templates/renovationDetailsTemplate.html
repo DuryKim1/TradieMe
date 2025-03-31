@@ -8,6 +8,9 @@
     <title th:text="${renoName}">Renovation Details</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <style>
 
         /* chatgpt told me how to do this*/
@@ -54,6 +57,86 @@
         flex-basis: 33.333%;
         flex-grow: 0;
         flex-shrink: 0;
+        }
+
+        /* Circular and larger button */
+        .icon-picker-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s, color 0.3s;
+            border: none;
+        }
+
+        /* Remove Bootstrap's dropdown arrow */
+        .icon-picker-btn::after {
+            display: none !important;
+        }
+
+        /* Default grey plus when no icon is selected */
+        .icon-picker-btn.no-icon {
+            background: #f0f0f0;
+            color: #888;
+        }
+
+        /* Darker grey plus on hover */
+        .icon-picker-btn.no-icon:hover {
+            background: #ddd;
+            color: #555;
+        }
+
+        /* Icon selection styling */
+        .icon-option {
+            font-size: 24px;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .icon-option:hover {
+            color: #007bff;
+        }
+
+        /* Styling for the remove (X) option */
+        .icon-remove {
+            font-size: 24px;
+            padding: 10px;
+            cursor: pointer;
+            color: red;
+        }
+
+        .icon-remove:hover {
+            color: darkred;
+        }
+
+        /* Dropdown visibility */
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        /* Style all buttons in the dropdown */
+        .icon-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem; /* Adjust padding to fit icons properly */
+            font-size: 1.25rem; /* Adjust the font size to match the icon size */
+            min-width: 3rem; /* Ensure all buttons have a consistent width */
+            height: 3rem; /* Make sure all buttons are the same height */
+            border: none; /* Optional: remove border */
+            background-color: transparent; /* Optional: make background transparent */
+        }
+
+        .icon-btn i {
+            font-size: 1.25rem; /* Make sure the icon size is consistent */
         }
 
     </style>
@@ -146,7 +229,26 @@
     </div>
     <div class="container mb-4 d-flex flex-column">
         <div th:each="task : ${tasks}" class="d-flex align-items-start mb-4" style = "height: 12vh" >
-            <img src="https://picsum.photos/300/200" th:alt="${task.getName()}" class="h-100 flex-shrink-0" style = "width: auto" loading="lazy">
+
+            <form th:action="@{/my-renovations/details/update-icon(id=${renoId}, taskId=${task.id}, selectedIcon=${icon})}" method="post">
+                <a class="btn icon-picker-btn no-icon task-icon-btn" th:data-task-id="${task.getId()}">
+                    <i class="task-icon" th:class="${task.getIcon() != null ? task.getIcon() : 'fa-solid fa-plus'}" th:data-task-id="${task.getId()}"></i>
+                </a>
+                <div class="dropdown">
+                    <ul class="dropdown-menu p-2 task-dropdown" th:data-task-id="${task.getId()}">
+                        <button type="submit" name="selectedIcon" th:value="${''}" class="dropdown-item icon-btn">
+                            <i class="fa-solid fa-xmark icon-remove m-2" th:data-task-id="${task.getId()}"></i>
+                        </button>
+                        <div th:each="icon : ${icons}" class="d-flex flex-wrap">
+                            <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item icon-btn">
+                                <i th:class="${icon}" class="icon-option m-2" th:data-task-id="${task.getId()}"></i>
+                            </button>
+                        </div>
+                    </ul>
+                </div>
+            </form>
+
+<!--            <img src="https://picsum.photos/300/200" th:alt="${task.getName()}" class="h-100 flex-shrink-0" style = "width: auto" loading="lazy">-->
             <div class="ms-3 h-100" >
                 <h5 class="text-break h-25" th:text="${task.getName()}"></h5>
                 <p class=" text-break mb-2 h-25" th:text="${task.getDescription()}" ></p>
@@ -195,6 +297,30 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 <script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const iconPickerBtns = document.querySelectorAll('.icon-picker-btn');
+        iconPickerBtns.forEach(function (btn) {
+            btn.addEventListener('click', function (event) {
+                const taskId = event.target.getAttribute('data-task-id');
+                const dropdown = document.querySelector(`.task-dropdown[data-task-id='${taskId}']`);
+                if (dropdown) {
+                    dropdown.classList.toggle('show');
+                }
+                event.preventDefault();
+            });
+        });
+
+        document.addEventListener('click', function (event) {
+            const isClickInside = event.target.closest('.dropdown, .icon-picker-btn');
+            if (!isClickInside) {
+                document.querySelectorAll('.task-dropdown.show').forEach(function (dropdown) {
+                    dropdown.classList.remove('show');
+                });
+            }
+        });
+    });
+
     function toggleNavbar() {
         let desktopNav = document.querySelector('.desktop-navbar');
         let mobileNav = document.querySelector('.mobile-navbar');

@@ -36,10 +36,9 @@ public class ValidationService {
                 return false;
             }
         }
-        if (password.contains(user.getPassword()) || password.contains(user.getFirstName()) || password.contains(user.getLastName()) ) {
+        if (password.contains(user.getEmail()) || password.contains(user.getFirstName()) || password.contains(user.getLastName()) ) {
             return false;
         }
-
 
         if (password.length() < 8) {
             return false;

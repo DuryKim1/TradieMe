@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import nz.ac.canterbury.seng302.homehelper.entity.ResetPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.ResetPasswordService;
 import org.springframework.scheduling.TaskScheduler;
@@ -70,10 +71,13 @@ public class ResetPasswordFormController {
                               Model model) {
         model.addAttribute("token", token);
         logger.info("post /reset-Password");
+        ResetPasswordToken resetPasswordToken = resetPasswordService.getByToken(token);
+        String userEmail = resetPasswordToken.getUserEmail();
+        User user = userService.getUser(userEmail);
         if (resetPasswordService.getByToken(token) == null) {
             return "redirect:/login";
         }
-        if (!validationService.checkPassword(password)) {
+        if (!validationService.checkPassword(password, user)) {
             model.addAttribute("password", password);
             model.addAttribute("confirmPassword", confirmPassword);
             model.addAttribute("errorMessage", "Your password must be at least 8 characters long and include at least " +
@@ -86,8 +90,6 @@ public class ResetPasswordFormController {
             model.addAttribute("errorMessage", "The passwords do not match");
             return "resetPasswordFormTemplate";
         }
-        ResetPasswordToken resetPasswordToken = resetPasswordService.getByToken(token);
-        String userEmail = resetPasswordToken.getUserEmail();
         taskScheduler.schedule(
                 () -> emailService.sendResetPasswordSuccessEmail(userEmail),
                 Instant.now()

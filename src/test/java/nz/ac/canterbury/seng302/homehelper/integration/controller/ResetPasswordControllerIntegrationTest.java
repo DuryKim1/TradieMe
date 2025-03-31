@@ -39,6 +39,7 @@ public class ResetPasswordControllerIntegrationTest {
 
     @Autowired
     private UserService userService;
+    private final User testUser = new User("Alex", "Cheals", "123@123.123", "password", null);
 
     @PostConstruct
     public void setup() {mockMvc = MockMvcBuilders.standaloneSetup(resetPasswordFormController).build(); }
@@ -46,6 +47,7 @@ public class ResetPasswordControllerIntegrationTest {
     @Test
     void resetPassword_invalidPassword_ShowErrorMessage() throws Exception {
         Mockito.when(resetPasswordTokenRepository.findByToken(anyString())).thenReturn(Optional.of(new ResetPasswordToken("123@123.123", "token")));
+        Mockito.when(userService.getUser("123@123.123")).thenReturn(testUser);
         mockMvc.perform(post("/reset-password")
                         .param("password", "password")
                         .param("confirmPassword", "password")
@@ -61,6 +63,8 @@ public class ResetPasswordControllerIntegrationTest {
     @Test
     void resetPassword_nonMatchingPasswords_ShowErrorMessage() throws Exception {
         Mockito.when(resetPasswordTokenRepository.findByToken(anyString())).thenReturn(Optional.of(new ResetPasswordToken("123@123.123", "token")));
+        Mockito.when(userService.getUser("123@123.123")).thenReturn(testUser);
+
         mockMvc.perform(post("/reset-password")
                         .param("password", "P4$$word")
                         .param("confirmPassword", "P4$$word1")

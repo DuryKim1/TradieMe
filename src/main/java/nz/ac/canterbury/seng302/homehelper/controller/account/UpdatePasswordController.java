@@ -73,7 +73,7 @@ public class UpdatePasswordController {
             model.addAttribute("errorMessage", "Your old password is incorrect");
         } else if (!newPassword.equals(confirmPassword)) {
             model.addAttribute("errorMessage", "The new passwords do not match");
-        } else if (!validationService.checkPassword(newPassword)) {
+        } else if (!validationService.checkPassword(newPassword, currentUser)) {
             model.addAttribute("errorMessage", "Your password must be at least 8 characters long " +
                     "and include at least one uppercase letter," +
                     " one lowercase letter, one number, and one special character.");

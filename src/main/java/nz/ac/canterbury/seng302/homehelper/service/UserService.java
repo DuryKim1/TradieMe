@@ -111,8 +111,8 @@ public class UserService {
      * @param secondPassword The second password input
      * @throws IllegalArgumentException Throws if the password inputs do not meet the validation checks.
      */
-    public void validatePassword(String firstPassword, String secondPassword) throws IllegalArgumentException {
-        if (!validationService.checkPassword(firstPassword)) {
+    public void validatePassword(String firstPassword, String secondPassword, User user) throws IllegalArgumentException {
+        if (!validationService.checkPassword(firstPassword, user)) {
             throw new IllegalArgumentException("Your password must be at least 8 " +
                     "characters long and include at least one uppercase letter, one lowercase letter, one number" +
                     ", and one special character.");

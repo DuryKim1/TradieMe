@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -8,22 +9,23 @@ import org.junit.jupiter.api.Test;
 public class ValidationServiceTest {
 
     private final ValidationService validationService = new ValidationService();
+    private final User user = new User("firstName", "lastName", "email@example.com", "P4$$word", null);
 
     @Test
     public void checkPasswordTest() {
         String password = "password";
-        boolean result = validationService.checkPassword(password);
+        boolean result = validationService.checkPassword(password, user);
         Assertions.assertFalse(result);
         String shortPassword = "pass";
-        result = validationService.checkPassword(shortPassword);
+        result = validationService.checkPassword(shortPassword, user);
         Assertions.assertFalse(result);
         String capitalizedPassword = "PASSWORD1!";
-        result = validationService.checkPassword(capitalizedPassword);
+        result = validationService.checkPassword(capitalizedPassword, user);
         Assertions.assertFalse(result);
         String lowerCasePassword = "password1!";
-        Assertions.assertFalse(validationService.checkPassword(lowerCasePassword));
+        Assertions.assertFalse(validationService.checkPassword(lowerCasePassword, user));
         String strongPassword = "Password2!";
-        result = validationService.checkPassword(strongPassword);
+        result = validationService.checkPassword(strongPassword, user);
         Assertions.assertTrue(result);
     }
 

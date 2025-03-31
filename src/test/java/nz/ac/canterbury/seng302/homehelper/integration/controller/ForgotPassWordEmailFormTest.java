@@ -26,20 +26,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 public class ForgotPassWordEmailFormTest {
-//    private final ResetPasswordTokenRepository resetPasswordTokenRepository = Mockito.mock(ResetPasswordTokenRepository.class);
-//    private final EmailService emailService = mock(EmailService.class);
-//
-//    @Autowired
-//    private TaskScheduler taskScheduler;
-//    @Autowired
-//    private ValidationService validationService;
-//    @Autowired
-//    private UserService userService;
-//
-//    private final ResetPasswordService resetPasswordService = new ResetPasswordService(resetPasswordTokenRepository, taskScheduler);
-//    private final ForgotPasswordEmailFormController forgotPasswordEmailFormController = new ForgotPasswordEmailFormController(
-//            validationService, userService, resetPasswordService, emailService, taskScheduler);
-//    private MockMvc mockMvc;
     @Autowired
     private ForgotPasswordEmailFormController forgotPasswordEmailFormController;
 
@@ -55,8 +41,8 @@ public class ForgotPassWordEmailFormTest {
 
     @Test
     void testPostWithInvalidEmail() throws Exception {
-        mockMvc.perform(post("/forgotPassword")
-                .param("email", "invalid"))
+        mockMvc.perform(post("/forgot-password")
+                        .param("email", "invalid"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("email", "invalid"))
                 .andExpect(model().attribute("errorMessage", "Email address must be in the form 'jane@doe.nz'"));
@@ -64,21 +50,9 @@ public class ForgotPassWordEmailFormTest {
 
     @Test
     void testPostWithValidEmail() throws Exception {
-        mockMvc.perform(post("/forgotPassword")
-                .param("email", "test@doe.nz"))
+        mockMvc.perform(post("/forgot-password")
+                        .param("email", "test@doe.nz"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("confirmationMessage", "An email was sent to the address if it was recognised"));
     }
-
-//    @Test
-//    void createAndEmailToken_input_output() throws Exception {
-//        when(validationService.checkEmailForm(any())).thenReturn(true);
-//        mockMvc.perform(post("/forgotPassword")
-//                        .param("email", "john@example.com"))
-//                .andExpect(status().isOk())
-//                .andExpect(model().attribute("confirmationMessage", "An email was sent to the address if it was recognised"));
-////        verify(resetPasswordService, times(1)).addResetPasswordToken(any(ResetPasswordToken.class));
-//        forgotPasswordEmailFormController.createAndEmailToken("john@example.com", Mockito.mock(Model.class));
-//        verify(resetPasswordTokenRepository, times(1)).save(any());
-//    }
 }

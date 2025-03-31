@@ -29,20 +29,21 @@ public class ResetPasswordFormController {
     private final ValidationService validationService;
     private final UserService userService;
     private final ResetPasswordService resetPasswordService;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-    @Autowired
-    private EmailService emailService;
+    private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
     @Autowired
     public ResetPasswordFormController(
             ValidationService validationService,
             UserService userService,
-            ResetPasswordService resetPasswordService) {
+            ResetPasswordService resetPasswordService,
+            PasswordEncoder passwordEncoder,
+            EmailService emailService) {
         this.validationService = validationService;
         this.userService = userService;
         this.resetPasswordService = resetPasswordService;
+        this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
     }
 
     /**
@@ -50,10 +51,10 @@ public class ResetPasswordFormController {
      * @param model representation of data to be used in thymeleaf display
      * @return thymeleaf reset password form template.
      */
-    @GetMapping("/ResetPassword")
+    @GetMapping("/reset-password")
     public String resetPassword(@RequestParam(name = "token") String token,
                                 Model model) {
-        logger.info("get /ResetPassword");
+        logger.info("get /reset-Password");
         if (resetPasswordService.getByToken(token) == null) {
             return "redirect:/login";
         }
@@ -61,13 +62,13 @@ public class ResetPasswordFormController {
         return "resetPasswordFormTemplate";
     }
 
-    @PostMapping("/ResetPassword")
+    @PostMapping("/reset-password")
     public String submitReset(@RequestParam(name = "password") String password,
                               @RequestParam(name = "confirmPassword") String confirmPassword,
                               @RequestParam(name = "token") String token,
                               Model model) {
-
-        logger.info("post /ResetPassword");
+        model.addAttribute("token", token);
+        logger.info("post /reset-Password");
         if (resetPasswordService.getByToken(token) == null) {
             return "redirect:/login";
         }
@@ -86,9 +87,7 @@ public class ResetPasswordFormController {
         }
         ResetPasswordToken resetPasswordToken = resetPasswordService.getByToken(token);
         String userEmail = resetPasswordToken.getUserEmail();
-        emailService.sendEmail(userEmail, "Password Reset", "Your password has been updated \n\nIf" +
-                " you made this change, no further action is required \n\nIf you didn't intend to change your password, " +
-                "please reset your password as soon as possible" );
+        emailService.sendResetPasswordSuccessEmail(userEmail);
         userService.updatePassword(userEmail, passwordEncoder.encode(password));
         resetPasswordService.removeResetPasswordToken(resetPasswordToken);
         return "redirect:/login";

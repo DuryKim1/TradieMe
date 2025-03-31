@@ -22,5 +22,24 @@ public class EmailService {
         emailSender.send(message);
     }
 
+    public void sendResetPasswordLinkEmail(String to, String url) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("seng301team1000@gmail.com");
+        message.setTo(to);
+        message.setSubject("Reset Password Home Helper");
+        message.setText("Here is the link to reset your password if you didn't intend to reset your password then ignore this email\n\n"+url);
+        emailSender.send(message);
+    }
+
+    public void sendResetPasswordSuccessEmail(String to) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("seng301team1000@gmail.com");
+        message.setTo(to);
+        message.setSubject("Password Reset");
+        message.setText(" you made this change, no further action is required \n\nIf you didn't intend to change your password, " +
+                "please reset your password as soon as possible");
+        emailSender.send(message);
+    }
+
 
 }

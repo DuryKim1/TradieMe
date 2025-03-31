@@ -46,7 +46,7 @@ public class ForgotPasswordEmailFormController {
      * @param model representation of data which will be displayed
      * @return thymeleaf forgot password form
      */
-    @GetMapping("/forgotPassword")
+    @GetMapping("/forgot-password")
     public String getTemplate(Model model) {
         logger.info("GET /forgotPassword");
         return "forgotPasswordEmailTemplate";
@@ -58,7 +58,7 @@ public class ForgotPasswordEmailFormController {
      * @param model representation of data which will be displayed
      * @return thymeleaf forgot password form
      */
-    @PostMapping("/forgotPassword")
+    @PostMapping("/forgot-password")
     public String createAndEmailToken(
             @RequestParam(name = "email") String email,
             Model model) {
@@ -71,10 +71,10 @@ public class ForgotPasswordEmailFormController {
             if (userService.getUser(email) != null) {
                 ResetPasswordToken token = new ResetPasswordToken(email, resetPasswordService.generateRandomCode());
                 resetPasswordService.addResetPasswordToken(token);
-                String url = "http://localhost:8080/ResetPassword?token=" + token.getToken();
+                String url = "http://localhost:8080/reset-password?token=" + token.getToken();
 
                 taskScheduler.schedule(
-                        () -> emailService.sendEmail(email,"Reset Password Home Helper","Here is the link to reset your password if you didn't intend to reset your password then ignore this email\n\n"+url),
+                        () -> emailService.sendResetPasswordLinkEmail(email, url),
                         Instant.now()
                 );
             }

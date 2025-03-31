@@ -2,12 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" />
 </head>
 <body>
 <div class="container d-flex justify-content-center align-items-center vh-100" >
-    <div class="card p-4 shadow-sm  mx-auto">
+    <div class="card p-4 shadow-sm mx-auto" style="width: 500px;">
         <div class="text-center mb-3">
             <h4 class="display-5"> Login </h4>
         </div>
@@ -15,7 +16,7 @@
             <div class="mb-3">
                 <label for="username" class="form-label">Email:</label>
                 <input type="text" class="form-control" id="username" placeholder="Email"
-                       th:name="username" data-cy="email" required>
+                       th:name="username" data-cy="email">
             </div>
             <div class="mb-3">
                 <label for="password" class="form-label">Password:</label>

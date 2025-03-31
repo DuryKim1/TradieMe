@@ -41,5 +41,14 @@ public class EmailService {
         emailSender.send(message);
     }
 
+    public void sendConfirmRegistrationEmail(String to, String verificationCode) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("seng301team1000@gmail.com");
+        message.setTo(to);
+        message.setSubject("Home helper verification code");
+        message.setText("Here is your sign up code: \n\n" + verificationCode + "\n\nif you didn’t register, ignore this email, and your account will be deleted in 10 minutes.");
+        emailSender.send(message);
+    }
+
 
 }

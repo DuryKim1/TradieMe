@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -18,12 +20,26 @@ public class ValidationService {
      * @param password the password string to be checked.
      * @return true if the password passes all checks, false if the password is weak.
      */
-    public boolean checkPassword(String password) {
+    public boolean checkPassword(String password, User user) {
         boolean containCapital = false;
         boolean containLower = false;
         boolean containNumber = false;
         boolean containSpecial = false;
         char character;
+
+        if (user.getCreatedTimestamp() == null) {
+            if (password.contains(LocalDate.now().toString())) {
+                return false;
+            }
+        } else {
+            if (password.contains(user.getCreatedTimestamp().toString())) {
+                return false;
+            }
+        }
+        if (password.contains(user.getPassword()) || password.contains(user.getFirstName()) || password.contains(user.getLastName()) ) {
+            return false;
+        }
+
 
         if (password.length() < 8) {
             return false;

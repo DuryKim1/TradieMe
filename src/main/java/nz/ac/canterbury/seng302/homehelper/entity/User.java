@@ -32,7 +32,7 @@ public class User {
     private LocalDateTime createdTimestamp;
 
     @Column
-    private String RegistrationCode;
+    private String verificationCode;
 
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
@@ -48,11 +48,12 @@ public class User {
      * @param email the user's email
      * @param password the hashed password for the user.
      */
-    public User(String firstName, String lastName, String email, String password) {
+    public User(String firstName, String lastName, String email, String password, String verificationCode) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
+        this.verificationCode = verificationCode;
     }
 
     /**
@@ -66,7 +67,7 @@ public class User {
     }
 
     /**
-     * Gets the authorities currently given to the user.
+     * Gets a copy of the authorities currently given to the user.
      * @return a list of granted authorities.
      */
     public List<GrantedAuthority> getAuthorities(){
@@ -84,6 +85,14 @@ public class User {
     }
 
     /**
+     * Sets the user's first name.
+     * @param firstName
+     */
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    /**
      * Gets the user's last name.
      * @return The user's last name as a String
      */
@@ -92,11 +101,26 @@ public class User {
     }
 
     /**
+     * sets the user's last name
+     * @param lastName
+     */
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+    /**
      * Gets the user's email.
      * @return The user's email as a String.
      */
     public String getEmail() {
         return email;
+    }
+
+    /**
+     * Sets user email.
+     * @param email
+     */
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     /**
@@ -113,6 +137,21 @@ public class User {
      */
     public LocalDateTime getCreatedTimestamp() {
         return createdTimestamp;
+    }
+
+    /**
+     * Gets the user's verification code.
+     * @return The user's verification code as a string
+     */
+    public String getVerificationCode() {
+        return verificationCode;
+    }
+
+    /**
+     * Sets the users verification code to be null, this means the user is verified
+     */
+    public void setUserVerifyCodeNull() {
+        this.verificationCode = null;
     }
 
     /**
@@ -137,5 +176,14 @@ public class User {
      */
     public Long getId() {
         return id;
+    }
+
+    /**
+     * Sets the user id value
+     * SHOULD ONLY BE USED FOR TESTING
+     * @param id the new id.
+     */
+    public void setId(Long id) {
+        this.id = id;
     }
 }

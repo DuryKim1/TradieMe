@@ -2,29 +2,26 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Verify Registration Code</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
 </head>
 <body>
 <div class="container mt-5">
     <div class="card p-4 shadow-sm">
         <h4 class="card-title mb-4">Please Verify</h4>
-        <form th:action="@{registrationCode}" method="post">
+        <div th:if="${errorMessage}" class="alert alert-danger">
+            <span th:text="${errorMessage}"></span>
+        </div>
+        <form th:action="@{registration-code}" method="post">
             <div>
-                <label for="verificationCode" >Registration Code:</label>
-                <input type="text" class="form-control" id="verificationCode" placeholder="code"
+                <label for="verificationCode">Registration Code:</label>
+                <input type="text" class="form-control" id="verificationCode" placeholder="Code"
                        th:name="verificationCode" th:value="*{verificationCode}">
             </div>
-            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
-                <span th:text="${errorMessage}"></span>
-            </div>
-            <button class="btn btn-primary" type="submit">Conform</button>
+            <button class="btn btn-primary mt-3" type="submit">Confirm</button>
         </form>
     </div>
-    <a class="btn btn-primary" th:href="@{sign-in}" role="button">Cancel</a>
+    <a class="btn btn-primary mt-3" th:href="@{home}" role="button">Cancel</a>
 </div>
-
-
-
 </body>
 </html>

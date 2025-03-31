@@ -6,6 +6,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
@@ -14,6 +17,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Service class for Tasks
@@ -23,6 +28,8 @@ import java.util.regex.Pattern;
 public class TaskService {
     private final TaskRepository taskRepository;
     private final RoomRepository roomRepository;
+    private Integer numberOfTasks = 5;
+    private final Integer userInputDifference = 1;
 
     @Autowired
     public TaskService(TaskRepository taskRepository, RoomRepository roomRepository) {
@@ -132,5 +139,65 @@ public class TaskService {
         Pattern p = Pattern.compile("[^\\p{L}\\p{N} .,'-]"); //ChatGPT used to find how to make regular expression
         return p.matcher(name).find();
     }
+
+    /**
+     * Sets the number of tasks to show in one page.
+     * This value is then used in the getNumPages and getTaskPages methods and when
+     * finding the number of pages and calling the taskRepository to get a Slice object for the tasks.
+     * -> User selected task amount is not yet implemented.
+     *
+     * @param numberOfTasks The number of tasks to be displayed on a single page.
+     */
+    public void setNumberOfTasks(Integer numberOfTasks) {
+        this.numberOfTasks = numberOfTasks;
+    }
+
+    /**
+     * Gets the total number of pages of tasks when paginating by the set numberOfTasks
+     * Uses Math.ceil to round up the result so that the remaining tasks have a page.
+     * @param record The RenovationRecord for which the tasks are being paginated.
+     * @return The total number of pages to be displayed.
+     */
+    public int getNumPages(RenovationRecord record) {
+//        long numRecordTasks = taskRepository.countTasksForRenovation(record);
+        if (numberOfTasks == 0 || record.getTasks() == null || record.getTasks().isEmpty()) {
+            return 0;
+        }
+        return (int)Math.ceil((double) (record.getTasks().size()) / numberOfTasks);
+    }
+
+    /**
+     * Gets the Slice batch object of Tasks on the given page.
+     * Uses the set numberOfTasks to determine the number of tasks to be included in the Slice.
+     * @param page The page number to select. (Offset for the database query.)
+     * @param renovationRecord The RenovationRecord for the tasks to be selected.
+     * @return The Slice object containing the batch of tasks.
+     */
+    public Slice<Task> getTaskPages (Integer page, RenovationRecord renovationRecord) {
+        Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfTasks);
+        return taskRepository.findAllFromRenovationRecord(renovationRecord, pageRequest);
+    }
+
+
+    /**
+     * Gets a list of the pages to be displayed for task pagination.
+     * If the list is more than 10 then it gets the 4 pages surrounding the current page and the final and first page and returns
+     * the list as distinct elements that are filtered to be between the final and 0.
+     * Makes the check and creates different lists in order to match the AC3 of UserStory 15
+     * Used by the RenovationDetailsController
+     * @param currentPage the currently active page to base the others off of.
+     * @param renovationRecord the record for which the tasks are from.
+     * @return A list of the visible pagination button pages.
+     */
+    public List<Integer> getPageList(Integer currentPage, RenovationRecord renovationRecord) {
+        int numPages = getNumPages(renovationRecord);
+        if (numPages > 10) {
+            return Stream.of(1, currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2, numPages)
+                    .filter(num -> num > 0 && num <= numPages).distinct().toList();
+        } else {
+            return IntStream.range(1, (numPages+1)).boxed().toList();
+        }
+    }
+
 
 }

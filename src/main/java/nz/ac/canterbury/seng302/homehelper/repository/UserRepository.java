@@ -25,9 +25,22 @@ public interface UserRepository extends CrudRepository<User, Long> {
     @Query("SELECT u FROM User u WHERE LOWER(u.email) = LOWER(:email)")
     User findByEmailContainingIgnoreCase(@Param("email") String email);
 
+    @Query("SELECT u.verificationCode FROM User u WHERE u.verificationCode = :verificationCode")
+    String findVerificationCodeByVerificationCode(@Param("verificationCode") String verificationCode);
+
     @Transactional
     @Modifying
     @Query("UPDATE User u SET u.password =:newHashedPassword WHERE u.email = :userEmail")
     void updatePasswordWithUserEmail(@Param("userEmail") String userEmail, @Param("newHashedPassword") String newHashedPassword);
 
+    @Query("SELECT u FROM User u WHERE u.id = :id")
+    User findUserById(@Param("id") Long id);
+
+    @Transactional
+    @Modifying
+    @Query("UPDATE User u SET u.email = :newEmail, u.firstName = :newFirstName, u.lastName = :newLastName WHERE u.id = :userId")
+    void updateDetails(@Param("userId") Long userId,
+                       @Param("newEmail") String newEmail,
+                       @Param("newFirstName") String newFirstName,
+                       @Param("newLastName") String newLastName);
 }

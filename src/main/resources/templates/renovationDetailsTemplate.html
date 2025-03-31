@@ -59,86 +59,123 @@
         flex-shrink: 0;
         }
 
-        /* Circular and larger button */
-        .icon-picker-btn {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            font-size: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.3s, color 0.3s;
-            border: none;
-        }
+/* Use grid layout for the icons */
+.icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Adjusts the number of columns */
+    gap: 10px; /* Space between items */
+    width: 100%; /* Ensures it takes the full width of the dropdown */
+}
 
-        /* Remove Bootstrap's dropdown arrow */
-        .icon-picker-btn::after {
-            display: none !important;
-        }
+/* Circular and larger button */
+.icon-picker-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s, color 0.3s;
+    border: none;
+}
 
-        /* Default grey plus when no icon is selected */
-        .icon-picker-btn.no-icon {
-            background: #f0f0f0;
-            color: #888;
-        }
+/* Remove Bootstrap's dropdown arrow */
+.icon-picker-btn::after {
+    display: none !important;
+}
 
-        /* Darker grey plus on hover */
-        .icon-picker-btn.no-icon:hover {
-            background: #ddd;
-            color: #555;
-        }
+/* Default grey plus when no icon is selected */
+.icon-picker-btn.no-icon {
+    background: #f0f0f0;
+    color: #888;
+}
 
-        /* Icon selection styling */
-        .icon-option {
-            font-size: 24px;
-            padding: 10px;
-            cursor: pointer;
-        }
+/* Darker grey plus on hover */
+.icon-picker-btn.no-icon:hover {
+    background: #ddd;
+    color: #555;
+}
 
-        .icon-option:hover {
-            color: #007bff;
-        }
+/* Icon selection styling */
+.icon-option {
+    font-size: 24px;
+    padding: 10px;
+    cursor: pointer;
+}
 
-        /* Styling for the remove (X) option */
-        .icon-remove {
-            font-size: 24px;
-            padding: 10px;
-            cursor: pointer;
-            color: red;
-        }
+.icon-option:hover {
+    color: #007bff;
+}
 
-        .icon-remove:hover {
-            color: darkred;
-        }
+/* Styling for the remove (X) option */
+.icon-remove {
+    font-size: 24px;
+    padding: 10px;
+    cursor: pointer;
+    color: red;
+}
 
-        /* Dropdown visibility */
-        .dropdown-menu {
-            display: none;
-            position: absolute;
-        }
+.icon-remove:hover {
+    color: darkred;
+}
 
-        .dropdown-menu.show {
-            display: block;
-        }
+/* Dropdown visibility */
+.dropdown-menu {
+    display: none;
+    position: absolute;
+}
 
-        /* Style all buttons in the dropdown */
-        .icon-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0.5rem 1rem; /* Adjust padding to fit icons properly */
-            font-size: 1.25rem; /* Adjust the font size to match the icon size */
-            min-width: 3rem; /* Ensure all buttons have a consistent width */
-            height: 3rem; /* Make sure all buttons are the same height */
-            border: none; /* Optional: remove border */
-            background-color: transparent; /* Optional: make background transparent */
-        }
+.dropdown-menu.show {
+    display: block;
+}
 
-        .icon-btn i {
-            font-size: 1.25rem; /* Make sure the icon size is consistent */
-        }
+/* Style all buttons in the dropdown */
+.icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem; /* Adjust padding to fit icons properly */
+    font-size: 1.25rem; /* Adjust the font size to match the icon size */
+    min-width: 3rem; /* Ensure all buttons have a consistent width */
+    height: 3rem; /* Make sure all buttons are the same height */
+    border: none; /* Optional: remove border */
+    background-color: transparent; /* Optional: make background transparent */
+}
 
+.icon-btn i {
+    font-size: 1.25rem; /* Make sure the icon size is consistent */
+}
+/* Dropdown visibility */
+.dropdown-menu {
+    display: none; /* Hidden by default */
+<!--    position: fixed; /* Use fixed positioning for centering */-->
+    top: 50%; /* Position the dropdown vertically in the center of the screen */
+<!--    left: 50%; /* Position the dropdown horizontally in the center of the screen */-->
+    transform: translate(-50%, -50%); /* Adjust to truly center the element */
+    width: auto; /* Adjust width based on content */
+    max-width: 500px; /* Optional: Set a max width if you want to limit the dropdown size */
+    padding: 20px; /* Optional: Add some padding for spacing */
+    background-color: white; /* Add a background for visibility */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Add shadow for better appearance */
+    border-radius: 8px; /* Optional: Rounded corners */
+    z-index: 9999; /* Ensure it's above other content */
+}
+
+/* When the dropdown is visible, apply flexible horizontal grid layout */
+.dropdown-menu.show {
+    display: grid; /* Use grid for layout */
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Flexible number of columns */
+    gap: 10px; /* Space between items */
+    justify-items: center; /* Center the icons horizontally */
+}
+
+/* Optional: Styling for the dropdown items */
+.dropdown-item {
+    padding: 10px;
+    cursor: pointer;
+    text-align: center;
+}
     </style>
 
 
@@ -239,11 +276,9 @@
                         <button type="submit" name="selectedIcon" th:value="${''}" class="dropdown-item icon-btn">
                             <i class="fa-solid fa-xmark icon-remove m-2" th:data-task-id="${task.getId()}"></i>
                         </button>
-                        <div th:each="icon : ${icons}" class="d-flex flex-wrap">
-                            <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item icon-btn">
-                                <i th:class="${icon}" class="icon-option m-2" th:data-task-id="${task.getId()}"></i>
-                            </button>
-                        </div>
+                        <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item icon-btn" th:each="icon : ${icons}">
+                            <i th:class="${icon}" class="icon-option m-2" th:data-task-id="${task.getId()}"></i>
+                        </button>
                     </ul>
                 </div>
             </form>

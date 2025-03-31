@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 import java.time.Instant;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.*;
 
 /**
@@ -55,7 +55,7 @@ public class UserService {
      * @throws IllegalArgumentException when the inputs for the user details do not pass the required checks.
      */
     public void addUser(User user) throws IllegalArgumentException {
-        user.setCreatedTimestamp(LocalDateTime.now());
+        user.setCreatedTimestamp(LocalDate.now());
         userRepository.save(user);
         taskScheduler.schedule(() -> {
             User inDatabaseUser = userRepository.findByEmailContainingIgnoreCase(user.getEmail());

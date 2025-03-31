@@ -32,7 +32,7 @@
               </li>
             </ul>
             <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-              <li class="nav-item dropdown">
+              <li th:if="${loggedIn == true}" class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                   <img th:src="${profileImage ?: 'images/DefaultProfileImage.png'}" class="avatar" alt="" loading="lazy">
                 </a>
@@ -75,6 +75,14 @@
                 </div>
               </div>
             </li>
+            <li class="nav-item ps-3 dropdown d-flex align-items-center">
+              <a th:if="${loggedIn == true}" th:href="@{profile}" class="nav-link">My Profile</a>
+            </li>
+            <li class="nav-item ps-3 dropdown d-flex align-items-center">
+              <form th:action="@{logout}" method="post">
+                <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
+              </form>
+            </li>
           </ul>
         </div>
       </nav>
@@ -85,11 +93,6 @@
         <div class="btn-group-vertical w-100">
           <a th:if="${loggedIn == false}" th:href="@{login}" class="btn btn-primary mb-2 w-100">Sign In</a>
           <a th:if="${loggedIn == false}" th:href="@{registration-form}" class="btn btn-secondary mb-2 w-100">Register</a>
-          <a th:if="${loggedIn == true}" th:href="@{profile}" class="btn btn-primary mb-2 w-100">My Profile</a>
-          <form th:if="${loggedIn == true}" th:action="@{logout}" method="post" class="btn btn-secondary mb-2 w-100">
-            <button type="submit" class="btn btn-secondary mb-2 w-100">Log out</button>
-          </form>
-          <!--                <a th:if th:href="${principal == null}" class="btn btn-secondary mb-2 w-100">User Profile</a>-->
         </div>
       </div>
     </div>

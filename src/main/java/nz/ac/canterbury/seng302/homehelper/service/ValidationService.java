@@ -1,7 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Objects;
@@ -11,7 +9,7 @@ import java.util.regex.Pattern;
 @Service
 public class ValidationService {
 
-    @Autowired
+
     public ValidationService() {}
 
     /**
@@ -109,7 +107,7 @@ public class ValidationService {
      * @return true if the email string is of the correct form, false otherwise.
      */
     public boolean checkEmailForm(String email) {
-        String emailRegex = "^[a-zA-Z0-9-.]+@[a-zA-Z0-9-.]+\\.[a-zA-Z]{2,}$";
+        String emailRegex = "^[\\p{L}\\p{N}\\p{M}་!#$%&'*+/=?^_`{|}~.-]+@[\\p{L}\\p{N}\\p{M}་.-]+\\.[a-zA-Z]{2,}$";
         Pattern pattern = Pattern.compile(emailRegex);
         Matcher matcher = pattern.matcher(email);
         return matcher.matches();

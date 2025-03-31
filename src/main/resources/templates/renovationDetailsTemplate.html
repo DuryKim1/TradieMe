@@ -77,7 +77,7 @@
                     <div class="nav-item dropdown">
                         <a th:href="@{/my-renovations}" class="nav-link dropdown-toggle active">My Renovations</a>
                         <div class="dropdown-menu">
-                            <a class="dropdown-item" th:href="@{/CreateRenovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
+                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
                             <div class="list-group" th:each="record : ${renovationRecords}">
                                 <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
                             </div>
@@ -105,7 +105,7 @@
                             <span class="visually-hidden">Toggle Dropdown</span>
                         </button>
                         <div class="dropdown-menu position-absolute custom-dropdown" id="myRenosDropdown">
-                            <a class="dropdown-item" th:href="@{/CreateRenovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
+                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
                             <div class="list-group" th:each="record : ${renovationRecords}">
                                 <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
                             </div>
@@ -116,20 +116,78 @@
         </div>
     </nav>
 
-    <div class="mt-xxl-5">
+    <div class="mt-xxl-3">
         <div class="header-container">
-            <h1 th:text="${renoName}">Renovation Title</h1>
-            <a th:href="@{'/my-renovations/edit?name=' + ${renoName} + '&id=' + ${renoId}}"> <button class="button"><i class="bi bi-x-circle"></i>Edit &#10000</button> </a>
+            <h1 class="text-break" th:text="${renoName}"></h1>
+            <a th:href="@{'/my-renovations/edit?name=' + ${renoName} + '&id=' + ${renoId}}" class="btn btn-secondary ms-4">
+                <i class="bi bi-x-circle"></i>Edit &#10000
+            </a>
         </div>
-        <p th:text="${renoDescription}">Renovation Description</p>
+    </div>
+    <div class="container mb-4">
+        <p class="text-break" th:text="${renoDescription}"></p>
     </div>
 
-    <div class="container">
-        <div class="row">
-            <div class="card" th:each="roomName : ${rooms}">
-                <img src="https://picsum.photos/300/200" th:alt="${roomName}">
-                <h5 th:text="${roomName}">Room Name</h5>
+    <h3>Rooms</h3>
+    <div class="container mb-4">
+        <div th:if="${!rooms.isEmpty()}" class="row">
+            <div class="card" th:each="room : ${rooms}">
+                <img src="https://picsum.photos/300/200" loading="lazy">
+                <h5 class="text-break" th:text="${room.getName()}"></h5>
             </div>
+        </div>
+    </div>
+
+    <div class="header-container mb-3">
+        <h3 class="me-4">Tasks</h3>
+        <a th:href="@{'/my-renovations/create-task?name=' + ${renoName} + '&id=' + ${renoId}}" class="btn btn-primary">
+            Add new task
+        </a>
+    </div>
+    <div class="container mb-4 d-flex flex-column">
+        <div th:each="task : ${tasks}" class="d-flex align-items-start mb-4" style = "height: 12vh" >
+            <img src="https://picsum.photos/300/200" th:alt="${task.getName()}" class="h-100 flex-shrink-0" style = "width: auto" loading="lazy">
+            <div class="ms-3 h-100" >
+                <h5 class="text-break h-25" th:text="${task.getName()}"></h5>
+                <p class=" text-break mb-2 h-25" th:text="${task.getDescription()}" ></p>
+                <p th:if="${task.getDueDate() != null}" class="text-break h-25" th:text="'Due Date: ' + ${task.getDueDate()}"></p>
+            </div>
+            <div class="ms-3">
+                <a th:href="@{'/my-renovations/edit-task?name=' + ${renoName} + '&id=' + ${renoId} + '&taskName=' + ${task.getName()} + '&taskId=' + ${task.getId()}}" class="btn btn-secondary">
+                    <i class="bi bi-x-circle"></i>Edit &#10000
+                </a>
+            </div>
+        </div>
+    </div>
+    <div id ="errorBox" th:classappend="${errorMessage == null or #strings.trim(errorMessage) == ''} ? 'd-none' : ''"
+         class="alert alert-danger" role="alert">
+        <span id ="errorMessage" th:text="${errorMessage}"></span>
+    </div>
+    <div class="d-flex align-items-start">
+        <div th:if="${pages.size() > 1}">
+            <ul  class="pagination">
+                <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == taskPage} ? 'active'" th:switch="${page}">
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="1" th:text="'First: 1'"></a>
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="*" th:text="${page}"></a>
+                </li>
+                <li th:class="page-item" th:classappend="${taskPage == 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage - 1}}" th:text="'Prev'"></a>
+                </li>
+                <li th:class="page-item" th:classappend="${taskPage == lastPage} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage + 1}}" th:text="'Next'"></a>
+                </li>
+            </ul>
+        </div>
+        <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3">
+            <form th:action="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage}}" method="post">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber" th:name="pageNumber">
+                    <div class="input-group-append">
+                        <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go to page number</button>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -176,5 +234,14 @@
 
     window.onload = function() {setTimeout(function() {toggleNavbar();}, 1);};
     window.onresize = toggleNavbar;
+
+    document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
+        const pageNumber = document.getElementById("pageNumber").value.trim();
+        if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
+            event.preventDefault();
+            document.getElementById("errorMessage").textContent = "Invalid input: Please enter a number";
+            document.getElementById("errorBox").classList.remove("d-none");
+        }
+    })
 </script>
 </html>

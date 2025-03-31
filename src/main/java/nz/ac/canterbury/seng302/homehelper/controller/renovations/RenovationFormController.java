@@ -2,7 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,9 +17,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.net.URI;
 import java.net.URISyntaxException;
 
+import java.util.Arrays;
 import java.security.Principal;
 import java.util.List;
-import java.util.Objects;
+import java.util.stream.Collectors;
 
 /***
  * Controller for the renovation form
@@ -41,11 +44,12 @@ public class RenovationFormController {
      * @param request HttpServletRequest used to get previous page
      * @return thymeleaf renovationForm
      */
-    @GetMapping("/CreateRenovation")
-    public String getCreateRenovationRecordForm(@RequestParam(name = "displayRooms", required = false, defaultValue = "") String displayRooms,
-                              Model model,
-                              HttpServletRequest request) {
-        logger.info("GET /CreateRenovation");
+    @GetMapping("/my-renovations/create-renovation")
+    public String getCreateRenovationRecordForm(
+            @RequestParam(name = "displayRooms", required = false, defaultValue = "") String displayRooms,
+            Model model,
+            HttpServletRequest request) {
+        logger.info("GET /my-renovations/create-renovation");
         model.addAttribute("displayRooms", displayRooms.trim());
         model.addAttribute("descLen", "0/512");
         model.addAttribute("prevPage", request.getHeader("Referer"));
@@ -62,17 +66,24 @@ public class RenovationFormController {
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf renovationForm
      */
-    @PostMapping("/CreateRenovation")
+    @PostMapping("/my-renovations/create-renovation")
     public String attemptAddRenovationRecord(
             @RequestParam(name = "title") String title,
             @RequestParam(name = "description") String description,
-            @RequestParam(name = "rooms") List<String> rooms,
+            @RequestParam(name = "rooms") String rooms,
             @RequestParam(name = "prevPage") String prevPage,
             Principal principal,
             Model model) {
-        logger.info("POST /CreateRenovation");
+        logger.info("POST /my-renovations/create-renovation");
+
+        String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
+        String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
+        List<String> roomNamesList = Arrays.stream(roomsString.split("`"))
+                    .filter(room -> !room.isBlank())
+                    .toList();
+        List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
         try {
-            RenovationRecord record = new RenovationRecord(title, description.trim(), rooms, String.valueOf(principal.getName()));
+            RenovationRecord record = new RenovationRecord(title, description.trim(), roomsList, String.valueOf(principal.getName()));
             renovationRecordService.addRenovationRecord(record);
             return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
         } catch (IllegalArgumentException | URISyntaxException e) {
@@ -80,58 +91,9 @@ public class RenovationFormController {
             model.addAttribute("renoName", title);
             model.addAttribute("renoDescription", description);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
-            model.addAttribute("renoRooms", "[" + String.join("],[", rooms) + "]");
+            model.addAttribute("renoRooms", "[" + String.join("`", roomNamesList) + "]");
             model.addAttribute("descLen", description.length() + "/512");
             model.addAttribute("prevPage", prevPage);
-            return "renovationForm";
-        }
-    }
-
-    /**
-     * Attempts to edit the record and redirect to the record details page.
-     * @param title new title to be validated
-     * @param description new description to be validated
-     * @param rooms new rooms list to be validated
-     * @param oldTitle old title of record so we can find the record
-     * @param prevPage page that the user was on before trying to edit
-     * @param renoId id of the record so we can find the record
-     * @param renoName link name request
-     * @param principal current authenticated user
-     * @param model (map-like) representation of data to be used in thymeleaf display
-     * @return thymeleaf renovation form
-     */
-    @PostMapping("/my-renovations/edit")
-    public String attemptEditRenovationRecord(
-            @RequestParam(name = "title") String title,
-            @RequestParam(name = "description") String description,
-            @RequestParam(name = "rooms") List<String> rooms,
-            @RequestParam(name = "oldName") String oldTitle,
-            @RequestParam(name = "prevPage") String prevPage,
-            @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "name", required = false) String renoName,
-            Principal principal,
-            Model model) {
-        RenovationRecord record = renovationRecordService.getRecordById(renoId);
-        record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
-        if (record == null) {
-            logger.warn("Page is null for user error");
-            return "error";
-        }
-        logger.info("POST /my-renovations/edit?name={renoName}&id={renoId}");
-        try {
-            renovationRecordService.editRenovationRecord(record, title, description, rooms);
-            return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
-        } catch (IllegalArgumentException | URISyntaxException e) {
-            logger.error("Edit form submission error {}", e.getMessage());
-            model.addAttribute("renoName", title);
-            model.addAttribute("oldName", oldTitle);
-            model.addAttribute("renoId", renoId);
-            model.addAttribute("renoDescription", description);
-            model.addAttribute("renoRooms", "["+String.join("],[", rooms)+"]");
-            model.addAttribute("mode", "edit");
-            model.addAttribute("descLen", description.length()+"/512");
-            model.addAttribute("prevPage", prevPage);
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             return "renovationForm";
         }
     }
@@ -152,21 +114,80 @@ public class RenovationFormController {
             Principal principal,
             Model model,
             HttpServletRequest request) {
+        logger.info("GET /my-renovations/edit?name={}&id={}", renoName, renoId);
+
         RenovationRecord record = renovationRecordService.getRecordById(renoId);
         record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
         if (record == null) {
             logger.warn("Page is null for user error;");
             return "error";
         }
-        logger.info("GET /my-renovations/edit?name={}&id={}", renoName, renoId);
+
         model.addAttribute("renoName", renoName);
         model.addAttribute("oldName", renoName);
         model.addAttribute("renoId", renoId);
         model.addAttribute("renoDescription", record.getDescription());
-        model.addAttribute("renoRooms", "["+String.join("],[", record.getRooms())+"]");
+        model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
         model.addAttribute("mode", "edit");
         model.addAttribute("prevPage", request.getHeader("Referer"));
         model.addAttribute("descLen", record.getDescription().length()+"/512");
         return "renovationForm";
+    }
+
+    /**
+     * Attempts to edit the record and redirect to the record details page.
+     * @param title new title to be validated
+     * @param description new description to be validated
+     * @param rooms new rooms list to be validated
+     * @param oldTitle old title of record so we can find the record
+     * @param prevPage page that the user was on before trying to edit
+     * @param renoId id of the record so we can find the record
+     * @param renoName link name request
+     * @param principal current authenticated user
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @return thymeleaf renovation form
+     */
+    @PostMapping("/my-renovations/edit")
+    public String attemptEditRenovationRecord(
+            @RequestParam(name = "title") String title,
+            @RequestParam(name = "description") String description,
+            @RequestParam(name = "rooms") String rooms,
+            @RequestParam(name = "oldName") String oldTitle,
+            @RequestParam(name = "prevPage") String prevPage,
+            @RequestParam(name = "id", required = false) long renoId,
+            @RequestParam(name = "name", required = false) String renoName,
+            Principal principal,
+            Model model) {
+        logger.info("POST /my-renovations/edit?name={}&id={}", oldTitle, renoId);
+
+        RenovationRecord record = renovationRecordService.getRecordById(renoId);
+        record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
+        if (record == null) {
+            logger.warn("Page is null for user error");
+            return "error";
+        }
+        String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
+        String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
+        List<String> roomNamesList = Arrays.stream(roomsString.split("`"))
+                .filter(room -> !room.isBlank())
+                .collect(Collectors.toList());
+        List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
+        try {
+            renovationRecordService.editRenovationRecord(record, title, description, roomsList);
+
+            return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
+        } catch (IllegalArgumentException | URISyntaxException e) {
+            logger.error("Edit form submission error {}", e.getMessage());
+            model.addAttribute("renoName", title);
+            model.addAttribute("oldName", oldTitle);
+            model.addAttribute("renoId", renoId);
+            model.addAttribute("renoDescription", description);
+            model.addAttribute("renoRooms", "["+String.join("`", roomNamesList)+"]");
+            model.addAttribute("mode", "edit");
+            model.addAttribute("descLen", description.length()+"/512");
+            model.addAttribute("prevPage", prevPage);
+            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+            return "renovationForm";
+        }
     }
 }

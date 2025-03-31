@@ -1,13 +1,16 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
@@ -17,11 +20,13 @@ import java.util.regex.Pattern;
 @Service
 public class RenovationRecordService {
     private final RenovationRecordRepository renovationRecordRepository;
+    private final RoomRepository roomRepository;
     private final ValidationService validationService;
 
     @Autowired
-    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository) {
+    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository) {
         this.renovationRecordRepository = renovationRecordRepository;
+        this.roomRepository = roomRepository;
         this.validationService = new ValidationService();
     }
 
@@ -72,12 +77,35 @@ public class RenovationRecordService {
      * @param description new description to be either rejected or saved
      * @param rooms new rooms list to be either saved or rejected
      */
-    public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<String> rooms) {
+    public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<Room> rooms) {
         validateRenovationRecord(renovationRecord, name, description, rooms, true);
-        renovationRecord.setName(name);
-        renovationRecord.setDescription(description);
-        renovationRecord.setRooms(rooms);
-        renovationRecordRepository.save(renovationRecord);
+
+        if (!renovationRecord.getName().equals(name)) {
+            renovationRecord.setName(name);
+            renovationRecordRepository.save(renovationRecord);
+        }
+
+        if (!renovationRecord.getDescription().equals(description)) {
+            renovationRecord.setDescription(description);
+            renovationRecordRepository.save(renovationRecord);
+        }
+
+        List<Room> roomsToDelete = new ArrayList<>();
+        for (Room room : renovationRecord.getRooms()) {
+            if (!rooms.stream().map(Room::getName).toList().contains(room.getName())) {
+                roomsToDelete.add(room);
+            }
+        }
+        for (Room room : roomsToDelete) {
+            renovationRecord.getRooms().remove(room);
+            roomRepository.deleteById(room.getId());
+        }
+        for (Room room : rooms) {
+            if (!renovationRecord.getRooms().stream().map(Room::getName).toList().contains(room.getName())) {
+                room.setRenovationRecord(renovationRecord);
+                roomRepository.save(room);
+            }
+        }
     }
 
     /**
@@ -90,9 +118,12 @@ public class RenovationRecordService {
      *                 record rather than creating one
      * @throws IllegalArgumentException when the inputs arent valid/dont meet to ACs
      */
-    public void validateRenovationRecord(RenovationRecord record, String name, String description, List<String> rooms, boolean editMode) throws IllegalArgumentException {
+    public void validateRenovationRecord(RenovationRecord record, String name, String description, List<Room> rooms, boolean editMode) throws IllegalArgumentException {
+        int maxTitleLength = 60;
         if (validationService.checkStringEmpty(name)) {
             throw new IllegalArgumentException("Renovation record name cannot by empty");
+        } else if (name.length() > maxTitleLength) {
+            throw new IllegalArgumentException("Renovation record name must be 60 characters or less");
         }
         if (validationService.containsNonAlphaNumeric(name)) {
             throw new IllegalArgumentException("Renovation record name must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes");
@@ -109,10 +140,9 @@ public class RenovationRecordService {
         } else if (!validationService.checkDescriptionLength(description)) {
             throw new IllegalArgumentException("Renovation record description must be 512 characters or less");
         }
-        for (String room : rooms) {
-            if (validationService.containsNonAlphaNumeric(room)) {
+        for (Room room : rooms) {
+            if (validationService.containsNonAlphaNumeric(room.getName())) {
                 throw new IllegalArgumentException("Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes");
-
             }
         }
     }

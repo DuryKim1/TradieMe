@@ -3,9 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 import nz.ac.canterbury.seng302.homehelper.entity.ResetPasswordToken;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.ResetPasswordService;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.ui.Model;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +14,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.security.Principal;
 
 /**
  * Controller for the resetting password form
@@ -29,7 +26,6 @@ public class ResetPasswordFormController {
     private final ValidationService validationService;
     private final UserService userService;
     private final ResetPasswordService resetPasswordService;
-    private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
 
     @Autowired
@@ -37,12 +33,10 @@ public class ResetPasswordFormController {
             ValidationService validationService,
             UserService userService,
             ResetPasswordService resetPasswordService,
-            PasswordEncoder passwordEncoder,
             EmailService emailService) {
         this.validationService = validationService;
         this.userService = userService;
         this.resetPasswordService = resetPasswordService;
-        this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
     }
 
@@ -88,7 +82,7 @@ public class ResetPasswordFormController {
         ResetPasswordToken resetPasswordToken = resetPasswordService.getByToken(token);
         String userEmail = resetPasswordToken.getUserEmail();
         emailService.sendResetPasswordSuccessEmail(userEmail);
-        userService.updatePassword(userEmail, passwordEncoder.encode(password));
+        userService.updateUserPassword(userEmail, password);
         resetPasswordService.removeResetPasswordToken(resetPasswordToken);
         return "redirect:/login";
     }

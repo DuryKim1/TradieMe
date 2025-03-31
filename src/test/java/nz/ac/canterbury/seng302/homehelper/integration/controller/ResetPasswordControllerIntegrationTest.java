@@ -7,7 +7,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.ResetPasswordTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.h2.command.dml.MergeUsing;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +17,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -44,7 +45,7 @@ public class ResetPasswordControllerIntegrationTest {
 
     @Test
     void resetPassword_invalidPassword_ShowErrorMessage() throws Exception {
-        Mockito.when(resetPasswordTokenRepository.findByToken(Mockito.anyString())).thenReturn(Optional.of(new ResetPasswordToken("123@123.123", "token")));
+        Mockito.when(resetPasswordTokenRepository.findByToken(anyString())).thenReturn(Optional.of(new ResetPasswordToken("123@123.123", "token")));
         mockMvc.perform(post("/reset-password")
                         .param("password", "password")
                         .param("confirmPassword", "password")
@@ -59,7 +60,7 @@ public class ResetPasswordControllerIntegrationTest {
 
     @Test
     void resetPassword_nonMatchingPasswords_ShowErrorMessage() throws Exception {
-        Mockito.when(resetPasswordTokenRepository.findByToken(Mockito.anyString())).thenReturn(Optional.of(new ResetPasswordToken("123@123.123", "token")));
+        Mockito.when(resetPasswordTokenRepository.findByToken(anyString())).thenReturn(Optional.of(new ResetPasswordToken("123@123.123", "token")));
         mockMvc.perform(post("/reset-password")
                         .param("password", "P4$$word")
                         .param("confirmPassword", "P4$$word1")
@@ -72,13 +73,13 @@ public class ResetPasswordControllerIntegrationTest {
 
     @Test
     void resetPassword_validPassword_resetsPassword() throws Exception {
-        Mockito.when(resetPasswordTokenRepository.findByToken(Mockito.anyString())).thenReturn(Optional.of(new ResetPasswordToken("123@123.123", "token")));
-        Mockito.when(userService.getUser("123@123.123")).thenReturn(new User("Alex", "Cheals", "123@123.123", "password"));
+        Mockito.when(resetPasswordTokenRepository.findByToken(anyString())).thenReturn(Optional.of(new ResetPasswordToken("123@123.123", "token")));
+        Mockito.when(userService.getUser("123@123.123")).thenReturn(new User("Alex", "Cheals", "123@123.123", "password", null));
         mockMvc.perform(post("/reset-password")
                         .param("password", "P4$$word")
                         .param("confirmPassword", "P4$$word")
                         .param("token", "token"));
-        Mockito.verify(userRepository).save(Mockito.any(User.class));
+        Mockito.verify(userRepository).updatePasswordWithUserEmail(eq("123@123.123"), anyString());
     }
 
 }

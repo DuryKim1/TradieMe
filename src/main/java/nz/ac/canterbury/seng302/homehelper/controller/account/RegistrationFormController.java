@@ -1,9 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.controller.CustomAuthenticationProvider;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-//import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
@@ -21,6 +20,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.Random;
+
 /**
  * The Service Class for the registration form
  * Note the @link{Autowired} annotation giving us access to the @link{ValidationService} class automatically
@@ -31,17 +32,19 @@ public class RegistrationFormController {
 
     ValidationService validationService;
     UserService userService;
+    EmailService emailService;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
-    private CustomAuthenticationProvider customAuthenticationProvider;
+
     @Autowired
     private AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegistrationFormController(ValidationService validationService, UserService userService) {
+    public RegistrationFormController(ValidationService validationService, UserService userService, EmailService emailService) {
         this.validationService = validationService;
         this.userService = userService;
+        this.emailService = emailService;
     }
 
     /**
@@ -63,7 +66,7 @@ public class RegistrationFormController {
                                @RequestParam(name = "password", required = false, defaultValue = "") String password,
                                @RequestParam(name = "secondPassword", required = false, defaultValue = "") String secondPassword,
                                @RequestParam(name="errorMessages", required = false) String errorMessage,
-                               Model model, HttpServletRequest request) {
+                               Model model) {
         logger.info("GET /registration");
         model.addAttribute("firstName", firstName.trim());
         model.addAttribute("lastName", lastName.trim());
@@ -96,7 +99,7 @@ public class RegistrationFormController {
                                      @RequestParam(name = "password") String password,
                                      @RequestParam(name = "secondPassword") String secondPassword,
                                      Model model, HttpServletRequest request) {
-        logger.info("GET /registration");
+        logger.info("POST /registration");
 
         try {
             User checkerUser = new User(firstName, lastName, email, password);
@@ -112,6 +115,10 @@ public class RegistrationFormController {
                 SecurityContextHolder.getContext().setAuthentication(auth);
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
             }
+
+
+//            emailService.sendEmail(email, "test", "Here is your sign up code: \n\n" + verificationCode + "\n\nif you didn’t register, ignore this email, and your account will be deleted in 10 minutes.");
+
             return "redirect:./profile";
 
         } catch(IllegalArgumentException e){

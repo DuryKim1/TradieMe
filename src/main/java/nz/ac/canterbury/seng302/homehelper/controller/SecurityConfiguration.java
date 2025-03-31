@@ -37,14 +37,15 @@ public class SecurityConfiguration {
 //        http.authorizeHttpRequests(auth ->
 //                auth.requestMatchers("/css/**", "/static/**", "/resources/**","/.*.css", "/js/**", "/images/**").permitAll());
 //        http.authorizeHttpRequests(auth ->
-                .requestMatchers("/resources/**","/webjars/**","/", "/registrationForm", "/login", "/sign-in")
+                .requestMatchers("/resources/**","/webjars/**","/", "/registrationForm", "/login", "/sign-in",
+                        "/forgot-password", "/reset-password", "/css/**")
                 .permitAll()
                 .requestMatchers("/admin")
                 .hasRole("ADMIN")
                 .anyRequest()
                 .authenticated()
                 .and()
-                .formLogin().loginPage("/login").loginProcessingUrl("/login").defaultSuccessUrl("/home")
+                .formLogin().loginPage("/login").loginProcessingUrl("/login").defaultSuccessUrl("/home", true)
                 .and()
                 .logout().logoutUrl("/logout").logoutSuccessUrl("/login").invalidateHttpSession(true).deleteCookies("JSESSIONID");
 //        http.formLogin(fL -> fL.loginPage("/login").permitAll());

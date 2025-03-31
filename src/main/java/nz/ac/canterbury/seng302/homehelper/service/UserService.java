@@ -13,10 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * Service class for User, defined by the @link{Service} annotation.
@@ -27,10 +24,12 @@ public class UserService {
     private final UserRepository userRepository;
     private final ValidationService validationService;
 
+
+
     @Autowired
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository,  ValidationService validationService) {
         this.userRepository = userRepository;
-        this.validationService = new ValidationService();
+        this.validationService = validationService;
     }
 
     /**
@@ -88,6 +87,15 @@ public class UserService {
         }
     }
 
+//    public String generateValidationCode(User user) {
+//        Random r = new Random();
+//        String verificationCode = String.format("%04d", Integer.valueOf(r.nextInt(1001)));
+//
+//        user.setVerificationCode(verificationCode);
+//        return verificationCode;
+//    }
+
+
     /**
      * checks if a user already has the email that is passed in
      * @param email the email that is going to be checked
@@ -95,6 +103,12 @@ public class UserService {
      */
     public boolean checkEmailUnique(String email){
         return userRepository.findByEmailContainingIgnoreCase(email) != null;
+    }
+
+    public void updatePassword(String email, String newPassword) {
+        User user = getUser(email);
+        user.setPassword(newPassword);
+        userRepository.save(user);
     }
 
 }

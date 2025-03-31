@@ -33,21 +33,19 @@ import java.security.Principal;
 @Controller
 public class EditProfileController {
     private static final Logger logger = LoggerFactory.getLogger(EditProfileController.class);
-    UserService userService;
-    UserRepository userRepository;
-    ImageService imageService;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-    @Autowired
-    private AuthenticationManager authenticationManager;
+    private final UserService userService;
+    private final ImageService imageService;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
 
 
 
     @Autowired
-    public EditProfileController(UserService userService){
+    public EditProfileController(UserService userService, ImageService imageService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
         this.userService = userService;
         this.imageService = imageService;
+        this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
     }
 
     /**

@@ -162,20 +162,20 @@ public class RenovationDetailsController {
      */
     @PostMapping("/my-renovations/details/update-icon")
     public String updateTaskIcon(
-            @RequestParam(name = "id", required = false) long renoId,
+            @RequestParam(name = "id", required = false) long id,
             @RequestParam("taskId") Long taskId,
             @RequestParam("selectedIcon") String selectedIcon,
             Principal principal,
             HttpServletRequest request) {
-        RenovationRecord record = renovationRecordService.getRecordById(renoId);
+        RenovationRecord record = renovationRecordService.getRecordById(id);
         record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
         if (record == null || record.getTasks().stream().filter(t -> Objects.equals(t.getId(), taskId)).findFirst().orElse(null) == null) {
             logger.warn("Page is null for user error;");
             return "error";
         }
         selectedIcon = selectedIcon.isEmpty() ? "" : selectedIcon.substring(1);
-        logger.info("/my-renovations/details/update-icon?id="+renoId+"&taskId="+taskId+"&selectedIcon="+selectedIcon);
         taskService.editIcon(taskId, selectedIcon.isEmpty() ? null : selectedIcon);
+        logger.info("/my-renovations/details/update-icon?id="+id+"&taskId="+taskId+"&selectedIcon="+selectedIcon);
         return "redirect:" + request.getHeader("Referer");
     }
 

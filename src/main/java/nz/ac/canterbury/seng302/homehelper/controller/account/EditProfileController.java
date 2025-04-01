@@ -1,34 +1,52 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
-
-
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.ImageService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.security.Principal;
+import java.util.List;
 
 @Controller
 public class EditProfileController {
     private static final Logger logger = LoggerFactory.getLogger(EditProfileController.class);
-    UserService userService;
+    private final UserService userService;
+    private final RenovationRecordService renovationRecordService;
+    private final ImageService imageService;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
 
     @Autowired
-    public EditProfileController(UserService userService){
+    public EditProfileController(UserService userService,
+                                 RenovationRecordService renovationRecordService,
+                                 ImageService imageService,
+                                 PasswordEncoder passwordEncoder,
+                                 AuthenticationManager authenticationManager) {
         this.userService = userService;
+        this.renovationRecordService = renovationRecordService;
+        this.imageService = imageService;
+        this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
     }
 
     /**
@@ -44,13 +62,14 @@ public class EditProfileController {
             return "redirect:/login";
         }
         String email = principal.getName();
-
         User user = userService.getUser(email);
         model.addAttribute("userId", user.getId());
         model.addAttribute("firstName", user.getFirstName());
         model.addAttribute("lastName", user.getLastName());
         model.addAttribute("email", user.getEmail());
-
+        if (user.getProfilePicture() != null) {
+            model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+        }
         return "editProfileTemplate";
     }
 
@@ -69,11 +88,7 @@ public class EditProfileController {
                               @RequestParam(name = "lastName") String lastName,
                               @RequestParam(name = "email") String email,
                               Model model) {
-
-
         try {
-//            User updateUser = new User(firstName, lastName, email, null, null);
-//            userService.checkUpdate(userId, firstName, lastName, email);
             userService.validateUser(email, firstName, lastName);
             userService.checkEmailNotUsed(userId, email);
         } catch (IllegalArgumentException e) {
@@ -85,7 +100,12 @@ public class EditProfileController {
             model.addAttribute("errorMessage", e.getMessage());
             return "editProfileTemplate";
         }
-        userService.updateProfile(userId, email, firstName, lastName);
+        User user = userService.getUserById(userId);
+        List<RenovationRecord> records = renovationRecordService.getRenovationRecordsByOwner(user.getEmail());
+        for (RenovationRecord record : records) {
+            record.setUserEmail(email);
+        }
+        userService.updateProfile(userId, email, firstName, lastName, user.getProfilePicture());
         User updatedUser = userService.getUserById(userId);
 
         try {
@@ -97,8 +117,35 @@ public class EditProfileController {
 
         logger.info("Updated Authentication: " + SecurityContextHolder.getContext().getAuthentication().getPrincipal());
         return "redirect:./profile";
+    }
 
-
-
+    /**
+     * Updates the user profile picture
+     * @param userId The users ID stored in a hidden input in the form
+     * @param submittedFile The file which the user has submitted
+     * @param model The representation of data for the thymeleaf display
+     * @return The edit profile template
+     */
+    @PostMapping("/update-image")
+    public String updateUserImage(@RequestParam(name = "userId") Long userId,
+                                  @RequestParam(name = "submittedFile") MultipartFile submittedFile,
+                                  Model model) {
+        try {
+            imageService.validateImage(submittedFile);
+            User user = userService.getUserById(userId);
+            imageService.saveImage(submittedFile, user);
+            return "redirect:/edit-profile";
+        } catch (IOException | IllegalArgumentException e) {
+            User user = userService.getUserById(userId);
+            model.addAttribute("userId", user.getId());
+            model.addAttribute("firstName", user.getFirstName().trim());
+            model.addAttribute("lastName", user.getLastName().trim());
+            model.addAttribute("email", user.getEmail().trim());
+            model.addAttribute("errorMessage", e.getMessage());
+            if (user.getProfilePicture() != null) {
+                model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+            }
+            return "edit-profile";
+        }
     }
 }

@@ -1,29 +1,34 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
 
 public class ValidationServiceTest {
 
     private final ValidationService validationService = new ValidationService();
+    private final User user = new User("firstName", "lastName", "email@example.com", "P4$$word", null, null);
 
     @Test
     public void checkPasswordTest() {
         String password = "password";
-        boolean result = validationService.checkPassword(password);
+        boolean result = validationService.checkPassword(password, user);
         Assertions.assertFalse(result);
         String shortPassword = "pass";
-        result = validationService.checkPassword(shortPassword);
+        result = validationService.checkPassword(shortPassword, user);
         Assertions.assertFalse(result);
         String capitalizedPassword = "PASSWORD1!";
-        result = validationService.checkPassword(capitalizedPassword);
+        result = validationService.checkPassword(capitalizedPassword, user);
         Assertions.assertFalse(result);
         String lowerCasePassword = "password1!";
-        Assertions.assertFalse(validationService.checkPassword(lowerCasePassword));
+        Assertions.assertFalse(validationService.checkPassword(lowerCasePassword, user));
         String strongPassword = "Password2!";
-        result = validationService.checkPassword(strongPassword);
+        result = validationService.checkPassword(strongPassword, user);
         Assertions.assertTrue(result);
     }
 
@@ -94,6 +99,24 @@ public class ValidationServiceTest {
     void checkAllowedNonAlphaRenovationName() {
         String name = "Kitchen,.-' ";
         Assertions.assertFalse(validationService.containsNonAlphaNumeric(name));
+    }
+
+    @Test
+    void validateImage_ValidTypeJpg_ReturnsTrue() {
+        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.jpg", "image/jpeg", "test".getBytes());
+        Assertions.assertTrue(validationService.checkImageType(file));
+    }
+
+    @Test
+    void validateImage_ValidTypeSvg_ReturnsTrue() {
+        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.svg", "image/svg", "test".getBytes());
+        Assertions.assertTrue(validationService.checkImageType(file));
+    }
+
+    @Test
+    void validateImage_ValidTypePng_ReturnsTrue() {
+        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.png", "image/png", "test".getBytes());
+        Assertions.assertTrue(validationService.checkImageType(file));
     }
 
 }

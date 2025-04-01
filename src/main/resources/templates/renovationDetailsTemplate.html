@@ -8,6 +8,9 @@
     <title th:text="${renoName}">Renovation Details</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <style>
 
         /* chatgpt told me how to do this*/
@@ -56,6 +59,123 @@
         flex-shrink: 0;
         }
 
+/* Use grid layout for the icons */
+.icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Adjusts the number of columns */
+    gap: 10px; /* Space between items */
+    width: 100%; /* Ensures it takes the full width of the dropdown */
+}
+
+/* Circular and larger button */
+.icon-picker-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s, color 0.3s;
+    border: none;
+}
+
+/* Remove Bootstrap's dropdown arrow */
+.icon-picker-btn::after {
+    display: none !important;
+}
+
+/* Default grey plus when no icon is selected */
+.icon-picker-btn.no-icon {
+    background: #f0f0f0;
+    color: #888;
+}
+
+/* Darker grey plus on hover */
+.icon-picker-btn.no-icon:hover {
+    background: #ddd;
+    color: #555;
+}
+
+/* Icon selection styling */
+.icon-option {
+    font-size: 24px;
+    padding: 10px;
+    cursor: pointer;
+}
+
+.icon-option:hover {
+    color: #007bff;
+}
+
+/* Styling for the remove (X) option */
+.icon-remove {
+    font-size: 24px;
+    padding: 10px;
+    cursor: pointer;
+    color: red;
+}
+
+.icon-remove:hover {
+    color: darkred;
+}
+
+/* Dropdown visibility */
+.dropdown-menu-icons {
+    display: none;
+    position: absolute;
+}
+
+.dropdown-menu-icons.show {
+    display: block;
+}
+
+/* Style all buttons in the dropdown */
+.icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem; /* Adjust padding to fit icons properly */
+    font-size: 1.25rem; /* Adjust the font size to match the icon size */
+    min-width: 3rem; /* Ensure all buttons have a consistent width */
+    height: 3rem; /* Make sure all buttons are the same height */
+    border: none; /* Optional: remove border */
+    background-color: transparent; /* Optional: make background transparent */
+}
+
+.icon-btn i {
+    font-size: 1.25rem; /* Make sure the icon size is consistent */
+}
+/* Dropdown visibility */
+.dropdown-menu-icons {
+    display: none; /* Hidden by default */
+<!--    position: fixed; /* Use fixed positioning for centering */-->
+    top: 50%; /* Position the dropdown vertically in the center of the screen */
+<!--    left: 50%; /* Position the dropdown horizontally in the center of the screen */-->
+    transform: translate(-50%, -50%); /* Adjust to truly center the element */
+    width: auto; /* Adjust width based on content */
+    max-width: 500px; /* Optional: Set a max width if you want to limit the dropdown size */
+    padding: 20px; /* Optional: Add some padding for spacing */
+    background-color: white; /* Add a background for visibility */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Add shadow for better appearance */
+    border-radius: 8px; /* Optional: Rounded corners */
+    z-index: 9999; /* Ensure it's above other content */
+}
+
+/* When the dropdown is visible, apply flexible horizontal grid layout */
+.dropdown-menu-icons.show {
+    display: grid; /* Use grid for layout */
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Flexible number of columns */
+    gap: 10px; /* Space between items */
+    justify-items: center; /* Center the icons horizontally */
+}
+
+/* Optional: Styling for the dropdown items */
+.dropdown-item-icons {
+    padding: 10px;
+    cursor: pointer;
+    text-align: center;
+}
     </style>
 
 
@@ -72,18 +192,36 @@
     <nav class="navbar navbar-expand-lg bg-light desktop-navbar" style="display: none;">
         <div class="container-fluid">
             <div class="collapse navbar-collapse">
-                <div class="navbar-nav">
-                    <a th:href="@{/home}" class="nav-link">Home</a>
-                    <div class="nav-item dropdown">
-                        <a th:href="@{/my-renovations}" class="nav-link dropdown-toggle active">My Renovations</a>
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="navbar-nav">
+                        <a th:href="@{/home}" class="nav-link active">Home</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a th:href="@{/my-renovations}" class="nav-link dropdown-toggle">My Renovations</a>
                         <div class="dropdown-menu">
                             <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
                             <div class="list-group" th:each="record : ${renovationRecords}">
                                 <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
                             </div>
                         </div>
-                    </div>
-                </div>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img th:src="${profileImage ?: 'images/DefaultProfileImage.png'}" class="avatar" alt="" loading="lazy" style="border: 0px">
+                        </a>
+                        <ul class="dropdown-menu" id="myProfileDropdown" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form th:action="@{logout}" method="post">
+                                    <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
             </div>
         </div>
     </nav>
@@ -146,7 +284,24 @@
     </div>
     <div class="container mb-4 d-flex flex-column">
         <div th:each="task : ${tasks}" class="d-flex align-items-start mb-4" style = "height: 12vh" >
-            <img src="https://picsum.photos/300/200" th:alt="${task.getName()}" class="h-100 flex-shrink-0" style = "width: auto" loading="lazy">
+
+            <form th:action="@{/my-renovations/details/update-icon(id=${renoId}, taskId=${task.id}, selectedIcon=${icon})}" method="post">
+                <a class="btn icon-picker-btn no-icon task-icon-btn" th:data-task-id="${task.getId()}">
+                    <i class="task-icon" th:class="${task.getIcon() != null ? task.getIcon() : 'fa-solid fa-plus'}" th:data-task-id="${task.getId()}"></i>
+                </a>
+                <div class="dropdown">
+                    <ul class="dropdown-menu-icons p-2 task-dropdown" th:data-task-id="${task.getId()}">
+                        <button type="submit" name="selectedIcon" th:value="${''}" class="dropdown-item-icons icon-btn">
+                            <i class="fa-solid fa-xmark icon-remove m-2" th:data-task-id="${task.getId()}"></i>
+                        </button>
+                        <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item-icons icon-btn" th:each="icon : ${icons}">
+                            <i th:class="${icon}" class="icon-option m-2" th:data-task-id="${task.getId()}"></i>
+                        </button>
+                    </ul>
+                </div>
+            </form>
+
+<!--            <img src="https://picsum.photos/300/200" th:alt="${task.getName()}" class="h-100 flex-shrink-0" style = "width: auto" loading="lazy">-->
             <div class="ms-3 h-100" >
                 <h5 class="text-break h-25" th:text="${task.getName()}"></h5>
                 <p class=" text-break mb-2 h-25" th:text="${task.getDescription()}" ></p>
@@ -195,6 +350,30 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 <script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const iconPickerBtns = document.querySelectorAll('.icon-picker-btn');
+        iconPickerBtns.forEach(function (btn) {
+            btn.addEventListener('click', function (event) {
+                const taskId = event.target.getAttribute('data-task-id');
+                const dropdown = document.querySelector(`.task-dropdown[data-task-id='${taskId}']`);
+                if (dropdown) {
+                    dropdown.classList.toggle('show');
+                }
+                event.preventDefault();
+            });
+        });
+
+        document.addEventListener('click', function (event) {
+            const isClickInside = event.target.closest('.dropdown, .icon-picker-btn');
+            if (!isClickInside) {
+                document.querySelectorAll('.task-dropdown.show').forEach(function (dropdown) {
+                    dropdown.classList.remove('show');
+                });
+            }
+        });
+    });
+
     function toggleNavbar() {
         let desktopNav = document.querySelector('.desktop-navbar');
         let mobileNav = document.querySelector('.mobile-navbar');
@@ -219,6 +398,15 @@
 
     function toggleDropdown() {
         var dropdown = document.getElementById("myRenosDropdown");
+        if (dropdown.style.display === "block") {
+            dropdown.style.display = "none";
+        } else {
+            dropdown.style.display = "block";
+        }
+    }
+
+    function toggleProfileDropdown() {
+        var dropdown = document.getElementById("myProfileDropdown");
         if (dropdown.style.display === "block") {
             dropdown.style.display = "none";
         } else {

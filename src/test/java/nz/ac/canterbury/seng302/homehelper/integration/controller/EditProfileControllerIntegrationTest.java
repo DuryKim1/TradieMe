@@ -39,8 +39,8 @@ public class EditProfileControllerIntegrationTest {
     private MockMvc mockMvc;
 
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-    private final User testUser = new User("John", "Doe", "john@example.com", passwordEncoder.encode("P4$$word"), null);
-    private final User updatedUser = new User("John", "Cena", "john@example.com", passwordEncoder.encode("P4$$word"), null);
+    private final User testUser = new User("John", "Doe", "john@example.com", passwordEncoder.encode("P4$$word"), null, null);
+    private final User updatedUser = new User("John", "Cena", "john@example.com", passwordEncoder.encode("P4$$word"), null, null);
     private Principal authentication;
 
 
@@ -88,7 +88,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:./profile"));
 
-        verify(userRepository).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), updatedUser.getLastName());
+        verify(userRepository).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
 
     @Test
@@ -108,7 +108,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
                 .andExpect(model().attribute("errorMessage", "First name cannot be empty"));
 
-        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), "", updatedUser.getLastName());
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), "", updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
 
     @Test
@@ -124,7 +124,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:./profile"));
 
-        verify(userRepository).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "");
+        verify(userRepository).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "", updatedUser.getProfilePicture());
     }
 
     @Test
@@ -145,7 +145,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("errorMessage", "First name must only include letters, spaces, hyphens or apostrophes"));
 
 
-        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), "John!", updatedUser.getLastName());
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), "John!", updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
 
     @Test
@@ -167,7 +167,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("errorMessage", "Last name must only include letters, spaces, hyphens or apostrophes"));
 
 
-        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "Cena$");
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "Cena$", updatedUser.getProfilePicture());
     }
 
     @Test
@@ -187,7 +187,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
                 .andExpect(model().attribute("errorMessage", "First name must be 64 characters long or less"));
 
-        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), "A" .repeat(100), updatedUser.getLastName());
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), "A" .repeat(100), updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
 
     @Test
@@ -207,7 +207,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("lastName", "B" .repeat(100)))
                 .andExpect(model().attribute("errorMessage", "Last name must be 64 characters long or less"));
 
-        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100));
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
     }
 
     @Test
@@ -226,13 +226,13 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
                 .andExpect(model().attribute("errorMessage", "Email address must be in the form 'jane@doe.nz'"));
 
-        verify(userRepository, never()).updateDetails(testUser.getId(), "testemailtest.com", updatedUser.getFirstName(), updatedUser.getLastName());
+        verify(userRepository, never()).updateDetails(testUser.getId(), "testemailtest.com", updatedUser.getFirstName(), updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
 
 
     @Test
     public void testEditProfileForm_NotUniqueEmail() throws Exception {
-        User secondUser = new User("Not", "Unique", "email@email.com", "P4$$word", null);
+        User secondUser = new User("Not", "Unique", "email@email.com", "P4$$word", null, null);
         secondUser.setId(8888L);
 
         when(userService.getUser(authentication.getName())).thenReturn(testUser);
@@ -251,7 +251,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
                 .andExpect(model().attribute("errorMessage", "Email address already in use"));
 
-        verify(userRepository, never()).updateDetails(testUser.getId(), "email@email.com", updatedUser.getFirstName(), updatedUser.getLastName());
+        verify(userRepository, never()).updateDetails(testUser.getId(), "email@email.com", updatedUser.getFirstName(), updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
 
 }

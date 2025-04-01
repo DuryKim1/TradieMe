@@ -1,5 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
@@ -8,6 +11,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 @Component
 public class DataLoader implements CommandLineRunner {
@@ -25,30 +30,26 @@ public class DataLoader implements CommandLineRunner {
     public void run(String... args) {
         if (userService.getUser("john@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
-            User newUser = new User("John", "Doe", "john@example.com", hashedPassword, null);
+            User newUser = new User("John", "Doe", "john@example.com", hashedPassword, null, null);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
         }
         if (userService.getUser("jane@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
-            User newUser = new User("Jane", "Doe", "jane@example.com", hashedPassword, null);
+            User newUser = new User("Jane", "Doe", "jane@example.com", hashedPassword, null, null);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
         }
-//
-//        if (renovationRecordService.getRenovationRecordsByOwner("john@example.com").isEmpty()) {
-//            RenovationRecord renovationRecord = new RenovationRecord("test", "example", List.of(), "john@example.com" );
-//            renovationRecordService.addRenovationRecord(renovationRecord);
-//            RenovationRecord reno = (renovationRecordService.getRenovationRecordsByOwner("john@example.com")).get(0);
-//            for (int i = 0; i <= 60; i++) {
-//                Task task = new Task("task"+i, "task test", null);
-//                task.setRenovationRecord(reno);
-//                taskService.addTask(task);
-//            }
-//        }
 
-
-
+        if (renovationRecordService.getRenovationRecordsByOwner("john@example.com").isEmpty()) {
+            List<Room> rooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Bedroom"));
+            RenovationRecord renovationRecord = new RenovationRecord("Example Renovation Record", "Example Renovation Record", rooms, "john@example.com" );
+            RenovationRecord persistedRecord = renovationRecordService.addRenovationRecord(renovationRecord);
+            for (int i = 1; i <= 60; i++) {
+                Task task = new Task("Example Task "+i, "Example Task "+i, "31/12/2025");
+                task.setRenovationRecord(persistedRecord);
+                taskService.addTask(task);
+            }
+        }
     }
-
 }

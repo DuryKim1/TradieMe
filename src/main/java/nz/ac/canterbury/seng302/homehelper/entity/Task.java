@@ -33,6 +33,9 @@ public class Task {
     @JoinColumn(name = "renovation_record_id")
     private RenovationRecord renovationRecord;
 
+    @Column
+    private String icon = null;
+
     /**
      * JPA required no-args constructor
      */
@@ -76,4 +79,12 @@ public class Task {
     public void setRooms(List<Room> rooms) {this.rooms = rooms;}
 
     public void setRenovationRecord(RenovationRecord renovationRecord) {this.renovationRecord = renovationRecord;}
+
+    public String getIcon() {
+        return icon;
+    }
+
+    public void setIcon(String icon) {
+        this.icon = icon;
+    }
 }

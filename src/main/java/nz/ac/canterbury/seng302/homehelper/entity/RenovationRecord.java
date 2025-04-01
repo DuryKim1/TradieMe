@@ -96,6 +96,10 @@ public class RenovationRecord {
         return this.userEmail;
     }
 
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
+    }
+
     public Boolean authenticatePage(String name, long id, String userEmail) {
         return this.name.equals(name) && this.userEmail.equals(userEmail) && this.id == id;
     }

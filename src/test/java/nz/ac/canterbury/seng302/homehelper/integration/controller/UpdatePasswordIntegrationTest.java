@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -45,7 +46,8 @@ public class UpdatePasswordIntegrationTest {
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(updatePasswordController).build();
-        testUser = new User("Jane", "Doe", "jane@example.com", passwordEncoder.encode("P4$$word"), userService.generateValidationCode());
+        testUser = new User("Jane", "Doe", "jane@example.com", passwordEncoder.encode("P4$$word"),
+                null, userService.generateValidationCode());
         testUser.grantAuthority("ROLE_USER");
         authentication = new UsernamePasswordAuthenticationToken(testUser.getEmail(), null, testUser.getAuthorities());
     }
@@ -114,9 +116,7 @@ public class UpdatePasswordIntegrationTest {
                         .param("confirmPassword", "newP4$$word"))
             .andExpect(status().is3xxRedirection())
             .andExpect(view().name("redirect:./profile"));
-//        ArgumentCaptor<User> updatePasswordCaptor = ArgumentCaptor.forClass(User.class);
-//        verify(userRepository).updatePasswordWithUserEmail(updatePasswordCaptor.capture().getEmail(), updatePasswordCaptor.capture().getPassword());
-        verify(userRepository).updatePasswordWithUserEmail(anyString(), anyString());
+        verify(userRepository).updatePasswordWithUserEmail(eq("jane@example.com"), anyString());
     }
 
 }

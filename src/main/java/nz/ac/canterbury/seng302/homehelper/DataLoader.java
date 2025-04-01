@@ -41,15 +41,15 @@ public class DataLoader implements CommandLineRunner {
             userService.addUser(newUser);
         }
 
-//        if (renovationRecordService.getRenovationRecordsByOwner("john@example.com").isEmpty()) {
-//            List<Room> rooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Bedroom"));
-//            RenovationRecord renovationRecord = new RenovationRecord("Example Renovation Record", "Example Renovation Record", rooms, "john@example.com" );
-//            RenovationRecord persistedRecord = renovationRecordService.addRenovationRecord(renovationRecord);
-//            for (int i = 1; i <= 60; i++) {
-//                Task task = new Task("Example Task "+i, "Example Task "+i, "31/12/2025");
-//                task.setRenovationRecord(persistedRecord);
-//                taskService.addTask(task);
-//            }
-//        }
+        if (renovationRecordService.getRenovationRecordsByOwner("john@example.com").isEmpty()) {
+            List<Room> rooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Bedroom"));
+            RenovationRecord renovationRecord = new RenovationRecord("Example Renovation Record", "Example Renovation Record", rooms, "john@example.com" );
+            RenovationRecord persistedRecord = renovationRecordService.addRenovationRecord(renovationRecord);
+            for (int i = 1; i <= 60; i++) {
+                Task task = new Task("Example Task "+i, "Example Task "+i, "31/12/2025");
+                task.setRenovationRecord(persistedRecord);
+                taskService.addTask(task);
+            }
+        }
     }
 }

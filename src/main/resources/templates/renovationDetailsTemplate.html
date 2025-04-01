@@ -177,12 +177,7 @@
     text-align: center;
 }
     </style>
-
-
 </head>
-
-
-
 <body>
 <div class="container mt-5">
     <!--    Desktop Navbar -->
@@ -209,7 +204,7 @@
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img th:src="${profileImage ?: 'images/DefaultProfileImage.png'}" class="avatar" alt="" loading="lazy" style="border: 0px">
+                            <img th:src="${profileImage ?: '/images/DefaultProfileImage.png'}" class="avatar" alt="" loading="lazy" style="border: 0px solid #c7c7c7" >
                         </a>
                         <ul class="dropdown-menu" id="myProfileDropdown" aria-labelledby="navbarDropdown">
                             <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>

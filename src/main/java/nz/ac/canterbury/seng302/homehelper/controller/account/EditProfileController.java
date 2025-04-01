@@ -145,7 +145,7 @@ public class EditProfileController {
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
-            return "edit-profile";
+            return "editProfileTemplate";
         }
     }
 }

@@ -46,7 +46,9 @@ public class MyRenovationsController {
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         String email = principal.getName();
         User user = userService.getUser(email);
-        model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+        if (user.getProfilePicture() != null) {
+            model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+        }
         return "myRenovationsTemplate";
     }
 

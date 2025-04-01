@@ -9,7 +9,6 @@ import org.springframework.security.web.WebAttributes;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
@@ -22,10 +21,15 @@ public class LoginController {
      * @return the login html.
      */
     @GetMapping(value = "/login")
-    public String login(@RequestParam(name = "error", required = false) String errorMessage, Model model) {
+    public String login(@RequestParam(name = "error", required = false) String errorMessage,
+                        @RequestParam(name = "confirmation", required = false) String confirmationMessage,
+                        Model model) {
         logger.info("GET /login");
         if (errorMessage != null && !errorMessage.isEmpty()) {
             model.addAttribute("errorMessage", errorMessage);
+        }
+        if (confirmationMessage != null && !confirmationMessage.isEmpty()) {
+            model.addAttribute("confirmationMessage", confirmationMessage);
         }
         return "login";
     }
@@ -55,15 +59,21 @@ public class LoginController {
     /**
      * Logs out user with an optional error
      * @param error message displayed on login screen
-     * @param request
+     * @param confirmation confirmation message displayed on login screen
+     * @param request the current session
      * @return redirect to login page
      */
     @GetMapping("/logout")
-    public String logout(@RequestParam(name = "error", required = false) String error, HttpServletRequest request) {
+    public String logout(@RequestParam(name = "error", required = false) String error,
+                         @RequestParam(name = "confirmation", required = false) String confirmation,
+                         HttpServletRequest request) {
         request.getSession().invalidate();
         logger.info("GET /logout");
         if (error != null && !error.isEmpty()) {
             return "redirect:./login?error=" + error;
+        }
+        if (confirmation != null && !confirmation.isEmpty()) {
+            return "redirect:./login?confirmation=" + confirmation;
         }
         return "redirect:./login";
     }

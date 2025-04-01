@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.time.Instant;
 
 
 @Controller
@@ -27,13 +29,19 @@ public class UpdatePasswordController {
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final TaskScheduler taskScheduler;
 
     @Autowired
-    public UpdatePasswordController(UserService userService, ValidationService validationService, PasswordEncoder passwordEncoder, EmailService emailService) {
+    public UpdatePasswordController(UserService userService,
+                                    ValidationService validationService,
+                                    PasswordEncoder passwordEncoder,
+                                    EmailService emailService,
+                                    TaskScheduler taskScheduler) {
         this.userService = userService;
         this.validationService = validationService;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
+        this.taskScheduler = taskScheduler;
     }
 
     /**
@@ -79,8 +87,10 @@ public class UpdatePasswordController {
                     " one lowercase letter, one number, and one special character.");
         } else {
             userService.updateUserPassword(principal.getName(), newPassword);
-            String emailUpdate = "Hey "+currentUser.getFirstName()+"\nYour password has just been updated!\n\nTeam 1000";
-            emailService.sendEmail(principal.getName(), "Password updated", emailUpdate);
+            taskScheduler.schedule(
+                    () -> emailService.sendConfirmUpdatedPasswordEmail(principal.getName(), currentUser),
+                    Instant.now()
+            );
             return "redirect:./profile";
         }
         return "updatePasswordTemplate";

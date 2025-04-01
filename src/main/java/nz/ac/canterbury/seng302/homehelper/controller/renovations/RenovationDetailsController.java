@@ -148,6 +148,11 @@ public class RenovationDetailsController {
             model.addAttribute("lastPage", taskService.getNumPages(record));
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("errorMessage", e.getMessage());
+            String email = principal.getName();
+            User user = userService.getUser(email);
+            if (user.getProfilePicture() != null) {
+                model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+            }
             return "renovationDetailsTemplate";
         }
     }

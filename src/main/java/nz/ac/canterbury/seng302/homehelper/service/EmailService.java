@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -54,5 +55,14 @@ public class EmailService {
         emailSender.send(message);
     }
 
+    public void sendConfirmUpdatedPasswordEmail(String to, User user) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("seng301team1000@gmail.com");
+        message.setTo(to);
+        message.setSubject("Password updated");
+        String emailUpdate = "Hey "+user.getFirstName()+"\nYour password has just been updated!\n\nTeam 1000";
+        message.setText(emailUpdate);
+        emailSender.send(message);
+    }
 
 }

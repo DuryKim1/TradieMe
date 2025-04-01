@@ -17,9 +17,10 @@ import org.springframework.context.annotation.Import;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
-import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.*;
 
 @Import(TaskService.class)
 public class TaskServiceTest {
@@ -257,6 +258,197 @@ public class TaskServiceTest {
 
         Assertions.assertEquals(expectedPages, taskService.getPageList(currentPage, renovationRecord));
     }
+
+    @Test
+    public void editIcon_null_IsAddedToRepository() {
+        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
+
+        Task task = Mockito.mock(Task.class);
+        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+
+        taskService.addTask(task);
+
+        verify(taskRepositorySpy, times(1)).save(task); // task has added
+
+        taskService.editIcon(task.getId(), null);
+
+        verify(taskRepositorySpy, times(2)).save(task); // task has been updated
+
+    }
+
+    @Test
+    public void editIcon_ValidPaintRoller_IsAddedToRepository() {
+        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
+
+        Task task = Mockito.mock(Task.class);
+        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+
+        taskService.addTask(task);
+
+        verify(taskRepositorySpy, times(1)).save(task); // task has added
+
+        taskService.editIcon(task.getId(), "fa-solid fa-paint-roller");
+
+        verify(taskRepositorySpy, times(2)).save(task); // task has been updated
+
+    }
+
+    @Test
+    public void editIcon_ValidHammer_IsAddedToRepository() {
+        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
+
+        Task task = Mockito.mock(Task.class);
+        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+
+        taskService.addTask(task);
+
+        verify(taskRepositorySpy, times(1)).save(task); // task has added
+
+        taskService.editIcon(task.getId(), "fa-solid fa-hammer");
+
+        verify(taskRepositorySpy, times(2)).save(task); // task has been updated
+
+    }
+
+    @Test
+    public void editIcon_ValidFaucet_IsAddedToRepository() {
+        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
+
+        Task task = Mockito.mock(Task.class);
+        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+
+        taskService.addTask(task);
+
+        verify(taskRepositorySpy, times(1)).save(task); // task has added
+
+        taskService.editIcon(task.getId(), "fa-solid fa-faucet");
+
+        verify(taskRepositorySpy, times(2)).save(task); // task has been updated
+
+    }
+
+    @Test
+    public void editIcon_ValidBroom_IsAddedToRepository() {
+        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
+
+        Task task = Mockito.mock(Task.class);
+        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+
+        taskService.addTask(task);
+
+        verify(taskRepositorySpy, times(1)).save(task); // task has added
+
+        taskService.editIcon(task.getId(), "fa-solid fa-broom");
+
+        verify(taskRepositorySpy, times(2)).save(task); // task has been updated
+
+    }
+
+    @Test
+    public void editIcon_ValidBolt_IsAddedToRepository() {
+        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
+
+        Task task = Mockito.mock(Task.class);
+        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+
+        taskService.addTask(task);
+
+        verify(taskRepositorySpy, times(1)).save(task); // task has added
+
+        taskService.editIcon(task.getId(), "fa-solid fa-bolt");
+
+        verify(taskRepositorySpy, times(2)).save(task); // task has been updated
+
+    }
+
+    @Test
+    public void editIcon_ValidHouseDamage_IsAddedToRepository() {
+        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
+
+        Task task = Mockito.mock(Task.class);
+        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+
+        taskService.addTask(task);
+
+        verify(taskRepositorySpy, times(1)).save(task); // task has added
+
+        taskService.editIcon(task.getId(), "fa-solid fa-house-damage");
+
+        verify(taskRepositorySpy, times(2)).save(task); // task has been updated
+
+    }
+
+    @Test
+    public void editIcon_InvalidImage_NotAddedToRepository() {
+        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
+
+        Task task = Mockito.mock(Task.class);
+        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+
+        taskService.addTask(task);
+
+        verify(taskRepositorySpy, times(1)).save(task); // task has added
+
+        taskService.editIcon(task.getId(), "images/DefaultProfileImage.png");
+
+        verify(taskRepositorySpy, times(1)).save(task); // task has been updated
+
+    }
+
+    @Test
+    public void editIcon_InvalidEmptyString_NotAddedToRepository() {
+        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
+
+        Task task = Mockito.mock(Task.class);
+        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+
+        taskService.addTask(task);
+
+        verify(taskRepositorySpy, times(1)).save(task); // task has added
+
+        taskService.editIcon(task.getId(), "");
+
+        verify(taskRepositorySpy, times(1)).save(task); // task has been updated
+
+    }
+
+    @Test
+    public void editIcon_InvalidHammerAndExtra_NotAddedToRepository() {
+        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
+        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
+
+        Task task = Mockito.mock(Task.class);
+        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+
+        taskService.addTask(task);
+
+        verify(taskRepositorySpy, times(1)).save(task); // task has added
+
+        taskService.editIcon(task.getId(), "fa-solid fa-hammerfa-solid fa-hammer");
+
+        verify(taskRepositorySpy, times(1)).save(task); // task has been updated
+
+    }
+
 
 
 }

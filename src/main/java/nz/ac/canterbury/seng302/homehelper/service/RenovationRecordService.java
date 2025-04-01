@@ -63,9 +63,9 @@ public class RenovationRecordService {
      * Otherwise, throws an exception and displays all failed validations
      * @param renovationRecord Renovation record being validated and saved
      */
-    public void addRenovationRecord(RenovationRecord renovationRecord) {
+    public RenovationRecord addRenovationRecord(RenovationRecord renovationRecord) {
         validateRenovationRecord(renovationRecord, renovationRecord.getName(), renovationRecord.getDescription(), renovationRecord.getRooms(), false);
-        renovationRecordRepository.save(renovationRecord);
+        return renovationRecordRepository.save(renovationRecord);
     }
 
     /**

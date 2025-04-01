@@ -14,6 +14,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,7 +54,7 @@ public class UpdateTaskIconControllerTest {
         renovationRecordRepository = Mockito.mock(RenovationRecordRepository.class);
         renovationRecordService = new RenovationRecordService(renovationRecordRepository, Mockito.mock(RoomRepository.class));
         taskService = new TaskService(taskRepository, Mockito.mock(RoomRepository.class));
-        renovationDetailsController = new RenovationDetailsController(renovationRecordService, taskService);
+        renovationDetailsController = new RenovationDetailsController(renovationRecordService, Mockito.mock(UserService.class), taskService);
         mockMvc = MockMvcBuilders.standaloneSetup(renovationDetailsController).build();
     }
 

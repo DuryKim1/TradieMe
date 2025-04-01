@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -18,9 +20,11 @@ public class HomePageController {
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
 
     private final RenovationRecordService renovationRecordService;
+    private final UserService userService;
 
-    public HomePageController(RenovationRecordService renovationRecordService) {
+    public HomePageController(RenovationRecordService renovationRecordService, UserService userService) {
         this.renovationRecordService = renovationRecordService;
+        this.userService = userService;
     }
 
     /**
@@ -51,6 +55,12 @@ public class HomePageController {
         if (principal != null) {
             model.addAttribute("name", name);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            String email = principal.getName();
+            User user = userService.getUser(email);
+            if (user != null && user.getProfilePicture() != null) {
+                model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+            }
+
         }
         return "homepage";
     }

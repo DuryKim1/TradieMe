@@ -2,8 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,11 +43,13 @@ public class RenovationDetailsController {
 
     private final RenovationRecordService renovationRecordService;
     private final TaskService taskService;
+    private final UserService userService;
 
     @Autowired
-    public RenovationDetailsController(RenovationRecordService renovationRecordService, TaskService taskService) {
+    public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService, TaskService taskService) {
         this.renovationRecordService = renovationRecordService;
         this.taskService = taskService;
+        this.userService = userService;
     }
 
     /**
@@ -69,12 +73,6 @@ public class RenovationDetailsController {
 
         RenovationRecord record = renovationRecordService.getRecordById(renoId);
         Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
-//        List<Integer> pages = IntStream.range(1, (int)taskService.getNumPages(record)+1).boxed().toList();
-//        if (pages.size() > 10) {
-//            List<Integer> finalPages = pages;
-//            RenovationRecord finalRecord = record;
-//            pages = Stream.of(1, taskPage - 2, taskPage - 1, taskPage, taskPage + 1, taskPage + 2, pages.get(pages.size() - 1)).filter(num -> num > 0 && num <= (int)taskService.getNumPages(finalRecord)).distinct().toList();
-//        }
         List<Integer> pages = taskService.getPageList(taskPage, record);
         record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
         if (record == null) {
@@ -92,6 +90,11 @@ public class RenovationDetailsController {
         model.addAttribute("lastPage", taskService.getNumPages(record));
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         model.addAttribute("icons", ICON_LIST);
+        String email = principal.getName();
+        User user = userService.getUser(email);
+        if (user.getProfilePicture() != null) {
+            model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+        }
         return "renovationDetailsTemplate";
     }
 

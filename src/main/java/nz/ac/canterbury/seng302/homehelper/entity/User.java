@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,10 +29,13 @@ public class User {
     private String password;
 
     @Column
-    private LocalDateTime createdTimestamp;
+    private LocalDate createdTimestamp;
 
     @Column
     private String verificationCode;
+
+    @Column
+    private String profilePictureFilename;
 
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
@@ -48,11 +51,12 @@ public class User {
      * @param email the user's email
      * @param password the hashed password for the user.
      */
-    public User(String firstName, String lastName, String email, String password, String verificationCode) {
+    public User(String firstName, String lastName, String email, String password, String profilePictureFilename, String verificationCode) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
+        this.profilePictureFilename = profilePictureFilename;
         this.verificationCode = verificationCode;
     }
 
@@ -133,9 +137,9 @@ public class User {
 
     /**
      * Gets the timestamp for the creation of the users profile.
-     * @return The timestamp for user creation as a LocalDateTime
+     * @return The timestamp for user creation as a LocalDate
      */
-    public LocalDateTime getCreatedTimestamp() {
+    public LocalDate getCreatedTimestamp() {
         return createdTimestamp;
     }
 
@@ -156,9 +160,9 @@ public class User {
 
     /**
      * Sets the creation timestamp for the user.
-     * @param now the LocalDateTime for the user creation
+     * @param now the LocalDate for the user creation
      */
-    public void setCreatedTimestamp(LocalDateTime now) {
+    public void setCreatedTimestamp(LocalDate now) {
         createdTimestamp = now;
     }
 
@@ -178,12 +182,13 @@ public class User {
         return id;
     }
 
+    public String getProfilePicture() {  return profilePictureFilename; }
+
+    public void setProfilePicture(String profilePicture) { this.profilePictureFilename = profilePicture; }
+
     /**
-     * Sets the user id value
-     * SHOULD ONLY BE USED FOR TESTING
-     * @param id the new id.
+     * Set the user id for testing purposes only
+     * @param id A long
      */
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public void setId(Long id) {this.id = id;};
 }

@@ -1,3 +1,5 @@
+// Team Name: Team 1000
+
 plugins {
 	id 'java'
 	id 'org.springframework.boot' version '3.2.2'
@@ -36,18 +38,6 @@ dependencies {
 	testImplementation 'org.junit.platform:junit-platform-suite:1.10.2'
 }
 
-tasks.named('test') {
-	useJUnitPlatform()
-}
-
-jacoco {
-	toolVersion = "0.8.9"
-}
-
-tasks.named("check") {
-	dependsOn test, integration, cucumber
-}
-
 tasks.named('test', Test) {
 // Use JUnit Platform for unit tests.
 	useJUnitPlatform()
@@ -59,6 +49,14 @@ tasks.named('test', Test) {
 	}
 // The unitTestReport will be run after the unit test task has completed
 	finalizedBy "unitTestReport"
+}
+
+jacoco {
+	toolVersion = "0.8.9"
+}
+
+tasks.named("check") {
+	dependsOn test, integration, cucumber
 }
 
 tasks.register("integration", Test) {

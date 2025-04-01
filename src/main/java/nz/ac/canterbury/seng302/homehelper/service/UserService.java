@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import jakarta.transaction.Transactional;
-
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
@@ -13,7 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 import java.time.Instant;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.*;
 
 /**
@@ -45,6 +44,7 @@ public class UserService {
     public User getUser(String email) {
         return userRepository.findByEmailContainingIgnoreCase(email);
     }
+
     public User getUserById(Long id) {
         return userRepository.findUserById(id);
     }
@@ -55,7 +55,7 @@ public class UserService {
      * @throws IllegalArgumentException when the inputs for the user details do not pass the required checks.
      */
     public void addUser(User user) throws IllegalArgumentException {
-        user.setCreatedTimestamp(LocalDateTime.now());
+        user.setCreatedTimestamp(LocalDate.now());
         userRepository.save(user);
         taskScheduler.schedule(() -> {
             User inDatabaseUser = userRepository.findByEmailContainingIgnoreCase(user.getEmail());
@@ -111,8 +111,8 @@ public class UserService {
      * @param secondPassword The second password input
      * @throws IllegalArgumentException Throws if the password inputs do not meet the validation checks.
      */
-    public void validatePassword(String firstPassword, String secondPassword) throws IllegalArgumentException {
-        if (!validationService.checkPassword(firstPassword)) {
+    public void validatePassword(String firstPassword, String secondPassword, User user) throws IllegalArgumentException {
+        if (!validationService.checkPassword(firstPassword, user)) {
             throw new IllegalArgumentException("Your password must be at least 8 " +
                     "characters long and include at least one uppercase letter, one lowercase letter, one number" +
                     ", and one special character.");
@@ -187,8 +187,8 @@ public class UserService {
      * @param newLastName user's updated last name
      */
     @Transactional
-    public void updateProfile(Long userId, String newEmail, String newFirstName, String newLastName) {
-        userRepository.updateDetails(userId, newEmail, newFirstName, newLastName);
+    public void updateProfile(Long userId, String newEmail, String newFirstName, String newLastName, String newProfileImage) throws IllegalArgumentException {
+        userRepository.updateDetails(userId, newEmail, newFirstName, newLastName, newProfileImage);
     }
 
 }

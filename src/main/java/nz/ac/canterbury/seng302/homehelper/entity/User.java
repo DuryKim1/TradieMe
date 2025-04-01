@@ -34,6 +34,9 @@ public class User {
     @Column
     private String verificationCode;
 
+    @Column
+    private String profilePictureFilename;
+
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")
@@ -48,11 +51,12 @@ public class User {
      * @param email the user's email
      * @param password the hashed password for the user.
      */
-    public User(String firstName, String lastName, String email, String password, String verificationCode) {
+    public User(String firstName, String lastName, String email, String password, String profilePictureFilename, String verificationCode) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
+        this.profilePictureFilename = profilePictureFilename;
         this.verificationCode = verificationCode;
     }
 
@@ -178,12 +182,13 @@ public class User {
         return id;
     }
 
+    public String getProfilePicture() {  return profilePictureFilename; }
+
+    public void setProfilePicture(String profilePicture) { this.profilePictureFilename = profilePicture; }
+
     /**
-     * Sets the user id value
-     * SHOULD ONLY BE USED FOR TESTING
-     * @param id the new id.
+     * Set the user id for testing purposes only
+     * @param id A long
      */
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public void setId(Long id) {this.id = id;};
 }

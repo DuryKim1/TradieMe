@@ -2,7 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.regex.Matcher;
@@ -126,5 +129,28 @@ public class ValidationService {
         Pattern pattern = Pattern.compile(emailRegex);
         Matcher matcher = pattern.matcher(email);
         return matcher.matches();
+    }
+
+    /**
+     * Checks if a given file is a valid file type for a user image
+     * @param file a file submitted by the user
+     * @return true if image is valid type and fasle if not
+     */
+    public boolean checkImageType(MultipartFile file) {
+        List<String> validTypes = new ArrayList<>();
+        validTypes.add("image/jpeg");
+        validTypes.add("image/png");
+        validTypes.add("image/svg");
+        String fileType = file.getContentType();
+        return validTypes.contains(fileType);
+    }
+
+    /**
+     * Checks if a given file is larger than 10MB
+     * @param file a file submitted by the user
+     * @return true if the image is smaller than 10MB and false if not
+     */
+    public boolean checkImageSize(MultipartFile file) {
+        return file.getSize() <= 10000000;
     }
 }

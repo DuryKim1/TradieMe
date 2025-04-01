@@ -36,11 +36,13 @@ public interface UserRepository extends CrudRepository<User, Long> {
     @Query("SELECT u FROM User u WHERE u.id = :id")
     User findUserById(@Param("id") Long id);
 
-    @Transactional
-    @Modifying
-    @Query("UPDATE User u SET u.email = :newEmail, u.firstName = :newFirstName, u.lastName = :newLastName WHERE u.id = :userId")
-    void updateDetails(@Param("userId") Long userId,
-                       @Param("newEmail") String newEmail,
-                       @Param("newFirstName") String newFirstName,
-                       @Param("newLastName") String newLastName);
-}
+        @Transactional
+        @Modifying
+        @Query("UPDATE User u SET u.email = :newEmail, u.firstName = :newFirstName, u.lastName = :newLastName, " +
+                "u.profilePictureFilename = :newProfileImage WHERE u.id = :userId")
+        void updateDetails(@Param("userId") Long userId,
+                           @Param("newEmail") String newEmail,
+                           @Param("newFirstName") String newFirstName,
+                           @Param("newLastName") String newLastName,
+                           @Param("newProfileImage") String newProfileImage);
+    }

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-
+import java.security.Principal;
 
 @Controller
 public class UserProfileController {
@@ -26,11 +26,12 @@ public class UserProfileController {
 
     /**
      * Gets the thymeleaf page for the /profile page of the website.
+     * @param principal the currently authenticated user.
      * @param model the representation of data to be used in thymeleaf display
      * @return the userProfile html.
      */
     @GetMapping(value = "/profile")
-    public String profile(Model model) {
+    public String profile(Principal principal, Model model) {
         logger.info("GET /profile");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
@@ -39,6 +40,9 @@ public class UserProfileController {
         model.addAttribute("firstName", user.getFirstName());
         model.addAttribute("lastName", user.getLastName());
         model.addAttribute("creationDate", user.getCreatedTimestamp());
+        if (user.getProfilePicture() != null) {
+            model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+        }
         return "userProfile";
     }
 }

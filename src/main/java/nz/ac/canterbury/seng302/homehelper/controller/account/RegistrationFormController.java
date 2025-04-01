@@ -106,13 +106,13 @@ public class RegistrationFormController {
         try {
 
             userService.validateUser(email, firstName, lastName);
-            User checkerUser = new User(firstName, lastName, email, password, null);
+            User checkerUser = new User(firstName, lastName, email, password, null, null);
             userService.validatePassword(password, secondPassword, checkerUser);
             userService.checkEmailNotUsed(null, email);
 
             String verificationCode = userService.generateValidationCode();
             String hashedPassword = passwordEncoder.encode(password);
-            User newUser = new User(firstName, lastName, email, hashedPassword, verificationCode);
+            User newUser = new User(firstName, lastName, email, hashedPassword, null, verificationCode);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email, password, newUser.getAuthorities());

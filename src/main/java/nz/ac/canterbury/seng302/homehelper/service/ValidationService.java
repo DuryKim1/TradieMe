@@ -39,7 +39,7 @@ public class ValidationService {
                 return false;
             }
         }
-        if (password.contains(user.getEmail()) || password.contains(user.getFirstName()) || password.contains(user.getLastName()) ) {
+        if (password.contains(user.getEmail()) || password.contains(user.getFirstName()) || (!Objects.equals(user.getLastName(), "") && password.contains(user.getLastName())) ) {
             return false;
         }
 

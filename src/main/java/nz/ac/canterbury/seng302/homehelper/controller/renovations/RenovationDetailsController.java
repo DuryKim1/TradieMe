@@ -149,6 +149,17 @@ public class RenovationDetailsController {
         }
     }
 
+    /**
+     * This post is used to update an icon of a task. After the icon is updated then
+     * the user is sent back to the page they were on.
+     * @param renoId the renovation that has the task. the task is not updated if the
+     *               task does not belong to this reno.
+     * @param taskId the id of the task.
+     * @param selectedIcon string representing the html icon class
+     * @param principal the users authentication
+     * @param request link requester to find the prev link
+     * @return thymleaf template
+     */
     @PostMapping("/my-renovations/details/update-icon")
     public String updateTaskIcon(
             @RequestParam(name = "id", required = false) long renoId,

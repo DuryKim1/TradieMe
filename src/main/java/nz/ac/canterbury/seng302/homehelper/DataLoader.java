@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
@@ -41,18 +42,14 @@ public class DataLoader implements CommandLineRunner {
         }
 
         if (renovationRecordService.getRenovationRecordsByOwner("john@example.com").isEmpty()) {
-            RenovationRecord renovationRecord = new RenovationRecord("test", "example", List.of(), "john@example.com" );
-            renovationRecordService.addRenovationRecord(renovationRecord);
-            RenovationRecord reno = (renovationRecordService.getRenovationRecordsByOwner("john@example.com")).get(0);
-            for (int i = 0; i <= 60; i++) {
-                Task task = new Task("task"+i, "task test", null);
-                task.setRenovationRecord(reno);
+            List<Room> rooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Bedroom"));
+            RenovationRecord renovationRecord = new RenovationRecord("Example Renovation Record", "Example Renovation Record", rooms, "john@example.com" );
+            RenovationRecord persistedRecord = renovationRecordService.addRenovationRecord(renovationRecord);
+            for (int i = 1; i <= 60; i++) {
+                Task task = new Task("Example Task "+i, "Example Task "+i, "31/12/2025");
+                task.setRenovationRecord(persistedRecord);
                 taskService.addTask(task);
             }
         }
-
-
-
     }
-
 }

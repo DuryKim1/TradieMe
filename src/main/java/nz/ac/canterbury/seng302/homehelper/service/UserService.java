@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import jakarta.transaction.Transactional;
-
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
@@ -45,6 +44,7 @@ public class UserService {
     public User getUser(String email) {
         return userRepository.findByEmailContainingIgnoreCase(email);
     }
+
     public User getUserById(Long id) {
         return userRepository.findUserById(id);
     }
@@ -111,8 +111,8 @@ public class UserService {
      * @param secondPassword The second password input
      * @throws IllegalArgumentException Throws if the password inputs do not meet the validation checks.
      */
-    public void validatePassword(String firstPassword, String secondPassword) throws IllegalArgumentException {
-        if (!validationService.checkPassword(firstPassword)) {
+    public void validatePassword(String firstPassword, String secondPassword, User user) throws IllegalArgumentException {
+        if (!validationService.checkPassword(firstPassword, user)) {
             throw new IllegalArgumentException("Your password must be at least 8 " +
                     "characters long and include at least one uppercase letter, one lowercase letter, one number" +
                     ", and one special character.");

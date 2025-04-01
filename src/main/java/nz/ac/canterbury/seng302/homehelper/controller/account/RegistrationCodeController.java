@@ -71,7 +71,7 @@ public class RegistrationCodeController {
                 throw new RuntimeException("Error when validating verification code");
             }
             userService.updateUserToBeVerified(currentUser);
-            return "redirect:/logout?error=Your account has been activated, please log in";
+            return "redirect:/logout?confirmation=Your account has been activated, please log in";
         } catch (Exception e) {
             String errorMessage = "Signup code invalid";
             if (userService.getUser(principal.getName()) == null) {

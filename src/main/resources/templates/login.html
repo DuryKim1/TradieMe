@@ -27,6 +27,10 @@
                      class="alert alert-danger mt-3" role="alert">
                     <span th:text="${errorMessage}"></span>
                 </div>
+                <div th:if="${confirmationMessage != null and #strings.trim(confirmationMessage) != ''}"
+                     class="alert alert-success mt-3" role="alert">
+                    <span th:text="${confirmationMessage}"></span>
+                </div>
                 <button type="submit" class="btn btn-primary w-100 mt-3">Login</button>
             </form>
             <div class="d-flex flex-column text-center mt-3">

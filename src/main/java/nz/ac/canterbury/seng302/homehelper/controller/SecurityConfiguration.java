@@ -39,7 +39,7 @@ public class SecurityConfiguration {
                 .headers(headers -> headers.frameOptions().disable())
                 .csrf(csrf -> csrf.ignoringRequestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")))
                 .authorizeHttpRequests()
-                .requestMatchers("/home","/webjars/**","/", "/registration-form", "/login", "/login-error", "/registration-code","/resources/**", "/css/**", "/images/**", "/forgot-password", "/reset-password")
+                .requestMatchers("/home","/webjars/**","/", "/registration-form", "/login", "/login-error", "/registration-code","/resources/**", "/css/**", "/images/**", "/forgot-password", "/reset-password", "logout")
                 .permitAll()
                 .requestMatchers("/admin")
                 .hasRole("ADMIN")

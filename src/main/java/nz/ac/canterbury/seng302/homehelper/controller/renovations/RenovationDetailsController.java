@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -28,6 +30,15 @@ import java.util.Objects;
  */
 @Controller
 public class RenovationDetailsController {
+    public static final List<String> ICON_LIST = List.of(
+            "fa-solid fa-paint-roller",
+            "fa-solid fa-hammer",
+            "fa-solid fa-faucet",
+            "fa-solid fa-broom",
+            "fa-solid fa-bolt",
+            "fa-solid fa-house-damage"
+    );
+
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
     private final RenovationRecordService renovationRecordService;
@@ -78,6 +89,7 @@ public class RenovationDetailsController {
         model.addAttribute("taskPage", taskPage);
         model.addAttribute("lastPage", taskService.getNumPages(record));
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+        model.addAttribute("icons", ICON_LIST);
         String email = principal.getName();
         User user = userService.getUser(email);
         if (user.getProfilePicture() != null) {
@@ -139,4 +151,36 @@ public class RenovationDetailsController {
             return "renovationDetailsTemplate";
         }
     }
+
+    /**
+     * This post is used to update an icon of a task. After the icon is updated then
+     * the user is sent back to the page they were on.
+     * @param renoId the renovation that has the task. the task is not updated if the
+     *               task does not belong to this reno.
+     * @param taskId the id of the task.
+     * @param selectedIcon string representing the html icon class
+     * @param principal the users authentication
+     * @param request link requester to find the prev link
+     * @return thymleaf template
+     */
+    @PostMapping("/my-renovations/details/update-icon")
+    public String updateTaskIcon(
+            @RequestParam(name = "id", required = false) long id,
+            @RequestParam("taskId") Long taskId,
+            @RequestParam("selectedIcon") String selectedIcon,
+            Principal principal,
+            HttpServletRequest request) {
+        RenovationRecord record = renovationRecordService.getRecordById(id);
+        record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
+        if (record == null || record.getTasks().stream().filter(t -> Objects.equals(t.getId(), taskId)).findFirst().orElse(null) == null) {
+            logger.warn("Page is null for user error;");
+            return "error";
+        }
+        selectedIcon = selectedIcon.isEmpty() ? "" : selectedIcon.substring(1);
+        taskService.editIcon(taskId, selectedIcon.isEmpty() ? null : selectedIcon);
+        logger.info("/my-renovations/details/update-icon?id="+id+"&taskId="+taskId+"&selectedIcon="+selectedIcon);
+        return "redirect:" + request.getHeader("Referer");
+    }
+
+
 }

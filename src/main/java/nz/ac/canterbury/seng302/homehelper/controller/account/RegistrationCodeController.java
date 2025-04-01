@@ -74,6 +74,9 @@ public class RegistrationCodeController {
             return "redirect:/logout?error=Your account has been activated, please log in";
         } catch (Exception e) {
             String errorMessage = "Signup code invalid";
+            if (userService.getUser(principal.getName()) == null) {
+                errorMessage = "Signup code invalid. your account has expired, please logout";
+            }
             model.addAttribute("verificationCode", verificationCode.trim());
             model.addAttribute("errorMessage", errorMessage);
             return "registrationCode";

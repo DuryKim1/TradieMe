@@ -57,7 +57,7 @@ public class HomePageController {
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             String email = principal.getName();
             User user = userService.getUser(email);
-            if (user.getProfilePicture() != null) {
+            if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
 

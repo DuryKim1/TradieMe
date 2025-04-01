@@ -121,12 +121,12 @@
 }
 
 /* Dropdown visibility */
-.dropdown-menu {
+.dropdown-menu-icons {
     display: none;
     position: absolute;
 }
 
-.dropdown-menu.show {
+.dropdown-menu-icons.show {
     display: block;
 }
 
@@ -147,7 +147,7 @@
     font-size: 1.25rem; /* Make sure the icon size is consistent */
 }
 /* Dropdown visibility */
-.dropdown-menu {
+.dropdown-menu-icons {
     display: none; /* Hidden by default */
 <!--    position: fixed; /* Use fixed positioning for centering */-->
     top: 50%; /* Position the dropdown vertically in the center of the screen */
@@ -163,7 +163,7 @@
 }
 
 /* When the dropdown is visible, apply flexible horizontal grid layout */
-.dropdown-menu.show {
+.dropdown-menu-icons.show {
     display: grid; /* Use grid for layout */
     grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Flexible number of columns */
     gap: 10px; /* Space between items */
@@ -171,7 +171,7 @@
 }
 
 /* Optional: Styling for the dropdown items */
-.dropdown-item {
+.dropdown-item-icons {
     padding: 10px;
     cursor: pointer;
     text-align: center;
@@ -290,11 +290,11 @@
                     <i class="task-icon" th:class="${task.getIcon() != null ? task.getIcon() : 'fa-solid fa-plus'}" th:data-task-id="${task.getId()}"></i>
                 </a>
                 <div class="dropdown">
-                    <ul class="dropdown-menu p-2 task-dropdown" th:data-task-id="${task.getId()}">
-                        <button type="submit" name="selectedIcon" th:value="${''}" class="dropdown-item icon-btn">
+                    <ul class="dropdown-menu-icons p-2 task-dropdown" th:data-task-id="${task.getId()}">
+                        <button type="submit" name="selectedIcon" th:value="${''}" class="dropdown-item-icons icon-btn">
                             <i class="fa-solid fa-xmark icon-remove m-2" th:data-task-id="${task.getId()}"></i>
                         </button>
-                        <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item icon-btn" th:each="icon : ${icons}">
+                        <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item-icons icon-btn" th:each="icon : ${icons}">
                             <i th:class="${icon}" class="icon-option m-2" th:data-task-id="${task.getId()}"></i>
                         </button>
                     </ul>

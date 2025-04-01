@@ -1,4 +1,6 @@
-
+.dropdown:hover .dropdown-menu {
+    display: block;
+}
 
 .custom-dropdown {
     transform: translate(-30px, 0px);

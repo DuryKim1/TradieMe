@@ -12,7 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class ValidationServiceTest {
 
     private final ValidationService validationService = new ValidationService();
-    private final User user = new User("firstName", "lastName", "email@example.com", "P4$$word", null);
+    private final User user = new User("firstName", "lastName", "email@example.com", "P4$$word", null, null);
 
     @Test
     public void checkPasswordTest() {

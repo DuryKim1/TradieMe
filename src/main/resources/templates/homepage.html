@@ -93,10 +93,6 @@
         <div class="btn-group-vertical w-50">
           <a th:if="${loggedIn == false}" th:href="@{login}" class="btn btn-primary mb-2">Sign In</a>
           <a th:if="${loggedIn == false}" th:href="@{registration-form}" class="btn btn-secondary mb-2">Register</a>
-          <a th:if="${loggedIn == true}" th:href="@{profile}" class="btn btn-primary mb-2">My Profile</a>
-          <form th:if="${loggedIn == true}" th:action="@{logout}" method="post" class="btn-group-vertical w-100">
-            <button type="submit" class="btn btn-secondary mb-2 w-100">Log out</button>
-          </form>
         </div>
       </div>
     </div>

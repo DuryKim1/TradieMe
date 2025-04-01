@@ -135,7 +135,7 @@ public class EditProfileController {
             imageService.validateImage(submittedFile);
             User user = userService.getUserById(userId);
             imageService.saveImage(submittedFile, user);
-            return "redirect:/editProfile";
+            return "redirect:/edit-profile";
         } catch (IOException | IllegalArgumentException e) {
             User user = userService.getUserById(userId);
             model.addAttribute("userId", user.getId());
@@ -146,7 +146,7 @@ public class EditProfileController {
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
-            return "editProfile";
+            return "edit-profile";
         }
 
     }

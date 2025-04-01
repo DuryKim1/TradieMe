@@ -1,10 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
-
-
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ImageService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 
 import org.slf4j.Logger;
@@ -22,27 +21,29 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
-import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.security.Principal;
+import java.util.List;
 
 @Controller
 public class EditProfileController {
     private static final Logger logger = LoggerFactory.getLogger(EditProfileController.class);
     private final UserService userService;
+    private final RenovationRecordService renovationRecordService;
     private final ImageService imageService;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
 
-
-
     @Autowired
-    public EditProfileController(UserService userService, ImageService imageService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
+    public EditProfileController(UserService userService,
+                                 RenovationRecordService renovationRecordService,
+                                 ImageService imageService,
+                                 PasswordEncoder passwordEncoder,
+                                 AuthenticationManager authenticationManager) {
         this.userService = userService;
+        this.renovationRecordService = renovationRecordService;
         this.imageService = imageService;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
@@ -87,8 +88,6 @@ public class EditProfileController {
                               @RequestParam(name = "lastName") String lastName,
                               @RequestParam(name = "email") String email,
                               Model model) {
-
-
         try {
             userService.validateUser(email, firstName, lastName);
             userService.checkEmailNotUsed(userId, email);
@@ -102,6 +101,10 @@ public class EditProfileController {
             return "editProfileTemplate";
         }
         User user = userService.getUserById(userId);
+        List<RenovationRecord> records = renovationRecordService.getRenovationRecordsByOwner(user.getEmail());
+        for (RenovationRecord record : records) {
+            record.setUserEmail(email);
+        }
         userService.updateProfile(userId, email, firstName, lastName, user.getProfilePicture());
         User updatedUser = userService.getUserById(userId);
 
@@ -114,9 +117,6 @@ public class EditProfileController {
 
         logger.info("Updated Authentication: " + SecurityContextHolder.getContext().getAuthentication().getPrincipal());
         return "redirect:./profile";
-
-
-
     }
 
     /**
@@ -125,12 +125,11 @@ public class EditProfileController {
      * @param submittedFile The file which the user has submitted
      * @param model The representation of data for the thymeleaf display
      * @return The edit profile template
-     * @throws IOException Have to check if directory exists
      */
     @PostMapping("/update-image")
     public String updateUserImage(@RequestParam(name = "userId") Long userId,
                                   @RequestParam(name = "submittedFile") MultipartFile submittedFile,
-                                  Model model) throws IOException {
+                                  Model model) {
         try {
             imageService.validateImage(submittedFile);
             User user = userService.getUserById(userId);
@@ -148,7 +147,5 @@ public class EditProfileController {
             }
             return "edit-profile";
         }
-
     }
-
 }

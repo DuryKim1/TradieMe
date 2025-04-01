@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
@@ -8,6 +10,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 @Component
 public class DataLoader implements CommandLineRunner {
@@ -35,17 +39,17 @@ public class DataLoader implements CommandLineRunner {
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
         }
-//
-//        if (renovationRecordService.getRenovationRecordsByOwner("john@example.com").isEmpty()) {
-//            RenovationRecord renovationRecord = new RenovationRecord("test", "example", List.of(), "john@example.com" );
-//            renovationRecordService.addRenovationRecord(renovationRecord);
-//            RenovationRecord reno = (renovationRecordService.getRenovationRecordsByOwner("john@example.com")).get(0);
-//            for (int i = 0; i <= 60; i++) {
-//                Task task = new Task("task"+i, "task test", null);
-//                task.setRenovationRecord(reno);
-//                taskService.addTask(task);
-//            }
-//        }
+
+        if (renovationRecordService.getRenovationRecordsByOwner("john@example.com").isEmpty()) {
+            RenovationRecord renovationRecord = new RenovationRecord("test", "example", List.of(), "john@example.com" );
+            renovationRecordService.addRenovationRecord(renovationRecord);
+            RenovationRecord reno = (renovationRecordService.getRenovationRecordsByOwner("john@example.com")).get(0);
+            for (int i = 0; i <= 60; i++) {
+                Task task = new Task("task"+i, "task test", null);
+                task.setRenovationRecord(reno);
+                taskService.addTask(task);
+            }
+        }
 
 
 

@@ -104,11 +104,7 @@ public class RegistrationFormController {
         logger.info("POST /registration");
 
         try {
-
-            userService.validateUser(email, firstName, lastName);
-            User checkerUser = new User(firstName, lastName, email, password, null, null);
-            userService.validatePassword(password, secondPassword, checkerUser);
-            userService.checkEmailNotUsed(null, email);
+            userService.validateNewRegisteredUser(firstName, lastName, email, password, secondPassword);
 
             String verificationCode = userService.generateValidationCode();
             String hashedPassword = passwordEncoder.encode(password);

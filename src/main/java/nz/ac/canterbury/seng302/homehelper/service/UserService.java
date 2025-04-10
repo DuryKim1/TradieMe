@@ -44,6 +44,11 @@ public class UserService {
         return userRepository.findByEmailContainingIgnoreCase(email);
     }
 
+    /**
+     * Gets a user by its ID from persistence
+     * @param id ID to search for the user
+     * @return User currently saved in persistence
+     */
     public User getUserById(Long id) {
         return userRepository.findUserById(id);
     }
@@ -76,6 +81,46 @@ public class UserService {
     }
 
     /**
+     * When a new user has inputs details into the registration form,
+     * these details including the first name, last name, email, and passwords are checked
+     * to see if they meet validation criteria
+     * @param firstName The user first name to check
+     * @param lastName The user last name to check
+     * @param email The user email to check
+     * @param firstPassword The first password input
+     * @param secondPassword The second password input
+     * @throws IllegalArgumentException throws if any of the inputs are invalid.
+     */
+    public void validateNewRegisteredUser(String firstName,String lastName, String email, String firstPassword, String secondPassword)
+            throws IllegalArgumentException {
+        String errors = "";
+
+        try {
+            validateUser(email, firstName, lastName);
+        } catch (IllegalArgumentException e) {
+            errors = errors.concat(" " + e.getMessage());
+        }
+
+        User checkerUser = new User(firstName, lastName, email, firstPassword, null, null);
+
+        try {
+            validatePassword(firstPassword, secondPassword, checkerUser);
+        } catch (IllegalArgumentException e) {
+            errors = errors.concat(" " + e.getMessage());
+        }
+
+        try {
+            checkEmailNotUsed(null, email);
+        } catch (IllegalArgumentException e) {
+            errors = errors.concat(" " + e.getMessage());
+        }
+
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(errors);
+        }
+    }
+
+    /**
      * Checks the user details to ensure that they meet the validation criteria.
      * @param email The user email to check
      * @param firstName The user first name to check
@@ -83,24 +128,28 @@ public class UserService {
      * @throws IllegalArgumentException throws if any of the inputs are invalid.
      */
     public void validateUser(String email, String firstName, String lastName) throws IllegalArgumentException {
+        List<String> errors = new ArrayList<>();
 
         if (validationService.checkStringEmpty(firstName)) {
-            throw new IllegalArgumentException("First name cannot be empty");
+            errors.add("First name cannot be empty");
         }
-        else if (!validationService.checkName(firstName)) {
-            throw new IllegalArgumentException("First name must only include letters, spaces, hyphens or apostrophes");
+        if (!validationService.checkName(firstName)) {
+            errors.add("First name must only include letters, spaces, hyphens or apostrophes");
         }
-        else if (!validationService.checkNameLength(firstName)) {
-            throw new IllegalArgumentException("First name must be 64 characters long or less");
+        if (!validationService.checkNameLength(firstName)) {
+            errors.add("First name must be 64 characters long or less");
         }
-        else if (!validationService.checkName(lastName)) {
-            throw new IllegalArgumentException("Last name must only include letters, spaces, hyphens or apostrophes");
+        if (!validationService.checkName(lastName)) {
+            errors.add("Last name must only include letters, spaces, hyphens or apostrophes");
         }
-        else if (!validationService.checkNameLength(lastName)) {
-            throw new IllegalArgumentException("Last name must be 64 characters long or less");
+        if (!validationService.checkNameLength(lastName)) {
+            errors.add("Last name must be 64 characters long or less");
         }
-        else if (!validationService.checkEmailForm(email)) {
-            throw new IllegalArgumentException("Email address must be in the form 'jane@doe.nz'");
+        if (!validationService.checkEmailForm(email)) {
+            errors.add("Email address must be in the form 'jane@doe.nz'");
+        }
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join(" ", errors));
         }
     }
 
@@ -111,12 +160,18 @@ public class UserService {
      * @throws IllegalArgumentException Throws if the password inputs do not meet the validation checks.
      */
     public void validatePassword(String firstPassword, String secondPassword, User user) throws IllegalArgumentException {
+        List<String> errors = new ArrayList<>();
+
         if (!validationService.checkPassword(firstPassword, user)) {
-            throw new IllegalArgumentException("Your password must be at least 8 " +
+            errors.add("Your password must be at least 8 " +
                     "characters long and include at least one uppercase letter, one lowercase letter, one number" +
-                    ", and one special character.");
-        } else if (!validationService.passwordMatch(firstPassword, secondPassword)) {
-            throw new IllegalArgumentException("Passwords do not match");
+                    ", and one special character");
+        }
+        if (!validationService.passwordMatch(firstPassword, secondPassword)) {
+            errors.add("Passwords do not match");
+        }
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join(" ", errors));
         }
     }
 

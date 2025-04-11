@@ -17,31 +17,31 @@
                 <label for="firstName" class="form-label">First Name:</label>
                 <input type="text" class="form-control form-control-lg" id="firstName" placeholder="Peter"
                        th:name="firstName" th:value="*{firstName}">
-                <div id="firstNameErrorMessage" class="invalid-feedback"></div>
+                <div id="firstNameErrorMessage" th:text="${firstNameErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
                 <label for="lastName" class="form-label">Last Name:</label>
                 <input type="text" class="form-control form-control-lg" id="lastName" placeholder="Parker"
                        th:name="lastName" th:value="*{lastName}">
-                <div id="lastNameErrorMessage" class="invalid-feedback"></div>
+                <div id="lastNameErrorMessage" th:text="${lastNameErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
                 <label for="email" class="form-label">Email:</label>
                 <input type="text" class="form-control form-control-lg" id="email" placeholder="Email"
                        th:name="email" th:value="*{email}">
-                <div id="emailErrorMessage" class="invalid-feedback"></div>
+                <div id="emailErrorMessage" th:text="${emailErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
                 <label for="password" class="form-label">Password:</label>
                 <input type="password" class="form-control form-control-lg" id="password" placeholder="Password"
                        th:name="password" th:value="*{password}">
-                <div id="passwordErrorMessage" class="invalid-feedback"></div>
+                <div id="passwordErrorMessage" th:text="${passwordErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
                 <label for="secondPassword" class="form-label">Re-enter Password:</label>
                 <input type="password" class="form-control form-control-lg" id="secondPassword" placeholder="Confirm Password"
                        th:name="secondPassword" th:value="*{secondPassword}">
-                <div id="secondPasswordErrorMessage" class="invalid-feedback"></div>
+                <div id="secondPasswordErrorMessage" th:text="${secondPasswordErrorMessage}" class="invalid-feedback"></div>
             </div>
             <button type="submit" class="btn btn-primary w-100 mt-3">Sign Up</button>
         </form>
@@ -53,52 +53,12 @@
 </div>
 <script>
     window.onload = function() {
-        let errorMessage = "[[${errorMessage}]]";
-        let firstName = document.getElementById("firstName");
-        let lastName = document.getElementById("lastName");
-        let email = document.getElementById("email");
-        let password = document.getElementById("password");
-        let secondPassword = document.getElementById("secondPassword");
-        if (errorMessage != null) {
-            if (errorMessage.includes("First name cannot be empty")) {
-                firstName.classList.add("is-invalid")
-                document.getElementById("firstNameErrorMessage").textContent = "First name cannot be empty";
+        const inputFields = ["firstName", "lastName", "email", "password", "secondPassword"];
+        inputFields.forEach((inputField) => {
+            if (document.getElementById(inputField + "ErrorMessage").textContent !== "") {
+                document.getElementById(inputField).classList.add("is-invalid");
             }
-            if (errorMessage.includes("First name must only include letters, spaces, hyphens or apostrophes")) {
-                firstName.classList.add("is-invalid")
-                document.getElementById("firstNameErrorMessage").textContent = "First name must only include letters, spaces, hyphens or apostrophes";
-            }
-            if (errorMessage.includes("First name must be 64 characters long or less")) {
-                firstName.classList.add("is-invalid")
-                document.getElementById("firstNameErrorMessage").textContent = "First name must be 64 characters long or less";
-            }
-            if (errorMessage.includes("Last name must only include letters, spaces, hyphens or apostrophes")) {
-                lastName.classList.add("is-invalid")
-                document.getElementById("lastNameErrorMessage").textContent = "Last name must only include letters, spaces, hyphens or apostrophes";
-            }
-            if (errorMessage.includes("Last name must be 64 characters long or less")) {
-                lastName.classList.add("is-invalid")
-                document.getElementById("lastNameErrorMessage").textContent = "Last name must be 64 characters long or less";
-            }
-            if (errorMessage.includes("Email address must be in the form")) {
-                email.classList.add("is-invalid")
-                document.getElementById("emailErrorMessage").textContent = "Email address must be in the form 'jane@doe.nz'";
-            }
-            if (errorMessage.includes("Email address already in use")) {
-                email.classList.add("is-invalid")
-                document.getElementById("emailErrorMessage").textContent = "Email address already in use";
-            }
-            if (errorMessage.includes("Your password must be at least 8 ")) {
-                password.classList.add("is-invalid")
-                document.getElementById("passwordErrorMessage").textContent = "Your password must be at least 8 " +
-                    "characters long and include at least one uppercase letter, one lowercase letter, one number" +
-                    ", and one special character";
-            }
-            if (errorMessage.includes("Passwords do not match")) {
-                secondPassword.classList.add("is-invalid")
-                document.getElementById("secondPasswordErrorMessage").textContent = "Passwords do not match";
-            }
-        }
+        })
     };
 </script>
 </body>

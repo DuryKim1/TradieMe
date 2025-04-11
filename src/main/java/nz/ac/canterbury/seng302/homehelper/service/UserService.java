@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -22,6 +21,20 @@ import java.util.*;
 @Service
 public class UserService {
     private static final long TEN_MINUTES = 600000; // in milliseconds
+
+    // Error messages for invalid user details
+    private static final String FIRST_NAME_EMPTY = "First name cannot be empty";
+    private static final String FIRST_NAME_INVALID_CHARS = "First name must only include letters, spaces, hyphens or apostrophes";
+    private static final String FIRST_NAME_OVER_64_CHARS = "First name must be 64 characters long or less";
+    private static final String LAST_NAME_INVALID_CHARS = "Last name must only include letters, spaces, hyphens or apostrophes";
+    private static final String LAST_NAME_OVER_64_CHARS = "Last name must be 64 characters long or less";
+    private static final String EMAIL_INVALID = "Email address must be in the form 'jane@doe.nz'";
+    private static final String EMAIL_EXISTS = "This email address is already in use";
+    private static final String PASSWORD_INVALID = "Your password must be at least 8 " +
+            "characters long and include at least one uppercase letter, one lowercase letter, one number" +
+            ", and one special character";
+    private static final String PASSWORDS_DONT_MATCH = "Passwords do not match";
+
     private final UserRepository userRepository;
     private final ValidationService validationService;
     private final PasswordEncoder passwordEncoder;
@@ -131,22 +144,22 @@ public class UserService {
         List<String> errors = new ArrayList<>();
 
         if (validationService.checkStringEmpty(firstName)) {
-            errors.add("First name cannot be empty");
+            errors.add(FIRST_NAME_EMPTY);
         }
         if (!validationService.checkName(firstName)) {
-            errors.add("First name must only include letters, spaces, hyphens or apostrophes");
+            errors.add(FIRST_NAME_INVALID_CHARS);
         }
         if (!validationService.checkNameLength(firstName)) {
-            errors.add("First name must be 64 characters long or less");
+            errors.add(FIRST_NAME_OVER_64_CHARS);
         }
         if (!validationService.checkName(lastName)) {
-            errors.add("Last name must only include letters, spaces, hyphens or apostrophes");
+            errors.add(LAST_NAME_INVALID_CHARS);
         }
         if (!validationService.checkNameLength(lastName)) {
-            errors.add("Last name must be 64 characters long or less");
+            errors.add(LAST_NAME_OVER_64_CHARS);
         }
         if (!validationService.checkEmailForm(email)) {
-            errors.add("Email address must be in the form 'jane@doe.nz'");
+            errors.add(EMAIL_INVALID);
         }
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join(" ", errors));
@@ -163,12 +176,10 @@ public class UserService {
         List<String> errors = new ArrayList<>();
 
         if (!validationService.checkPassword(firstPassword, user)) {
-            errors.add("Your password must be at least 8 " +
-                    "characters long and include at least one uppercase letter, one lowercase letter, one number" +
-                    ", and one special character");
+            errors.add(PASSWORD_INVALID);
         }
         if (!validationService.passwordMatch(firstPassword, secondPassword)) {
-            errors.add("Passwords do not match");
+            errors.add(PASSWORDS_DONT_MATCH);
         }
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join(" ", errors));
@@ -186,9 +197,58 @@ public class UserService {
         if (!checkEmailIsUnique(email)) {
             User checkUser = getUser(email);
             if (!Objects.equals(checkUser.getId(), userId)) {
-                throw new IllegalArgumentException("Email address already in use");
+                throw new IllegalArgumentException(EMAIL_EXISTS);
             }
         }
+    }
+
+    /**
+     * Goes through a string of all detected errors from a user details form
+     * and assigns an error message from the string to be displayed for each
+     * field of the form
+     * @param allErrorMessages String of all errors detected from a user details form
+     * @return List of error messages (one for each input field of the form) that will
+     * be displayed on the form
+     */
+    public List<String> getErrorMessages(String allErrorMessages) {
+        String firstNameErrorMessage = "";
+        if (allErrorMessages.contains(FIRST_NAME_EMPTY)) {
+            firstNameErrorMessage = FIRST_NAME_EMPTY;
+        }
+        if (allErrorMessages.contains(FIRST_NAME_INVALID_CHARS)) {
+            firstNameErrorMessage = FIRST_NAME_INVALID_CHARS;
+        }
+        if (allErrorMessages.contains(FIRST_NAME_OVER_64_CHARS)) {
+            firstNameErrorMessage = FIRST_NAME_OVER_64_CHARS;
+        }
+
+        String lastNameErrorMessage = "";
+        if (allErrorMessages.contains(LAST_NAME_INVALID_CHARS)) {
+            lastNameErrorMessage = LAST_NAME_INVALID_CHARS;
+        }
+        if (allErrorMessages.contains(LAST_NAME_OVER_64_CHARS)) {
+            lastNameErrorMessage = LAST_NAME_OVER_64_CHARS;
+        }
+
+        String emailErrorMessage = "";
+        if (allErrorMessages.contains(EMAIL_INVALID)) {
+            emailErrorMessage = EMAIL_INVALID;
+        }
+        if (allErrorMessages.contains(EMAIL_EXISTS)) {
+            emailErrorMessage = EMAIL_EXISTS;
+        }
+
+        String passwordErrorMessage = "";
+        if (allErrorMessages.contains(PASSWORD_INVALID)) {
+            passwordErrorMessage = PASSWORD_INVALID;
+        }
+
+        String secondPasswordErrorMessage = "";
+        if (allErrorMessages.contains(PASSWORDS_DONT_MATCH)) {
+            secondPasswordErrorMessage = PASSWORDS_DONT_MATCH;
+        }
+
+        return List.of(firstNameErrorMessage, lastNameErrorMessage, emailErrorMessage, passwordErrorMessage, secondPasswordErrorMessage);
     }
 
     /**

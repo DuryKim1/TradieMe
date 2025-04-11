@@ -108,7 +108,7 @@ public class ValidationService {
         return (name.length() <= 64);
     }
 
-    public boolean checkDescriptionLength(String description){return description.length() < 512;}
+    public boolean checkDescriptionLength(String description){return description.length() <= 512;}
 
     /**
      * Checks if a given string is empty.

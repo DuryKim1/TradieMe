@@ -249,7 +249,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("email", "email@email.com"))
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
-                .andExpect(model().attribute("errorMessage", "Email address already in use"));
+                .andExpect(model().attribute("errorMessage", "This email address is already in use"));
 
         verify(userRepository, never()).updateDetails(testUser.getId(), "email@email.com", updatedUser.getFirstName(), updatedUser.getLastName(), updatedUser.getProfilePicture());
     }

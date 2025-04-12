@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.Instant;
-
+import java.util.List;
 
 /**
  * Controller for the registration form
@@ -104,11 +104,7 @@ public class RegistrationFormController {
         logger.info("POST /registration");
 
         try {
-
-            userService.validateUser(email, firstName, lastName);
-            User checkerUser = new User(firstName, lastName, email, password, null, null);
-            userService.validatePassword(password, secondPassword, checkerUser);
-            userService.checkEmailNotUsed(null, email);
+            userService.validateNewRegisteredUser(firstName, lastName, email, password, secondPassword);
 
             String verificationCode = userService.generateValidationCode();
             String hashedPassword = passwordEncoder.encode(password);
@@ -136,7 +132,13 @@ public class RegistrationFormController {
             model.addAttribute("email", email.trim());
             model.addAttribute("password", password.trim());
             model.addAttribute("secondPassword", secondPassword.trim());
-            model.addAttribute("errorMessage", e.getMessage());
+
+            List<String> errorMessages = userService.getErrorMessages(e.getMessage());
+            model.addAttribute("firstNameErrorMessage", errorMessages.get(0));
+            model.addAttribute("lastNameErrorMessage", errorMessages.get(1));
+            model.addAttribute("emailErrorMessage", errorMessages.get(2));
+            model.addAttribute("passwordErrorMessage", errorMessages.get(3));
+            model.addAttribute("secondPasswordErrorMessage", errorMessages.get(4));
             return "registrationForm";
         }
     }

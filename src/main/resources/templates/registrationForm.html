@@ -17,39 +17,49 @@
                 <label for="firstName" class="form-label">First Name:</label>
                 <input type="text" class="form-control form-control-lg" id="firstName" placeholder="Peter"
                        th:name="firstName" th:value="*{firstName}">
+                <div id="firstNameErrorMessage" th:text="${firstNameErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
                 <label for="lastName" class="form-label">Last Name:</label>
                 <input type="text" class="form-control form-control-lg" id="lastName" placeholder="Parker"
                        th:name="lastName" th:value="*{lastName}">
+                <div id="lastNameErrorMessage" th:text="${lastNameErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
                 <label for="email" class="form-label">Email:</label>
                 <input type="text" class="form-control form-control-lg" id="email" placeholder="Email"
                        th:name="email" th:value="*{email}">
+                <div id="emailErrorMessage" th:text="${emailErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
                 <label for="password" class="form-label">Password:</label>
                 <input type="password" class="form-control form-control-lg" id="password" placeholder="Password"
                        th:name="password" th:value="*{password}">
+                <div id="passwordErrorMessage" th:text="${passwordErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
                 <label for="secondPassword" class="form-label">Re-enter Password:</label>
                 <input type="password" class="form-control form-control-lg" id="secondPassword" placeholder="Confirm Password"
                        th:name="secondPassword" th:value="*{secondPassword}">
-            </div>
-            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
-                 class="alert alert-danger mt-3" role="alert">
-                <span class="text-break" th:text="${errorMessage}"></span>
+                <div id="secondPasswordErrorMessage" th:text="${secondPasswordErrorMessage}" class="invalid-feedback"></div>
             </div>
             <button type="submit" class="btn btn-primary w-100 mt-3">Sign Up</button>
         </form>
         <div class="d-flex flex-column text-center mt-3">
             <a class="btn btn-secondary mb-2" th:href="@{home}" role="button">Cancel</a>
             <a class="btn btn-outline-primary" th:href="@{login}" role="button">Already have an account? Login</a>
-
         </div>
     </div>
 </div>
+<script>
+    window.onload = function() {
+        const inputFields = ["firstName", "lastName", "email", "password", "secondPassword"];
+        inputFields.forEach((inputField) => {
+            if (document.getElementById(inputField + "ErrorMessage").textContent !== "") {
+                document.getElementById(inputField).classList.add("is-invalid");
+            }
+        })
+    };
+</script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.integration.controller;
+package nz.ac.canterbury.seng302.homehelper.integration.service;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.entity.ResetPasswordToken;
@@ -16,7 +16,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 @SpringBootTest
-public class ResetPasswordServiceTest {
+public class ResetPasswordServiceIntegrationTest {
 
     private ResetPasswordService resetPasswordService;
     private TaskScheduler taskScheduler;

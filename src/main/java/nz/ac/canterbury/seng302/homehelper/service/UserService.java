@@ -23,17 +23,17 @@ public class UserService {
     private static final long TEN_MINUTES = 600000; // in milliseconds
 
     // Error messages for invalid user details
-    private static final String FIRST_NAME_EMPTY = "First name cannot be empty";
-    private static final String FIRST_NAME_INVALID_CHARS = "First name must only include letters, spaces, hyphens or apostrophes";
-    private static final String FIRST_NAME_OVER_64_CHARS = "First name must be 64 characters long or less";
-    private static final String LAST_NAME_INVALID_CHARS = "Last name must only include letters, spaces, hyphens or apostrophes";
-    private static final String LAST_NAME_OVER_64_CHARS = "Last name must be 64 characters long or less";
-    private static final String EMAIL_INVALID = "Email address must be in the form 'jane@doe.nz'";
-    private static final String EMAIL_EXISTS = "This email address is already in use";
-    private static final String PASSWORD_INVALID = "Your password must be at least 8 " +
+    public static final String FIRST_NAME_EMPTY = "First name cannot be empty";
+    public static final String FIRST_NAME_INVALID_CHARS = "First name must only include letters, spaces, hyphens or apostrophes";
+    public static final String FIRST_NAME_OVER_64_CHARS = "First name must be 64 characters long or less";
+    public static final String LAST_NAME_INVALID_CHARS = "Last name must only include letters, spaces, hyphens or apostrophes";
+    public static final String LAST_NAME_OVER_64_CHARS = "Last name must be 64 characters long or less";
+    public static final String EMAIL_INVALID = "Email address must be in the form 'jane@doe.nz'";
+    public static final String EMAIL_EXISTS = "This email address is already in use";
+    public static final String PASSWORD_INVALID = "Your password must be at least 8 " +
             "characters long and include at least one uppercase letter, one lowercase letter, one number" +
             ", and one special character";
-    private static final String PASSWORDS_DONT_MATCH = "Passwords do not match";
+    public static final String PASSWORDS_DONT_MATCH = "Passwords do not match";
 
     private final UserRepository userRepository;
     private final ValidationService validationService;
@@ -104,7 +104,7 @@ public class UserService {
      * @param secondPassword The second password input
      * @throws IllegalArgumentException throws if any of the inputs are invalid.
      */
-    public void validateNewRegisteredUser(String firstName,String lastName, String email, String firstPassword, String secondPassword)
+    public void validateNewRegisteredUser(String firstName, String lastName, String email, String firstPassword, String secondPassword)
             throws IllegalArgumentException {
         String errors = "";
 

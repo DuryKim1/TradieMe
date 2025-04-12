@@ -1,48 +1,134 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="http://www.thymeleaf.org">
-<head>
-  <style>
-    table td{
-      vertical-align:top;
-      border:solid 1px #888;
-      padding:10px;
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
+  <head>
+    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Homepage</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
+  </head>
+  <body>
+  <div class="container mt-5">
+    <!--    Desktop Navbar -->
+    <div class="jumbotron text-center" id="bigTitle" style="display: none;">
+      <h1 class="display-1">Home Helper</h1>
+    </div>
+    <nav class="navbar navbar-expand-lg bg-light desktop-navbar" style="display: none;">
+      <div class="container-fluid">
+        <div class="collapse navbar-collapse">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="navbar-nav">
+              <a th:href="@{/home}" class="nav-link active">Home</a>
+            </li>
+            <li class="nav-item dropdown">
+              <a th:href="@{/my-renovations}" class="nav-link dropdown-toggle">My Renovations</a>
+              <div class="dropdown-menu">
+                <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
+                <div class="list-group" th:each="record : ${renovationRecords}">
+                  <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
+                </div>
+              </div>
+            </li>
+          </ul>
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <img th:src="${profileImage ?: '/images/DefaultProfileImage.png'}" class="avatar" alt="" loading="lazy" style="border: 0px solid #c7c7c7" >
+              </a>
+              <ul class="dropdown-menu" id="myProfileDropdown" aria-labelledby="navbarDropdown">
+                <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
+                  </form>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mobile Navbar -->
+    <nav class="navbar navbar-light bg-light mobile-navbar" style="display: none;">
+      <a class="navbar-brand ps-2" th:href="@{/home}"> Home Helper > My Renovations</a>
+      <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mobileNav">
+        <ul class="navbar-nav">
+          <li class="nav-item ps-3"><a th:href="@{/home}" class="nav-link">Home</a></li>
+          <li class="nav-item ps-3 dropdown d-flex align-items-center">
+            <a th:href="@{/my-renovations}" class="nav-link active">My Renovations</a>
+            <div>
+              <button class="btn dropdown-toggle" type="button" onclick="toggleDropdown()"
+                      aria-expanded="false" id="dropdownMenuButton">
+                <span class="visually-hidden">Toggle Dropdown</span>
+              </button>
+              <div class="dropdown-menu position-absolute custom-dropdown" id="myRenosDropdown">
+                <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
+                <div class="list-group" th:each="record : ${renovationRecords}">
+                  <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="mt-xxl-3 header-container d-flex justify-content-center">
+      <h1 class="display-3">Page Not Found</h1>
+    </div>
+    <p class="d-flex justify-content-center">Sorry, this page either does not exist or has since been removed</p>
+  </div>
+  <script>
+    function toggleNavbar() {
+      let desktopNav = document.querySelector('.desktop-navbar');
+      let mobileNav = document.querySelector('.mobile-navbar');
+      let bigTitle = document.getElementById("bigTitle");
+      if (window.innerWidth <= 992 || isTouchDevice()) {
+        desktopNav.style.display = "none";
+        bigTitle.style.display = "none";
+        mobileNav.style.display = "block";
+        var navbar = document.querySelector('.navbar');
+        var navbarToggler = document.querySelector('.navbar-toggler');
+        var navbarRect = navbar.getBoundingClientRect();
+        var rightEndPosition = navbarRect.right;
+        navbarToggler.style.position = 'absolute';
+        navbarToggler.style.right = '0px';
+        navbarToggler.style.transform = 'translateY(-14%)';
+      } else {desktopNav.style.display = "block";
+        bigTitle.style.display = "block";
+        mobileNav.style.display = "none";
+      }
+    }
+    function toggleDropdown() {
+      var dropdown = document.getElementById("myRenosDropdown");
+      if (dropdown.style.display === "block") {
+        dropdown.style.display = "none";
+      } else {
+        dropdown.style.display = "block";
+      }
+    }
+    function toggleProfileDropdown() {
+      var dropdown = document.getElementById("myProfileDropdown");
+      if (dropdown.style.display === "block") {
+        dropdown.style.display = "none";
+      } else {
+        dropdown.style.display = "block";
+      }
     }
 
-  </style>
-</head>
-<body>
-<h1>Basic Thymeleaf Error Page (You may want to make something better)</h1>
-<table>
-  <tr>
-    <td>Date</td>
-    <td th:text="${timestamp}"/>
-  </tr>
-  <tr>
-    <td>Path</td>
-    <td th:text="${path}"/>
-  </tr>
-  <tr>
-    <td>Error</td>
-    <td th:text="${error}"/>
-  </tr>
-  <tr>
-    <td>Status</td>
-    <td th:text="${status}"/>
-  </tr>
-  <tr>
-    <td>Message</td>
-    <td th:text="${message}"/>
-  </tr>
-  <tr>
-    <td>Exception</td>
-    <td th:text="${exception}"/>
-  </tr>
-  <tr>
-    <td>Trace</td>
-    <td>
-      <pre th:text="${trace}"/>
-    </td>
-  </tr>
-</table>
-</body>
+    function isTouchDevice() {
+      return (('ontouchstart' in window) ||
+              (navigator.maxTouchPoints > 0) ||
+              (navigator.msMaxTouchPoints > 0));
+    }
+
+    window.onload = toggleNavbar;
+    window.onresize = toggleNavbar;
+  </script>
+  </body>
+</html>

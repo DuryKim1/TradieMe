@@ -71,31 +71,35 @@ public class RenovationDetailsController {
             Model model) {
         logger.info("GET /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage);
 
-        RenovationRecord record = renovationRecordService.getRecordById(renoId);
-        Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
-        List<Integer> pages = taskService.getPageList(taskPage, record);
-        record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
-        if (record == null) {
-            logger.warn("Page is null for user error;");
+        try {
+            RenovationRecord record = renovationRecordService.getRecordById(renoId);
+            record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
+            Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
+            List<Integer> pages = taskService.getPageList(taskPage, record);
+
+            model.addAttribute("renoName", record.getName());
+            model.addAttribute("renoId", record.getId());
+            model.addAttribute("renoDescription", record.getDescription());
+            model.addAttribute("rooms", record.getRooms());
+            model.addAttribute("tasks", taskSlice.getContent());
+            model.addAttribute("pages", pages);
+            model.addAttribute("taskPage", taskPage);
+            model.addAttribute("lastPage", taskService.getNumPages(record));
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            model.addAttribute("icons", ICON_LIST);
+
+            String email = principal.getName();
+            User user = userService.getUser(email);
+            if (user.getProfilePicture() != null) {
+                model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+            }
+
+            return "renovationDetailsTemplate";
+        } catch (NullPointerException e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
-
-        model.addAttribute("renoName", record.getName());
-        model.addAttribute("renoId", record.getId());
-        model.addAttribute("renoDescription", record.getDescription());
-        model.addAttribute("rooms", record.getRooms());
-        model.addAttribute("tasks", taskSlice.getContent());
-        model.addAttribute("pages", pages);
-        model.addAttribute("taskPage", taskPage);
-        model.addAttribute("lastPage", taskService.getNumPages(record));
-        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-        model.addAttribute("icons", ICON_LIST);
-        String email = principal.getName();
-        User user = userService.getUser(email);
-        if (user.getProfilePicture() != null) {
-            model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
-        }
-        return "renovationDetailsTemplate";
     }
 
     /**
@@ -119,20 +123,21 @@ public class RenovationDetailsController {
             Model model) {
         logger.info("POST /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage + 1);
 
-        RenovationRecord record = renovationRecordService.getRecordById(renoId);
-        Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
-        List<Integer> pages = taskService.getPageList(taskPage, record);
-        record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
-        if (record == null) {
-            logger.warn("Page is null for user error;");
-            return "error";
-        }
+        RenovationRecord record = null;
+        Slice<Task> taskSlice = null;
+        List<Integer> pages = null;
 
         try {
+            record = renovationRecordService.getRecordById(renoId);
+            taskSlice = taskService.getTaskPages(taskPage, record);
+            pages = taskService.getPageList(taskPage, record);
+            record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
+
             int taskPageNumber = Integer.parseInt(pageNumber);
             if (!(pages.get(0) <= taskPageNumber) || !(taskPageNumber <= pages.get(pages.size() - 1))) {
                 throw new IllegalArgumentException("Invalid input: The page number is outside the range of available pages");
             }
+
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
                     +"&id="+record.getId()
@@ -148,22 +153,29 @@ public class RenovationDetailsController {
             model.addAttribute("lastPage", taskService.getNumPages(record));
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("errorMessage", e.getMessage());
+
             String email = principal.getName();
             User user = userService.getUser(email);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
+
             return "renovationDetailsTemplate";
+        } catch (NullPointerException e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            return "error";
         }
     }
 
     /**
      * This post is used to update an icon of a task. After the icon is updated then
      * the user is sent back to the page they were on.
-     * @param renoId the renovation that has the task. the task is not updated if the
+     * @param id the renovation that has the task. the task is not updated if the
      *               task does not belong to this reno.
      * @param taskId the id of the task.
      * @param selectedIcon string representing the html icon class
+     * @param model (map-like) representation of data to be used in thymeleaf display
      * @param principal the users authentication
      * @param request link requester to find the prev link
      * @return thymleaf template
@@ -173,18 +185,28 @@ public class RenovationDetailsController {
             @RequestParam(name = "id", required = false) long id,
             @RequestParam("taskId") Long taskId,
             @RequestParam("selectedIcon") String selectedIcon,
+            Model model,
             Principal principal,
             HttpServletRequest request) {
-        RenovationRecord record = renovationRecordService.getRecordById(id);
-        record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
-        if (record == null || record.getTasks().stream().filter(t -> Objects.equals(t.getId(), taskId)).findFirst().orElse(null) == null) {
-            logger.warn("Page is null for user error;");
+        logger.info("/my-renovations/details/update-icon?id="+id+"&taskId="+taskId+"&selectedIcon="+selectedIcon);
+
+        try {
+            RenovationRecord record = renovationRecordService.getRecordById(id);
+            record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
+
+            if (record.getTasks().stream().filter(t -> Objects.equals(t.getId(), taskId)).findFirst().orElse(null) == null) {
+                throw new NullPointerException("No task found with id " + taskId);
+            }
+
+            selectedIcon = selectedIcon.isEmpty() ? "" : selectedIcon.substring(1);
+            taskService.editIcon(taskId, selectedIcon.isEmpty() ? null : selectedIcon);
+
+            return "redirect:" + request.getHeader("Referer");
+        } catch (NullPointerException e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
-        selectedIcon = selectedIcon.isEmpty() ? "" : selectedIcon.substring(1);
-        taskService.editIcon(taskId, selectedIcon.isEmpty() ? null : selectedIcon);
-        logger.info("/my-renovations/details/update-icon?id="+id+"&taskId="+taskId+"&selectedIcon="+selectedIcon);
-        return "redirect:" + request.getHeader("Referer");
     }
 
 

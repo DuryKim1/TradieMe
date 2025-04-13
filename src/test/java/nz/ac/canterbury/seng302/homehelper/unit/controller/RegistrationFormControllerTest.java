@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
-import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormController;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -11,7 +10,7 @@ import org.mockito.Mockito;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.ui.Model;
 
-public class RegistrationFromControllerTest {
+public class RegistrationFormControllerTest {
 
     @Test
     void testRegistrationForm_DefaultValues() {

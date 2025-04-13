@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.security.Principal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -63,10 +62,10 @@ public class RenovationDetailsController {
      * @return thymeleaf renovationDetailsTemplate
      */
     @GetMapping("/my-renovations/details")
-    public String getTemplate(
-            @RequestParam(name = "name", required = false) String renoName,
-            @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "task-page", required = false, defaultValue = "1") Integer taskPage,
+    public String getRenovationDetails(
+            @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "task-page", defaultValue = "1") Integer taskPage,
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage);
@@ -115,13 +114,13 @@ public class RenovationDetailsController {
      */
     @PostMapping("/my-renovations/details")
     public String postTaskPageNumber(
-            @RequestParam(name = "name", required = false) String renoName,
-            @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "task-page", required = false, defaultValue = "1") Integer taskPage,
+            @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "task-page", defaultValue = "1") Integer taskPage,
             @RequestParam(name = "pageNumber") String pageNumber,
             Principal principal,
             Model model) {
-        logger.info("POST /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage + 1);
+        logger.info("POST /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage);
 
         RenovationRecord record = null;
         Slice<Task> taskSlice = null;
@@ -182,11 +181,11 @@ public class RenovationDetailsController {
      */
     @PostMapping("/my-renovations/details/update-icon")
     public String updateTaskIcon(
-            @RequestParam(name = "id", required = false) long id,
+            @RequestParam(name = "id") long id,
             @RequestParam("taskId") Long taskId,
             @RequestParam("selectedIcon") String selectedIcon,
-            Model model,
             Principal principal,
+            Model model,
             HttpServletRequest request) {
         logger.info("/my-renovations/details/update-icon?id="+id+"&taskId="+taskId+"&selectedIcon="+selectedIcon);
 

@@ -49,8 +49,8 @@ public class TaskFormController {
      */
     @GetMapping("/my-renovations/create-task")
     public String getCreateTaskForm(
-            @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "name", required = false) String renoName,
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "name") String renoName,
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations/create-task?name={}&id={}", renoName, renoId);
@@ -89,8 +89,8 @@ public class TaskFormController {
             @RequestParam(name = "taskDescription") String taskDescription,
             @RequestParam(name = "taskDueDate") String taskDueDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
-            @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "name", required = false) String renoName,
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "name") String renoName,
             Principal principal,
             Model model) {
         logger.info("POST /my-renovations/create-task?name={}&id={}", renoName, renoId);
@@ -163,10 +163,10 @@ public class TaskFormController {
      */
     @GetMapping("/my-renovations/edit-task")
     public String getEditTaskForm(
-            @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "name", required = false) String renoName,
-            @RequestParam(name = "taskId", required = false) long taskId,
-            @RequestParam(name = "taskName", required = false) String taskName,
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "taskId") long taskId,
+            @RequestParam(name = "taskName") String taskName,
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations/edit-task?name={}&id={}&taskName={}&taskId={}", renoName, renoId, taskName, taskId);
@@ -229,10 +229,10 @@ public class TaskFormController {
      */
     @PostMapping("/my-renovations/edit-task")
     public String postEditTask(
-            @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "name", required = false) String renoName,
-            @RequestParam(name = "taskId", required = false) long taskId,
-            @RequestParam(name = "taskName", required = false) String oldTaskName,
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "taskId") long taskId,
+            @RequestParam(name = "taskName") String oldTaskName,
             @RequestParam(name = "newTaskName") String taskName,
             @RequestParam(name = "taskDescription") String taskDescription,
             @RequestParam(name = "taskDueDate") String taskDueDate,

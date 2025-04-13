@@ -46,7 +46,7 @@ public class RenovationFormController {
      */
     @GetMapping("/my-renovations/create-renovation")
     public String getCreateRenovationRecordForm(
-            @RequestParam(name = "displayRooms", required = false, defaultValue = "") String displayRooms,
+            @RequestParam(name = "displayRooms", defaultValue = "") String displayRooms,
             Model model,
             HttpServletRequest request) {
         logger.info("GET /my-renovations/create-renovation");
@@ -109,8 +109,8 @@ public class RenovationFormController {
      */
     @GetMapping("/my-renovations/edit-renovation")
     public String getEditRenovationRecordForm(
-            @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "name", required = false) String renoName,
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "name") String renoName,
             Principal principal,
             Model model,
             HttpServletRequest request) {
@@ -157,8 +157,8 @@ public class RenovationFormController {
             @RequestParam(name = "rooms") String rooms,
             @RequestParam(name = "oldName") String oldTitle,
             @RequestParam(name = "prevPage") String prevPage,
-            @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "name", required = false) String renoName,
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "name") String renoName,
             Principal principal,
             Model model) {
         logger.info("POST /my-renovations/edit-renovation?name={}&id={}", oldTitle, renoId);

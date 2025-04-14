@@ -21,13 +21,13 @@ public class LoginController {
      * @return the login html.
      */
     @GetMapping(value = "/login")
-    public String login(@RequestParam(name = "error", required = false) String errorMessage,
+    public String login(@RequestParam(name = "errorMessageEmail", required = false) String errorMessageEmail,
+                        @RequestParam(name = "errorMessagePassword", required = false) String errorMessagePassword,
                         @RequestParam(name = "confirmation", required = false) String confirmationMessage,
                         Model model) {
         logger.info("GET /login");
-        if (errorMessage != null && !errorMessage.isEmpty()) {
-            model.addAttribute("errorMessage", errorMessage);
-        }
+        model.addAttribute("errorMessageEmail", errorMessageEmail);
+        model.addAttribute("errorMessagePassword", errorMessagePassword);
         if (confirmationMessage != null && !confirmationMessage.isEmpty()) {
             model.addAttribute("confirmationMessage", confirmationMessage);
         }
@@ -45,14 +45,24 @@ public class LoginController {
     public String loginError(HttpServletRequest request, Model model) {
         logger.info("GET /login-error");
         HttpSession session = request.getSession(false);
-        String errorMessage = null;
+        String errorMessageEmail = "";
+        String errorMessagePassword = "";
         if (session != null) {
             AuthenticationException authException = (AuthenticationException) session.getAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
             if (authException != null) {
-                errorMessage = authException.getMessage();
+                if (authException.getMessage().contains("Email-unknown")) {
+                    errorMessageEmail = "The email address is unknown, or the password is invalid";
+                    errorMessagePassword = "The email address is unknown, or the password is invalid";
+                }
+                if (authException.getMessage().contains("Email-form")) {
+                    errorMessageEmail = "Email address must be in the form ‘jane@doe.nz‘";
+                }
             }
         }
-        model.addAttribute("errorMessage", errorMessage);
+        logger.info(errorMessageEmail);
+        model.addAttribute("errorMessageEmail", errorMessageEmail);
+        model.addAttribute("errorMessagePassword", errorMessagePassword);
+        logger.info(model.toString());
         return "login";
     }
 

@@ -76,6 +76,11 @@ public class RenovationDetailsController {
             Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
             List<Integer> pages = taskService.getPageList(taskPage, record);
 
+            if ((pages.isEmpty() && taskPage > pages.size() + 1) ||
+                    (!pages.isEmpty() && taskPage > pages.get(pages.size() - 1))) {
+                throw new NullPointerException("Page number is above the range of available pages");
+            }
+
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());
@@ -94,7 +99,7 @@ public class RenovationDetailsController {
             }
 
             return "renovationDetailsTemplate";
-        } catch (NullPointerException e) {
+        } catch (IllegalArgumentException | NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";

@@ -35,6 +35,7 @@ public class SecurityConfiguration {
     @SuppressWarnings("removal")
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
         http.authorizeHttpRequests(auth -> auth.requestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")).permitAll())
                 .headers(headers -> headers.frameOptions().disable())
                 .csrf(csrf -> csrf.ignoringRequestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")))
@@ -60,7 +61,16 @@ public class SecurityConfiguration {
                 .formLogin().loginPage("/login").loginProcessingUrl("/login").defaultSuccessUrl("/home", true).failureUrl("/login-error")
                 .and()
                 .logout().logoutUrl("/logout").logoutSuccessUrl("/login").invalidateHttpSession(true).deleteCookies("JSESSIONID")
-                .and().exceptionHandling().accessDeniedHandler((request,response,accessDeniedException) -> response.sendRedirect("/registration-code"));
+                .and().exceptionHandling().accessDeniedHandler((request,response,accessDeniedException) -> {
+                    if (request.getUserPrincipal() != null) {
+                        var user = userService.getUser(request.getUserPrincipal().getName());
+                        if (user != null && user.getVerificationCode() != null) {
+                            response.sendRedirect("/registration-code");
+                        }
+                    } else {
+                        response.sendRedirect("/login-error");
+                    }
+                });
         return http.build();
     }
 

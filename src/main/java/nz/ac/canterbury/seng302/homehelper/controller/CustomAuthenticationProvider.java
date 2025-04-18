@@ -3,6 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -19,6 +21,7 @@ import java.util.Objects;
  */
 @Component
 public class CustomAuthenticationProvider implements AuthenticationProvider {
+    Logger logger = LoggerFactory.getLogger(CustomAuthenticationProvider.class);
     /**
      * Autowired user service for custom authentication using our own user objects
      */
@@ -42,7 +45,8 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         String email = String.valueOf(authentication.getName());
         String password = String.valueOf(authentication.getCredentials());
         String errors = "";
-        if (email == null || email.isEmpty() || password == null || !validationService.checkEmailForm(email)) {
+        logger.info("email: " + email);
+        if (email == null || email.isEmpty() || email.equals("") || password == null || !validationService.checkEmailForm(email)) {
             errors += "Email-form ";
         }
 
@@ -54,6 +58,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
             return new UsernamePasswordAuthenticationToken(u.getEmail(), null, u.getAuthorities());
         } else {
             errors += "|" + email;
+            logger.error(errors);
             throw new BadCredentialsException(errors);
         }
     }

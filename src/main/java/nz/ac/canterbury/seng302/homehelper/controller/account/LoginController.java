@@ -33,7 +33,7 @@ public class LoginController {
         if (confirmationMessage != null && !confirmationMessage.isEmpty()) {
             model.addAttribute("confirmationMessage", confirmationMessage);
         }
-        return "login";
+        return "loginTemplate";
     }
 
     /**
@@ -53,7 +53,9 @@ public class LoginController {
         if (session != null) {
             AuthenticationException authException = (AuthenticationException) session.getAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
             List<String> details = List.of(authException.getMessage().split("\\|"));
-            userEmail = details.get(1);
+            if (details.size() > 1) {
+                userEmail = details.get(1);
+            }
             if (details.get(0) != null) {
                 if (details.getFirst().contains("Email-unknown")) {
                     errorMessageEmail = "The email address is unknown, or the password is invalid";
@@ -69,7 +71,7 @@ public class LoginController {
         model.addAttribute("errorMessageEmail", errorMessageEmail);
         model.addAttribute("errorMessagePassword", errorMessagePassword);
         logger.info(model.toString());
-        return "login";
+        return "loginTemplate";
     }
 
     /**

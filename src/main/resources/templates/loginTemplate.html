@@ -16,16 +16,14 @@
                 <div class="mb-3">
                     <label for="username" class="form-label">Email:</label>
                     <input type="text" class="form-control" id="username" placeholder="Email"
-                           th:name="username" data-cy="email">
+                           th:name="username" data-cy="email" th:value="${userEmail}">
+                    <div id="usernameErrorMessage" th:text="${errorMessageEmail}" class="invalid-feedback"></div>
                 </div>
                 <div class="mb-3">
                     <label for="password" class="form-label">Password:</label>
                     <input type="password" class="form-control" id="password" placeholder="Password"
                            th:name="password" data-cy="password">
-                </div>
-                <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
-                     class="alert alert-danger mt-3" role="alert">
-                    <span th:text="${errorMessage}"></span>
+                    <div id="passwordErrorMessage" th:text="${errorMessagePassword}"  class="invalid-feedback"></div>
                 </div>
                 <div th:if="${confirmationMessage != null and #strings.trim(confirmationMessage) != ''}"
                      class="alert alert-success mt-3" role="alert">
@@ -40,5 +38,15 @@
             </div>
         </div>
     </div>
+    <script>
+        window.onload = function() {
+            const inputFields = ["username", "password"];
+            inputFields.forEach((inputField) => {
+                if (document.getElementById(inputField + "ErrorMessage").textContent !== "") {
+                    document.getElementById(inputField).classList.add("is-invalid");
+                }
+            })
+        };
+    </script>
 </body>
 </html>

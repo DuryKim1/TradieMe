@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Title</title>
+  <title>Edit Profile</title>
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
 
   <style>
@@ -17,7 +17,16 @@
   <div class="card p-4 shadow-sm">
     <h4 class="card-title mb-4">Edit Profile</h4>
     <img th:src="${profileImage ?: 'images/DefaultProfileImage.png'}" alt="Profile Picture" class="mb-3">
-    <button type="button" id="modalButton" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadImageModal">Edit Profile Picture</button>
+    <div class="d-flex justify-content-center">
+      <div class="btn-group-vertical w-100">
+        <button type="button" id="modalButton" class="btn btn-primary mb-2 w-100" data-bs-toggle="modal" data-bs-target="#uploadImageModal">
+          Edit Profile Picture
+        </button>
+        <a th:href="@{update-password}" class="btn btn-primary w-100">
+          Change Password
+        </a>
+      </div>
+    </div>
     <form th:action="@{edit-profile}" method="post">
       <input type="hidden" name="actionType" value="updateUser" th:name="actionType">
       <div>

@@ -57,11 +57,11 @@ public class LoginController {
                 userEmail = details.get(1);
             }
             if (details.get(0) != null) {
-                if (details.getFirst().contains("Email-unknown")) {
+                if (details.get(0).contains("Email-unknown")) {
                     errorMessageEmail = "The email address is unknown, or the password is invalid";
                     errorMessagePassword = "The email address is unknown, or the password is invalid";
                 }
-                if (details.getFirst().contains("Email-form")) {
+                if (details.get(0).contains("Email-form")) {
                     errorMessageEmail = "Email address must be in the form ‘jane@doe.nz‘";
                 }
             }

@@ -12,7 +12,7 @@
     <div class="jumbotron text-center">
       <h1 class="display-1" th:text="${mode == 'edit' ? 'Edit Renovation' : 'Add Renovation'}"></h1>
     </div>
-    <form th:action="@{${mode == 'edit' ? '/my-renovations/edit?name=' + oldName + '&id=' + renoId : '/my-renovations/create-renovation'}}" method="post">
+    <form th:action="@{${mode == 'edit' ? '/my-renovations/edit-renovation?name=' + oldName + '&id=' + renoId : '/my-renovations/create-renovation'}}" method="post">
       <div class="form-floating mb-3">
         <input type="text" class="form-control" id="title"
                th:name="title" th:value="${renoName}" data-cy="title" >

@@ -176,7 +176,6 @@ public class TaskService {
      * @return The total number of pages to be displayed.
      */
     public int getNumPages(RenovationRecord record) {
-//        long numRecordTasks = taskRepository.countTasksForRenovation(record);
         if (numberOfTasks == 0 || record.getTasks() == null || record.getTasks().isEmpty()) {
             return 0;
         }

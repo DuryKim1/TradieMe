@@ -39,7 +39,9 @@ public class ValidationService {
                 return false;
             }
         }
-        if (password.contains(user.getEmail()) || password.contains(user.getFirstName()) || (!Objects.equals(user.getLastName(), "") && password.contains(user.getLastName())) ) {
+        if (!user.getEmail().isEmpty() && password.contains(user.getEmail()) ||
+                (!user.getFirstName().isEmpty()) && password.contains(user.getFirstName()) ||
+                (!user.getLastName().isEmpty() && password.contains(user.getLastName()))) {
             return false;
         }
 
@@ -108,7 +110,7 @@ public class ValidationService {
         return (name.length() <= 64);
     }
 
-    public boolean checkDescriptionLength(String description){return description.length() < 512;}
+    public boolean checkDescriptionLength(String description){return description.length() <= 512;}
 
     /**
      * Checks if a given string is empty.

@@ -11,6 +11,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.List;
+
 @Controller
 public class LoginController {
 
@@ -47,19 +49,23 @@ public class LoginController {
         HttpSession session = request.getSession(false);
         String errorMessageEmail = "";
         String errorMessagePassword = "";
+        String userEmail = "";
         if (session != null) {
             AuthenticationException authException = (AuthenticationException) session.getAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
-            if (authException != null) {
-                if (authException.getMessage().contains("Email-unknown")) {
+            List<String> details = List.of(authException.getMessage().split("\\|"));
+            userEmail = details.get(1);
+            if (details.get(0) != null) {
+                if (details.getFirst().contains("Email-unknown")) {
                     errorMessageEmail = "The email address is unknown, or the password is invalid";
                     errorMessagePassword = "The email address is unknown, or the password is invalid";
                 }
-                if (authException.getMessage().contains("Email-form")) {
+                if (details.getFirst().contains("Email-form")) {
                     errorMessageEmail = "Email address must be in the form ‘jane@doe.nz‘";
                 }
             }
         }
         logger.info(errorMessageEmail);
+        model.addAttribute("userEmail", userEmail);
         model.addAttribute("errorMessageEmail", errorMessageEmail);
         model.addAttribute("errorMessagePassword", errorMessagePassword);
         logger.info(model.toString());

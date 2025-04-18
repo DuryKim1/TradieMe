@@ -16,7 +16,7 @@
                 <div class="mb-3">
                     <label for="username" class="form-label">Email:</label>
                     <input type="text" class="form-control" id="username" placeholder="Email"
-                           th:name="username" data-cy="email">
+                           th:name="username" data-cy="email" th:value="${userEmail}">
                     <div id="usernameErrorMessage" th:text="${errorMessageEmail}" class="invalid-feedback"></div>
                 </div>
                 <div class="mb-3">

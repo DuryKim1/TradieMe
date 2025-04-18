@@ -11,7 +11,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-
 import java.util.Objects;
 
 /**
@@ -51,10 +50,10 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         if (u == null ||!passwordEncoder.matches(password, u.getPassword()) || Objects.requireNonNull(password).isEmpty()) {
             errors += "Email-unknown";
         }
-
         if (errors.isEmpty()) {
             return new UsernamePasswordAuthenticationToken(u.getEmail(), null, u.getAuthorities());
         } else {
+            errors += "|" + email;
             throw new BadCredentialsException(errors);
         }
     }

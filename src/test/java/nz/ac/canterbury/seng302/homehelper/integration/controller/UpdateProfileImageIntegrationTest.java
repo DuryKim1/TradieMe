@@ -54,8 +54,7 @@ public class UpdateProfileImageIntegrationTest {
                     .file(file)
                     .param("userId", "1"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("errorMessage", "Image must be of type png, jpg or svg"));
-
+                .andExpect(model().attribute("fileErrorMessage", "Image must be of type png, jpg or svg"));
     }
 
     @Test

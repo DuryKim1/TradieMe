@@ -141,7 +141,7 @@ public class EditProfileController {
             model.addAttribute("firstName", user.getFirstName().trim());
             model.addAttribute("lastName", user.getLastName().trim());
             model.addAttribute("email", user.getEmail().trim());
-            model.addAttribute("errorMessage", e.getMessage());
+            model.addAttribute("fileErrorMessage", e.getMessage());
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }

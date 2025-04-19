@@ -70,7 +70,8 @@ public class RegistrationFormController {
                                @RequestParam(name = "secondPassword", required = false, defaultValue = "") String secondPassword,
                                @RequestParam(name="errorMessages", required = false) String errorMessage,
                                Model model) {
-        logger.info("GET /registration");
+        logger.info("GET /registration-form");
+
         model.addAttribute("firstName", firstName.trim());
         model.addAttribute("lastName", lastName.trim());
         model.addAttribute("email", email.trim());
@@ -101,7 +102,7 @@ public class RegistrationFormController {
                                      @RequestParam(name = "password") String password,
                                      @RequestParam(name = "secondPassword") String secondPassword,
                                      Model model, HttpServletRequest request) {
-        logger.info("POST /registration");
+        logger.info("POST /registration-form");
 
         try {
             userService.validateNewRegisteredUser(firstName, lastName, email, password, secondPassword);

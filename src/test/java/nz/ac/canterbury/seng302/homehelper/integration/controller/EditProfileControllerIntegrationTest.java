@@ -62,7 +62,7 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     public void testGetEditProfile_DefaultValues() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
 
         mockMvc.perform(get("/edit-profile")
                         .sessionAttr(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, authentication)
@@ -76,8 +76,8 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     public void testEditProfileForm_WithValidValues() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
@@ -93,8 +93,8 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     void testEditProfileForm_WithBlankFirstName() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
@@ -113,8 +113,8 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     void testEditProfileForm_WithBlankLastName() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
@@ -129,8 +129,8 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     void testEditProfileForm_InvalidCharacterFirstName() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
@@ -150,8 +150,8 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     void testEditProfileForm_InvalidCharacterLastName() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
 
         mockMvc.perform(post("/edit-profile")
@@ -172,8 +172,8 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     void testEditProfileForm_FirstNameTooLong() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
@@ -192,8 +192,8 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     void testEditProfileForm_LastNameTooLong() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
@@ -212,8 +212,8 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     void testEditProfileForm_InvalidEmail() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
@@ -235,8 +235,7 @@ public class EditProfileControllerIntegrationTest {
         User secondUser = new User("Not", "Unique", "email@email.com", "P4$$word", null, null);
         secondUser.setId(8888L);
 
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUser("email@email.com")).thenReturn(secondUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
         when(userRepository.findByEmailContainingIgnoreCase("email@email.com")).thenReturn(secondUser);
 
         mockMvc.perform(post("/edit-profile")
@@ -253,5 +252,4 @@ public class EditProfileControllerIntegrationTest {
 
         verify(userRepository, never()).updateDetails(testUser.getId(), "email@email.com", updatedUser.getFirstName(), updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
-
 }

@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
-
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -18,11 +17,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
 import java.time.Instant;
-
+import java.util.ArrayList;
+import java.util.List;
 
 @Controller
 public class UpdatePasswordController {
-
     Logger logger = LoggerFactory.getLogger(UpdatePasswordController.class);
 
     private final ValidationService validationService;
@@ -47,22 +46,18 @@ public class UpdatePasswordController {
     /**
      * Gets the update-password request and loads the updatePasswordTemplate form for the user.
      * Handles displaying the update password page for the user.
-     * @param errorMessage the message for if a user did not meet the validation checks on creating a new password.
-     * @param model the attributes to be displayed on the page.
      * @return the thymeleaf updatePasswordTemplate page.
      */
     @GetMapping("/update-password")
-    public String updatePassword(@RequestParam(name="errorMessage", required = false) String errorMessage, Model model)
-    {
+    public String updatePassword() {
         logger.info("GET /update-password");
-        model.addAttribute("errorMessage", errorMessage);
         return "updatePasswordTemplate";
     }
 
     /**
-     * Submits the user's updated password details. Performs checks to check the current password of the user, the confirmation
-     * password matches, and the strength of the new password. Then if the checks fail sends an error message, if the checks
-     * succeed then it updates the password.
+     * Submits the user's updated password details. Performs checks to check the current password of the user, the
+     * strength of the new password, and the confirmation password matches. If the checks fail then the corresponding
+     * error messages are displayed, and if the checks succeed then it updates the password.
      * @param currentPassword the user's current password.
      * @param newPassword the user's desired new password.
      * @param confirmPassword confirmation of the new password.
@@ -72,27 +67,50 @@ public class UpdatePasswordController {
      */
     @PostMapping("/update-password")
     public String submitUpdatePassword(@RequestParam(name="currentPassword") String currentPassword,
-                                     @RequestParam(name="newPassword") String newPassword,
-                                     @RequestParam(name="confirmPassword") String confirmPassword,
-                                     Model model, Principal principal) {
+                                       @RequestParam(name="newPassword") String newPassword,
+                                       @RequestParam(name="confirmPassword") String confirmPassword,
+                                       Model model,
+                                       Principal principal) {
         logger.info("POST /update-password");
+
         User currentUser = userService.getUser(principal.getName());
+
+        String oldPasswordIncorrect = "Your old password is incorrect";
+        String newPasswordInvalid = "Your password must be at least 8 characters long and include at least one uppercase " +
+                "letter, one lowercase letter, one number, and one special character";
+        String newPasswordsDontMatch = "The new passwords do not match";
+
+        List<String> errors = new ArrayList<>();
         if (!passwordEncoder.matches(currentPassword, currentUser.getPassword())) {
-            model.addAttribute("errorMessage", "Your old password is incorrect");
-        } else if (!newPassword.equals(confirmPassword)) {
-            model.addAttribute("errorMessage", "The new passwords do not match");
-        } else if (!validationService.checkPassword(newPassword, currentUser)) {
-            model.addAttribute("errorMessage", "Your password must be at least 8 characters long " +
-                    "and include at least one uppercase letter," +
-                    " one lowercase letter, one number, and one special character.");
+            errors.add(oldPasswordIncorrect);
+        }
+        if (!validationService.checkPassword(newPassword, currentUser)) {
+            errors.add(newPasswordInvalid);
+        }
+        if (!newPassword.equals(confirmPassword)) {
+            errors.add(newPasswordsDontMatch);
+        }
+
+        if (!errors.isEmpty()) {
+            if (errors.contains(oldPasswordIncorrect)) {
+                model.addAttribute("currentPasswordErrorMessage", oldPasswordIncorrect);
+            }
+            if (errors.contains(newPasswordInvalid)) {
+                model.addAttribute("newPasswordErrorMessage", newPasswordInvalid);
+            }
+            if (errors.contains(newPasswordsDontMatch)) {
+                model.addAttribute("confirmPasswordErrorMessage", newPasswordsDontMatch);
+            }
+
+            return "updatePasswordTemplate";
         } else {
             userService.updateUserPassword(principal.getName(), newPassword);
             taskScheduler.schedule(
                     () -> emailService.sendConfirmUpdatedPasswordEmail(principal.getName(), currentUser),
                     Instant.now()
             );
+
             return "redirect:./profile";
         }
-        return "updatePasswordTemplate";
     }
 }

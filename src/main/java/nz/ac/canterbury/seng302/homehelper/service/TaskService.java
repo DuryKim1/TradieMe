@@ -38,8 +38,9 @@ public class TaskService {
     private static final String TASK_NAME_OVER_255_CHARS = "Task name must be 255 characters or less";
     private static final String TASK_DESCRIPTION_EMPTY = "Task description cannot be empty";
     private static final String TASK_DESCRIPTION_OVER_512_CHARS = "Task description must be 512 characters or less";
-    private static final String TASK_DUE_DATE_INVALID = "Date is not in valid format, DD/MM/YYYY";
+    private static final String TASK_DUE_DATE_INVALID_FORMAT = "Date is not in valid format, DD/MM/YYYY";
     private static final String TASK_DUE_DATE_NOT_IN_FUTURE = "Due date must be in the future";
+    private static final String TASK_DUE_DATE_INVALID_DATE = "Due date is not a valid date";
 
     @Autowired
     public TaskService(TaskRepository taskRepository, RoomRepository roomRepository, ValidationService validationService) {
@@ -135,11 +136,11 @@ public class TaskService {
     public void validateTask(Task task) throws IllegalArgumentException, ParseException {
         List<String> errors = new ArrayList<>();
 
-        int maxTaskNameLength = 255;
         if (validationService.stringEmpty(task.getName()) ||
                 validationService.containsNonAlphaNumeric(task.getName())) {
             errors.add(TASK_NAME_EMPTY_OR_INVALID);
         }
+        int maxTaskNameLength = 255;
         if (task.getName().length() > maxTaskNameLength) {
             errors.add(TASK_NAME_OVER_255_CHARS);
         }
@@ -151,16 +152,21 @@ public class TaskService {
             errors.add(TASK_DESCRIPTION_OVER_512_CHARS);
         }
 
-        if (task.getDueDate() != null){
-            if (task.getDueDate().equals("Invalid")) {
-                errors.add(TASK_DUE_DATE_INVALID);
+        if (!validationService.stringEmpty(task.getDueDate())) {
+            if (!Pattern.matches("[0-9]{2}/[0-9]{2}/[0-9]{4}", task.getDueDate())) {
+                errors.add(TASK_DUE_DATE_INVALID_FORMAT);
             } else {
-                SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
-                Date taskDate = dateFormat.parse(task.getDueDate());
-                String todayDateString = dateFormat.format(new Date());
-                Date todayDate = dateFormat.parse(todayDateString);
-                if (taskDate.before(todayDate)) {
-                    errors.add(TASK_DUE_DATE_NOT_IN_FUTURE);
+                try {
+                    SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+                    dateFormat.setLenient(false);
+                    Date taskDate = dateFormat.parse(task.getDueDate());
+                    String todayDateString = dateFormat.format(new Date());
+                    Date todayDate = dateFormat.parse(todayDateString);
+                    if (taskDate.before(todayDate)) {
+                        errors.add(TASK_DUE_DATE_NOT_IN_FUTURE);
+                    }
+                } catch (ParseException e) {
+                    errors.add(TASK_DUE_DATE_INVALID_DATE);
                 }
             }
         }
@@ -188,11 +194,14 @@ public class TaskService {
         }
 
         String taskDueDateErrorMessage = "";
-        if (allErrorMessages.contains(TASK_DUE_DATE_INVALID)) {
-            taskDueDateErrorMessage = TASK_DUE_DATE_INVALID;
+        if (allErrorMessages.contains(TASK_DUE_DATE_INVALID_FORMAT)) {
+            taskDueDateErrorMessage = TASK_DUE_DATE_INVALID_FORMAT;
         }
         if (allErrorMessages.contains(TASK_DUE_DATE_NOT_IN_FUTURE)) {
             taskDueDateErrorMessage = TASK_DUE_DATE_NOT_IN_FUTURE;
+        }
+        if (allErrorMessages.contains(TASK_DUE_DATE_INVALID_DATE)) {
+            taskDueDateErrorMessage = TASK_DUE_DATE_INVALID_DATE;
         }
 
         return List.of(newTaskNameErrorMessage, taskDescriptionErrorMessage, taskDueDateErrorMessage);

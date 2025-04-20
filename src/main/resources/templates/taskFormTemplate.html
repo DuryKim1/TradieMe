@@ -16,26 +16,26 @@
         <form th:action="@{${mode == 'edit' ? '/my-renovations/edit-task?name='+renoName+'&id='+renoId+'&taskName='+taskName+'&taskId='+taskId
         : '/my-renovations/create-task?name='+renoName+'&id='+renoId}}"
               method="post" id="taskForm">
-            <div class="form-floating mb-3">
+            <div class="mb-3">
+                <label for="newTaskName" class="form-label">Name</label>
                 <input type="text" class="form-control" id="newTaskName"
                        th:name="newTaskName" th:value="${newTaskName}">
-                <label for="newTaskName">Name</label>
                 <div id="newTaskNameErrorMessage" th:text="${newTaskNameErrorMessage}" class="invalid-feedback"></div>
             </div>
-            <div class="form-floating">
+            <div>
+                <label for="taskDescription" class="form-label">Description</label>
                 <input type="text" class="form-control" id="taskDescription"
                        th:name="taskDescription" th:value="${taskDescription}">
-                <label for="taskDescription">Description</label>
                 <div id="taskDescriptionErrorMessage" th:text="${taskDescriptionErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div id="descriptionHelpBlock" class="form-text mb-3" th:text="${descriptionLength}">
                 0/512
             </div>
-            <div class="form-floating mb-3">
-                <input type="date" class="form-control" id="dueDate" th:value="${taskDueDate}">
-                <label for="dueDate">Due Date</label>
-                <div id="dueDateErrorMessage" th:text="${dueDateErrorMessage}" class="invalid-feedback"></div>
-                <input type="hidden" id="taskDueDate" th:name="taskDueDate" th:value="${taskDueDate}">
+            <div class="mb-3">
+                <label for="taskDueDate" class="form-label">Due Date</label>
+                <input type="text" class="form-control" id="taskDueDate" placeholder="DD/MM/YYYY"
+                       th:name="taskDueDate" th:value="${taskDueDate}">
+                <div id="taskDueDateErrorMessage" th:text="${taskDueDateErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div th:if="${renoRooms != '[]'}">
                 <div class="text-center">
@@ -58,7 +58,7 @@
 </body>
 <script>
     window.onload = function() {
-        const inputFields = ["newTaskName", "taskDescription", "dueDate"];
+        const inputFields = ["newTaskName", "taskDescription", "taskDueDate"];
         inputFields.forEach((inputField) => {
             if (document.getElementById(inputField + "ErrorMessage").textContent !== "") {
                 document.getElementById(inputField).classList.add("is-invalid");
@@ -136,17 +136,6 @@
         const text = document.getElementById("taskDescription").value;
         const length = text.length;
         document.getElementById("descriptionHelpBlock").textContent = length + "/512";
-    })
-
-    document.getElementById("createTaskBtn").addEventListener("click", function(event) {
-        event.preventDefault();
-        const dueDate = document.getElementById("dueDate");
-        if (!dueDate.validity.valid) {
-            document.getElementById("taskDueDate").value = "Invalid";
-        } else {
-            document.getElementById("taskDueDate").value = dueDate.value;
-        }
-        document.getElementById("taskForm").submit();
     })
 </script>
 </html>

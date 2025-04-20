@@ -38,6 +38,7 @@ public class TaskService {
     private static final String TASK_NAME_OVER_255_CHARS = "Task name must be 255 characters or less";
     private static final String TASK_DESCRIPTION_EMPTY = "Task description cannot be empty";
     private static final String TASK_DESCRIPTION_OVER_512_CHARS = "Task description must be 512 characters or less";
+    private static final String TASK_DUE_DATE_INVALID = "Date is not in valid format, DD/MM/YYYY";
     private static final String TASK_DUE_DATE_NOT_IN_FUTURE = "Due date must be in the future";
 
     @Autowired
@@ -151,12 +152,16 @@ public class TaskService {
         }
 
         if (task.getDueDate() != null){
-            SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
-            Date taskDate = dateFormat.parse(task.getDueDate());
-            String todayDateString = dateFormat.format(new Date());
-            Date todayDate = dateFormat.parse(todayDateString);
-            if (taskDate.before(todayDate)) {
-                errors.add(TASK_DUE_DATE_NOT_IN_FUTURE);
+            if (task.getDueDate().equals("Invalid")) {
+                errors.add(TASK_DUE_DATE_INVALID);
+            } else {
+                SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+                Date taskDate = dateFormat.parse(task.getDueDate());
+                String todayDateString = dateFormat.format(new Date());
+                Date todayDate = dateFormat.parse(todayDateString);
+                if (taskDate.before(todayDate)) {
+                    errors.add(TASK_DUE_DATE_NOT_IN_FUTURE);
+                }
             }
         }
 
@@ -183,6 +188,9 @@ public class TaskService {
         }
 
         String taskDueDateErrorMessage = "";
+        if (allErrorMessages.contains(TASK_DUE_DATE_INVALID)) {
+            taskDueDateErrorMessage = TASK_DUE_DATE_INVALID;
+        }
         if (allErrorMessages.contains(TASK_DUE_DATE_NOT_IN_FUTURE)) {
             taskDueDateErrorMessage = TASK_DUE_DATE_NOT_IN_FUTURE;
         }

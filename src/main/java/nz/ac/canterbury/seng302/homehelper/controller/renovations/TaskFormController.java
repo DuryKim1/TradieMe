@@ -103,6 +103,8 @@ public class TaskFormController {
             Task task;
             if (taskDueDate.isEmpty()) {
                 task = new Task(taskName, taskDescription, null);
+            } else if (taskDueDate.equals("Invalid")) {
+                task = new Task(taskName, taskDescription, taskDueDate);
             } else {
                 // Date format conversion from Stack Overflow: https://stackoverflow.com/questions/3469507/how-can-i-change-the-date-format-in-java
                 SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
@@ -148,7 +150,7 @@ public class TaskFormController {
             List<String> errorMessages = taskService.getErrorMessages(e.getMessage());
             model.addAttribute("newTaskNameErrorMessage", errorMessages.get(0));
             model.addAttribute("taskDescriptionErrorMessage", errorMessages.get(1));
-            model.addAttribute("taskDueDateErrorMessage", errorMessages.get(2));
+            model.addAttribute("dueDateErrorMessage", errorMessages.get(2));
 
             return "taskFormTemplate";
         } catch (NullPointerException e) {
@@ -266,6 +268,8 @@ public class TaskFormController {
             String newTaskDueDate;
             if (taskDueDate.isEmpty()) {
                 newTaskDueDate = null;
+            } else if (taskDueDate.equals("Invalid")) {
+                newTaskDueDate = "Invalid";
             } else {
                 SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
                 Date date = dateFormat.parse(taskDueDate);
@@ -304,7 +308,7 @@ public class TaskFormController {
             List<String> errorMessages = taskService.getErrorMessages(e.getMessage());
             model.addAttribute("newTaskNameErrorMessage", errorMessages.get(0));
             model.addAttribute("taskDescriptionErrorMessage", errorMessages.get(1));
-            model.addAttribute("taskDueDateErrorMessage", errorMessages.get(2));
+            model.addAttribute("dueDateErrorMessage", errorMessages.get(2));
 
             return "taskFormTemplate";
         } catch (NullPointerException e) {

@@ -132,7 +132,9 @@ public class TaskFormController {
             task.setRenovationRecord(record);
             taskService.addTask(task);
 
-            return "redirect:/my-renovations/details?name=" + new URI(null, null, record.getName(), null).toASCIIString() + "&id=" + record.getId();
+            return "redirect:/my-renovations/details?name="
+                    +new URI(null, null, record.getName(), null).toASCIIString()
+                    +"&id="+record.getId();
         } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
@@ -142,7 +144,12 @@ public class TaskFormController {
             model.addAttribute("descriptionLength", taskDescription.length() + "/512");
             model.addAttribute("taskDueDate", taskDueDate);
             model.addAttribute("taskRooms", selectedRooms);
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+
+            List<String> errorMessages = taskService.getErrorMessages(e.getMessage());
+            model.addAttribute("newTaskNameErrorMessage", errorMessages.get(0));
+            model.addAttribute("taskDescriptionErrorMessage", errorMessages.get(1));
+            model.addAttribute("taskDueDateErrorMessage", errorMessages.get(2));
+
             return "taskFormTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
@@ -293,7 +300,11 @@ public class TaskFormController {
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("taskRooms", selectedRooms);
             model.addAttribute("mode", "edit");
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+
+            List<String> errorMessages = taskService.getErrorMessages(e.getMessage());
+            model.addAttribute("newTaskNameErrorMessage", errorMessages.get(0));
+            model.addAttribute("taskDescriptionErrorMessage", errorMessages.get(1));
+            model.addAttribute("taskDueDateErrorMessage", errorMessages.get(2));
 
             return "taskFormTemplate";
         } catch (NullPointerException e) {

@@ -99,26 +99,31 @@ public class ValidationService {
         return p.matcher(name).find();
     }
 
-
-
     /**
      * Checks that a given name string is 64 characters long or less.
      * @param name the string to be checked.
      * @return true if the name is 64 or less characters long, false if the string is longer than 64 characters.
      */
-    public boolean checkNameLength(String name){
-        return (name.length() <= 64);
+    public boolean correctNameLength(String name) {
+        return name.length() <= 64;
     }
 
-    public boolean checkDescriptionLength(String description){return description.length() <= 512;}
+    /**
+     * Checks that a given description string is 512 characters long or less
+     * @param description the string to be checked
+     * @return true if the description is 512 characters long or less, false if the string is longer than 512 characters
+     */
+    public boolean correctDescriptionLength(String description) {
+        return description.length() <= 512;
+    }
 
     /**
      * Checks if a given string is empty.
      * @param string the string to be checked.
      * @return true if the string is empty, false otherwise.
      */
-    public boolean checkStringEmpty(String string) {
-        return(string == null || string.trim().isEmpty());
+    public boolean stringEmpty(String string) {
+        return string == null || string.trim().isEmpty();
     }
 
     /**

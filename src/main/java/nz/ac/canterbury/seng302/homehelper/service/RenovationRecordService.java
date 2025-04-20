@@ -120,7 +120,7 @@ public class RenovationRecordService {
      */
     public void validateRenovationRecord(RenovationRecord record, String name, String description, List<Room> rooms, boolean editMode) throws IllegalArgumentException {
         int maxTitleLength = 60;
-        if (validationService.checkStringEmpty(name)) {
+        if (validationService.stringEmpty(name)) {
             throw new IllegalArgumentException("Renovation record name cannot by empty");
         } else if (name.length() > maxTitleLength) {
             throw new IllegalArgumentException("Renovation record name must be 60 characters or less");
@@ -135,9 +135,9 @@ public class RenovationRecordService {
         } else if (renovationRecordRepository.findByName(name).isPresent()) {
             throw new IllegalArgumentException("Record name is not unique");
         }
-        if (validationService.checkStringEmpty(description)) {
+        if (validationService.stringEmpty(description)) {
             throw new IllegalArgumentException("Please provide a valid description");
-        } else if (!validationService.checkDescriptionLength(description)) {
+        } else if (!validationService.correctDescriptionLength(description)) {
             throw new IllegalArgumentException("Renovation record description must be 512 characters or less");
         }
         for (Room room : rooms) {

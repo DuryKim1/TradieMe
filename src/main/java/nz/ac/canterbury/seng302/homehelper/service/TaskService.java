@@ -33,14 +33,14 @@ public class TaskService {
 
     private Integer numberOfTasks = 5;
 
-    private static final String TASK_NAME_EMPTY_OR_INVALID = "Task name cannot be empty and must only include " +
+    public static final String TASK_NAME_EMPTY_OR_INVALID = "Task name cannot be empty and must only include " +
             "letters, numbers, spaces, dots, hyphens or apostrophes";
-    private static final String TASK_NAME_OVER_255_CHARS = "Task name must be 255 characters or less";
-    private static final String TASK_DESCRIPTION_EMPTY = "Task description cannot be empty";
-    private static final String TASK_DESCRIPTION_OVER_512_CHARS = "Task description must be 512 characters or less";
-    private static final String TASK_DUE_DATE_INVALID_FORMAT = "Date is not in valid format, DD/MM/YYYY";
-    private static final String TASK_DUE_DATE_NOT_IN_FUTURE = "Due date must be in the future";
-    private static final String TASK_DUE_DATE_INVALID_DATE = "Due date is not a valid date";
+    public static final String TASK_NAME_OVER_255_CHARS = "Task name must be 255 characters or less";
+    public static final String TASK_DESCRIPTION_EMPTY = "Task description cannot be empty";
+    public static final String TASK_DESCRIPTION_OVER_512_CHARS = "Task description must be 512 characters or less";
+    public static final String TASK_DUE_DATE_INVALID_FORMAT = "Date is not in valid format, DD/MM/YYYY";
+    public static final String TASK_DUE_DATE_NOT_IN_FUTURE = "Due date must be in the future";
+    public static final String TASK_DUE_DATE_INVALID_DATE = "Due date is not a valid date";
 
     @Autowired
     public TaskService(TaskRepository taskRepository, RoomRepository roomRepository, ValidationService validationService) {
@@ -136,19 +136,17 @@ public class TaskService {
     public void validateTask(Task task) throws IllegalArgumentException, ParseException {
         List<String> errors = new ArrayList<>();
 
+        int maxTaskNameLength = 255;
         if (validationService.stringEmpty(task.getName()) ||
                 validationService.containsNonAlphaNumeric(task.getName())) {
             errors.add(TASK_NAME_EMPTY_OR_INVALID);
-        }
-        int maxTaskNameLength = 255;
-        if (task.getName().length() > maxTaskNameLength) {
+        } else if (task.getName().length() > maxTaskNameLength) {
             errors.add(TASK_NAME_OVER_255_CHARS);
         }
 
         if (validationService.stringEmpty(task.getDescription())) {
             errors.add(TASK_DESCRIPTION_EMPTY);
-        }
-        if (!validationService.correctDescriptionLength(task.getDescription())) {
+        } else if (!validationService.correctDescriptionLength(task.getDescription())) {
             errors.add(TASK_DESCRIPTION_OVER_512_CHARS);
         }
 
@@ -176,6 +174,14 @@ public class TaskService {
         }
     }
 
+    /**
+     * Goes through a string of all detected errors from the add task or edit task form
+     * and assigns an error message from the string to be displayed for each
+     * field of the form
+     * @param allErrorMessages String of all errors detected from the add task or edit task form
+     * @return List of error messages (one for each input field of the form) that will
+     * be displayed on the form
+     */
     public List<String> getErrorMessages(String allErrorMessages) {
         String newTaskNameErrorMessage = "";
         if (allErrorMessages.contains(TASK_NAME_EMPTY_OR_INVALID)) {
@@ -239,7 +245,7 @@ public class TaskService {
      * @param renovationRecord The RenovationRecord for the tasks to be selected.
      * @return The Slice object containing the batch of tasks.
      */
-    public Slice<Task> getTaskPages (Integer page, RenovationRecord renovationRecord) {
+    public Slice<Task> getTaskPages(Integer page, RenovationRecord renovationRecord) {
         Integer userInputDifference = 1;
         Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfTasks);
         return taskRepository.findAllFromRenovationRecord(renovationRecord, pageRequest);

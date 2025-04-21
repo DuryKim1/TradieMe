@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -15,11 +16,13 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 @Component
+@Profile("!test")
 public class DataLoader implements CommandLineRunner {
     private final UserService userService;
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final RenovationRecordService renovationRecordService;
     private final TaskService taskService;
+
     public DataLoader(UserService userService, RenovationRecordService renovationRecordService, TaskService taskService) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;

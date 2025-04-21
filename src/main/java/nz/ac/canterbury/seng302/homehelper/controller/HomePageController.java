@@ -53,10 +53,13 @@ public class HomePageController {
         logger.info("GET /home");
         model.addAttribute("loggedIn", principal != null);
         if (principal != null) {
+            User user = userService.getUser(principal.getName());
+            if (user != null && user.getVerificationCode() != null) {
+                return "redirect:/registration-code";
+            }
+
             model.addAttribute("name", name);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            String email = principal.getName();
-            User user = userService.getUser(email);
             if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }

@@ -279,7 +279,6 @@ public class UserService {
      * @param user to be verified
      */
     public void updateUserToBeVerified(User user) {
-        user.grantAuthority("ROLE_USER");
         user.setUserVerifyCodeNull(); // If an account is verified its code is null
         userRepository.save(user);
     }

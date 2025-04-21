@@ -59,16 +59,16 @@ public class ValidationServiceTest {
     public void checkNameLengthTest() {
         String name = "name";
         String longName = "namenamenamenamenamenamenamenamenamenamenamenamenamenamenamenamenamename";
-        Assertions.assertTrue(validationService.checkNameLength(name));
-        Assertions.assertFalse(validationService.checkNameLength(longName));
+        Assertions.assertTrue(validationService.correctNameLength(name));
+        Assertions.assertFalse(validationService.correctNameLength(longName));
     }
 
     @Test
     public void checkStringEmptyTest() {
         String name = "name";
         String string = "";
-        Assertions.assertFalse(validationService.checkStringEmpty(name));
-        Assertions.assertTrue(validationService.checkStringEmpty(string));
+        Assertions.assertFalse(validationService.stringEmpty(name));
+        Assertions.assertTrue(validationService.stringEmpty(string));
     }
 
     @Test

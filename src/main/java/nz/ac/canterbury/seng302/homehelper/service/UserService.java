@@ -143,19 +143,19 @@ public class UserService {
     public void validateUser(String email, String firstName, String lastName) throws IllegalArgumentException {
         List<String> errors = new ArrayList<>();
 
-        if (validationService.checkStringEmpty(firstName)) {
+        if (validationService.stringEmpty(firstName)) {
             errors.add(FIRST_NAME_EMPTY);
         }
         if (!validationService.checkName(firstName)) {
             errors.add(FIRST_NAME_INVALID_CHARS);
         }
-        if (!validationService.checkNameLength(firstName)) {
+        if (!validationService.correctNameLength(firstName)) {
             errors.add(FIRST_NAME_OVER_64_CHARS);
         }
         if (!validationService.checkName(lastName)) {
             errors.add(LAST_NAME_INVALID_CHARS);
         }
-        if (!validationService.checkNameLength(lastName)) {
+        if (!validationService.correctNameLength(lastName)) {
             errors.add(LAST_NAME_OVER_64_CHARS);
         }
         if (!validationService.checkEmailForm(email)) {

@@ -100,17 +100,7 @@ public class TaskFormController {
             record = renovationRecordService.getRecordById(renoId);
             record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
 
-            Task task;
-            if (taskDueDate.isEmpty()) {
-                task = new Task(taskName, taskDescription, null);
-            } else {
-                // Date format conversion from Stack Overflow: https://stackoverflow.com/questions/3469507/how-can-i-change-the-date-format-in-java
-                SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-                Date date = dateFormat.parse(taskDueDate);
-                dateFormat.applyPattern("dd/MM/yyyy");
-                task = new Task(taskName, taskDescription, dateFormat.format(date));
-            }
-
+            Task task = new Task(taskName, taskDescription, taskDueDate);
             taskService.validateTask(task);
 
             if (selectedRooms != null && !selectedRooms.isEmpty()) {
@@ -132,7 +122,9 @@ public class TaskFormController {
             task.setRenovationRecord(record);
             taskService.addTask(task);
 
-            return "redirect:/my-renovations/details?name=" + new URI(null, null, record.getName(), null).toASCIIString() + "&id=" + record.getId();
+            return "redirect:/my-renovations/details?name="
+                    +new URI(null, null, record.getName(), null).toASCIIString()
+                    +"&id="+record.getId();
         } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
@@ -142,7 +134,12 @@ public class TaskFormController {
             model.addAttribute("descriptionLength", taskDescription.length() + "/512");
             model.addAttribute("taskDueDate", taskDueDate);
             model.addAttribute("taskRooms", selectedRooms);
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+
+            List<String> errorMessages = taskService.getErrorMessages(e.getMessage());
+            model.addAttribute("newTaskNameErrorMessage", errorMessages.get(0));
+            model.addAttribute("taskDescriptionErrorMessage", errorMessages.get(1));
+            model.addAttribute("taskDueDateErrorMessage", errorMessages.get(2));
+
             return "taskFormTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
@@ -184,14 +181,6 @@ public class TaskFormController {
                 throw new NullPointerException("No task found with id " + taskId);
             }
 
-            SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
-            String taskDueDate = null;
-            if (task.getDueDate() != null) {
-               Date date = dateFormat.parse(task.getDueDate());
-               dateFormat.applyPattern("yyyy-MM-dd");
-               taskDueDate = dateFormat.format(date);
-            }
-
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
             model.addAttribute("taskId", taskId);
@@ -199,13 +188,13 @@ public class TaskFormController {
             model.addAttribute("newTaskName", taskName);
             model.addAttribute("taskDescription", task.getDescription());
             model.addAttribute("descriptionLength", task.getDescription().length() + "/512");
-            model.addAttribute("taskDueDate", taskDueDate);
+            model.addAttribute("taskDueDate", task.getDueDate());
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("taskRooms", task.getRooms().stream().map(Room::getName).toList());
             model.addAttribute("mode", "edit");
 
             return "taskFormTemplate";
-        } catch (NullPointerException | ParseException e) {
+        } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
@@ -256,17 +245,7 @@ public class TaskFormController {
                 throw new NullPointerException("No task found with id " + taskId);
             }
 
-            String newTaskDueDate;
-            if (taskDueDate.isEmpty()) {
-                newTaskDueDate = null;
-            } else {
-                SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-                Date date = dateFormat.parse(taskDueDate);
-                dateFormat.applyPattern("dd/MM/yyyy");
-                newTaskDueDate = dateFormat.format(date);
-            }
-
-            taskService.editTask(task, taskName, taskDescription, newTaskDueDate);
+            taskService.editTask(task, taskName, taskDescription, taskDueDate);
 
             if (selectedRooms != null && !selectedRooms.isEmpty()) {
                 String roomsDecoded = StringEscapeUtils.unescapeHtml4(selectedRooms); //ChatGpt code
@@ -293,7 +272,11 @@ public class TaskFormController {
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("taskRooms", selectedRooms);
             model.addAttribute("mode", "edit");
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+
+            List<String> errorMessages = taskService.getErrorMessages(e.getMessage());
+            model.addAttribute("newTaskNameErrorMessage", errorMessages.get(0));
+            model.addAttribute("taskDescriptionErrorMessage", errorMessages.get(1));
+            model.addAttribute("taskDueDateErrorMessage", errorMessages.get(2));
 
             return "taskFormTemplate";
         } catch (NullPointerException e) {

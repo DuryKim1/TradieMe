@@ -55,7 +55,7 @@ public class ResetPasswordFormController {
     @GetMapping("/reset-password")
     public String resetPassword(@RequestParam(name = "token") String token,
                                 Model model) {
-        logger.info("GET /reset-password");
+        logger.info("GET /reset-password?token={}", token);
 
         if (resetPasswordService.getByToken(token) == null) {
             return "redirect:/logout?error=Reset password link has expired";
@@ -81,15 +81,15 @@ public class ResetPasswordFormController {
                               @RequestParam(name = "retypePassword") String retypePassword,
                               @RequestParam(name = "token") String token,
                               Model model) {
-        logger.info("POST /reset-password");
+        logger.info("POST /reset-password?token={}", token);
 
         try {
-            model.addAttribute("token", token);
-            ResetPasswordToken resetPasswordToken = resetPasswordService.getByToken(token);
-            if (resetPasswordToken == null) {
-                return "redirect:/login?error=Reset password link has expired";
+            if (resetPasswordService.getByToken(token) == null) {
+                return "redirect:/logout?error=Reset password link has expired";
             }
 
+            model.addAttribute("token", token);
+            ResetPasswordToken resetPasswordToken = resetPasswordService.getByToken(token);
             String userEmail = resetPasswordToken.getUserEmail();
             User user = userService.getUser(userEmail);
             resetPasswordService.validatePasswords(user, newPassword, retypePassword);

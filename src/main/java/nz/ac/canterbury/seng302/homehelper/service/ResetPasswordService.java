@@ -39,11 +39,10 @@ public class ResetPasswordService {
      */
     @Autowired
     public ResetPasswordService(ResetPasswordTokenRepository resetPasswordTokenRepository,
-                                TaskScheduler taskScheduler,
-                                ValidationService validationService) {
+                                TaskScheduler taskScheduler) {
         this.resetPasswordTokenRepository = resetPasswordTokenRepository;
         this.taskScheduler = taskScheduler;
-        this.validationService = validationService;
+        this.validationService = new ValidationService();
         this.secureRandom = new SecureRandom();
     }
 

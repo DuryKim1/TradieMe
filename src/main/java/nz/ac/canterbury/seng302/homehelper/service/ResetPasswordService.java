@@ -87,6 +87,12 @@ public class ResetPasswordService {
         return resetPasswordTokenRepository.findByToken(token).orElse(null);
     }
 
+    /**
+     * Validates the passwords entered into the reset password form
+     * @param user The user wanting to reset their password
+     * @param newPassword The new password entered into the form
+     * @param retypePassword The retyped new password entered into the form
+     */
     public void validatePasswords(User user, String newPassword, String retypePassword) throws IllegalArgumentException {
         List<String> errors = new ArrayList<>();
 
@@ -102,6 +108,14 @@ public class ResetPasswordService {
         }
     }
 
+    /**
+     * Goes through a string of all detected errors from the reset password form
+     * and assigns an error message from the string to be displayed for each
+     * field of the form
+     * @param allErrorMessages String of all errors detected from the reset password form
+     * @return List of error messages (one for each input field of the form) that will
+     * be displayed on the form
+     */
     public List<String> getErrorMessages(String allErrorMessages) {
         String newPasswordErrorMessage = "";
         if (allErrorMessages.contains(NEW_PASSWORD_INVALID)) {

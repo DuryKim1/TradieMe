@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.ResetPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.ResetPasswordTokenRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
@@ -8,6 +9,8 @@ import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
@@ -19,8 +22,14 @@ public class ResetPasswordService {
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final long TEN_MINUTES = 600000; // in milliseconds
 
+    // Error messages for invalid passwords
+    public static final String NEW_PASSWORD_INVALID = "Your password must be at least 8 characters long and include " +
+            "at least one uppercase letter, one lowercase letter, one number, and one special character";
+    public static final String PASSWORDS_DONT_MATCH = "The passwords do not match";
+
     private final ResetPasswordTokenRepository resetPasswordTokenRepository;
     private final TaskScheduler taskScheduler;
+    private final ValidationService validationService;
     private final SecureRandom secureRandom;
 
     /**
@@ -29,9 +38,12 @@ public class ResetPasswordService {
      * @param taskScheduler spring boot task scheduler.
      */
     @Autowired
-    public ResetPasswordService(ResetPasswordTokenRepository resetPasswordTokenRepository, TaskScheduler taskScheduler) {
+    public ResetPasswordService(ResetPasswordTokenRepository resetPasswordTokenRepository,
+                                TaskScheduler taskScheduler,
+                                ValidationService validationService) {
         this.resetPasswordTokenRepository = resetPasswordTokenRepository;
         this.taskScheduler = taskScheduler;
+        this.validationService = validationService;
         this.secureRandom = new SecureRandom();
     }
 
@@ -74,5 +86,34 @@ public class ResetPasswordService {
      */
     public ResetPasswordToken getByToken(String token) {
         return resetPasswordTokenRepository.findByToken(token).orElse(null);
+    }
+
+    public void validatePasswords(User user, String newPassword, String retypePassword) throws IllegalArgumentException {
+        List<String> errors = new ArrayList<>();
+
+        if (!validationService.checkPassword(newPassword, user)) {
+            errors.add(NEW_PASSWORD_INVALID);
+        }
+        if (!validationService.passwordMatch(newPassword, retypePassword)) {
+            errors.add(PASSWORDS_DONT_MATCH);
+        }
+
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join(" ", errors));
+        }
+    }
+
+    public List<String> getErrorMessages(String allErrorMessages) {
+        String newPasswordErrorMessage = "";
+        if (allErrorMessages.contains(NEW_PASSWORD_INVALID)) {
+            newPasswordErrorMessage = NEW_PASSWORD_INVALID;
+        }
+
+        String retypePasswordErrorMessage = "";
+        if (allErrorMessages.contains(PASSWORDS_DONT_MATCH)) {
+            retypePasswordErrorMessage = PASSWORDS_DONT_MATCH;
+        }
+
+        return List.of(newPasswordErrorMessage, retypePasswordErrorMessage);
     }
 }

@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import nz.ac.canterbury.seng302.homehelper.entity.ResetPasswordToken;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.ResetPasswordService;
@@ -18,7 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.Instant;
-
+import java.util.List;
 
 /**
  * Controller for the resetting password form
@@ -56,46 +55,57 @@ public class ResetPasswordFormController {
     @GetMapping("/reset-password")
     public String resetPassword(@RequestParam(name = "token") String token,
                                 Model model) {
-        logger.info("get /reset-Password");
+        logger.info("GET /reset-password");
+
         if (resetPasswordService.getByToken(token) == null) {
-            return "redirect:/login";
+            return "redirect:/logout?error=Reset password link has expired";
         }
+
         model.addAttribute("token", token);
         return "resetPasswordFormTemplate";
     }
 
+    /**
+     * Posts the new password and retyped password entered into the form,
+     * validates the passwords, updates the user's password and sends
+     * an email to the user.
+     * If reset password token is expired, then user is redirected to the login page
+     * @param newPassword The new password entered into the reset password form
+     * @param retypePassword The retyped password entered into the reset password form
+     * @param token The unique reset password token emailed to the user after forgetting their password
+     * @param model representation of data to be used in thymeleaf display
+     * @return thymeleaf reset password form template
+     */
     @PostMapping("/reset-password")
-    public String submitReset(@RequestParam(name = "password") String password,
-                              @RequestParam(name = "confirmPassword") String confirmPassword,
+    public String submitReset(@RequestParam(name = "newPassword") String newPassword,
+                              @RequestParam(name = "retypePassword") String retypePassword,
                               @RequestParam(name = "token") String token,
                               Model model) {
-        model.addAttribute("token", token);
-        logger.info("post /reset-Password");
-        ResetPasswordToken resetPasswordToken = resetPasswordService.getByToken(token);
-        String userEmail = resetPasswordToken.getUserEmail();
-        User user = userService.getUser(userEmail);
-        if (resetPasswordService.getByToken(token) == null) {
+        logger.info("POST /reset-password");
+
+        try {
+            model.addAttribute("token", token);
+            ResetPasswordToken resetPasswordToken = resetPasswordService.getByToken(token);
+            if (resetPasswordToken == null) {
+                return "redirect:/login?error=Reset password link has expired";
+            }
+
+            String userEmail = resetPasswordToken.getUserEmail();
+            User user = userService.getUser(userEmail);
+            resetPasswordService.validatePasswords(user, newPassword, retypePassword);
+
+            taskScheduler.schedule(
+                    () -> emailService.sendResetPasswordSuccessEmail(userEmail),
+                    Instant.now()
+            );
+            userService.updateUserPassword(userEmail, newPassword);
+            resetPasswordService.removeResetPasswordToken(resetPasswordToken);
             return "redirect:/login";
-        }
-        if (!validationService.checkPassword(password, user)) {
-            model.addAttribute("password", password);
-            model.addAttribute("confirmPassword", confirmPassword);
-            model.addAttribute("errorMessage", "Your password must be at least 8 characters long and include at least " +
-                    "one uppercase letter, one lowercase letter, one number, and one special character.");
+        } catch (IllegalArgumentException e) {
+            List<String> errorMessages = resetPasswordService.getErrorMessages(e.getMessage());
+            model.addAttribute("newPasswordErrorMessage", errorMessages.get(0));
+            model.addAttribute("retypePasswordErrorMessage", errorMessages.get(1));
             return "resetPasswordFormTemplate";
         }
-        if (!validationService.passwordMatch(password, confirmPassword)) {
-            model.addAttribute("password", password);
-            model.addAttribute("confirmPassword", confirmPassword);
-            model.addAttribute("errorMessage", "The passwords do not match");
-            return "resetPasswordFormTemplate";
-        }
-        taskScheduler.schedule(
-                () -> emailService.sendResetPasswordSuccessEmail(userEmail),
-                Instant.now()
-        );
-        userService.updateUserPassword(userEmail, password);
-        resetPasswordService.removeResetPasswordToken(resetPasswordToken);
-        return "redirect:/login";
     }
 }

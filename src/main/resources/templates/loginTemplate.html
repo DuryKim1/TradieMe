@@ -25,6 +25,10 @@
                            th:name="password" data-cy="password">
                     <div id="passwordErrorMessage" th:text="${errorMessagePassword}"  class="invalid-feedback"></div>
                 </div>
+                <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
+                     class="alert alert-danger mt-3" role="alert">
+                    <span th:text="${errorMessage}"></span>
+                </div>
                 <div th:if="${confirmationMessage != null and #strings.trim(confirmationMessage) != ''}"
                      class="alert alert-success mt-3" role="alert">
                     <span th:text="${confirmationMessage}"></span>

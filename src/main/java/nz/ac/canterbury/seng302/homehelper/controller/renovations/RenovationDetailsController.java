@@ -139,7 +139,7 @@ public class RenovationDetailsController {
 
             int taskPageNumber = Integer.parseInt(pageNumber);
             if (!(pages.get(0) <= taskPageNumber) || !(taskPageNumber <= pages.get(pages.size() - 1))) {
-                throw new IllegalArgumentException("Invalid input: The page number is outside the range of available pages");
+                throw new IllegalArgumentException();
             }
 
             return "redirect:/my-renovations/details?name="
@@ -155,8 +155,11 @@ public class RenovationDetailsController {
             model.addAttribute("pages", pages);
             model.addAttribute("taskPage", taskPage);
             model.addAttribute("lastPage", taskService.getNumPages(record));
-            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            model.addAttribute("errorMessage", e.getMessage());
+            model.addAttribute("renovationRecords",
+                    renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            model.addAttribute("pageNumber", pageNumber);
+            model.addAttribute("pageNumberErrorMessage",
+                    "The page number is outside the range of available pages");
 
             String email = principal.getName();
             User user = userService.getUser(email);
@@ -212,6 +215,4 @@ public class RenovationDetailsController {
             return "error";
         }
     }
-
-
 }

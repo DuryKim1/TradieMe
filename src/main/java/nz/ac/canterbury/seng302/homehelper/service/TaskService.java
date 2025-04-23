@@ -59,11 +59,14 @@ public class TaskService {
 
     /**
      * Validates task name and description before being stored
+     *
      * @param task task being validated and stored
-     * @return the saved Task
      */
-    public Task addTask(Task task) throws IllegalArgumentException {
-        return taskRepository.save(task);
+    public void addTask(Task task) throws IllegalArgumentException {
+        if (validationService.stringEmpty(task.getDueDate())) {
+            task.setDueDate(null);
+        }
+        taskRepository.save(task);
     }
 
     /**
@@ -80,7 +83,11 @@ public class TaskService {
 
         task.setName(newName);
         task.setDescription(newDescription);
-        task.setDueDate(newDueDate);
+        if (validationService.stringEmpty(newDueDate)) {
+            task.setDueDate(null);
+        } else {
+            task.setDueDate(newDueDate);
+        }
         taskRepository.save(task);
     }
 

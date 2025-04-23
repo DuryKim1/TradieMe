@@ -25,11 +25,15 @@ public class LoginController {
     @GetMapping(value = "/login")
     public String login(@RequestParam(name = "errorMessageEmail", required = false) String errorMessageEmail,
                         @RequestParam(name = "errorMessagePassword", required = false) String errorMessagePassword,
+                        @RequestParam(name = "error", required = false) String errorMessage,
                         @RequestParam(name = "confirmation", required = false) String confirmationMessage,
                         Model model) {
         logger.info("GET /login");
         model.addAttribute("errorMessageEmail", errorMessageEmail);
         model.addAttribute("errorMessagePassword", errorMessagePassword);
+        if (errorMessage != null && !errorMessage.isEmpty()) {
+            model.addAttribute("errorMessage", errorMessage);
+        }
         if (confirmationMessage != null && !confirmationMessage.isEmpty()) {
             model.addAttribute("confirmationMessage", confirmationMessage);
         }

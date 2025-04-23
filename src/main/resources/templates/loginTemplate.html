@@ -12,7 +12,7 @@
             <div class="text-center mb-3">
                 <h4 class="display-5"> Login </h4>
             </div>
-            <form th:action="@{login}" method="post">
+            <form th:action="@{/login}" method="post">
                 <div class="mb-3">
                     <label for="username" class="form-label">Email:</label>
                     <input type="text" class="form-control" id="username" placeholder="Email"
@@ -25,6 +25,10 @@
                            th:name="password" data-cy="password">
                     <div id="passwordErrorMessage" th:text="${errorMessagePassword}"  class="invalid-feedback"></div>
                 </div>
+                <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}"
+                     class="alert alert-danger mt-3" role="alert">
+                    <span th:text="${errorMessage}"></span>
+                </div>
                 <div th:if="${confirmationMessage != null and #strings.trim(confirmationMessage) != ''}"
                      class="alert alert-success mt-3" role="alert">
                     <span th:text="${confirmationMessage}"></span>
@@ -32,8 +36,8 @@
                 <button type="submit" class="btn btn-primary w-100 mt-3">Login</button>
             </form>
             <div class="d-flex flex-column text-center mt-3">
-                <a class="btn btn-secondary mb-2" th:href="@{home}" role="button">Cancel</a>
-                <a class="btn btn-outline-primary" th:href="@{registration-form}" role="button">Not registered? Create an account</a>
+                <a class="btn btn-secondary mb-2" th:href="@{/home}" role="button">Cancel</a>
+                <a class="btn btn-outline-primary" th:href="@{/registration-form}" role="button">Not registered? Create an account</a>
                 <a th:href="@{/forgot-password}">Forgot your password?</a>
             </div>
         </div>

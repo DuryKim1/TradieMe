@@ -2,14 +2,20 @@ package nz.ac.canterbury.seng302.homehelper.integration.service;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.entity.ResetPasswordToken;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.ResetPasswordTokenRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ResetPasswordService;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.scheduling.TaskScheduler;
 
 import java.time.Instant;
+import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
@@ -58,4 +64,33 @@ public class ResetPasswordServiceIntegrationTest {
         verify(resetPasswordTokenRepository, times(1)).delete(resetPasswordToken);
     }
 
+    @Test
+    public void validatePasswords_validPasswords_ExceptionNotThrown() {
+        User testUser = new User("John", "Doe", "john@example.com", "Qwertyuiop1!",
+                null, null);
+
+        Assertions.assertDoesNotThrow(() ->
+                resetPasswordService.validatePasswords(testUser, "P4$$word", "P4$$word"));
+    }
+
+    static Stream<Arguments> invalidPasswords() {
+        return Stream.of(
+                Arguments.of("", ""),
+                Arguments.of("password", ""),
+                Arguments.of("Password", ""),
+                Arguments.of("P4ssword", ""),
+                Arguments.of("Pa$$word", ""),
+                Arguments.of("P4$$WORD", ""),
+                Arguments.of("P4$$word", "password")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidPasswords")
+    public void validatePasswords_invalidPasswords_ExceptionThrown(String newPassword, String retypePassword) {
+        User testUser = new User("John", "Doe", "john@example.com", "Qwertyuiop1!",
+                null, null);
+
+        Assertions.assertThrows(IllegalArgumentException.class, () ->
+                resetPasswordService.validatePasswords(testUser, newPassword, retypePassword));
+    }
 }

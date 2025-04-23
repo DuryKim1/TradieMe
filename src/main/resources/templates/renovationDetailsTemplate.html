@@ -308,13 +308,9 @@
             </div>
         </div>
     </div>
-    <div id ="errorBox" th:classappend="${errorMessage == null or #strings.trim(errorMessage) == ''} ? 'd-none' : ''"
-         class="alert alert-danger" role="alert">
-        <span id ="errorMessage" th:text="${errorMessage}"></span>
-    </div>
     <div class="d-flex align-items-start">
         <div th:if="${pages.size() > 1}">
-            <ul  class="pagination">
+            <ul class="pagination">
                 <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == taskPage} ? 'active'" th:switch="${page}">
                     <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="1" th:text="'First: 1'"></a>
                     <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
@@ -331,19 +327,28 @@
         <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3">
             <form th:action="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage}}" method="post">
                 <div class="input-group">
-                    <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber" th:name="pageNumber">
-                    <div class="input-group-append">
-                        <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go to page number</button>
-                    </div>
+                    <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber"
+                           th:name="pageNumber" th:value="${pageNumber}">
+                    <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go to page number</button>
                 </div>
+                <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
             </form>
         </div>
     </div>
-
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
 <script>
+    window.onload = function() {
+        setTimeout(function() {
+            toggleNavbar();
+        }, 1);
+
+        if (document.getElementById("pageNumberErrorMessage").textContent !== "") {
+            document.getElementById("pageNumber").classList.add("is-invalid");
+        }
+    }
+
+    window.onresize = toggleNavbar;
 
     document.addEventListener('DOMContentLoaded', function () {
         const iconPickerBtns = document.querySelectorAll('.icon-picker-btn');
@@ -414,16 +419,14 @@
             (navigator.msMaxTouchPoints > 0));
     }
 
-    window.onload = function() {setTimeout(function() {toggleNavbar();}, 1);};
-    window.onresize = toggleNavbar;
-
     document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
         const pageNumber = document.getElementById("pageNumber").value.trim();
         if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
             event.preventDefault();
-            document.getElementById("errorMessage").textContent = "Invalid input: Please enter a number";
-            document.getElementById("errorBox").classList.remove("d-none");
+            document.getElementById("pageNumberErrorMessage").textContent = "Please enter a number";
+            document.getElementById("pageNumber").classList.add("is-invalid");
         }
     })
 </script>
+</body>
 </html>

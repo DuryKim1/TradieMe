@@ -19,7 +19,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.security.Principal;
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.*;
 
 /**
@@ -185,6 +184,7 @@ public class TaskFormController {
             model.addAttribute("renoName", renoName);
             model.addAttribute("taskId", taskId);
             model.addAttribute("taskName", taskName);
+            model.addAttribute("taskIcon", task.getIcon());
             model.addAttribute("newTaskName", taskName);
             model.addAttribute("taskDescription", task.getDescription());
             model.addAttribute("descriptionLength", task.getDescription().length() + "/512");

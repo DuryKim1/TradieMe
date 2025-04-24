@@ -104,28 +104,24 @@ public class UserService {
      * @param secondPassword The second password input
      * @throws IllegalArgumentException throws if any of the inputs are invalid.
      */
-    public void validateNewRegisteredUser(String firstName, String lastName, String email, String firstPassword, String secondPassword)
+    public void validateUserWithPasswordAndEmailUnique(String firstName, String lastName, String email, String firstPassword, String secondPassword, Long userId, boolean checkPassword)
             throws IllegalArgumentException {
         String errors = "";
 
         try {
-            validateUser(email, firstName, lastName);
+            validateUser(email, firstName, lastName, userId);
         } catch (IllegalArgumentException e) {
             errors = errors.concat(" " + e.getMessage());
         }
 
         User checkerUser = new User(firstName, lastName, email, firstPassword, null, null);
 
-        try {
-            validatePassword(firstPassword, secondPassword, checkerUser);
-        } catch (IllegalArgumentException e) {
-            errors = errors.concat(" " + e.getMessage());
-        }
-
-        try {
-            checkEmailNotUsed(null, email);
-        } catch (IllegalArgumentException e) {
-            errors = errors.concat(" " + e.getMessage());
+        if (checkPassword) {
+            try {
+                validatePassword(firstPassword, secondPassword, checkerUser);
+            } catch (IllegalArgumentException e) {
+                errors = errors.concat(" " + e.getMessage());
+            }
         }
 
         if (!errors.isEmpty()) {
@@ -140,7 +136,7 @@ public class UserService {
      * @param lastName The user last name to check
      * @throws IllegalArgumentException throws if any of the inputs are invalid.
      */
-    public void validateUser(String email, String firstName, String lastName) throws IllegalArgumentException {
+    public void validateUser(String email, String firstName, String lastName, Long userId) throws IllegalArgumentException {
         List<String> errors = new ArrayList<>();
 
         if (validationService.stringEmpty(firstName)) {
@@ -160,6 +156,11 @@ public class UserService {
         }
         if (!validationService.checkEmailForm(email)) {
             errors.add(EMAIL_INVALID);
+        }
+        try {
+            checkEmailNotUsed(userId, email);
+        } catch (IllegalArgumentException e) {
+            errors.add(e.getMessage());
         }
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join(" ", errors));

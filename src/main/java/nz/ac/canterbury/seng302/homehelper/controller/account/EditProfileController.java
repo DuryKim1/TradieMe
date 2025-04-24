@@ -10,12 +10,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,20 +31,14 @@ public class EditProfileController {
     private final UserService userService;
     private final RenovationRecordService renovationRecordService;
     private final ImageService imageService;
-    private final PasswordEncoder passwordEncoder;
-    private final AuthenticationManager authenticationManager;
 
     @Autowired
     public EditProfileController(UserService userService,
                                  RenovationRecordService renovationRecordService,
-                                 ImageService imageService,
-                                 PasswordEncoder passwordEncoder,
-                                 AuthenticationManager authenticationManager) {
+                                 ImageService imageService) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
         this.imageService = imageService;
-        this.passwordEncoder = passwordEncoder;
-        this.authenticationManager = authenticationManager;
     }
 
     /**
@@ -89,15 +81,22 @@ public class EditProfileController {
                               @RequestParam(name = "email") String email,
                               Model model) {
         try {
-            userService.validateUser(email, firstName, lastName);
-            userService.checkEmailNotUsed(userId, email);
+            logger.info(email, firstName, lastName);
+            userService.validateUserWithPasswordAndEmailUnique(firstName, lastName, email, null, null, userId, false);
         } catch (IllegalArgumentException e) {
             logger.info("Exception caught");
             model.addAttribute("userId", userId);
             model.addAttribute("firstName", firstName.trim());
             model.addAttribute("lastName", lastName.trim());
             model.addAttribute("email", email.trim());
-            model.addAttribute("errorMessage", e.getMessage());
+
+            logger.error(e.getMessage());
+            List<String> errorMessages = userService.getErrorMessages(e.getMessage());
+            logger.error(errorMessages.toString());
+            model.addAttribute("firstNameErrorMessage", errorMessages.get(0));
+            model.addAttribute("lastNameErrorMessage", errorMessages.get(1));
+            model.addAttribute("emailErrorMessage", errorMessages.get(2));
+
             return "editProfileTemplate";
         }
         User user = userService.getUserById(userId);

@@ -22,7 +22,13 @@ public class RenovationRecordService {
     private final RenovationRecordRepository renovationRecordRepository;
     private final RoomRepository roomRepository;
     private final ValidationService validationService;
-
+    public static final String RENO_TITLE_EMPTY = "Renovation record name cannot by empty";
+    public static final String RENO_TITLE_TOO_LONG = "Renovation record name must be 60 characters or less";
+    public static final String RENO_TITLE_INCORRECT_CHARACTER = "Renovation record name must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes";
+    public static final String RENO_TITLE_NOT_UNIQUE = "Record name is not unique";
+    public static final String RENO_DESCRIPTION_NOT_VALID = "Please provide a valid description";
+    public static final String RENO_DESCRIPTION_TOO_LONG = "Renovation record description must be 512 characters or less";
+    public static final String RENO_ROOM_NAME_INVALID = "Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes";
     @Autowired
     public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository) {
         this.renovationRecordRepository = renovationRecordRepository;
@@ -119,34 +125,71 @@ public class RenovationRecordService {
      * @throws IllegalArgumentException when the inputs arent valid/dont meet to ACs
      */
     public void validateRenovationRecord(RenovationRecord record, String name, String description, List<Room> rooms, boolean editMode) throws IllegalArgumentException {
+        List<String> errors = new ArrayList<>();
         int maxTitleLength = 60;
+
         if (validationService.stringEmpty(name)) {
-            throw new IllegalArgumentException("Renovation record name cannot by empty");
+            errors.add(RENO_TITLE_EMPTY);
         } else if (name.length() > maxTitleLength) {
-            throw new IllegalArgumentException("Renovation record name must be 60 characters or less");
+            errors.add(RENO_TITLE_TOO_LONG);
         }
         if (validationService.containsNonAlphaNumeric(name)) {
-            throw new IllegalArgumentException("Renovation record name must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes");
+            errors.add(RENO_TITLE_INCORRECT_CHARACTER);
         }
         if (editMode) {
             if (!Objects.equals(record.getName(), name) && !checkIsUnique(name)) {
-                throw new IllegalArgumentException("Record name is not unique");
+                errors.add(RENO_TITLE_NOT_UNIQUE);
             }
         } else if (renovationRecordRepository.findByName(name).isPresent()) {
-            throw new IllegalArgumentException("Record name is not unique");
+            errors.add(RENO_TITLE_NOT_UNIQUE);
         }
         if (validationService.stringEmpty(description)) {
-            throw new IllegalArgumentException("Please provide a valid description");
+            errors.add(RENO_DESCRIPTION_NOT_VALID);
         } else if (!validationService.correctDescriptionLength(description)) {
-            throw new IllegalArgumentException("Renovation record description must be 512 characters or less");
+            errors.add(RENO_DESCRIPTION_TOO_LONG);
         }
         for (Room room : rooms) {
             if (validationService.containsNonAlphaNumeric(room.getName())) {
-                throw new IllegalArgumentException("Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes");
+                errors.add(RENO_ROOM_NAME_INVALID);
             }
+        }
+
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join(" ", errors));
         }
     }
 
+    public List<String> getErrorMessages(String allErrorMessages) {
+        String renovationTitleErrorMessage = "";
+
+        if (allErrorMessages.contains(RENO_TITLE_NOT_UNIQUE)) {
+            renovationTitleErrorMessage = RENO_TITLE_NOT_UNIQUE;
+        }
+        if (allErrorMessages.contains(RENO_TITLE_INCORRECT_CHARACTER)) {
+            renovationTitleErrorMessage = RENO_TITLE_INCORRECT_CHARACTER;
+        }
+        if (allErrorMessages.contains(RENO_TITLE_EMPTY)) {
+            renovationTitleErrorMessage = RENO_TITLE_EMPTY;
+        }
+        if (allErrorMessages.contains(RENO_TITLE_TOO_LONG)) {
+            renovationTitleErrorMessage = RENO_TITLE_TOO_LONG;
+        }
+
+        String renovationDescriptionErrorMessage = "";
+        if (allErrorMessages.contains(RENO_DESCRIPTION_NOT_VALID)) {
+            renovationDescriptionErrorMessage = RENO_DESCRIPTION_NOT_VALID;
+        }
+        if (allErrorMessages.contains(RENO_DESCRIPTION_TOO_LONG)) {
+            renovationDescriptionErrorMessage = RENO_DESCRIPTION_TOO_LONG;
+        }
+
+        String renovationRoomsErrorMessage = "";
+        if (allErrorMessages.contains(RENO_ROOM_NAME_INVALID)) {
+            renovationRoomsErrorMessage = RENO_ROOM_NAME_INVALID;
+        }
+
+        return List.of(renovationTitleErrorMessage, renovationDescriptionErrorMessage, renovationRoomsErrorMessage);
+    }
     /**
      * Deletes a renovation record from database storage
      * @param recordId ID of the record wanting to be deleted

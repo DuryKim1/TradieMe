@@ -9,51 +9,61 @@
 </head>
 <body>
   <div class="container mt-5">
-    <div class="jumbotron text-center">
-      <h1 class="display-1" th:text="${mode == 'edit' ? 'Edit Renovation' : 'Add Renovation'}"></h1>
+    <div class="card p-4 shadow-sm mx-auto" style="width: 600px;">
+      <div class="jumbotron text-center">
+        <h3 class="display-3" th:text="${mode == 'edit' ? 'Edit Renovation' : 'Add Renovation'}"></h3>
+      </div>
+      <form th:action="@{${mode == 'edit' ? '/my-renovations/edit-renovation?name=' + oldName + '&id=' + renoId : '/my-renovations/create-renovation'}}" method="post" class="d-block">
+        <div class="form-floating mb-3">
+          <input type="text" class="form-control" id="renovationTitle"
+                 th:name="title" th:value="${renoName}" data-cy="title" >
+          <label for="renovationTitle">Title</label>
+          <div id="renovationTitleErrorMessage" th:text="${renovationTitleErrorMessage}" class="invalid-feedback"></div>
+        </div>
+        <div class="form-floating">
+          <input type="text" class="form-control" id="renovationDescription"
+                 th:name="description" th:value="${renoDescription}" data-cy="description" >
+          <label for="renovationDescription">Description</label>
+          <div id="renovationDescriptionErrorMessage" th:text="${renovationDescriptionErrorMessage}" class="invalid-feedback"></div>
+        </div>
+        <div id="descriptionHelpBlock" class="form-text" th:text="${descLen}">
+          0/512
+        </div>
+        <div class="text-center">
+          <h4 class="display-4">Rooms</h4>
+        </div>
+        <div class="d-flex align-items-center mb-3">
+          <div class="flex-grow-1 me-3">
+            <input type="text" id="renovationRoom" class="form-control me-5" placeholder="Enter Room Name">
+            <div id="renovationRoomErrorMessage" th:text="${renovationRoomErrorMessage}" class="invalid-feedback"></div>
+          </div>
+          <button class="btn btn-primary" type="button" id="addRoomBtn">Add Room</button>
+
+        </div>
+        <ul id="displayRoomList" class="list-group"></ul>
+        <input type="hidden" th:name="rooms" id="hiddenRoomsList">
+        <div class="mt-3">
+          <a th:href="@{${prevPage}}"><button type="button" class="btn btn-primary">Cancel</button></a>
+          <button id="createRecordBtn" type="submit" class="btn btn-primary" th:text="${mode == 'edit' ? 'Submit' : 'Create'}"></button>
+        </div>
+        <input type="hidden" th:name="oldName" th:value="${oldName}">
+        <input type="hidden" th:name="id" th:value="${renoId}">
+        <input type="hidden" th:name="prevPage" th:value="${prevPage}">
+      </form>
     </div>
-    <form th:action="@{${mode == 'edit' ? '/my-renovations/edit-renovation?name=' + oldName + '&id=' + renoId : '/my-renovations/create-renovation'}}" method="post">
-      <div class="form-floating mb-3">
-        <input type="text" class="form-control" id="title"
-               th:name="title" th:value="${renoName}" data-cy="title" >
-        <label for="title">Title</label>
-      </div>
-      <div class="form-floating">
-        <input type="text" class="form-control" id="description"
-               th:name="description" th:value="${renoDescription}" data-cy="description" >
-        <label for="description">Description</label>
-      </div>
-      <div id="descriptionHelpBlock" class="form-text" th:text="${descLen}">
-        0/512
-      </div>
-      <div class="text-center">
-        <h4 class="display-4">Rooms</h4>
-      </div>
-      <div class="d-flex align-items-center mb-3">
-        <input type="text" id="inputRoom" class="form-control me-5" placeholder="Enter Room Name">
-        <button class="btn btn-primary" type="button" id="addRoomBtn">Add Room</button>
-      </div>
-      <ul id="displayRoomList" class="list-group"></ul>
-      <input type="hidden" th:name="rooms" id="hiddenRoomsList">
-      <div id ="errorBox" th:classappend="${errorMessage == null or #strings.trim(errorMessage) == ''} ? 'd-none' : ''"
-           class="alert alert-danger mt-3" role="alert">
-        <span id ="errorMessage" th:text="${errorMessage}"></span>
-      </div>
-      <div class="mt-3">
-        <a th:href="@{${prevPage}}"><button type="button" class="btn btn-primary">Cancel</button></a>
-        <button id="createRecordBtn" type="submit" class="btn btn-primary" th:text="${mode == 'edit' ? 'Submit' : 'Create'}"></button>
-      </div>
-      <input type="hidden" th:name="oldName" th:value="${oldName}">
-      <input type="hidden" th:name="id" th:value="${renoId}">
-      <input type="hidden" th:name="prevPage" th:value="${prevPage}">
-    </form>
   </div>
 </body>
 
 <script>
   window.onload = function() {
     prepopulateDisplayRoomsList();
-  };
+    const inputFields = ["renovationTitle", "renovationDescription", "renovationRoom"];
+    inputFields.forEach((inputField) => {
+      if (document.getElementById(inputField + "ErrorMessage").textContent !== "") {
+        document.getElementById(inputField).classList.add("is-invalid");
+      }
+    })
+  }
 
   function prepopulateDisplayRoomsList() {
     let rooms = "[[${renoRooms}]]";
@@ -85,29 +95,28 @@
   }
 
   document.getElementById("addRoomBtn").addEventListener("click", function (){
-    const roomName = document.getElementById("inputRoom").value.trim()
+    const roomName = document.getElementById("renovationRoom").value.trim()
     const roomNameList = Array.from(document.querySelectorAll("#displayRoomList li"))
             .map(li => li.textContent.slice(0, li.textContent.length - 6));
     const maxRoomNameLength = 150;
     const regex = /[^\p{L}\p{N} .,'-]/gu; //Regex found from ChatGPT
     if (roomName === "") {
-      document.getElementById("errorMessage").textContent = "Invalid input: Please enter a room name.";
-      document.getElementById("errorBox").classList.remove("d-none");
+      document.getElementById("renovationRoom").classList.add("is-invalid");
+      document.getElementById("renovationRoomErrorMessage").textContent = "Invalid input: Please enter a room name.";
     } else if (regex.test(roomName)) {
-      document.getElementById("errorMessage").textContent = "Invalid input: Renovation record room names must only include letters, " +
+      document.getElementById("renovationRoom").classList.add("is-invalid");
+      document.getElementById("renovationRoomErrorMessage").textContent = "Invalid input: Renovation record room names must only include letters, " +
               "numbers, spaces, dots, commas, hyphens or apostrophes"
-      document.getElementById("errorBox").classList.remove("d-none");
     } else if (roomNameList.includes(roomName)) {
-      document.getElementById("errorMessage").textContent = "Invalid input: Room name is not unique";
-      document.getElementById("errorBox").classList.remove("d-none");
+      document.getElementById("renovationRoom").classList.add("is-invalid");
+      document.getElementById("renovationRoomErrorMessage").textContent = "Invalid input: Room name is not unique";
     } else if (roomName.length > maxRoomNameLength) {
-      document.getElementById("errorMessage").textContent = " Invalid input: Renovation record room names must be 150 characters or less"
-      document.getElementById("errorBox").classList.remove("d-none");
+      document.getElementById("renovationRoom").classList.add("is-invalid");
+      document.getElementById("renovationRoomErrorMessage").textContent = " Invalid input: Renovation record room names must be 150 characters or less"
     } else {
-      document.getElementById("inputRoom").value = "";
+      document.getElementById("renovationRoom").value = "";
       addDisplayRoom(roomName);
-      document.getElementById("errorMessage").textContent = "";
-      document.getElementById("errorBox").classList.add("d-none")
+      document.getElementById("renovationRoomErrorMessage").textContent = "";
     }
   });
 
@@ -119,8 +128,8 @@
     document.getElementById("hiddenRoomsList").value = JSON.stringify(listItems);
   }
 
-  document.getElementById("description").addEventListener("input", function() {
-    const text = document.getElementById("description").value;
+  document.getElementById("renovationDescription").addEventListener("input", function() {
+    const text = document.getElementById("renovationDescription").value;
     const length = text.length;
     document.getElementById("descriptionHelpBlock").textContent = length + "/512";
   })
@@ -134,6 +143,7 @@
       errorBox.classList.remove("d-none");
     }
   })
+
 </script>
 
 

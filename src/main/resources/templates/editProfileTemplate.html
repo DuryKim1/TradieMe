@@ -34,16 +34,19 @@
         <label for="firstName" >First Name:</label>
         <input type="text" class="form-control" id="firstName" placeholder="Peter"
                th:name="firstName" th:value="*{firstName}" autofocus>
+        <div id="firstNameErrorMessage" th:text="${firstNameErrorMessage}" class="invalid-feedback"></div>
       </div>
       <div>
         <label for="lastName" >Last Name:</label>
         <input type="text" class="form-control" id="lastName" placeholder="Parker"
                th:name="lastName" th:value="*{lastName}">
+        <div id="lastNameErrorMessage" th:text="${lastNameErrorMessage}" class="invalid-feedback"></div>
       </div>
       <div>
         <label for="email" >Email:</label>
         <input type="text" class="form-control" id="email" placeholder="Email"
                th:name="email" th:value="*{email}">
+        <div id="emailErrorMessage" th:text="${emailErrorMessage}" class="invalid-feedback"></div>
       </div>
       <button type="submit" class="btn btn-primary d-block" style="width:75%; margin: 4px auto;">Submit</button>
     </form>
@@ -83,6 +86,13 @@
   }
 
   window.onload = function() {
+    const inputFields = ["firstName", "lastName", "email"];
+    inputFields.forEach((inputField) => {
+      if (document.getElementById(inputField + "ErrorMessage").textContent !== "") {
+        document.getElementById(inputField).classList.add("is-invalid");
+      }
+    })
+
     if (document.getElementById("fileErrorMessage").textContent !== "") {
       document.getElementById('imageForm').classList.add("was-validated");
       // JavaScript code for opening the modal provided by ChatGPT

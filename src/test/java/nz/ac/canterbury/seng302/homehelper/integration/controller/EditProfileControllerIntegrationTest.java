@@ -106,7 +106,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", ""))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
-                .andExpect(model().attribute("errorMessage", "First name cannot be empty"));
+                .andExpect(model().attribute("firstNameErrorMessage", "First name cannot be empty"));
 
         verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), "", updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
@@ -142,7 +142,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", "John!"))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
-                .andExpect(model().attribute("errorMessage", "First name must only include letters, spaces, hyphens or apostrophes"));
+                .andExpect(model().attribute("firstNameErrorMessage", "First name must only include letters, spaces, hyphens or apostrophes"));
 
 
         verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), "John!", updatedUser.getLastName(), updatedUser.getProfilePicture());
@@ -164,7 +164,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", "Cena$"))
-                .andExpect(model().attribute("errorMessage", "Last name must only include letters, spaces, hyphens or apostrophes"));
+                .andExpect(model().attribute("lastNameErrorMessage", "Last name must only include letters, spaces, hyphens or apostrophes"));
 
 
         verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "Cena$", updatedUser.getProfilePicture());
@@ -185,7 +185,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", "A" .repeat(100)))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
-                .andExpect(model().attribute("errorMessage", "First name must be 64 characters long or less"));
+                .andExpect(model().attribute("firstNameErrorMessage", "First name must be 64 characters long or less"));
 
         verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), "A" .repeat(100), updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
@@ -205,7 +205,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", "B" .repeat(100)))
-                .andExpect(model().attribute("errorMessage", "Last name must be 64 characters long or less"));
+                .andExpect(model().attribute("lastNameErrorMessage", "Last name must be 64 characters long or less"));
 
         verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
     }
@@ -224,7 +224,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("email", "testemailtest.com"))
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
-                .andExpect(model().attribute("errorMessage", "Email address must be in the form 'jane@doe.nz'"));
+                .andExpect(model().attribute("emailErrorMessage", "Email address must be in the form 'jane@doe.nz'"));
 
         verify(userRepository, never()).updateDetails(testUser.getId(), "testemailtest.com", updatedUser.getFirstName(), updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
@@ -248,7 +248,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("email", "email@email.com"))
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
-                .andExpect(model().attribute("errorMessage", "This email address is already in use"));
+                .andExpect(model().attribute("emailErrorMessage", "This email address is already in use"));
 
         verify(userRepository, never()).updateDetails(testUser.getId(), "email@email.com", updatedUser.getFirstName(), updatedUser.getLastName(), updatedUser.getProfilePicture());
     }

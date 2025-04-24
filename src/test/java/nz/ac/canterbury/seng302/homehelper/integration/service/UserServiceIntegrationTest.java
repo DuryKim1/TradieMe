@@ -48,11 +48,11 @@ public class UserServiceIntegrationTest {
     }
     @ParameterizedTest
     @MethodSource("validUserDetails")
-    public void validateNewRegisteredUser_ValidUserDetails_ExceptionNotThrown(
+    public void validateUser_ValidUserWithPasswordAndEmailUniqueDetails_ExceptionNotThrown(
             String firstName, String lastName, String email, String password, String secondPassword) {
 
         Assertions.assertDoesNotThrow(() ->
-                userService.validateNewRegisteredUser(firstName, lastName, email, password, secondPassword));
+                userService.validateUserWithPasswordAndEmailUnique(firstName, lastName, email, password, secondPassword, null, true));
     }
 
     static Stream<Arguments> invalidUserDetails() {
@@ -81,7 +81,7 @@ public class UserServiceIntegrationTest {
     }
     @ParameterizedTest
     @MethodSource("invalidUserDetails")
-    public void validateNewRegisteredUser_invalidUserDetails_ExceptionThrown(
+    public void validateUser_invalidUserWithPasswordAndEmailUniqueDetails_ExceptionThrown(
             String firstName, String lastName, String email, String password, String secondPassword) {
 
         User duplicateUser = new User("Jane", "Doe", "jane@example.com", "P4$$word",
@@ -91,6 +91,6 @@ public class UserServiceIntegrationTest {
                 .thenReturn(duplicateUser);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                userService.validateNewRegisteredUser(firstName, lastName, email, password, secondPassword));
+                userService.validateUserWithPasswordAndEmailUnique(firstName, lastName, email, password, secondPassword, null,true));
     }
 }

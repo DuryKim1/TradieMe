@@ -265,6 +265,7 @@ public class TaskFormController {
             model.addAttribute("renoName", renoName);
             model.addAttribute("taskId", taskId);
             model.addAttribute("taskName", task.getName());
+            model.addAttribute("taskIcon", task.getIcon());
             model.addAttribute("newTaskName", taskName);
             model.addAttribute("taskDescription", taskDescription);
             model.addAttribute("descriptionLength", taskDescription.length() + "/512");

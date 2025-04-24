@@ -13,15 +13,15 @@
       <h1 class="display-1" th:text="${mode == 'edit' ? 'Edit Renovation' : 'Add Renovation'}"></h1>
     </div>
     <form th:action="@{${mode == 'edit' ? '/my-renovations/edit-renovation?name=' + oldName + '&id=' + renoId : '/my-renovations/create-renovation'}}" method="post">
-      <div class="form-floating mb-3">
+      <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
         <input type="text" class="form-control" id="title"
-               th:name="title" th:value="${renoName}" data-cy="title" >
-        <label for="title">Title</label>
+               th:name="title" th:value="${renoName}" data-cy="title">
       </div>
-      <div class="form-floating">
+      <div>
+        <label for="description" class="form-label">Description</label>
         <input type="text" class="form-control" id="description"
-               th:name="description" th:value="${renoDescription}" data-cy="description" >
-        <label for="description">Description</label>
+               th:name="description" th:value="${renoDescription}" data-cy="description">
       </div>
       <div id="descriptionHelpBlock" class="form-text" th:text="${descLen}">
         0/512

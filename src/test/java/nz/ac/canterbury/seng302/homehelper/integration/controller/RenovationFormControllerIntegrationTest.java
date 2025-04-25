@@ -100,7 +100,7 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoName", ""))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
                 .andExpect(model().attribute("renoRooms", "[]"))
-                .andExpect(model().attribute("renovationTitleErrorMessage", "Renovation record name cannot by empty"));
+                .andExpect(model().attribute("renovationTitleErrorMessage", "Renovation record name cannot be empty"));
     }
 
     @Test
@@ -135,7 +135,7 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", ""))
                 .andExpect(model().attribute("renoRooms", "[]"))
-                .andExpect(model().attribute("renovationDescriptionErrorMessage", "Please provide a valid description"));
+                .andExpect(model().attribute("renovationDescriptionErrorMessage", "Renovation record description cannot be empty"));
     }
 
     @Test

@@ -100,7 +100,7 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoName", ""))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
                 .andExpect(model().attribute("renoRooms", "[]"))
-                .andExpect(model().attribute("errorMessage", "Invalid input: Renovation record name cannot by empty"));
+                .andExpect(model().attribute("renovationTitleErrorMessage", "Renovation record name cannot be empty"));
     }
 
     @Test
@@ -117,7 +117,7 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoName", "title?"))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
                 .andExpect(model().attribute("renoRooms", "[]"))
-                .andExpect(model().attribute("errorMessage", "Invalid input: Renovation record name must only include letters, numbers, " +
+                .andExpect(model().attribute("renovationTitleErrorMessage", "Renovation record name must only include letters, numbers, " +
                         "spaces, dots, commas, hyphens or apostrophes"));
     }
 
@@ -135,7 +135,7 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", ""))
                 .andExpect(model().attribute("renoRooms", "[]"))
-                .andExpect(model().attribute("errorMessage", "Invalid input: Please provide a valid description"));
+                .andExpect(model().attribute("renovationDescriptionErrorMessage", "Renovation record description cannot be empty"));
     }
 
     @Test
@@ -166,7 +166,7 @@ public class RenovationFormControllerIntegrationTest {
                                 "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
                                 "WordsWordsW"))
                 .andExpect(model().attribute("renoRooms", "[]"))
-                .andExpect(model().attribute("errorMessage", "Invalid input: Renovation record description must be 512 characters or less"));
+                .andExpect(model().attribute("renovationDescriptionErrorMessage", "Renovation record description must be 512 characters or less"));
     }
 
     @Test
@@ -183,7 +183,7 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
                 .andExpect(model().attribute("renoRooms", "[Kitchen?]"))
-                .andExpect(model().attribute("errorMessage","Invalid input: Renovation record room names must only include " +
+                .andExpect(model().attribute("renovationRoomErrorMessage","Renovation record room names must only include " +
                         "letters, numbers, spaces, dots, commas, hyphens or apostrophes"));
     }
 
@@ -205,7 +205,7 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
                 .andExpect(model().attribute("renoRooms", "[]"))
-                .andExpect(model().attribute("errorMessage", "Invalid input: Record name is not unique"));
+                .andExpect(model().attribute("renovationTitleErrorMessage", "Record name is not unique"));
 
     }
 }

@@ -90,10 +90,14 @@ public class RenovationFormController {
             logger.error("Form submission error {}", e.getMessage());
             model.addAttribute("renoName", title);
             model.addAttribute("renoDescription", description);
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             model.addAttribute("renoRooms", "[" + String.join("`", roomNamesList) + "]");
             model.addAttribute("descLen", description.length() + "/512");
             model.addAttribute("prevPage", prevPage);
+
+            List<String> errorMessages = renovationRecordService.getErrorMessages(e.getMessage());
+            model.addAttribute("renovationTitleErrorMessage", errorMessages.get(0));
+            model.addAttribute("renovationDescriptionErrorMessage", errorMessages.get(1));
+            model.addAttribute("renovationRoomErrorMessage", errorMessages.get(2));
             return "renovationForm";
         }
     }
@@ -191,8 +195,11 @@ public class RenovationFormController {
             model.addAttribute("mode", "edit");
             model.addAttribute("descLen", description.length()+"/512");
             model.addAttribute("prevPage", prevPage);
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
 
+            List<String> errorMessages = renovationRecordService.getErrorMessages(e.getMessage());
+            model.addAttribute("renovationTitleErrorMessage", errorMessages.get(0));
+            model.addAttribute("renovationDescriptionErrorMessage", errorMessages.get(1));
+            model.addAttribute("renovationRoomErrorMessage", errorMessages.get(2));
             return "renovationForm";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());

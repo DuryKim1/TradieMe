@@ -12,7 +12,7 @@
 <div class="container mt-5">
     <div class="card p-5">
         <div class="jumbotron text-center">
-            <h1 class="display-1" th:text="${mode == 'edit' ? 'Edit Task' : 'Add Task'}"></h1>
+            <h3 class="display-3" th:text="${mode == 'edit' ? 'Edit Task' : 'Add Task'}"></h3>
         </div>
         <i th:class="${taskIcon}" style="font-size: 48px; display: block; margin: auto" ></i>
         <form th:action="@{${mode == 'edit' ? '/my-renovations/edit-task?name='+renoName+'&id='+renoId+'&taskName='+taskName+'&taskId='+taskId

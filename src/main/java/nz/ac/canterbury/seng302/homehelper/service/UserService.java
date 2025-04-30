@@ -114,7 +114,7 @@ public class UserService {
             errors = errors.concat(" " + e.getMessage());
         }
 
-        User checkerUser = new User(firstName, lastName, email, firstPassword, null, null);
+        User checkerUser = new User(firstName, lastName, email, firstPassword, List.of(), null, null);
 
         if (checkPassword) {
             try {
@@ -301,8 +301,15 @@ public class UserService {
      * @param newLastName user's updated last name
      */
     @Transactional
-    public void updateProfile(Long userId, String newEmail, String newFirstName, String newLastName, String newProfileImage) throws IllegalArgumentException {
-        userRepository.updateDetails(userId, newEmail, newFirstName, newLastName, newProfileImage);
+    public void updateProfile(Long userId, String newEmail, String newFirstName, String newLastName, List<String> locationInfo,
+                              String newProfileImage) throws IllegalArgumentException {
+        String newStreetAddress = locationInfo.get(0);
+        String newSuburb = locationInfo.get(1);
+        String newCity = locationInfo.get(2);
+        String newPostcode = locationInfo.get(3);
+        String newCountry = locationInfo.get(4);
+        userRepository.updateDetails(userId, newEmail, newFirstName, newLastName, newStreetAddress, newSuburb,
+                newCity, newPostcode, newCountry, newProfileImage);
     }
 
 }

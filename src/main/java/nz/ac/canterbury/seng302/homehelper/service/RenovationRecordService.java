@@ -85,7 +85,7 @@ public class RenovationRecordService {
      * @param description new description to be either rejected or saved
      * @param rooms new rooms list to be either saved or rejected
      */
-    public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<Room> rooms) {
+    public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<String> locationInfo, List<Room> rooms) {
         validateRenovationRecord(renovationRecord, name, description, rooms, true);
 
         if (!renovationRecord.getName().equals(name)) {
@@ -114,6 +114,13 @@ public class RenovationRecordService {
                 roomRepository.save(room);
             }
         }
+
+        renovationRecord.setAddress(locationInfo.get(0));
+        renovationRecord.setSuburb(locationInfo.get(1));
+        renovationRecord.setCity(locationInfo.get(2));
+        renovationRecord.setPostcode(locationInfo.get(3));
+        renovationRecord.setCountry(locationInfo.get(4));
+        renovationRecordRepository.save(renovationRecord);
     }
 
     /**

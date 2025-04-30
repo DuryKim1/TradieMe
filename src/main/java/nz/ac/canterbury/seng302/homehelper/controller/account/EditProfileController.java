@@ -53,12 +53,18 @@ public class EditProfileController {
         if (principal == null) {
             return "redirect:/login";
         }
+
         String email = principal.getName();
         User user = userService.getUser(email);
         model.addAttribute("userId", user.getId());
         model.addAttribute("firstName", user.getFirstName());
         model.addAttribute("lastName", user.getLastName());
         model.addAttribute("email", user.getEmail());
+        model.addAttribute("streetAddress", user.getStreetAddress());
+        model.addAttribute("suburb", user.getSuburb());
+        model.addAttribute("city", user.getCity());
+        model.addAttribute("postcode", user.getPostcode());
+        model.addAttribute("country", user.getCountry());
         if (user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
@@ -79,6 +85,11 @@ public class EditProfileController {
                               @RequestParam(name = "firstName") String firstName,
                               @RequestParam(name = "lastName") String lastName,
                               @RequestParam(name = "email") String email,
+                              @RequestParam(name = "streetAddress") String streetAddress,
+                              @RequestParam(name = "suburb") String suburb,
+                              @RequestParam(name = "city") String city,
+                              @RequestParam(name = "postcode") String postcode,
+                              @RequestParam(name = "country") String country,
                               Model model) {
         try {
             logger.info(email, firstName, lastName);
@@ -89,6 +100,11 @@ public class EditProfileController {
             model.addAttribute("firstName", firstName.trim());
             model.addAttribute("lastName", lastName.trim());
             model.addAttribute("email", email.trim());
+            model.addAttribute("streetAddress", streetAddress.trim());
+            model.addAttribute("suburb", suburb.trim());
+            model.addAttribute("city", city.trim());
+            model.addAttribute("postcode", postcode.trim());
+            model.addAttribute("country", country.trim());
 
             logger.error(e.getMessage());
             List<String> errorMessages = userService.getErrorMessages(e.getMessage());
@@ -99,12 +115,14 @@ public class EditProfileController {
 
             return "editProfileTemplate";
         }
+
         User user = userService.getUserById(userId);
         List<RenovationRecord> records = renovationRecordService.getRenovationRecordsByOwner(user.getEmail());
         for (RenovationRecord record : records) {
             record.setUserEmail(email);
         }
-        userService.updateProfile(userId, email, firstName, lastName, user.getProfilePicture());
+        List<String> locationInfo = List.of(streetAddress, suburb, city, postcode, country);
+        userService.updateProfile(userId, email, firstName, lastName, locationInfo, user.getProfilePicture());
         User updatedUser = userService.getUserById(userId);
 
         try {

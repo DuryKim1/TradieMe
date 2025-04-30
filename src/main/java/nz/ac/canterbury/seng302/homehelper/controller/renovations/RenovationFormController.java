@@ -8,6 +8,7 @@ import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.StandardReflectionParameterNameDiscoverer;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -71,6 +72,11 @@ public class RenovationFormController {
             @RequestParam(name = "title") String title,
             @RequestParam(name = "description") String description,
             @RequestParam(name = "rooms") String rooms,
+            @RequestParam(name = "streetAddress") String streetAddress,
+            @RequestParam(name = "suburb") String suburb,
+            @RequestParam(name = "city") String city,
+            @RequestParam(name = "postcode") String postcode,
+            @RequestParam(name = "country") String country,
             @RequestParam(name = "prevPage") String prevPage,
             Principal principal,
             Model model) {
@@ -83,7 +89,8 @@ public class RenovationFormController {
                     .toList();
         List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
         try {
-            RenovationRecord record = new RenovationRecord(title, description.trim(), roomsList, String.valueOf(principal.getName()));
+            List<String> locationInfo = List.of(streetAddress, suburb, city, postcode, country);
+            RenovationRecord record = new RenovationRecord(title, description.trim(), locationInfo, roomsList, String.valueOf(principal.getName()));
             renovationRecordService.addRenovationRecord(record);
             return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
         } catch (IllegalArgumentException | URISyntaxException e) {
@@ -128,6 +135,11 @@ public class RenovationFormController {
             model.addAttribute("oldName", renoName);
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoDescription", record.getDescription());
+            model.addAttribute("streetAddress", record.getAddress());
+            model.addAttribute("suburb", record.getSuburb());
+            model.addAttribute("city", record.getCity());
+            model.addAttribute("postcode", record.getPostcode());
+            model.addAttribute("country", record.getCountry());
             model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
             model.addAttribute("mode", "edit");
             model.addAttribute("prevPage", request.getHeader("Referer"));
@@ -158,6 +170,11 @@ public class RenovationFormController {
     public String attemptEditRenovationRecord(
             @RequestParam(name = "title") String title,
             @RequestParam(name = "description") String description,
+            @RequestParam(name = "streetAddress") String streetAddress,
+            @RequestParam(name = "suburb") String suburb,
+            @RequestParam(name = "city") String city,
+            @RequestParam(name = "postcode") String postcode,
+            @RequestParam(name = "country") String country,
             @RequestParam(name = "rooms") String rooms,
             @RequestParam(name = "oldName") String oldTitle,
             @RequestParam(name = "prevPage") String prevPage,
@@ -179,7 +196,8 @@ public class RenovationFormController {
                     .collect(Collectors.toList());
             List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
 
-            renovationRecordService.editRenovationRecord(record, title, description, roomsList);
+            List<String> locationInfo = List.of(streetAddress, suburb, city, postcode, country);
+            renovationRecordService.editRenovationRecord(record, title, description, locationInfo, roomsList);
 
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
@@ -191,6 +209,11 @@ public class RenovationFormController {
             model.addAttribute("oldName", oldTitle);
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoDescription", description);
+            model.addAttribute("streetAddress", streetAddress);
+            model.addAttribute("suburb", suburb);
+            model.addAttribute("city", city);
+            model.addAttribute("postcode", postcode);
+            model.addAttribute("country", country);
             model.addAttribute("renoRooms", "["+String.join("`", roomNamesList)+"]");
             model.addAttribute("mode", "edit");
             model.addAttribute("descLen", description.length()+"/512");

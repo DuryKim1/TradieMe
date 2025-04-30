@@ -20,6 +20,8 @@
         <ul class = "list-group list-group-flush">
             <li class = "list-group-item" th:text = "'Name: ' + ${firstName} + ' ' + ${lastName}"></li>
             <li class = "list-group-item" th:text = "'E-mail: '+${email} "></li>
+            <li class = "list-group-item" th:text = "'Address: '+${streetAddress} + ', ' +${suburb} +
+            ', ' +${city} + ', '+${postcode} + ', '+${country}"></li>
             <li class = "list-group-item" th:text = "'Account created on: ' + ${creationDate}"></li>
         </ul>
     </div>

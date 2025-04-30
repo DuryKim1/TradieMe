@@ -56,7 +56,8 @@ public class ImageService {
         Path filePath = uploadPath.resolve(uniqueFileName);
         Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
         System.out.println("Saving image at: " + filePath.toAbsolutePath());
-
-        userService.updateProfile(user.getId(), user.getEmail(), user.getFirstName(), user.getLastName(), uniqueFileName);
+        List<String> locationInfo = List.of(user.getStreetAddress(), user.getSuburb(), user.getCity(), user.getPostcode(), user.getCountry());
+        userService.updateProfile(user.getId(), user.getEmail(), user.getFirstName(), user.getLastName(),
+                locationInfo, uniqueFileName);
     }
 }

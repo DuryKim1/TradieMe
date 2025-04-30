@@ -52,7 +52,7 @@ public class User {
     @Column
     private String profilePictureFilename;
 
-    @Column()
+    @Column
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")
     private List<Authority> userRoles;
@@ -66,29 +66,12 @@ public class User {
      * @param email the user's email
      * @param password the hashed password for the user.
      */
-    public User(String firstName, String lastName, String email, String password, List<String> locationInfo,
+    public User(String firstName, String lastName, String email, String password,
                 String profilePictureFilename, String verificationCode) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
-        if (!locationInfo.isEmpty()) {
-            if (locationInfo.size() > 0) {
-                this.streetAddress = locationInfo.get(0);
-            }
-            if (locationInfo.size() > 1) {
-                this.suburb = locationInfo.get(1);
-            }
-            if (locationInfo.size() > 2) {
-                this.city = locationInfo.get(2);
-            }
-            if (locationInfo.size() > 3) {
-                this.postcode = locationInfo.get(3);
-            }
-            if (locationInfo.size() > 4) {
-                this.country = locationInfo.get(4);
-            }
-        }
         this.profilePictureFilename = profilePictureFilename;
         this.verificationCode = verificationCode;
     }
@@ -168,42 +151,82 @@ public class User {
         return password;
     }
 
+    /**
+     * Sets user street address.
+     * @param streetAddress
+     */
     public void setStreetAddress(String streetAddress) {
         this.streetAddress = streetAddress;
     }
 
+    /**
+     * Gets the user's street address.
+     * @return The user's street address as a String.
+     */
     public String getStreetAddress() {
         return streetAddress;
     }
 
+    /**
+     * Sets user suburb.
+     * @param suburb
+     */
     public void setSuburb(String suburb) {
         this.suburb = suburb;
     }
 
+    /**
+     * Gets the user's suburb.
+     * @return The user's suburb as a String.
+     */
     public String getSuburb() {
         return suburb;
     }
 
+    /**
+     * Sets user city.
+     * @param city
+     */
     public void setCity(String city) {
         this.city = city;
     }
 
+    /**
+     * Gets the user's city.
+     * @return The user's city as a String.
+     */
     public String getCity() {
         return city;
     }
 
+    /**
+     * Sets user postcode.
+     * @param postcode
+     */
     public void setPostcode(String postcode) {
         this.postcode = postcode;
     }
 
+    /**
+     * Gets the user's postcode.
+     * @return The user's postcode as a String.
+     */
     public String getPostcode() {
         return postcode;
     }
 
+    /**
+     * Sets user country.
+     * @param country
+     */
     public void setCountry(String country) {
         this.country = country;
     }
 
+    /**
+     * Gets the user's country.
+     * @return The user's country as a String.
+     */
     public String getCountry() {
         return country;
     }

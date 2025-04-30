@@ -33,20 +33,20 @@ public class DataLoader implements CommandLineRunner {
     public void run(String... args) {
         if (userService.getUser("john@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
-            User newUser = new User("John", "Doe", "john@example.com", hashedPassword, List.of("Address"), null, null);
+            User newUser = new User("John", "Doe", "john@example.com", hashedPassword, null, null);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
         }
         if (userService.getUser("jane@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
-            User newUser = new User("Jane", "Doe", "jane@example.com", hashedPassword, List.of("Address"), null, null);
+            User newUser = new User("Jane", "Doe", "jane@example.com", hashedPassword, null, null);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
         }
 
         if (renovationRecordService.getRenovationRecordsByOwner("john@example.com").isEmpty()) {
             List<Room> rooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Bedroom"));
-            RenovationRecord renovationRecord = new RenovationRecord("Example Renovation Record", "Example Renovation Record", List.of("Address"), rooms, "john@example.com" );
+            RenovationRecord renovationRecord = new RenovationRecord("Example Renovation Record", "Example Renovation Record", rooms, "john@example.com" );
             RenovationRecord persistedRecord = renovationRecordService.addRenovationRecord(renovationRecord);
             for (int i = 1; i <= 60; i++) {
                 Task task = new Task("Example Task "+i, "Example Task "+i, "31/12/2025");

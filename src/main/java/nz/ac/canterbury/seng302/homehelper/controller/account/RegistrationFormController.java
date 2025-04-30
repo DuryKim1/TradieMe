@@ -95,9 +95,9 @@ public class RegistrationFormController {
             String verificationCode = userService.generateValidationCode();
             String hashedPassword = passwordEncoder.encode(password);
 
+            User newUser = new User(firstName, lastName, email, hashedPassword, null, verificationCode);
             List<String> locationInfo = List.of(streetAddress, suburb, city, postcode, country);
-            User newUser = new User(firstName, lastName, email, hashedPassword, locationInfo,
-                    null, verificationCode);
+            userService.setUserLocation(newUser, locationInfo);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
 

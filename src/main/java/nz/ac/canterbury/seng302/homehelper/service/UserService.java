@@ -67,6 +67,28 @@ public class UserService {
     }
 
     /**
+     * Sets the location attributes of a user
+     * @param user User that location attributes are set to
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     */
+    public void setUserLocation(User user, List<String> locationInfo) {
+        locationInfo = locationInfo.stream()
+                .map((location) -> {
+                    if (location.isEmpty()) {
+                        return null;
+                    } else {
+                        return location;
+                    }
+                }).toList();
+
+        user.setStreetAddress(locationInfo.get(0));
+        user.setSuburb(locationInfo.get(1));
+        user.setCity(locationInfo.get(2));
+        user.setPostcode(locationInfo.get(3));
+        user.setCountry(locationInfo.get(4));
+    }
+
+    /**
      * Adds a new user to the database.
      * @param user the new user to be added.
      * @throws IllegalArgumentException when the inputs for the user details do not pass the required checks.
@@ -104,7 +126,8 @@ public class UserService {
      * @param secondPassword The second password input
      * @throws IllegalArgumentException throws if any of the inputs are invalid.
      */
-    public void validateUserWithPasswordAndEmailUnique(String firstName, String lastName, String email, String firstPassword, String secondPassword, Long userId, boolean checkPassword)
+    public void validateUserWithPasswordAndEmailUnique(String firstName, String lastName, String email, String firstPassword,
+                                                       String secondPassword, Long userId, boolean checkPassword)
             throws IllegalArgumentException {
         String errors = "";
 
@@ -114,7 +137,7 @@ public class UserService {
             errors = errors.concat(" " + e.getMessage());
         }
 
-        User checkerUser = new User(firstName, lastName, email, firstPassword, List.of(), null, null);
+        User checkerUser = new User(firstName, lastName, email, firstPassword, null, null);
 
         if (checkPassword) {
             try {
@@ -301,15 +324,33 @@ public class UserService {
      * @param newLastName user's updated last name
      */
     @Transactional
-    public void updateProfile(Long userId, String newEmail, String newFirstName, String newLastName, List<String> locationInfo,
+    public void updateDetails(Long userId, String newEmail, String newFirstName, String newLastName,
                               String newProfileImage) throws IllegalArgumentException {
-        String newStreetAddress = locationInfo.get(0);
-        String newSuburb = locationInfo.get(1);
-        String newCity = locationInfo.get(2);
-        String newPostcode = locationInfo.get(3);
-        String newCountry = locationInfo.get(4);
-        userRepository.updateDetails(userId, newEmail, newFirstName, newLastName, newStreetAddress, newSuburb,
-                newCity, newPostcode, newCountry, newProfileImage);
+        userRepository.updateDetails(userId, newEmail, newFirstName, newLastName, newProfileImage);
     }
 
+    /**
+     * User nw location details to update existing user location details
+     * @param userId User's ID
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     */
+    @Transactional
+    public void updateLocation(Long userId, List<String> locationInfo) {
+        locationInfo = locationInfo.stream()
+                .map((location) -> {
+                    if (location.isEmpty()) {
+                        return null;
+                    } else {
+                        return location;
+                    }
+                }).toList();
+
+        String streetAddress = locationInfo.get(0);
+        String suburb = locationInfo.get(1);
+        String city = locationInfo.get(2);
+        String postcode = locationInfo.get(3);
+        String country = locationInfo.get(4);
+
+        userRepository.updateLocation(userId, streetAddress, suburb, city, postcode, country);
+    }
 }

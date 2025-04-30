@@ -24,19 +24,19 @@ public class RenovationRecord {
     @Column(nullable = false, length = 512)
     private String description;
 
-    @Column(nullable = false)
+    @Column
     private String streetAddress;
 
-    @Column()
+    @Column
     private String suburb;
 
-    @Column()
+    @Column
     private String city;
 
-    @Column()
+    @Column
     private String postcode;
 
-    @Column()
+    @Column
     private String country;
 
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
@@ -64,26 +64,9 @@ public class RenovationRecord {
         this.tasks = new ArrayList<>();
     }
 
-    public RenovationRecord(String name, String description, List<String> locationInfo, List<Room> rooms, String userEmail) {
+    public RenovationRecord(String name, String description, List<Room> rooms, String userEmail) {
         this.name = name;
         this.description = description;
-        if (!locationInfo.isEmpty()) {
-            if (locationInfo.size() > 0) {
-                this.streetAddress = locationInfo.get(0);
-            }
-            if (locationInfo.size() > 1) {
-                this.suburb = locationInfo.get(1);
-            }
-            if (locationInfo.size() > 2) {
-                this.city = locationInfo.get(2);
-            }
-            if (locationInfo.size() > 3) {
-                this.postcode = locationInfo.get(3);
-            }
-            if (locationInfo.size() > 4) {
-                this.country = locationInfo.get(4);
-            }
-        }
         this.rooms = rooms;
         this.userEmail = userEmail;
     }
@@ -118,33 +101,42 @@ public class RenovationRecord {
         this.description = description;
     }
 
-    public void setAddress(String streetAddress) {
+    public void setStreetAddress(String streetAddress) {
         this.streetAddress = streetAddress;
     }
-    public String getAddress() {
+
+    public String getStreetAddress() {
         return streetAddress;
     }
+
     public void setSuburb(String suburb) {
         this.suburb = suburb;
     }
+
     public String getSuburb() {
         return suburb;
     }
+
     public void setCity(String city) {
         this.city = city;
     }
+
     public String getCity() {
         return city;
     }
+
     public void setPostcode(String postcode) {
         this.postcode = postcode;
     }
+
     public String getPostcode() {
         return postcode;
     }
+
     public void setCountry(String country) {
         this.country = country;
     }
+
     public String getCountry() {
         return country;
     }

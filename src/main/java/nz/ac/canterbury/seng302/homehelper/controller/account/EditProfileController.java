@@ -122,7 +122,8 @@ public class EditProfileController {
             record.setUserEmail(email);
         }
         List<String> locationInfo = List.of(streetAddress, suburb, city, postcode, country);
-        userService.updateProfile(userId, email, firstName, lastName, locationInfo, user.getProfilePicture());
+        userService.updateDetails(userId, email, firstName, lastName, user.getProfilePicture());
+        userService.updateLocation(userId, locationInfo);
         User updatedUser = userService.getUserById(userId);
 
         try {

@@ -66,6 +66,28 @@ public class RenovationRecordService {
     }
 
     /**
+     * Sets the location attributes of a renovation record
+     * @param renovationRecord Renovation record that location attributes are set to
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     */
+    public void setRenovationRecordLocation(RenovationRecord renovationRecord, List<String> locationInfo) {
+        locationInfo = locationInfo.stream()
+                .map((location) -> {
+                    if (location.isEmpty()) {
+                        return null;
+                    } else {
+                        return location;
+                    }
+                }).toList();
+
+        renovationRecord.setStreetAddress(locationInfo.get(0));
+        renovationRecord.setSuburb(locationInfo.get(1));
+        renovationRecord.setCity(locationInfo.get(2));
+        renovationRecord.setPostcode(locationInfo.get(3));
+        renovationRecord.setCountry(locationInfo.get(4));
+    }
+
+    /**
      * Validates attribute values of a renovation record.
      * If all values are correct, then record is added to storage.
      * Otherwise, throws an exception and displays all failed validations
@@ -115,11 +137,7 @@ public class RenovationRecordService {
             }
         }
 
-        renovationRecord.setAddress(locationInfo.get(0));
-        renovationRecord.setSuburb(locationInfo.get(1));
-        renovationRecord.setCity(locationInfo.get(2));
-        renovationRecord.setPostcode(locationInfo.get(3));
-        renovationRecord.setCountry(locationInfo.get(4));
+        setRenovationRecordLocation(renovationRecord, locationInfo);
         renovationRecordRepository.save(renovationRecord);
     }
 

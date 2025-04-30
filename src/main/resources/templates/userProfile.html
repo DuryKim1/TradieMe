@@ -20,8 +20,9 @@
         <ul class = "list-group list-group-flush">
             <li class = "list-group-item" th:text = "'Name: ' + ${firstName} + ' ' + ${lastName}"></li>
             <li class = "list-group-item" th:text = "'E-mail: '+${email} "></li>
-            <li class = "list-group-item" th:text = "'Address: '+${streetAddress} + ', ' +${suburb} +
-            ', ' +${city} + ', '+${postcode} + ', '+${country}"></li>
+            <li th:if = "${streetAddress != null}" class = "list-group-item"
+                th:text = "'Address: '+${streetAddress} + ', ' +${suburb} + ', ' +${city} + ', '+${postcode} + ', '
+                +${country}"></li>
             <li class = "list-group-item" th:text = "'Account created on: ' + ${creationDate}"></li>
         </ul>
     </div>
@@ -29,7 +30,6 @@
         <div class="btn-group-vertical w-100">
             <a th:href="@{edit-profile}" class="btn btn-primary mb-2 w-100">Edit</a>
             <a th:href="@{home}" class="btn btn-primary mb-2 w-100">Return home</a>
-
         </div>
     </div>
 </div>

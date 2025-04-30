@@ -22,6 +22,16 @@ public class SearchPageController {
     public String postSearchPage(@RequestParam(name = "searchString", required = false) String searchString,
                                  @RequestParam(name = "searchTags", required = false) List<String> searchTags,
                                  Model model) {
-        return "searchPageTemplate";
+        model.addAttribute("searchString", searchString);
+        model.addAttribute("searchTags", searchTags);
+        return "redirect:./search-results";
+    }
+
+    @GetMapping("/search-results")
+    public String getSearchResults(@RequestParam(name = "searchString", required = false) String searchString,
+                                   @RequestParam(name = "searchTags", required = false) List<String> searchTags,
+                                   Model model) {
+
+        return "searchResultsTemplate";
     }
 }

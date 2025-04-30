@@ -7,7 +7,7 @@
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" />
 </head>
 <body>
-<div class="container d-flex justify-content-center align-items-center vh-100">
+<div class="container d-flex justify-content-center align-items-center h-100">
     <div class="card p-4 shadow-sm mx-auto" style="width: 500px;">
         <div class="text-center mb-4">
             <h4 class="display-5">Sign Up</h4>
@@ -15,33 +15,58 @@
         <form th:action="@{registration-form}" method="post">
             <div class="mb-3">
                 <label for="firstName" class="form-label">First Name:</label>
-                <input type="text" class="form-control form-control-lg" id="firstName" placeholder="Peter"
+                <input type="text" class="form-control " id="firstName" placeholder="Peter"
                        th:name="firstName" th:value="*{firstName}">
                 <div id="firstNameErrorMessage" th:text="${firstNameErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
                 <label for="lastName" class="form-label">Last Name:</label>
-                <input type="text" class="form-control form-control-lg" id="lastName" placeholder="Parker"
+                <input type="text" class="form-control " id="lastName" placeholder="Parker"
                        th:name="lastName" th:value="*{lastName}">
                 <div id="lastNameErrorMessage" th:text="${lastNameErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
                 <label for="email" class="form-label">Email:</label>
-                <input type="text" class="form-control form-control-lg" id="email" placeholder="Email"
+                <input type="text" class="form-control " id="email" placeholder="Email"
                        th:name="email" th:value="*{email}">
                 <div id="emailErrorMessage" th:text="${emailErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
                 <label for="password" class="form-label">Password:</label>
-                <input type="password" class="form-control form-control-lg" id="password" placeholder="Password"
+                <input type="password" class="form-control " id="password" placeholder="Password"
                        th:name="password" th:value="*{password}">
                 <div id="passwordErrorMessage" th:text="${passwordErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
                 <label for="secondPassword" class="form-label">Re-enter Password:</label>
-                <input type="password" class="form-control form-control-lg" id="secondPassword" placeholder="Confirm Password"
+                <input type="password" class="form-control " id="secondPassword" placeholder="Confirm Password"
                        th:name="secondPassword" th:value="*{secondPassword}">
                 <div id="secondPasswordErrorMessage" th:text="${secondPasswordErrorMessage}" class="invalid-feedback"></div>
+            </div>
+            <div class="mb-3">
+                <label for="streetAddress" class="form-label">Street Address:</label>
+                <input type="text" class="form-control" id="streetAddress" placeholder="Street Address"
+                       th:name="streetAddress" th:value="*{streetAddress}">
+            </div>
+            <div class="mb-3">
+                <label for="suburb" class="form-label">Suburb:</label>
+                <input type="text" class="form-control" id="suburb" placeholder="Suburb"
+                       th:name="suburb" th:value="*{suburb}">
+            </div>
+            <div class="mb-3">
+                <label for="city" class="form-label">City:</label>
+                <input type="text" class="form-control" id="city" placeholder="City"
+                       th:name="city" th:value="*{city}">
+            </div>
+            <div class="mb-3">
+                <label for="postcode" class="form-label">Postcode:</label>
+                <input type="text" class="form-control" id="postcode" placeholder="Postcode"
+                       th:name="postcode" th:value="*{postcode}">
+            </div>
+            <div class="mb-3">
+                <label for="country" class="form-label">Country:</label>
+                <input type="text" class="form-control" id="country" placeholder="Country"
+                       th:name="country" th:value="*{country}">
             </div>
             <button type="submit" class="btn btn-primary w-100 mt-3">Sign Up</button>
         </form>

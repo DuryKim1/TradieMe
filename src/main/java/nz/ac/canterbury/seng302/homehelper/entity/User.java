@@ -29,6 +29,21 @@ public class User {
     private String password;
 
     @Column
+    private String streetAddress;
+
+    @Column
+    private String suburb;
+
+    @Column
+    private String city;
+
+    @Column
+    private String postcode;
+
+    @Column
+    private String country;
+
+    @Column
     private LocalDate createdTimestamp;
 
     @Column
@@ -51,11 +66,29 @@ public class User {
      * @param email the user's email
      * @param password the hashed password for the user.
      */
-    public User(String firstName, String lastName, String email, String password, String profilePictureFilename, String verificationCode) {
+    public User(String firstName, String lastName, String email, String password, List<String> locationInfo,
+                String profilePictureFilename, String verificationCode) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
+        if (!locationInfo.isEmpty()) {
+            if (locationInfo.size() > 0) {
+                this.streetAddress = locationInfo.get(0);
+            }
+            if (locationInfo.size() > 1) {
+                this.suburb = locationInfo.get(1);
+            }
+            if (locationInfo.size() > 2) {
+                this.city = locationInfo.get(2);
+            }
+            if (locationInfo.size() > 3) {
+                this.postcode = locationInfo.get(3);
+            }
+            if (locationInfo.size() > 4) {
+                this.country = locationInfo.get(4);
+            }
+        }
         this.profilePictureFilename = profilePictureFilename;
         this.verificationCode = verificationCode;
     }
@@ -133,6 +166,46 @@ public class User {
      */
     public String getPassword() {
         return password;
+    }
+
+    public void setStreetAddress(String streetAddress) {
+        this.streetAddress = streetAddress;
+    }
+
+    public String getStreetAddress() {
+        return streetAddress;
+    }
+
+    public void setSuburb(String suburb) {
+        this.suburb = suburb;
+    }
+
+    public String getSuburb() {
+        return suburb;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setPostcode(String postcode) {
+        this.postcode = postcode;
+    }
+
+    public String getPostcode() {
+        return postcode;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
+    }
+
+    public String getCountry() {
+        return country;
     }
 
     /**

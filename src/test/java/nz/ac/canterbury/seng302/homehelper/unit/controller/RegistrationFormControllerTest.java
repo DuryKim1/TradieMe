@@ -22,7 +22,7 @@ public class RegistrationFormControllerTest {
 
         Model model = Mockito.mock(Model.class);
 
-        String viewName = registrationFormController.registration("", "", "", "", "", null, model);
+        String viewName = registrationFormController.registration(model);
         Assertions.assertEquals("registrationForm", viewName);
         Mockito.verify(model).addAttribute("firstName", "");
         Mockito.verify(model).addAttribute("lastName", "");

@@ -53,32 +53,12 @@ public class RegistrationFormController {
     /**
      * displays the registration form it accepts and displays the results of the previous form if the user did not input
      * their details correctly
-     * @param firstName previous firstName entered into form to be displayed
-     * @param lastName previous lastName entered into form to be displayed
-     * @param email previous email entered into form to be displayed
-     * @param password previous password entered into form to be displayed
-     * @param secondPassword previous secondPassword entered into form to be displayed
-     * @param errorMessage previous error message from the last submitted form
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf registrationForm
      */
     @GetMapping("/registration-form")
-    public String registration(@RequestParam(name = "firstName", required = false, defaultValue = "") String firstName,
-                               @RequestParam(name = "lastName", required = false, defaultValue = "") String lastName,
-                               @RequestParam(name = "email", required = false, defaultValue = "") String email,
-                               @RequestParam(name = "password", required = false, defaultValue = "") String password,
-                               @RequestParam(name = "secondPassword", required = false, defaultValue = "") String secondPassword,
-                               @RequestParam(name="errorMessages", required = false) String errorMessage,
-                               Model model) {
+    public String registration(Model model) {
         logger.info("GET /registration-form");
-
-        model.addAttribute("firstName", firstName.trim());
-        model.addAttribute("lastName", lastName.trim());
-        model.addAttribute("email", email.trim());
-        model.addAttribute("password", password.trim());
-        model.addAttribute("secondPassword", secondPassword.trim());
-        model.addAttribute("errorMessage", errorMessage);
-
         return "registrationForm";
     }
 
@@ -101,6 +81,11 @@ public class RegistrationFormController {
                                      @RequestParam(name = "email") String email,
                                      @RequestParam(name = "password") String password,
                                      @RequestParam(name = "secondPassword") String secondPassword,
+                                     @RequestParam(name = "streetAddress", required = false) String streetAddress,
+                                     @RequestParam(name = "suburb", required = false) String suburb,
+                                     @RequestParam(name = "city", required = false) String city,
+                                     @RequestParam(name = "postcode", required = false) String postcode,
+                                     @RequestParam(name = "country", required = false) String country,
                                      Model model, HttpServletRequest request) {
         logger.info("POST /registration-form");
 
@@ -109,9 +94,13 @@ public class RegistrationFormController {
 
             String verificationCode = userService.generateValidationCode();
             String hashedPassword = passwordEncoder.encode(password);
-            User newUser = new User(firstName, lastName, email, hashedPassword, null, verificationCode);
+
+            List<String> locationInfo = List.of(streetAddress, suburb, city, postcode, country);
+            User newUser = new User(firstName, lastName, email, hashedPassword, locationInfo,
+                    null, verificationCode);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
+
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email, password, newUser.getAuthorities());
             Authentication auth = authenticationManager.authenticate(token);
             if (auth.isAuthenticated()) {
@@ -133,6 +122,11 @@ public class RegistrationFormController {
             model.addAttribute("email", email.trim());
             model.addAttribute("password", password.trim());
             model.addAttribute("secondPassword", secondPassword.trim());
+            model.addAttribute("streetAddress", streetAddress.trim());
+            model.addAttribute("suburb", suburb.trim());
+            model.addAttribute("city", city.trim());
+            model.addAttribute("postcode", postcode.trim());
+            model.addAttribute("country", country.trim());
 
             List<String> errorMessages = userService.getErrorMessages(e.getMessage());
             model.addAttribute("firstNameErrorMessage", errorMessages.get(0));

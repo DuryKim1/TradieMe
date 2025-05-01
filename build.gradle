@@ -5,6 +5,7 @@ plugins {
 	id 'org.springframework.boot' version '3.2.2'
 	id 'io.spring.dependency-management' version '1.1.4'
 	id 'jacoco'
+	id 'org.sonarqube' version '4.0.0.2929'
 }
 
 group = 'nz.ac.canterbury.seng302'
@@ -28,6 +29,8 @@ dependencies {
 	implementation 'org.webjars:webjars-locator:0.52'
 	implementation 'org.webjars:bootstrap:5.3.3'
 
+	implementation 'org.mariadb.jdbc:mariadb-java-client'
+
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 
@@ -49,6 +52,7 @@ tasks.named('test', Test) {
 	}
 // The unitTestReport will be run after the unit test task has completed
 	finalizedBy "unitTestReport"
+	finalizedBy jacocoTestReport
 }
 
 jacoco {
@@ -90,6 +94,8 @@ tasks.register("cucumber", Test) {
 }
 
 jacocoTestReport { // Generate a report for all generated test data
+	dependsOn test
+
 	onlyIf { // Allow the report to be skipped when -PskipTestReport is passed via commandline
 		return !project.hasProperty('skipTestReport')
 	}
@@ -102,6 +108,25 @@ jacocoTestReport { // Generate a report for all generated test data
 		xml.destination file("${buildDir}/jacoco/test-report.xml")
 		csv.required = false
 		html.destination file("${buildDir}/reports/coverage/overall")
+		html.destination file("${buildDir}/jacoco/html")
+	}
+}
+
+sonar {
+	properties {
+		property "sonar.projectKey", "seng302-2025-teamX"
+		property "sonar.projectName", "seng302-2025-teamX"
+		property "sonar.sourceEncoding", "UTF"
+		property "sonar.hot.url", "https://sonarqube.csse.canterbury.ac.nz"
+		property "sonar.login", "$System.env.SONARQUBE_TOKEN"
+		if(System.env.CI_MERGE_REQUEST_IID == null || System.env.CI_MERGE_REQUEST_IID.trim().isEmpty()){
+			property "sonar.branch.name", "$System.env.CI_COMMIT_REF_NAME"
+		}
+		else {
+			property "sonar.pullrequest.key", "$System.env.CI_MERGE_REQUEST_IID"
+			property "sonar.pullrequest.branch", "$System.env.CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"
+			property "sonar.pullrequest.base", "$System.env.CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+		}
 	}
 }
 

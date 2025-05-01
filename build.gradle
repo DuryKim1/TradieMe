@@ -114,10 +114,10 @@ jacocoTestReport { // Generate a report for all generated test data
 
 sonar {
 	properties {
-		property "sonar.projectKey", "seng302-2025-teamX"
-		property "sonar.projectName", "seng302-2025-teamX"
-		property "sonar.sourceEncoding", "UTF"
-		property "sonar.hot.url", "https://sonarqube.csse.canterbury.ac.nz"
+		property "sonar.projectKey", "seng302-2025-team1000"
+		property "sonar.projectName", "seng302-2025-team1000"
+		property "sonar.sourceEncoding", "UTF-8"
+		property "sonar.host.url", "https://sonarqube.csse.canterbury.ac.nz"
 		property "sonar.login", "$System.env.SONARQUBE_TOKEN"
 		if(System.env.CI_MERGE_REQUEST_IID == null || System.env.CI_MERGE_REQUEST_IID.trim().isEmpty()){
 			property "sonar.branch.name", "$System.env.CI_COMMIT_REF_NAME"

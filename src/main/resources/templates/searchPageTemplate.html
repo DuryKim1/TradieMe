@@ -5,16 +5,70 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Search</title>
         <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+        <link th:href="@{/css/styles.css}" rel="stylesheet">
     </head>
     <body>
-        <div class="d-block" style="text-align: center; padding-top: 20%">
-            <h1 style="margin: auto; padding-bottom: 5px">Search:</h1>
-            <form th:action="@{/search}" method="post">
-                <input type="text" class="form-control search-input w-75 d-inline-block" id="searchBar"
-                       th:name="searchBar" placeholder="Search..."
-                        style="margin: auto; border-radius: 5em">
-                <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>
-            </form>
+        <div class="container mt-5">
+            <div class="jumbotron text-center">
+                <h1 class="display-1"> Search</h1>
+            </div>
+
+           <nav class="navbar navbar-expand-lg bg-light desktop-navbar">
+                <div class="container-fluid">
+                    <div class="collapse navbar-collapse">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="navbar-nav">
+                                <a th:href="@{home}" class="nav-link active">Home</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a th:if="${loggedIn == true}" th:href="@{my-renovations}" class="nav-link dropdown-toggle">My Renovations</a>
+                                <div class="dropdown-menu">
+                                    <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
+                                    <div class="list-group" th:each="record : ${renovationRecords}">
+                                        <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+    <!--                    <ul class="navbar-nav me-auto ms-auto mb-2 mb-lg-0">-->
+    <!--                        <li class="navbar-nav">-->
+    <!--                            <form th:action="@{/search}" method="post">-->
+    <!--                                <input type="text" class="form-control search-input w-75 d-inline-block" id="searchBar"-->
+    <!--                                       th:name="searchBar" placeholder="Search..."-->
+    <!--                                >-->
+    <!--                                <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>-->
+    <!--                            </form>-->
+    <!--                        </li>-->
+    <!--                    </ul>-->
+                        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                            <li th:if="${loggedIn == true}" class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <img th:src="${profileImage ?: 'images/DefaultProfileImage.png'}" class="avatar" alt="" loading="lazy">
+                                </a>
+                                <ul class="dropdown-menu" id="myProfileDropdown" aria-labelledby="navbarDropdown">
+                                    <li><a class="dropdown-item" th:href="@{profile}">My Profile</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form th:action="@{logout}" method="post">
+                                            <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="d-block" style="text-align: center; padding-top: 20%">
+<!--                <h1 style="margin: auto; padding-bottom: 5px">Search:</h1>-->
+                <form th:action="@{/search}" method="post">
+                    <input type="text" class="form-control search-input w-75 d-inline-block" id="searchString"
+                           th:name="searchString" placeholder="Search..." th:value="${searchString}"
+                            style="margin: auto; border-radius: 5em">
+                    <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>
+                </form>
+            </div>
         </div>
     </body>
 </html>

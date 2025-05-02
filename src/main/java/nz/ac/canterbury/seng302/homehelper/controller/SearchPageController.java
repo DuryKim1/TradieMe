@@ -22,16 +22,20 @@ public class SearchPageController {
     public String postSearchPage(@RequestParam(name = "searchString", required = false) String searchString,
                                  @RequestParam(name = "searchTags", required = false) List<String> searchTags,
                                  Model model) {
-        model.addAttribute("searchString", searchString);
-        model.addAttribute("searchTags", searchTags);
-        return "redirect:./search-results";
+        if (searchString == null) {
+            searchString = "";
+        }
+        return "redirect:./search-results?searchString=" + searchString;
     }
 
     @GetMapping("/search-results")
     public String getSearchResults(@RequestParam(name = "searchString", required = false) String searchString,
                                    @RequestParam(name = "searchTags", required = false) List<String> searchTags,
                                    Model model) {
-
+        if (searchString == null) {
+            searchString = "";
+        }
+        model.addAttribute("searchString", searchString);
         return "searchResultsTemplate";
     }
 }

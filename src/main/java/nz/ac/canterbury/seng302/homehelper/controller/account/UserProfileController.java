@@ -18,11 +18,11 @@ public class UserProfileController {
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
 
     private final UserService userService;
+
     @Autowired
     public UserProfileController(UserService userService) {
         this.userService = userService;
     }
-
 
     /**
      * Gets the thymeleaf page for the /profile page of the website.

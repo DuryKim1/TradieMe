@@ -14,16 +14,17 @@
 </head>
 <body>
 <div class="container mt-5">
-    <h1 class = "display-3" th:text = "${firstName} + '\'s Profile:'">Name's Profile</h1>
+    <h1 class="display-3" th:text="${firstName} + '\'s Profile:'">Name's Profile</h1>
     <img th:src="${profileImage ?: 'images/DefaultProfileImage.png'}" alt="profile Image" width="15%" height="10%">
     <div>
-        <ul class = "list-group list-group-flush">
-            <li class = "list-group-item" th:text = "'Name: ' + ${firstName} + ' ' + ${lastName}"></li>
-            <li class = "list-group-item" th:text = "'E-mail: '+${email} "></li>
-            <li th:if = "${streetAddress != null}" class = "list-group-item"
-                th:text = "'Address: '+${streetAddress} + ', ' +${suburb} + ', ' +${city} + ', '+${postcode} + ', '
-                +${country}"></li>
-            <li class = "list-group-item" th:text = "'Account created on: ' + ${creationDate}"></li>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item" th:text="'Name: ' + ${firstName} + ' ' + ${lastName}"></li>
+            <li class="list-group-item" th:text="'Email: '+${email} "></li>
+            <li th:if="${streetAddress != null}" class="list-group-item"
+                th:text="'Address: ' + ${streetAddress} + ${suburb != null ? ', ' + suburb : ''} +
+                ${city != null ? ', ' + city : ''} + ${postcode != null ? ', '+ postcode : ''} +
+                ${country != null ? ', ' + country : ''}"></li>
+            <li class="list-group-item" th:text="'Account created on: ' + ${creationDate}"></li>
         </ul>
     </div>
     <div class="d-flex justify-content-center">

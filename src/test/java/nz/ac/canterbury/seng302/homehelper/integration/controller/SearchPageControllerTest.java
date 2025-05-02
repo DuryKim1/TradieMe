@@ -1,0 +1,52 @@
+package nz.ac.canterbury.seng302.homehelper.integration.controller;
+
+import jakarta.annotation.PostConstruct;
+import nz.ac.canterbury.seng302.homehelper.controller.SearchPageController;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(SearchPageController.class)
+public class SearchPageControllerTest {
+
+    @Autowired
+    private SearchPageController searchPageController;
+
+    private MockMvc mockMvc;
+
+    @PostConstruct
+    public void setup() {
+        mockMvc = MockMvcBuilders.standaloneSetup(searchPageController).build();
+    }
+
+    @Test
+    public void getSearchPageNoSearch() throws Exception {
+        mockMvc.perform(get("/search"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("searchResultsTemplate"))
+                .andExpect(model().attributeDoesNotExist("searchString"));
+    }
+
+    @Test
+    public void getSearchPageStringSearch() throws Exception {
+        mockMvc.perform(get("/search")
+                    .param("searchString", "test"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("searchResultsTemplate"))
+                .andExpect(model().attribute("searchString", "test"));
+    }
+
+    @Test
+    public void postSearch() throws Exception {
+        mockMvc.perform(post("/search")
+                .param("searchString", "test"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:./search?searchString=test"));
+    }
+}

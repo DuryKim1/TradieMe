@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
+import org.springframework.context.annotation.PropertySource;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
@@ -11,6 +12,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  */
 @SpringBootApplication(exclude = { SecurityAutoConfiguration.class })
 @EnableScheduling
+@PropertySource("file:./env.properties")
 public class HomeHelperApplication {
 
 	/**

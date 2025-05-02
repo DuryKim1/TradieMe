@@ -8,16 +8,19 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-
+import org.springframework.boot.test.context.SpringBootTest;
 import java.io.IOException;
-@ExtendWith(MockitoExtension.class)
+
+
+@SpringBootTest
 public class ModerationServiceTest {
 
-    ModerationService moderationService = new ModerationService(new PerspectiveApiConfig());
+    @Autowired
+    private ModerationService moderationService;
 
     @Test
     public void getRating() throws IOException {
-        String result = moderationService.getProfanityScore("Words");
-        Assertions.assertEquals(0, result);
+        double result = moderationService.getProfanityScore("fuck");
+        Assertions.assertTrue(result > 0 && result <= 1);
     }
 }

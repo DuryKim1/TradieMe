@@ -50,6 +50,13 @@ public class RenovationFormController {
             Model model,
             HttpServletRequest request) {
         logger.info("GET /my-renovations/create-renovation");
+        model.addAttribute("renoName", "");
+        model.addAttribute("renoDescription", "");
+        model.addAttribute("streetAddress", "");
+        model.addAttribute("suburb", "");
+        model.addAttribute("city", "");
+        model.addAttribute("postcode", "");
+        model.addAttribute("country", "");
         model.addAttribute("displayRooms", displayRooms.trim());
         model.addAttribute("descLen", "0/512");
         model.addAttribute("prevPage", request.getHeader("Referer"));

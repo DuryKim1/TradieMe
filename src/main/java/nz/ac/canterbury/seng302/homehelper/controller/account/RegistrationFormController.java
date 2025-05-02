@@ -59,6 +59,16 @@ public class RegistrationFormController {
     @GetMapping("/registration-form")
     public String registration(Model model) {
         logger.info("GET /registration-form");
+        model.addAttribute("firstName", "");
+        model.addAttribute("lastName", "");
+        model.addAttribute("email", "");
+        model.addAttribute("password", "");
+        model.addAttribute("secondPassword", "");
+        model.addAttribute("streetAddress", "");
+        model.addAttribute("suburb", "");
+        model.addAttribute("city", "");
+        model.addAttribute("postcode", "");
+        model.addAttribute("country", "");
         return "registrationForm";
     }
 

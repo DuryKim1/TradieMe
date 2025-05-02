@@ -107,4 +107,28 @@ public class UserServiceTest {
         String code2 = userService.generateValidationCode();
         Assertions.assertNotEquals(code1, code2);
     }
+
+    @Test
+    public void setUserLocation_NonEmptyLocationInfo_LocationInformationSaved() {
+        User testUser = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
+        List<String> locationInfo = List.of("Street Address", "Suburb", "City", "Postcode", "Country");
+        userService.setUserLocation(testUser, locationInfo);
+        Assertions.assertEquals("Street Address", testUser.getStreetAddress());
+        Assertions.assertEquals("Suburb", testUser.getSuburb());
+        Assertions.assertEquals("City", testUser.getCity());
+        Assertions.assertEquals("Postcode", testUser.getPostcode());
+        Assertions.assertEquals("Country", testUser.getCountry());
+    }
+
+    @Test
+    public void setUserLocation_EmptyLocationInfo_LocationInformationSetToNull() {
+        User testUser = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
+        List<String> locationInfo = List.of("", "", "", "", "");
+        userService.setUserLocation(testUser, locationInfo);
+        Assertions.assertNull(testUser.getStreetAddress());
+        Assertions.assertNull(testUser.getSuburb());
+        Assertions.assertNull(testUser.getCity());
+        Assertions.assertNull(testUser.getPostcode());
+        Assertions.assertNull(testUser.getCountry());
+    }
 }

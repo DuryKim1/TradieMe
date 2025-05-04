@@ -6,6 +6,8 @@ import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
+
+import java.util.Arrays;
 import java.util.List;
 
 public class ValidationServiceTest {
@@ -126,7 +128,7 @@ public class ValidationServiceTest {
 
     @Test
     void correctLocationInfo_InvalidLocationInfo_ReturnsFalse() {
-        List<String> locationInfo = List.of("", "", "City", "", "Country");
+        List<String> locationInfo = Arrays.asList(null, null, "City", null, "Country");
         Assertions.assertFalse(validationService.correctLocationInfo(locationInfo));
     }
 }

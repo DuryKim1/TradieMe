@@ -16,6 +16,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.scheduling.TaskScheduler;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -101,12 +102,12 @@ public class UserServiceIntegrationTest {
     @Test
     public void validateLocation_validLocationInfo_ExceptionNotThrown() {
         Assertions.assertDoesNotThrow(() ->
-                userService.validateLocation(List.of("Street Address", "Suburb", "City", "Postcode", "Country")));
+                userService.validateLocation(Arrays.asList("Street Address", "Suburb", "City", "Postcode", "Country")));
     }
 
     @Test
     public void validateLocation_InvalidLocationInfo_ExceptionThrown() {
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                userService.validateLocation(List.of("", "Suburb", "City", "Postcode", "Country")));
+                userService.validateLocation(Arrays.asList(null, "Suburb", "City", "Postcode", "Country")));
     }
 }

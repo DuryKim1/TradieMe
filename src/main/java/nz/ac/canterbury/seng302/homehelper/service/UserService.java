@@ -67,11 +67,11 @@ public class UserService {
     }
 
     /**
-     * Sets the location attributes of a user
-     * @param user User that location attributes are set to
+     * Sets empty location information strings to null
      * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     * @return New list of location information
      */
-    public void setUserLocation(User user, List<String> locationInfo) {
+    public List<String> setEmptyLocationsToNull(List<String> locationInfo) {
         locationInfo = locationInfo.stream()
                 .map((location) -> {
                     if (location.isEmpty()) {
@@ -81,6 +81,15 @@ public class UserService {
                     }
                 }).toList();
 
+        return locationInfo;
+    }
+
+    /**
+     * Sets the location attributes of a user
+     * @param user User that location attributes are set to
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     */
+    public void setUserLocation(User user, List<String> locationInfo) {
         user.setStreetAddress(locationInfo.get(0));
         user.setSuburb(locationInfo.get(1));
         user.setCity(locationInfo.get(2));
@@ -127,7 +136,7 @@ public class UserService {
      * @throws IllegalArgumentException throws if any of the inputs are invalid.
      */
     public void validateUserWithPasswordAndEmailUnique(String firstName, String lastName, String email, String firstPassword,
-                                                       String secondPassword, Long userId, boolean checkPassword)
+                                                       String secondPassword, List<String> locationInfo, Long userId, boolean checkPassword)
             throws IllegalArgumentException {
         String errors = "";
 
@@ -145,6 +154,12 @@ public class UserService {
             } catch (IllegalArgumentException e) {
                 errors = errors.concat(" " + e.getMessage());
             }
+        }
+
+        try {
+            validateLocation(locationInfo);
+        } catch (IllegalArgumentException e) {
+            errors = errors.concat(" " + e.getMessage());
         }
 
         if (!errors.isEmpty()) {
@@ -223,6 +238,17 @@ public class UserService {
             if (!Objects.equals(checkUser.getId(), userId)) {
                 throw new IllegalArgumentException(EMAIL_EXISTS);
             }
+        }
+    }
+
+    /**
+     * Checks that the location information provided is valid
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     * @throws IllegalArgumentException
+     */
+    public void validateLocation(List<String> locationInfo) throws IllegalArgumentException {
+        if (!validationService.correctLocationInfo(locationInfo)) {
+            throw new IllegalArgumentException("Location must have at least a street address");
         }
     }
 
@@ -336,15 +362,6 @@ public class UserService {
      */
     @Transactional
     public void updateLocation(Long userId, List<String> locationInfo) {
-        locationInfo = locationInfo.stream()
-                .map((location) -> {
-                    if (location.isEmpty()) {
-                        return null;
-                    } else {
-                        return location;
-                    }
-                }).toList();
-
         String streetAddress = locationInfo.get(0);
         String suburb = locationInfo.get(1);
         String city = locationInfo.get(2);

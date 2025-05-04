@@ -119,16 +119,4 @@ public class UserServiceTest {
         Assertions.assertEquals("Postcode", testUser.getPostcode());
         Assertions.assertEquals("Country", testUser.getCountry());
     }
-
-    @Test
-    public void setUserLocation_EmptyLocationInfo_LocationInformationSetToNull() {
-        User testUser = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
-        List<String> locationInfo = List.of("", "", "", "", "");
-        userService.setUserLocation(testUser, locationInfo);
-        Assertions.assertNull(testUser.getStreetAddress());
-        Assertions.assertNull(testUser.getSuburb());
-        Assertions.assertNull(testUser.getCity());
-        Assertions.assertNull(testUser.getPostcode());
-        Assertions.assertNull(testUser.getCountry());
-    }
 }

@@ -94,12 +94,18 @@ public class RenovationFormController {
                     .filter(room -> !room.isBlank())
                     .toList();
         List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
+
         try {
-            RenovationRecord record = new RenovationRecord(title, description.trim(), roomsList, String.valueOf(principal.getName()));
+            RenovationRecord record = new RenovationRecord(title, description, roomsList, principal.getName());
             List<String> locationInfo = List.of(streetAddress, suburb, city, postcode, country);
+            renovationRecordService.validateRenovationRecord(record, title, description, roomsList, locationInfo, false);
+
             renovationRecordService.setRenovationRecordLocation(record, locationInfo);
             renovationRecordService.addRenovationRecord(record);
-            return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
+
+            return "redirect:/my-renovations/details?name="
+                    +new URI(null, null, record.getName(), null).toASCIIString()
+                    +"&id="+record.getId();
         } catch (IllegalArgumentException | URISyntaxException e) {
             logger.error("Form submission error {}", e.getMessage());
             model.addAttribute("renoName", title);
@@ -209,7 +215,9 @@ public class RenovationFormController {
             List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
 
             List<String> locationInfo = List.of(streetAddress, suburb, city, postcode, country);
-            renovationRecordService.editRenovationRecord(record, title, description, locationInfo, roomsList);
+            renovationRecordService.validateRenovationRecord(record, title, description, roomsList, locationInfo, true);
+            renovationRecordService.setRenovationRecordLocation(record, locationInfo);
+            renovationRecordService.editRenovationRecord(record, title, description, roomsList);
 
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()

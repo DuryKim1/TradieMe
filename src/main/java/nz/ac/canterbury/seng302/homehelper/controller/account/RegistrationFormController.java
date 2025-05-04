@@ -100,13 +100,14 @@ public class RegistrationFormController {
         logger.info("POST /registration-form");
 
         try {
-            userService.validateUserWithPasswordAndEmailUnique(firstName, lastName, email, password, secondPassword, null, true);
+            List<String> locationInfo = userService.setEmptyLocationsToNull(List.of(streetAddress, suburb, city, postcode, country));
+            userService.validateUserWithPasswordAndEmailUnique(firstName, lastName, email, password, secondPassword,
+                    locationInfo, null, true);
 
             String verificationCode = userService.generateValidationCode();
             String hashedPassword = passwordEncoder.encode(password);
 
             User newUser = new User(firstName, lastName, email, hashedPassword, null, verificationCode);
-            List<String> locationInfo = List.of(streetAddress, suburb, city, postcode, country);
             userService.setUserLocation(newUser, locationInfo);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);

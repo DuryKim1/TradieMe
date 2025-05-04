@@ -10,8 +10,6 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.regex.Pattern;
 
 /**
  * Service class for RenovationRecords.
@@ -66,11 +64,11 @@ public class RenovationRecordService {
     }
 
     /**
-     * Sets the location attributes of a renovation record
-     * @param renovationRecord Renovation record that location attributes are set to
+     * Sets empty location information strings to null
      * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     * @return New list of location information
      */
-    public void setRenovationRecordLocation(RenovationRecord renovationRecord, List<String> locationInfo) {
+    public List<String> setEmptyLocationsToNull(List<String> locationInfo) {
         locationInfo = locationInfo.stream()
                 .map((location) -> {
                     if (location.isEmpty()) {
@@ -80,6 +78,15 @@ public class RenovationRecordService {
                     }
                 }).toList();
 
+        return locationInfo;
+    }
+
+    /**
+     * Sets the location attributes of a renovation record
+     * @param renovationRecord Renovation record that location attributes are set to
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     */
+    public void setRenovationRecordLocation(RenovationRecord renovationRecord, List<String> locationInfo) {
         renovationRecord.setStreetAddress(locationInfo.get(0));
         renovationRecord.setSuburb(locationInfo.get(1));
         renovationRecord.setCity(locationInfo.get(2));
@@ -94,7 +101,6 @@ public class RenovationRecordService {
      * @param renovationRecord Renovation record being validated and saved
      */
     public RenovationRecord addRenovationRecord(RenovationRecord renovationRecord) {
-        validateRenovationRecord(renovationRecord, renovationRecord.getName(), renovationRecord.getDescription(), renovationRecord.getRooms(), false);
         return renovationRecordRepository.save(renovationRecord);
     }
 
@@ -107,9 +113,7 @@ public class RenovationRecordService {
      * @param description new description to be either rejected or saved
      * @param rooms new rooms list to be either saved or rejected
      */
-    public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<String> locationInfo, List<Room> rooms) {
-        validateRenovationRecord(renovationRecord, name, description, rooms, true);
-
+    public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<Room> rooms) {
         if (!renovationRecord.getName().equals(name)) {
             renovationRecord.setName(name);
             renovationRecordRepository.save(renovationRecord);
@@ -136,9 +140,6 @@ public class RenovationRecordService {
                 roomRepository.save(room);
             }
         }
-
-        setRenovationRecordLocation(renovationRecord, locationInfo);
-        renovationRecordRepository.save(renovationRecord);
     }
 
     /**
@@ -151,7 +152,8 @@ public class RenovationRecordService {
      *                 record rather than creating one
      * @throws IllegalArgumentException when the inputs arent valid/dont meet to ACs
      */
-    public void validateRenovationRecord(RenovationRecord record, String name, String description, List<Room> rooms, boolean editMode) throws IllegalArgumentException {
+    public void validateRenovationRecord(RenovationRecord record, String name, String description, List<Room> rooms,
+                                         List<String> locationInfo, boolean editMode) throws IllegalArgumentException {
         List<String> errors = new ArrayList<>();
         int maxTitleLength = 60;
 
@@ -179,6 +181,9 @@ public class RenovationRecordService {
             if (validationService.containsNonAlphaNumeric(room.getName())) {
                 errors.add(RENO_ROOM_NAME_INVALID);
             }
+        }
+        if (!validationService.correctLocationInfo(locationInfo)) {
+            errors.add("Location must have at least a street address");
         }
 
         if (!errors.isEmpty()) {

@@ -91,9 +91,20 @@ public class EditProfileController {
                               @RequestParam(name = "postcode") String postcode,
                               @RequestParam(name = "country") String country,
                               Model model) {
+        logger.info("POST /edit-profile");
+
         try {
-            logger.info(email, firstName, lastName);
-            userService.validateUserWithPasswordAndEmailUnique(firstName, lastName, email, null, null, userId, false);
+            List<String> locationInfo = userService.setEmptyLocationsToNull(List.of(streetAddress, suburb, city, postcode, country));
+            userService.validateUserWithPasswordAndEmailUnique(firstName, lastName, email,
+                    null, null, locationInfo, userId, false);
+
+            User user = userService.getUserById(userId);
+            List<RenovationRecord> records = renovationRecordService.getRenovationRecordsByOwner(user.getEmail());
+            for (RenovationRecord record : records) {
+                record.setUserEmail(email);
+            }
+            userService.updateDetails(userId, email, firstName, lastName, user.getProfilePicture());
+            userService.updateLocation(userId, locationInfo);
         } catch (IllegalArgumentException e) {
             logger.info("Exception caught");
             model.addAttribute("userId", userId);
@@ -116,16 +127,7 @@ public class EditProfileController {
             return "editProfileTemplate";
         }
 
-        User user = userService.getUserById(userId);
-        List<RenovationRecord> records = renovationRecordService.getRenovationRecordsByOwner(user.getEmail());
-        for (RenovationRecord record : records) {
-            record.setUserEmail(email);
-        }
-        List<String> locationInfo = List.of(streetAddress, suburb, city, postcode, country);
-        userService.updateDetails(userId, email, firstName, lastName, user.getProfilePicture());
-        userService.updateLocation(userId, locationInfo);
         User updatedUser = userService.getUserById(userId);
-
         try {
             Authentication authentication = new UsernamePasswordAuthenticationToken(email, updatedUser.getPassword(), updatedUser.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);

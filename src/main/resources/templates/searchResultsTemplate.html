@@ -109,8 +109,8 @@
         <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>
     </form>
 </div>
-<div class="d-block">
-    <table class="table table-hover w-75" style="margin-left: auto; margin-right: auto">
+<div class="d-block" >
+    <table th:if="${results.size() > 0}" class="table table-hover w-75" style="margin-left: auto; margin-right: auto">
         <thead>
             <tr>
                 <th scope="col">Renovation</th>
@@ -126,6 +126,7 @@
             </tr>
         </tbody>
     </table>
+    <h3 th:if="${results.size() == 0}" class="text-center">No renovations match your search</h3>
 </div>
 
 <!--Script tag provided by ChatGPT-->

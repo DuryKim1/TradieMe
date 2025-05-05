@@ -31,6 +31,17 @@
               </div>
             </li>
           </ul>
+          <ul class="navbar-nav me-auto ms-auto mb-2 mb-lg-0">
+            <li class="navbar-nav">
+              <form th:action="@{/search}" method="post">
+                <div class="d-flex justify-content-center">
+                  <input type="text" class="form-control search-input w-75 d-inline-block" id="searchBar"
+                         th:name="searchBar" placeholder="Search...">
+                  <button type="submit" class="btn btn-primary d-inline-block" style="border-radius: 5em">Search</button>
+                </div>
+              </form>
+            </li>
+          </ul>
           <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -74,6 +85,12 @@
                 </div>
               </div>
             </div>
+          </li>
+          <li class="nav-item ps-3 dropdown d-flex align-items-center">
+            <a th:href="@{profile}" class="nav-link">My Profile</a>
+          </li>
+          <li class="nav-item ps-3 dropdown d-flex align-items-center">
+            <a th:href="@{search}" class="nav-link">Search</a>
           </li>
         </ul>
       </div>

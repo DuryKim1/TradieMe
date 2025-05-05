@@ -5,9 +5,10 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Arrays;
+import java.util.List;
 
 public class ValidationServiceTest {
 
@@ -119,4 +120,15 @@ public class ValidationServiceTest {
         Assertions.assertTrue(validationService.checkImageType(file));
     }
 
+    @Test
+    void correctLocationInfo_ValidLocationInfo_ReturnsTrue() {
+        List<String> locationInfo = List.of("Street Address", "Suburb", "City", "Postcode", "Country");
+        Assertions.assertTrue(validationService.correctLocationInfo(locationInfo));
+    }
+
+    @Test
+    void correctLocationInfo_InvalidLocationInfo_ReturnsFalse() {
+        List<String> locationInfo = Arrays.asList(null, null, "City", null, "Country");
+        Assertions.assertFalse(validationService.correctLocationInfo(locationInfo));
+    }
 }

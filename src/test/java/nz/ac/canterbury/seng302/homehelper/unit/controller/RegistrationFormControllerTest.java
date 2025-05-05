@@ -22,13 +22,17 @@ public class RegistrationFormControllerTest {
 
         Model model = Mockito.mock(Model.class);
 
-        String viewName = registrationFormController.registration("", "", "", "", "", null, model);
+        String viewName = registrationFormController.registration(model);
         Assertions.assertEquals("registrationForm", viewName);
         Mockito.verify(model).addAttribute("firstName", "");
         Mockito.verify(model).addAttribute("lastName", "");
         Mockito.verify(model).addAttribute("email", "");
         Mockito.verify(model).addAttribute("password", "");
         Mockito.verify(model).addAttribute("secondPassword", "");
-        Mockito.verify(model).addAttribute("errorMessage", null);
+        Mockito.verify(model).addAttribute("streetAddress", "");
+        Mockito.verify(model).addAttribute("suburb", "");
+        Mockito.verify(model).addAttribute("city", "");
+        Mockito.verify(model).addAttribute("postcode", "");
+        Mockito.verify(model).addAttribute("country", "");
     }
 }

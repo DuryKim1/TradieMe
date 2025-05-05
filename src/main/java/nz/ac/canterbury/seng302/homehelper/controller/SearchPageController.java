@@ -46,7 +46,6 @@ public class SearchPageController {
         }
         model.addAttribute("results", results);
         logger.info("Search results: {}", results);
-        logger.info("Search result name: {}", results.getFirst().getName());
         return "searchResultsTemplate";
     }
 

@@ -118,7 +118,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr th:each="record : ${results}" th:recordName="*{record.getName()}" th:recordId="*{record.getId()}" onclick="rowClicked(this.getAttribute('recordName'), this.getAttribute('recordId'))">
+            <tr style="cursor: pointer" th:each="record : ${results}" th:recordName="*{record.getName()}" th:recordId="*{record.getId()}" onclick="rowClicked(this.getAttribute('recordName'), this.getAttribute('recordId'))">
                 <td class="w-25" th:text="${record.getName()}">
 <!--                    <a th:href="@{'/my-renovations/details?name=' + ${record.getName()} + '&id=' + ${record.getId()}}" th:text="${record.getName()}"></a>-->
                 </td>

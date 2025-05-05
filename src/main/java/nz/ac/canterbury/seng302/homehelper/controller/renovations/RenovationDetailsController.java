@@ -84,6 +84,7 @@ public class RenovationDetailsController {
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());
+            model.addAttribute("isPublic", record.getIsPublic());
             model.addAttribute("rooms", record.getRooms());
             model.addAttribute("tasks", taskSlice.getContent());
             model.addAttribute("pages", pages);
@@ -168,6 +169,38 @@ public class RenovationDetailsController {
             }
 
             return "renovationDetailsTemplate";
+        } catch (NullPointerException e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            return "error";
+        }
+    }
+
+    /**
+     * Posts the value of the public status checkbox in the renovation details page
+     * and sets this value to the public status attribute of the renovation record
+     * @param renoId ID of the renovation record that will have its public status changed
+     * @param isPublic Boolean value that the record's public status will be set to
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the users authentication
+     * @param request link requester to find the prev link
+     * @return thymeleaf template
+     */
+    @PostMapping("my-renovations/details/update-public-status")
+    public String updatePublicStatus(
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "public") boolean isPublic,
+            Model model,
+            Principal principal,
+            HttpServletRequest request) {
+        logger.info("/my-renovations/details/make-public");
+
+        try {
+            RenovationRecord record = renovationRecordService.getRecordById(renoId);
+            record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
+
+            renovationRecordService.editRenovationRecordPublicStatus(record, isPublic);
+            return "redirect:" + request.getHeader("Referer");
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));

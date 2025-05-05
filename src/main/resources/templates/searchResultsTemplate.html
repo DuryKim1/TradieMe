@@ -118,9 +118,9 @@
             </tr>
         </thead>
         <tbody>
-            <tr th:each="record : ${results}">
-                <td class="w-25">
-                    <a th:href="@{'/my-renovations/details?name=' + ${record.getName()} + '&id=' + ${record.getId()}}" th:text="${record.getName()}"></a>
+            <tr th:each="record : ${results}" th:recordName="*{record.getName()}" th:recordId="*{record.getId()}" onclick="rowClicked(this.getAttribute('recordName'), this.getAttribute('recordId'))">
+                <td class="w-25" th:text="${record.getName()}">
+<!--                    <a th:href="@{'/my-renovations/details?name=' + ${record.getName()} + '&id=' + ${record.getId()}}" th:text="${record.getName()}"></a>-->
                 </td>
                 <td th:text="${record.getDescription()}"></td>
             </tr>
@@ -183,5 +183,12 @@
 
     window.onload = toggleNavbar;
     window.onresize = toggleNavbar;
+
+
+    // Table row click
+    function rowClicked(recordName, recordId) {
+        location.href = '/my-renovations/details?name=' + recordName + '&id=' + recordId;
+    }
+
 </script>
 </html>

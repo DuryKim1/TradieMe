@@ -13,6 +13,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -27,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@ActiveProfiles("test")
 public class RenovationFormControllerIntegrationTest {
 
     @Autowired
@@ -52,7 +54,12 @@ public class RenovationFormControllerIntegrationTest {
                 .param("title", "Test")
                 .param("description", "Valid Description")
                 .param("rooms", "")
-                .param("prevPage", "").principal(mockPrincipal));
+                .param("prevPage", "")
+                .param("streetAddress", "")
+                .param("suburb","")
+                .param("city", "")
+                .param("postcode", "")
+                .param("country", "").principal(mockPrincipal));
 
         ArgumentCaptor<RenovationRecord> argument = ArgumentCaptor.forClass(RenovationRecord.class);
         Mockito.verify(renovationRecordRepository).save(argument.capture());
@@ -71,7 +78,12 @@ public class RenovationFormControllerIntegrationTest {
                 .param("title", "Test")
                 .param("description", "Valid Description")
                 .param("rooms", "Kitchen`Bathroom")
-                .param("prevPage", "").principal(mockPrincipal));
+                .param("prevPage", "")
+                .param("streetAddress", "")
+                .param("suburb","")
+                .param("city", "")
+                .param("postcode", "")
+                .param("country", "").principal(mockPrincipal));
 
         List<String> rooms = new ArrayList<>();
         rooms.add("Kitchen");
@@ -95,7 +107,12 @@ public class RenovationFormControllerIntegrationTest {
                         .param("title", "")
                         .param("description", "Valid Description")
                         .param("rooms", "")
-                        .param("prevPage", "").principal(mockPrincipal))
+                        .param("prevPage", "")
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", "").principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renoName", ""))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
@@ -112,7 +129,12 @@ public class RenovationFormControllerIntegrationTest {
                         .param("title", "title?")
                         .param("description", "Valid Description")
                         .param("rooms", "")
-                        .param("prevPage", "").principal(mockPrincipal))
+                        .param("prevPage", "")
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", "").principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renoName", "title?"))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
@@ -130,7 +152,12 @@ public class RenovationFormControllerIntegrationTest {
                         .param("title", "Test")
                         .param("description", "")
                         .param("rooms", "")
-                        .param("prevPage", "").principal(mockPrincipal))
+                        .param("prevPage", "")
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", "").principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", ""))
@@ -154,7 +181,12 @@ public class RenovationFormControllerIntegrationTest {
                                 "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
                 "WordsWordsW")
                         .param("rooms", "")
-                        .param("prevPage", "").principal(mockPrincipal))
+                        .param("prevPage", "")
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", "").principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
@@ -178,7 +210,12 @@ public class RenovationFormControllerIntegrationTest {
                         .param("title", "Test")
                         .param("description", "Valid Description")
                         .param("rooms", "Kitchen?")
-                        .param("prevPage", "").principal(mockPrincipal))
+                        .param("prevPage", "")
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", "").principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
@@ -200,7 +237,12 @@ public class RenovationFormControllerIntegrationTest {
                         .param("title", "Test")
                         .param("description", "Valid Description")
                         .param("rooms", "")
-                        .param("prevPage", "").principal(mockPrincipal))
+                        .param("prevPage", "")
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", "").principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))

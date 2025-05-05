@@ -160,4 +160,21 @@ public class ValidationService {
     public boolean checkImageSize(MultipartFile file) {
         return file.getSize() <= 10000000;
     }
+
+    /**
+     * Checks if the location information provided has at least a street address
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     * @return True if there is at least a street address and false if not
+     */
+    public boolean correctLocationInfo(List<String> locationInfo) {
+        if (locationInfo.get(0) == null) {
+            for (String location : locationInfo.subList(1, locationInfo.size())) {
+                if (location != null) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
 }

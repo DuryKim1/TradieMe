@@ -18,11 +18,11 @@ public class UserProfileController {
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
 
     private final UserService userService;
+
     @Autowired
     public UserProfileController(UserService userService) {
         this.userService = userService;
     }
-
 
     /**
      * Gets the thymeleaf page for the /profile page of the website.
@@ -39,6 +39,11 @@ public class UserProfileController {
         User user = userService.getUser(email);
         model.addAttribute("firstName", user.getFirstName());
         model.addAttribute("lastName", user.getLastName());
+        model.addAttribute("streetAddress", user.getStreetAddress());
+        model.addAttribute("suburb", user.getSuburb());
+        model.addAttribute("city", user.getCity());
+        model.addAttribute("postcode", user.getPostcode());
+        model.addAttribute("country", user.getCountry());
         model.addAttribute("creationDate", user.getCreatedTimestamp());
         if (user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());

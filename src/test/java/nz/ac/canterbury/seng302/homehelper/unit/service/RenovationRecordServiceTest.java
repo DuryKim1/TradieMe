@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
@@ -10,10 +11,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -49,6 +54,37 @@ public class RenovationRecordServiceTest {
         Assertions.assertEquals("Country", testRecord.getCountry());
     }
 
+    @Test
+    public void editRenovationRecord_AllDetailsDifferent_RenovationRecordEdited() {
+        RenovationRecord testRecord = new RenovationRecord("Record Name", "Record Description");
+        List<Room> roomList = new ArrayList(List.of(new Room("Room 1"), new Room("Room 2")));
+        testRecord.setRooms(roomList);
+
+        List<Room> newRoomList = new ArrayList(List.of(new Room("Room 3"), new Room("Room 4")));
+        renovationRecordService.editRenovationRecord(testRecord, "New Record Name",
+                "New Record Description", newRoomList);
+        Mockito.verify(renovationRecordRepository, Mockito.times(2)).save(testRecord);
+        Mockito.verify(roomRepository, Mockito.times(2)).deleteById(Mockito.any());
+        Mockito.verify(roomRepository, Mockito.times(2)).save(Mockito.any(Room.class));
+
+        Assertions.assertEquals("New Record Name", testRecord.getName());
+        Assertions.assertEquals("New Record Description", testRecord.getDescription());
+        Assertions.assertEquals("New Record Name", newRoomList.get(0).getRenovationRecord().getName());
+        Assertions.assertEquals("New Record Name", newRoomList.get(1).getRenovationRecord().getName());
+    }
+
+    @Test
+    public void editRenovationRecordPublicStatus_StatusGiven_PublicStatusChanged() {
+        RenovationRecord renovationRecord = new RenovationRecord("Record Name", "Record Description");
+        Assertions.assertFalse(renovationRecord.getIsPublic());
+        renovationRecordService.editRenovationRecordPublicStatus(renovationRecord, true);
+
+        ArgumentCaptor<RenovationRecord> recordCaptor = ArgumentCaptor.forClass(RenovationRecord.class);
+        Mockito.verify(renovationRecordRepository).save(recordCaptor.capture());
+        RenovationRecord capturedRecord = recordCaptor.getValue();
+        Assertions.assertTrue(capturedRecord.getIsPublic());
+    }
+
     static Stream<Arguments> expectedErrorMessages() {
         return Stream.of(
                 Arguments.of(RenovationRecordService.RENO_TITLE_NOT_UNIQUE,
@@ -62,7 +98,7 @@ public class RenovationRecordServiceTest {
                         RenovationRecordService.RENO_TITLE_EMPTY, "", ""),
                 Arguments.of(RenovationRecordService.RENO_TITLE_NOT_UNIQUE +
                                 RenovationRecordService.RENO_TITLE_INCORRECT_CHARACTER +
-                                RenovationRecordService.RENO_TITLE_EMPTY,
+                                RenovationRecordService.RENO_TITLE_EMPTY +
                                 RenovationRecordService.RENO_TITLE_TOO_LONG,
                         RenovationRecordService.RENO_TITLE_TOO_LONG, "", ""),
                 Arguments.of(RenovationRecordService.RENO_TITLE_TOO_LONG +
@@ -90,5 +126,19 @@ public class RenovationRecordServiceTest {
         Assertions.assertEquals(renovationTitleErrorMessage, errorMessages.get(0));
         Assertions.assertEquals(renovationDescriptionErrorMessage, errorMessages.get(1));
         Assertions.assertEquals(renovationRoomsErrorMessage, errorMessages.get(2));
+    }
+
+    @Test
+    public void checkIsUnique_UniqueNameGiven_ReturnsTrue() {
+        Mockito.when(renovationRecordRepository.findAll()).thenReturn(
+                List.of(new RenovationRecord("Record 1", "Record Description")));
+        Assertions.assertTrue(renovationRecordService.checkIsUnique("Record 2"));
+    }
+
+    @Test
+    public void checkIsUnique_NotUniqueNameGiven_ReturnsFalse() {
+        Mockito.when(renovationRecordRepository.findAll()).thenReturn(
+                List.of(new RenovationRecord("Record 1", "Record Description")));
+        Assertions.assertFalse(renovationRecordService.checkIsUnique("Record 1"));
     }
 }

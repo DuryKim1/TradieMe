@@ -23,7 +23,7 @@
             <li class="nav-item dropdown">
               <a th:href="@{/my-renovations}" class="nav-link dropdown-toggle">My Renovations</a>
               <div class="dropdown-menu">
-                <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
+                <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
                 <div class="list-group" th:each="record : ${renovationRecords}">
                   <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
                 </div>
@@ -67,7 +67,7 @@
                 <span class="visually-hidden">Toggle Dropdown</span>
               </button>
               <div class="dropdown-menu position-absolute custom-dropdown" id="myRenosDropdown">
-                <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
+                <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
                 <div class="list-group" th:each="record : ${renovationRecords}">
                   <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
                 </div>

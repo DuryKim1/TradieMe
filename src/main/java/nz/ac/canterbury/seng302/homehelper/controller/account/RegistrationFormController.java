@@ -31,23 +31,20 @@ import java.util.List;
 public class RegistrationFormController {
     Logger logger = LoggerFactory.getLogger(RegistrationFormController.class);
 
-    ValidationService validationService;
-    UserService userService;
-    EmailService emailService;
-    private final TaskScheduler taskScheduler;
-
-    @Autowired
+    private UserService userService;
+    private EmailService emailService;
+    private TaskScheduler taskScheduler;
     private PasswordEncoder passwordEncoder;
-
-    @Autowired
     private AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegistrationFormController(ValidationService validationService, UserService userService, EmailService emailService, TaskScheduler taskScheduler) {
-        this.validationService = validationService;
+    public RegistrationFormController(UserService userService, EmailService emailService, TaskScheduler taskScheduler,
+                                      PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
         this.userService = userService;
         this.emailService = emailService;
         this.taskScheduler = taskScheduler;
+        this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
     }
 
     /**

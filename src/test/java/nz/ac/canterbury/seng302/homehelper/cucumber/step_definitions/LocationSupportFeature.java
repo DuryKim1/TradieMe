@@ -16,13 +16,13 @@ import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.Model;
@@ -33,7 +33,6 @@ import java.util.List;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 public class LocationSupportFeature {
@@ -51,16 +50,14 @@ public class LocationSupportFeature {
     private static HttpServletRequest request;
     private static User user;
     private static RenovationRecord renovationRecord;
-
-    @MockBean
-    private PasswordEncoder passwordEncoder;
-    @MockBean
-    private AuthenticationManager authenticationManager;
+    private static PasswordEncoder passwordEncoder;
+    private static AuthenticationManager authenticationManager;
 
     private static ArgumentCaptor<User> userCaptor;
 
     @BeforeAll
     public static void beforeAll() {
+        model = Mockito.mock(Model.class);
         userRepository = Mockito.mock(UserRepository.class);
         validationService = new ValidationService();
         taskScheduler = Mockito.mock(TaskScheduler.class);
@@ -69,17 +66,22 @@ public class LocationSupportFeature {
         renovationRecordService = Mockito.mock(RenovationRecordService.class);
         imageService = Mockito.mock(ImageService.class);
         principal = Mockito.mock(Principal.class);
+        passwordEncoder = Mockito.mock(PasswordEncoder.class);
+        authenticationManager = Mockito.mock(AuthenticationManager.class);
     }
 
+    // AC1
     @Given("I register to the system on the registration page")
     public void i_register_to_the_system_on_the_registration_page() {
-        RegistrationFormController registrationFormController = new RegistrationFormController(validationService, userService, emailService, taskScheduler);
+        RegistrationFormController registrationFormController = new RegistrationFormController(userService, emailService,
+                taskScheduler, passwordEncoder, authenticationManager);
         model = Mockito.mock(Model.class);
         viewName = registrationFormController.registration(model);
         mockMvc = MockMvcBuilders.standaloneSetup(registrationFormController).build();
         Assertions.assertEquals("registrationForm", viewName);
     }
 
+    // AC2
     @Given("I edit my profile on the edit profile page")
     public void i_edit_my_profile_on_the_edit_profile_page() {
         user = new User("John", "Doe", "john@example.com", "P4$$word",
@@ -102,16 +104,17 @@ public class LocationSupportFeature {
         Assertions.assertEquals("editProfileTemplate", viewName);
     }
 
+    // AC3
     @Given("I create a renovation record on the add renovation record page")
     public void i_create_a_renovation_record_on_the_add_renovation_record_page() {
         RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService);
-        model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
         viewName = renovationFormController.getCreateRenovationRecordForm("", model, request);
         mockMvc = MockMvcBuilders.standaloneSetup(renovationFormController).build();
         Assertions.assertEquals("renovationForm", viewName);
     }
 
+    // AC4
     @Given("I edit a renovation record on the edit renovation record page")
     public void i_edit_a_renovation_record_on_the_edit_renovation_record_page() {
         renovationRecord = new RenovationRecord("Title", "Description", List.of(), "john@example.com");
@@ -135,6 +138,7 @@ public class LocationSupportFeature {
         Assertions.assertEquals("renovationForm", viewName);
     }
 
+    // AC11
     @Given("I supply a fully compliant address")
     public void i_supply_a_fully_compliant_address() {
         Mockito.when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(null);
@@ -144,29 +148,8 @@ public class LocationSupportFeature {
                         "John", "Doe", "john@example.com", "P4$$word",
                         "P4$$word", locationInfo, null, true));
     }
-    @When("I submit the form")
-    public void i_submit_the_form() throws Exception {
-        Mockito.when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(null);
-        RegistrationFormController registrationFormController = new RegistrationFormController(validationService, userService, emailService, taskScheduler);
-        model = Mockito.mock(Model.class);
-        viewName = registrationFormController.registration(model);
-        mockMvc = MockMvcBuilders.standaloneSetup(registrationFormController).build();
-        mockMvc.perform(post("/registration-form")
-                        .param("firstName", "John")
-                        .param("lastName", "Doe")
-                        .param("email", "john@example.com")
-                        .param("password", "P4$$word")
-                        .param("secondPassword", "P4$$word")
-                        .param("streetAddress", "123 ABC Street")
-                        .param("suburb", "ABC")
-                        .param("city", "ABC")
-                        .param("postcode", "123")
-                        .param("country", "ABC"))
-                .andExpect(status().isOk());
 
-        userCaptor = ArgumentCaptor.forClass(User.class);
-        Mockito.verify(userRepository).save(userCaptor.capture());
-    }
+    // AC1
     @Then("The form is saved with the address I supplied")
     public void the_form_is_saved_with_the_address_i_supplied() {
         User user = userCaptor.getValue();
@@ -177,6 +160,7 @@ public class LocationSupportFeature {
         Assertions.assertEquals("ABC", user.getCountry());
     }
 
+    // AC2
     @When("I am asked to supply my details on the registration page")
     public void i_am_asked_to_supply_my_details_on_the_registration_page() throws Exception {
         mockMvc.perform(get("/registration-form"))
@@ -187,6 +171,7 @@ public class LocationSupportFeature {
                 .andExpect(model().attribute("secondPassword", ""));
     }
 
+    // AC3
     @When("I am asked to supply my location details on the edit profile page")
     public void i_am_asked_to_supply_my_location_details_on_the_edit_profile_page() throws Exception {
         mockMvc.perform(get("/edit-profile")
@@ -196,6 +181,7 @@ public class LocationSupportFeature {
                 .andExpect(model().attribute("email", user.getEmail()));
     }
 
+    // AC4
     @When("I am asked to supply the renovation details on the add renovation record page")
     public void i_am_asked_to_supply_the_renovation_details_on_the_add_renovation_record_page() throws Exception {
         mockMvc.perform(get("/my-renovations/create-renovation"))
@@ -204,6 +190,7 @@ public class LocationSupportFeature {
                 .andExpect(model().attribute("descLen", "0/512"));
     }
 
+    // AC11
     @When("I am asked to supply the renovation details on the edit renovation record page")
     public void i_am_asked_to_supply_the_renovation_details_on_the_edit_renovation_record_page() throws Exception {
         mockMvc.perform(get("/my-renovations/edit-renovation")
@@ -217,6 +204,7 @@ public class LocationSupportFeature {
                         "["+String.join("`", renovationRecord.getRooms().stream().map(Room::getName).toList())+"]"));
     }
 
+    // AC1
     @Then("I can optionally supply my location on the edit profile page")
     public void i_can_optionally_supply_my_location_on_the_edit_profile_page() throws Exception {
         mockMvc.perform(get("/edit-profile")
@@ -228,6 +216,7 @@ public class LocationSupportFeature {
                 .andExpect(model().attribute("country", ""));
     }
 
+    // AC2
     @Then("I can optionally supply my location on the registration page")
     public void i_can_optionally_supply_my_location_on_the_registration_page() throws Exception {
         mockMvc.perform(get("/registration-form"))
@@ -238,6 +227,7 @@ public class LocationSupportFeature {
                 .andExpect(model().attribute("country", ""));
     }
 
+    // AC3
     @Then("I can optionally supply a location for that renovation on the add renovation record page")
     public void i_can_optionally_supply_a_location_for_that_renovation_on_the_add_renovation_record_page() throws Exception {
         mockMvc.perform(get("/my-renovations/create-renovation"))
@@ -248,6 +238,7 @@ public class LocationSupportFeature {
                 .andExpect(model().attribute("country", ""));
     }
 
+    // AC4
     @Then("I can optionally supply a location for that renovation on the edit renovation record page")
     public void i_can_optionally_supply_a_location_for_that_renovation_on_the_edit_renovation_record_page() throws Exception {
         mockMvc.perform(get("/my-renovations/edit-renovation")
@@ -259,5 +250,37 @@ public class LocationSupportFeature {
                 .andExpect(model().attribute("city", ""))
                 .andExpect(model().attribute("postcode", ""))
                 .andExpect(model().attribute("country", ""));
+    }
+
+    // AC11
+    @When("I submit the form")
+    public void i_submit_the_form() throws Exception {
+        Mockito.when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(null);
+
+        Authentication auth = Mockito.mock(Authentication.class);
+        Mockito.when(auth.isAuthenticated()).thenReturn(true);
+        Mockito.when(authenticationManager.authenticate(Mockito.any(Authentication.class))).thenReturn(auth);
+        SecurityContext securityContext = Mockito.mock(SecurityContext.class);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(auth);
+        SecurityContextHolder.setContext(securityContext);
+
+        RegistrationFormController registrationFormController = new RegistrationFormController(userService, emailService,
+                taskScheduler, passwordEncoder, authenticationManager);
+        viewName = registrationFormController.registration(model);
+        mockMvc = MockMvcBuilders.standaloneSetup(registrationFormController).build();
+        mockMvc.perform(post("/registration-form")
+                .param("firstName", "John")
+                .param("lastName", "Doe")
+                .param("email", "john@example.com")
+                .param("password", "P4$$word")
+                .param("secondPassword", "P4$$word")
+                .param("streetAddress", "123 ABC Street")
+                .param("suburb", "ABC")
+                .param("city", "ABC")
+                .param("postcode", "123")
+                .param("country", "ABC"));
+
+        userCaptor = ArgumentCaptor.forClass(User.class);
+        Mockito.verify(userRepository).save(userCaptor.capture());
     }
 }

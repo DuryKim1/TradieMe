@@ -1,15 +1,30 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.security.Principal;
 import java.util.List;
 
 @Controller
 public class SearchPageController {
+    Logger logger = LoggerFactory.getLogger(HomePageController.class);
+
+    private final RenovationRecordService renovationRecordService;
+    private final UserService userService;
+
+    public SearchPageController(RenovationRecordService renovationRecordService, UserService userService) {
+        this.renovationRecordService = renovationRecordService;
+        this.userService = userService;
+    }
 
     /**
      * Handles the get request for the search page.
@@ -21,7 +36,23 @@ public class SearchPageController {
     @GetMapping("/search")
     public String getSearchPage(@RequestParam(name = "searchString", required = false) String searchString,
                                 @RequestParam(name = "searchTags", required = false) List<String> searchTags,
-                                Model model) {
+                                Model model,
+                                Principal principal) {
+        logger.info("GET /search");
+        model.addAttribute("loggedIn", principal != null);
+        if (principal != null) {
+            User user = userService.getUser(principal.getName());
+            if (user != null && user.getVerificationCode() != null) {
+                return "redirect:/registration-code";
+            }
+
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            if (user != null && user.getProfilePicture() != null) {
+                model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+            }
+
+        }
+
         model.addAttribute("searchString", searchString);
         return "searchResultsTemplate";
     }

@@ -11,10 +11,18 @@ import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationForm
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.scheduling.TaskScheduler;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.Model;
@@ -23,12 +31,16 @@ import java.security.Principal;
 import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@SpringBootTest
 public class LocationSupportFeature {
     private static String viewName;
     private static Model model;
     private static MockMvc mockMvc;
+    private static UserRepository userRepository;
     private static UserService userService;
     private static ValidationService validationService;
     private static EmailService emailService;
@@ -40,20 +52,27 @@ public class LocationSupportFeature {
     private static User user;
     private static RenovationRecord renovationRecord;
 
+    @MockBean
+    private PasswordEncoder passwordEncoder;
+    @MockBean
+    private AuthenticationManager authenticationManager;
+
+    private static ArgumentCaptor<User> userCaptor;
 
     @BeforeAll
     public static void beforeAll() {
-        userService = Mockito.mock(UserService.class);
-        validationService = Mockito.mock(ValidationService.class);
-        emailService = Mockito.mock(EmailService.class);
+        userRepository = Mockito.mock(UserRepository.class);
+        validationService = new ValidationService();
         taskScheduler = Mockito.mock(TaskScheduler.class);
+        userService = new UserService(userRepository, validationService, taskScheduler);
+        emailService = Mockito.mock(EmailService.class);
         renovationRecordService = Mockito.mock(RenovationRecordService.class);
         imageService = Mockito.mock(ImageService.class);
         principal = Mockito.mock(Principal.class);
     }
 
-    @Given("I register to the system")
-    public void i_register_to_the_system() {
+    @Given("I register to the system on the registration page")
+    public void i_register_to_the_system_on_the_registration_page() {
         RegistrationFormController registrationFormController = new RegistrationFormController(validationService, userService, emailService, taskScheduler);
         model = Mockito.mock(Model.class);
         viewName = registrationFormController.registration(model);
@@ -114,6 +133,48 @@ public class LocationSupportFeature {
         mockMvc = MockMvcBuilders.standaloneSetup(renovationFormController).build();
 
         Assertions.assertEquals("renovationForm", viewName);
+    }
+
+    @Given("I supply a fully compliant address")
+    public void i_supply_a_fully_compliant_address() {
+        Mockito.when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(null);
+        List<String> locationInfo = List.of("123 ABC Street", "ABC", "ABC", "123", "ABC");
+        Assertions.assertDoesNotThrow(() ->
+                userService.validateUserWithPasswordAndEmailUnique(
+                        "John", "Doe", "john@example.com", "P4$$word",
+                        "P4$$word", locationInfo, null, true));
+    }
+    @When("I submit the form")
+    public void i_submit_the_form() throws Exception {
+        Mockito.when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(null);
+        RegistrationFormController registrationFormController = new RegistrationFormController(validationService, userService, emailService, taskScheduler);
+        model = Mockito.mock(Model.class);
+        viewName = registrationFormController.registration(model);
+        mockMvc = MockMvcBuilders.standaloneSetup(registrationFormController).build();
+        mockMvc.perform(post("/registration-form")
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("email", "john@example.com")
+                        .param("password", "P4$$word")
+                        .param("secondPassword", "P4$$word")
+                        .param("streetAddress", "123 ABC Street")
+                        .param("suburb", "ABC")
+                        .param("city", "ABC")
+                        .param("postcode", "123")
+                        .param("country", "ABC"))
+                .andExpect(status().isOk());
+
+        userCaptor = ArgumentCaptor.forClass(User.class);
+        Mockito.verify(userRepository).save(userCaptor.capture());
+    }
+    @Then("The form is saved with the address I supplied")
+    public void the_form_is_saved_with_the_address_i_supplied() {
+        User user = userCaptor.getValue();
+        Assertions.assertEquals("123 ABC Street", user.getStreetAddress());
+        Assertions.assertEquals("ABC", user.getSuburb());
+        Assertions.assertEquals("ABC", user.getCity());
+        Assertions.assertEquals("123", user.getPostcode());
+        Assertions.assertEquals("ABC", user.getCountry());
     }
 
     @When("I am asked to supply my details on the registration page")

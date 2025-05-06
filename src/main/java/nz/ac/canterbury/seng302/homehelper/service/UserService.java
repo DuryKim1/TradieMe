@@ -39,13 +39,15 @@ public class UserService {
     private final ValidationService validationService;
     private final PasswordEncoder passwordEncoder;
     private final TaskScheduler taskScheduler;
+    private final LocationService locationService;
 
     @Autowired
-    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler) {
+    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler, LocationService locationService) {
         this.userRepository = userRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
         this.validationService = validationService;
         this.taskScheduler = taskScheduler;
+        this.locationService = locationService;
     }
 
     /**
@@ -133,6 +135,7 @@ public class UserService {
      * @param email The user email to check
      * @param firstPassword The first password input
      * @param secondPassword The second password input
+     * @param locationInfo The user location input
      * @throws IllegalArgumentException throws if any of the inputs are invalid.
      */
     public void validateUserWithPasswordAndEmailUnique(String firstName, String lastName, String email, String firstPassword,
@@ -156,10 +159,8 @@ public class UserService {
             }
         }
 
-        try {
-            validateLocation(locationInfo);
-        } catch (IllegalArgumentException e) {
-            errors = errors.concat(" " + e.getMessage());
+        if (!locationService.locationErrors(locationInfo).isEmpty()) {
+            errors = errors.concat(" " + locationService.locationErrors(locationInfo));
         }
 
         if (!errors.isEmpty()) {
@@ -244,7 +245,7 @@ public class UserService {
     /**
      * Checks that the location information provided is valid
      * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
-     * @throws IllegalArgumentException
+     * @throws IllegalArgumentException throws if the location is not valid.
      */
     public void validateLocation(List<String> locationInfo) throws IllegalArgumentException {
         if (!validationService.correctLocationInfo(locationInfo)) {

@@ -67,6 +67,37 @@ public class UserService {
     }
 
     /**
+     * Sets empty location information strings to null
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     * @return New list of location information
+     */
+    public List<String> setEmptyLocationsToNull(List<String> locationInfo) {
+        locationInfo = locationInfo.stream()
+                .map((location) -> {
+                    if (location.isEmpty()) {
+                        return null;
+                    } else {
+                        return location;
+                    }
+                }).toList();
+
+        return locationInfo;
+    }
+
+    /**
+     * Sets the location attributes of a user
+     * @param user User that location attributes are set to
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     */
+    public void setUserLocation(User user, List<String> locationInfo) {
+        user.setStreetAddress(locationInfo.get(0));
+        user.setSuburb(locationInfo.get(1));
+        user.setCity(locationInfo.get(2));
+        user.setPostcode(locationInfo.get(3));
+        user.setCountry(locationInfo.get(4));
+    }
+
+    /**
      * Adds a new user to the database.
      * @param user the new user to be added.
      * @throws IllegalArgumentException when the inputs for the user details do not pass the required checks.
@@ -104,7 +135,8 @@ public class UserService {
      * @param secondPassword The second password input
      * @throws IllegalArgumentException throws if any of the inputs are invalid.
      */
-    public void validateUserWithPasswordAndEmailUnique(String firstName, String lastName, String email, String firstPassword, String secondPassword, Long userId, boolean checkPassword)
+    public void validateUserWithPasswordAndEmailUnique(String firstName, String lastName, String email, String firstPassword,
+                                                       String secondPassword, List<String> locationInfo, Long userId, boolean checkPassword)
             throws IllegalArgumentException {
         String errors = "";
 
@@ -122,6 +154,12 @@ public class UserService {
             } catch (IllegalArgumentException e) {
                 errors = errors.concat(" " + e.getMessage());
             }
+        }
+
+        try {
+            validateLocation(locationInfo);
+        } catch (IllegalArgumentException e) {
+            errors = errors.concat(" " + e.getMessage());
         }
 
         if (!errors.isEmpty()) {
@@ -200,6 +238,17 @@ public class UserService {
             if (!Objects.equals(checkUser.getId(), userId)) {
                 throw new IllegalArgumentException(EMAIL_EXISTS);
             }
+        }
+    }
+
+    /**
+     * Checks that the location information provided is valid
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     * @throws IllegalArgumentException
+     */
+    public void validateLocation(List<String> locationInfo) throws IllegalArgumentException {
+        if (!validationService.correctLocationInfo(locationInfo)) {
+            throw new IllegalArgumentException("Location must have at least a street address");
         }
     }
 
@@ -301,8 +350,24 @@ public class UserService {
      * @param newLastName user's updated last name
      */
     @Transactional
-    public void updateProfile(Long userId, String newEmail, String newFirstName, String newLastName, String newProfileImage) throws IllegalArgumentException {
+    public void updateDetails(Long userId, String newEmail, String newFirstName, String newLastName,
+                              String newProfileImage) throws IllegalArgumentException {
         userRepository.updateDetails(userId, newEmail, newFirstName, newLastName, newProfileImage);
     }
 
+    /**
+     * User nw location details to update existing user location details
+     * @param userId User's ID
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     */
+    @Transactional
+    public void updateLocation(Long userId, List<String> locationInfo) {
+        String streetAddress = locationInfo.get(0);
+        String suburb = locationInfo.get(1);
+        String city = locationInfo.get(2);
+        String postcode = locationInfo.get(3);
+        String country = locationInfo.get(4);
+
+        userRepository.updateLocation(userId, streetAddress, suburb, city, postcode, country);
+    }
 }

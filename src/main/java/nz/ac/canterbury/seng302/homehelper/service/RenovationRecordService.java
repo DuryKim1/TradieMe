@@ -62,13 +62,43 @@ public class RenovationRecordService {
     }
 
     /**
+     * Sets empty location information strings to null
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     * @return New list of location information
+     */
+    public List<String> setEmptyLocationsToNull(List<String> locationInfo) {
+        locationInfo = locationInfo.stream()
+                .map((location) -> {
+                    if (location.isEmpty()) {
+                        return null;
+                    } else {
+                        return location;
+                    }
+                }).toList();
+
+        return locationInfo;
+    }
+
+    /**
+     * Sets the location attributes of a renovation record
+     * @param renovationRecord Renovation record that location attributes are set to
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     */
+    public void setRenovationRecordLocation(RenovationRecord renovationRecord, List<String> locationInfo) {
+        renovationRecord.setStreetAddress(locationInfo.get(0));
+        renovationRecord.setSuburb(locationInfo.get(1));
+        renovationRecord.setCity(locationInfo.get(2));
+        renovationRecord.setPostcode(locationInfo.get(3));
+        renovationRecord.setCountry(locationInfo.get(4));
+    }
+
+    /**
      * Validates attribute values of a renovation record.
      * If all values are correct, then record is added to storage.
      * Otherwise, throws an exception and displays all failed validations
      * @param renovationRecord Renovation record being validated and saved
      */
     public RenovationRecord addRenovationRecord(RenovationRecord renovationRecord) {
-        validateRenovationRecord(renovationRecord, renovationRecord.getName(), renovationRecord.getDescription(), renovationRecord.getRooms(), false);
         return renovationRecordRepository.save(renovationRecord);
     }
 
@@ -82,8 +112,6 @@ public class RenovationRecordService {
      * @param rooms new rooms list to be either saved or rejected
      */
     public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<Room> rooms) {
-        validateRenovationRecord(renovationRecord, name, description, rooms, true);
-
         if (!renovationRecord.getName().equals(name)) {
             renovationRecord.setName(name);
             renovationRecordRepository.save(renovationRecord);
@@ -122,7 +150,8 @@ public class RenovationRecordService {
      *                 record rather than creating one
      * @throws IllegalArgumentException when the inputs arent valid/dont meet to ACs
      */
-    public void validateRenovationRecord(RenovationRecord record, String name, String description, List<Room> rooms, boolean editMode) throws IllegalArgumentException {
+    public void validateRenovationRecord(RenovationRecord record, String name, String description, List<Room> rooms,
+                                         List<String> locationInfo, boolean editMode) throws IllegalArgumentException {
         List<String> errors = new ArrayList<>();
         int maxTitleLength = 60;
 
@@ -150,6 +179,9 @@ public class RenovationRecordService {
             if (validationService.containsNonAlphaNumeric(room.getName())) {
                 errors.add(RENO_ROOM_NAME_INVALID);
             }
+        }
+        if (!validationService.correctLocationInfo(locationInfo)) {
+            errors.add("Location must have at least a street address");
         }
 
         if (!errors.isEmpty()) {

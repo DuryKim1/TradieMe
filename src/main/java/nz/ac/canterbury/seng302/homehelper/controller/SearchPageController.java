@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -63,7 +65,8 @@ public class SearchPageController {
         if (searchString == null) {
             searchString = "";
         }
-        return "redirect:./search?searchString=" + searchString;
+        String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
+        return "redirect:./search?searchString=" + searchEncode;
     }
 
 }

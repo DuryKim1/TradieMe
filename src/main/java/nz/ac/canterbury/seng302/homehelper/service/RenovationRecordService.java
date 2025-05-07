@@ -7,9 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * Service class for RenovationRecords.
@@ -262,5 +260,14 @@ public class RenovationRecordService {
             }
         }
         return true;
+    }
+
+    /**
+     * returns the renovationRecords where the user search string is contained within the record name or description
+     * @param searchString the user search string to check the record against
+     * @return a list of the records that contain the search string in the name or description.
+     */
+    public List<RenovationRecord> getMatchingRenovationRecords(String searchString) {
+        return renovationRecordRepository.findMatchingRenovationRecordsBySearchString(searchString);
     }
 }

@@ -1,5 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -11,16 +16,19 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.security.Principal;
 import java.util.List;
 
 @Controller
 public class SearchPageController {
-    Logger logger = LoggerFactory.getLogger(HomePageController.class);
-
+    Logger logger = LoggerFactory.getLogger(SearchPageController.class);
     private final RenovationRecordService renovationRecordService;
     private final UserService userService;
 
+    @Autowired
     public SearchPageController(RenovationRecordService renovationRecordService, UserService userService) {
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
@@ -54,6 +62,15 @@ public class SearchPageController {
         }
 
         model.addAttribute("searchString", searchString);
+        List<RenovationRecord> results = new ArrayList<>();
+        if (searchString != null && !searchString.isEmpty()) {
+            results = renovationRecordService.getMatchingRenovationRecords(searchString);
+        }
+        if (searchString == null || searchString.isEmpty()) {
+            results = renovationRecordService.getRenovationRecords();
+        }
+        model.addAttribute("results", results);
+        logger.info("Search results: {}", results);
         return "searchResultsTemplate";
     }
 
@@ -71,7 +88,8 @@ public class SearchPageController {
         if (searchString == null) {
             searchString = "";
         }
-        return "redirect:./search?searchString=" + searchString;
+        String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
+        return "redirect:./search?searchString=" + searchEncode;
     }
 
 }

@@ -50,6 +50,27 @@ public class RegistrationFormController {
         this.taskScheduler = taskScheduler;
     }
 
+    public void setLocationErrorMessages(String errorMessages, Model model) {
+        if (errorMessages.contains("INVALID-LOCATION")) {
+            model.addAttribute("addressErrorMessage", "Location must contain a street address");
+        } else if (errorMessages.contains("ADDRESS")) {
+//                model.addAttribute("addressErrorMessage", "Street Address can only contain letters, numbers, hyphens, apostrophes, dots, and spaces");
+            model.addAttribute("addressErrorMessage", "Street address contains invalid characters.");
+        }
+        if (errorMessages.contains("SUBURB")) {
+            model.addAttribute("suburbErrorMessage", "Suburb contains invalid characters.");
+        }
+        if (errorMessages.contains("CITY")) {
+            model.addAttribute("cityErrorMessage", "City contains invalid characters.");
+        }
+        if (errorMessages.contains("POSTCODE")) {
+            model.addAttribute("postcodeErrorMessage", "Postcode contains invalid characters.");
+        }
+        if (errorMessages.contains("COUNTRY")) {
+            model.addAttribute("countryErrorMessage", "Country contains invalid characters.");
+        }
+    }
+
     /**
      * displays the registration form it accepts and displays the results of the previous form if the user did not input
      * their details correctly
@@ -145,7 +166,13 @@ public class RegistrationFormController {
             model.addAttribute("emailErrorMessage", errorMessages.get(2));
             model.addAttribute("passwordErrorMessage", errorMessages.get(3));
             model.addAttribute("secondPasswordErrorMessage", errorMessages.get(4));
+
+            setLocationErrorMessages(e.getMessage(), model);
+
             return "registrationForm";
         }
     }
+
+
+
 }

@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.ImageService;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 
@@ -31,14 +32,17 @@ public class EditProfileController {
     private final UserService userService;
     private final RenovationRecordService renovationRecordService;
     private final ImageService imageService;
+    private final LocationService locationService;
 
     @Autowired
     public EditProfileController(UserService userService,
                                  RenovationRecordService renovationRecordService,
-                                 ImageService imageService) {
+                                 ImageService imageService,
+                                 LocationService locationService) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
         this.imageService = imageService;
+        this.locationService = locationService;
     }
 
     /**
@@ -119,10 +123,11 @@ public class EditProfileController {
 
             logger.error(e.getMessage());
             List<String> errorMessages = userService.getErrorMessages(e.getMessage());
-            logger.error(errorMessages.toString());
             model.addAttribute("firstNameErrorMessage", errorMessages.get(0));
             model.addAttribute("lastNameErrorMessage", errorMessages.get(1));
             model.addAttribute("emailErrorMessage", errorMessages.get(2));
+
+            locationService.setLocationErrorMessages(e.getMessage(), model);
 
             return "editProfileTemplate";
         }

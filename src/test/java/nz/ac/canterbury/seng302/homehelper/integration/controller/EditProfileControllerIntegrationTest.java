@@ -297,4 +297,174 @@ public class EditProfileControllerIntegrationTest {
 
         verify(userRepository, never()).updateDetails(testUser.getId(), "email@email.com", updatedUser.getFirstName(), updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
+
+    @Test
+    void testEditProfileForm_InvalidLocation_NoStreetAddress() throws Exception {
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
+                        .param("firstName", updatedUser.getFirstName())
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "")
+                        .param("suburb","suburb")
+                        .param("city", "city")
+                        .param("postcode", "postcode")
+                        .param("country", "country"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
+                .andExpect(model().attribute("addressErrorMessage", "Location must contain a street address."));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
+    }
+
+    @Test
+    void testEditProfileForm_InvalidLocation_InvalidStreetAddress() throws Exception {
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
+                        .param("firstName", updatedUser.getFirstName())
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "###")
+                        .param("suburb","suburb")
+                        .param("city", "city")
+                        .param("postcode", "postcode")
+                        .param("country", "country"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
+                .andExpect(model().attribute("addressErrorMessage", "Street address contains invalid characters."))
+                .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
+    }
+
+    @Test
+    void testEditProfileForm_InvalidLocation_InvalidSuburb() throws Exception {
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
+                        .param("firstName", updatedUser.getFirstName())
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "street")
+                        .param("suburb","###")
+                        .param("city", "city")
+                        .param("postcode", "postcode")
+                        .param("country", "country"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
+                .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
+                .andExpect(model().attribute("suburbErrorMessage", "Suburb contains invalid characters."))
+                .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
+    }
+
+    @Test
+    void testEditProfileForm_InvalidLocation_InvalidCity() throws Exception {
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
+                        .param("firstName", updatedUser.getFirstName())
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "street")
+                        .param("suburb","suburb")
+                        .param("city", "###")
+                        .param("postcode", "postcode")
+                        .param("country", "country"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
+                .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
+                .andExpect(model().attribute("cityErrorMessage", "City contains invalid characters."))
+                .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
+    }
+
+    @Test
+    void testEditProfileForm_InvalidLocation_InvalidPostcode() throws Exception {
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
+                        .param("firstName", updatedUser.getFirstName())
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "street")
+                        .param("suburb","suburb")
+                        .param("city", "city")
+                        .param("postcode", "###")
+                        .param("country", "country"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
+                .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
+                .andExpect(model().attribute("postcodeErrorMessage", "Postcode contains invalid characters."))
+                .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
+    }
+
+    @Test
+    void testEditProfileForm_InvalidLocation_InvalidCountry() throws Exception {
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
+                        .param("firstName", updatedUser.getFirstName())
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "street")
+                        .param("suburb","suburb")
+                        .param("city", "city")
+                        .param("postcode", "postcode")
+                        .param("country", "###"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
+                .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
+                .andExpect(model().attribute("countryErrorMessage", "Country contains invalid characters."));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
+    }
 }

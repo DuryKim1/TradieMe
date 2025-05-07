@@ -101,15 +101,33 @@
 </div>
 
 <!-- Page Content -->
-<div class="d-block" style="text-align: center; padding-top: 5%">
-    <form th:action="@{/search}" method="post">
+<div class="d-block" style="padding-top: 2%; padding-bottom: 5%; margin: auto; text-align: center">
+    <form th:action="@{/search}" method="post" style="margin-left: auto; margin-right: auto">
         <input type="text" class="form-control search-input w-50 d-inline-block" id="searchString"
                th:name="searchString" placeholder="Search..." th:value="${searchString}"
                style="margin: auto; border-radius: 5em">
         <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>
     </form>
 </div>
-
+<div class="d-block" >
+    <table th:if="${results.size() > 0}" class="table table-hover w-75" style="margin-left: auto; margin-right: auto">
+        <thead>
+            <tr>
+                <th scope="col">Renovation</th>
+                <th scope="col">Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="cursor: pointer" th:each="record : ${results}" th:recordName="*{record.getName()}" th:recordId="*{record.getId()}" onclick="rowClicked(this.getAttribute('recordName'), this.getAttribute('recordId'))">
+                <td class="w-25" th:text="${record.getName()}">
+<!--                    <a th:href="@{'/my-renovations/details?name=' + ${record.getName()} + '&id=' + ${record.getId()}}" th:text="${record.getName()}"></a>-->
+                </td>
+                <td th:text="${record.getDescription()}"></td>
+            </tr>
+        </tbody>
+    </table>
+    <h3 th:if="${results.size() == 0}" class="text-center">No renovations match your search</h3>
+</div>
 
 <!--Script tag provided by ChatGPT-->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -165,5 +183,12 @@
 
     window.onload = toggleNavbar;
     window.onresize = toggleNavbar;
+
+
+    // Table row click
+    function rowClicked(recordName, recordId) {
+        location.href = '/my-renovations/details?name=' + recordName + '&id=' + recordId;
+    }
+
 </script>
 </html>

@@ -23,16 +23,18 @@ public class DataLoader implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final RenovationRecordService renovationRecordService;
     private final TaskService taskService;
+    private final UserRepository userRepository;
 
-    public DataLoader(UserService userService, RenovationRecordService renovationRecordService, TaskService taskService) {
+    public DataLoader(UserService userService, RenovationRecordService renovationRecordService, TaskService taskService, UserRepository userRepository) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
         this.taskService = taskService;
+        this.userRepository = userRepository;
     }
 
     @Override
     public void run(String... args) {
-//        userRepository.deleteAll();
+        userRepository.deleteAll();
         if (userService.getUser("john@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
             User newUser = new User("John", "Doe", "john@example.com", hashedPassword, null, null);

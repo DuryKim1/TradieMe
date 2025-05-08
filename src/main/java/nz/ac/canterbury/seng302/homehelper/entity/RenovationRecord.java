@@ -2,6 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,6 +52,9 @@ public class RenovationRecord {
     @Column(nullable = false)
     private boolean isPublic = false;
 
+    @Column
+    private LocalDateTime createdTimestamp;
+
     /**
      * JPA required no-args constructor
      */
@@ -65,6 +70,7 @@ public class RenovationRecord {
         this.description = description;
         this.rooms = new ArrayList<>();
         this.tasks = new ArrayList<>();
+        this.createdTimestamp = LocalDateTime.now();
     }
 
     public RenovationRecord(String name, String description, List<Room> rooms, String userEmail) {
@@ -72,6 +78,15 @@ public class RenovationRecord {
         this.description = description;
         this.rooms = rooms;
         this.userEmail = userEmail;
+        this.createdTimestamp = LocalDateTime.now();
+    }
+
+    public LocalDateTime getCreatedTimestamp() {
+        return createdTimestamp;
+    }
+
+    public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
+        this.createdTimestamp = createdTimestamp;
     }
 
     public Long getId() {

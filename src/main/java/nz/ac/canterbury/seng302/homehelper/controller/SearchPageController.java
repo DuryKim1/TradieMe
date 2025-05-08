@@ -20,6 +20,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.security.Principal;
+import java.util.Comparator;
 import java.util.List;
 
 @Controller
@@ -69,8 +70,12 @@ public class SearchPageController {
         if (searchString == null || searchString.isEmpty()) {
             results = null;
             model.addAttribute("publicRenovations",
-                    renovationRecordService.getRenovationRecords().stream().filter(r -> r.getIsPublic()).toList());
+                    renovationRecordService.getRenovationRecords().stream()
+                            .filter(r -> r.getIsPublic())
+                            .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
+                            .toList());
         }
+        logger.info("");
         model.addAttribute("results", results);
         logger.info("Search results: {}", results);
         return "searchResultsTemplate";

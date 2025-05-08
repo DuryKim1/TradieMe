@@ -160,4 +160,125 @@ public class ValidationService {
     public boolean checkImageSize(MultipartFile file) {
         return file.getSize() <= 10000000;
     }
+
+    /**
+     * Checks if the location information provided has at least a street address
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     * @return True if there is at least a street address and false if not
+     */
+    public boolean correctLocationInfo(List<String> locationInfo) {
+        if (locationInfo.getFirst() == null) {
+            for (String location : locationInfo.subList(1, locationInfo.size())) {
+                if (location != null) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Checks the street address for a location such that it contains only
+     * letters, hyphen, apostrophe, number, space, dot
+     * @param streetAddress the street address string to be checked.
+     * @return true if the string contains only accepted characters, false otherwise.
+     */
+    public boolean checkStreetAddress(String streetAddress) {
+        String addressRegex = "^[\\p{L}\\p{N}\\s.'-]*$";
+        Pattern pattern = Pattern.compile(addressRegex);
+        Matcher matcher = pattern.matcher(streetAddress);
+        return matcher.matches();
+    }
+
+    /**
+     * Checks the suburb for a location such that it contains only
+     * letters, hyphen, apostrophe, number, space
+     * @param suburb the suburb string to be checked.
+     * @return true if the string contains only accepted characters, false otherwise.
+     */
+    public boolean checkSuburb(String suburb) {
+        String suburbRegex = "^[\\p{L}\\p{N}\\s'-]*$";
+        Pattern pattern = Pattern.compile(suburbRegex);
+        Matcher matcher = pattern.matcher(suburb);
+        return matcher.matches();
+    }
+
+    /**
+     * Checks the city for a location such that it contains only
+     * letter, hyphen, apostrophe, space
+     * @param city the city string to be checked.
+     * @return true if the string contains only accepted characters, false otherwise.
+     */
+    public boolean checkCity(String city) {
+        String cityRegex = "^[\\p{L}\\s'-]*$";
+        Pattern pattern = Pattern.compile(cityRegex);
+        Matcher matcher = pattern.matcher(city);
+        return matcher.matches();
+    }
+
+    /**
+     * Checks the post code for a location such that it only contains
+     * letters, number, single space
+     * @param postCode the post code string to be checked.
+     * @return true if the string contains only accepted characters, false otherwise.
+     */
+    public boolean checkPostCode(String postCode) {
+        String postCodeRegex = "^[\\p{L}\\p{N}]* ?[\\p{L}\\p{N}]*$";
+        Pattern pattern = Pattern.compile(postCodeRegex);
+        Matcher matcher = pattern.matcher(postCode);
+        return matcher.matches();
+    }
+
+    /**
+     * Checks the country of a location such that it only contains
+     * letters, hyphen, apostrophe, single space
+     * @param country the country string to be checked.
+     * @return true if the string contains only accepted characters, false otherwise.
+     */
+    public boolean checkCountry(String country) {
+        String countryRegex = "^[\\p{L}-']* ?[\\p{L}-']*$";
+        Pattern pattern = Pattern.compile(countryRegex);
+        Matcher matcher = pattern.matcher(country);
+        return matcher.matches();
+    }
+
+    /**
+     * Checks a location to see if the components are considered valid.
+     * @param locationInfo the location to check.
+     * @return A list of the components that are not considered valid.
+     */
+    public List<String> checkLocation(List<String> locationInfo) {
+        List<String> errorList = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            switch (i) {
+               case 0:
+                   if (locationInfo.get(i) != null && !checkStreetAddress(locationInfo.get(i))) {
+                       errorList.add("ADDRESS");
+                   }
+                   break;
+               case 1:
+                   if (locationInfo.get(i) != null && !checkSuburb(locationInfo.get(i))) {
+                       errorList.add("SUBURB");
+                   }
+                   break;
+               case 2:
+                   if (locationInfo.get(i) != null && !checkCity(locationInfo.get(i))) {
+                       errorList.add("CITY");
+                   }
+                   break;
+               case 3:
+                   if (locationInfo.get(i) != null && !checkPostCode(locationInfo.get(i))) {
+                       errorList.add("POSTCODE");
+                   }
+                   break;
+               case 4:
+                   if (locationInfo.get(i) != null && !checkCountry(locationInfo.get(i))) {
+                       errorList.add("COUNTRY");
+                   }
+                   break;
+            }
+        }
+        return errorList;
+    }
 }

@@ -7,11 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.regex.Pattern;
+import java.util.*;
 
 /**
  * Service class for RenovationRecords.
@@ -22,6 +18,7 @@ public class RenovationRecordService {
     private final RenovationRecordRepository renovationRecordRepository;
     private final RoomRepository roomRepository;
     private final ValidationService validationService;
+    private final LocationService locationService;
 
     public static final String RENO_TITLE_EMPTY = "Renovation record name cannot be empty";
     public static final String RENO_TITLE_TOO_LONG = "Renovation record name must be 60 characters or less";
@@ -32,10 +29,11 @@ public class RenovationRecordService {
     public static final String RENO_ROOM_NAME_INVALID = "Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes";
 
     @Autowired
-    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository) {
+    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository, LocationService locationService) {
         this.renovationRecordRepository = renovationRecordRepository;
         this.roomRepository = roomRepository;
         this.validationService = new ValidationService();
+        this.locationService = locationService;
     }
 
     /**
@@ -66,13 +64,43 @@ public class RenovationRecordService {
     }
 
     /**
+     * Sets empty location information strings to null
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     * @return New list of location information
+     */
+    public List<String> setEmptyLocationsToNull(List<String> locationInfo) {
+        locationInfo = locationInfo.stream()
+                .map((location) -> {
+                    if (location.isEmpty()) {
+                        return null;
+                    } else {
+                        return location;
+                    }
+                }).toList();
+
+        return locationInfo;
+    }
+
+    /**
+     * Sets the location attributes of a renovation record
+     * @param renovationRecord Renovation record that location attributes are set to
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     */
+    public void setRenovationRecordLocation(RenovationRecord renovationRecord, List<String> locationInfo) {
+        renovationRecord.setStreetAddress(locationInfo.get(0));
+        renovationRecord.setSuburb(locationInfo.get(1));
+        renovationRecord.setCity(locationInfo.get(2));
+        renovationRecord.setPostcode(locationInfo.get(3));
+        renovationRecord.setCountry(locationInfo.get(4));
+    }
+
+    /**
      * Validates attribute values of a renovation record.
      * If all values are correct, then record is added to storage.
      * Otherwise, throws an exception and displays all failed validations
      * @param renovationRecord Renovation record being validated and saved
      */
     public RenovationRecord addRenovationRecord(RenovationRecord renovationRecord) {
-        validateRenovationRecord(renovationRecord, renovationRecord.getName(), renovationRecord.getDescription(), renovationRecord.getRooms(), false);
         return renovationRecordRepository.save(renovationRecord);
     }
 
@@ -86,8 +114,6 @@ public class RenovationRecordService {
      * @param rooms new rooms list to be either saved or rejected
      */
     public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<Room> rooms) {
-        validateRenovationRecord(renovationRecord, name, description, rooms, true);
-
         if (!renovationRecord.getName().equals(name)) {
             renovationRecord.setName(name);
             renovationRecordRepository.save(renovationRecord);
@@ -117,6 +143,16 @@ public class RenovationRecordService {
     }
 
     /**
+     * Changes the public status of a renovation record and saves this change
+     * @param record Renovation record being edited
+     * @param isPublic Boolean value that the record's public status is being set to
+     */
+    public void editRenovationRecordPublicStatus(RenovationRecord record, boolean isPublic) {
+        record.setIsPublic(isPublic);
+        renovationRecordRepository.save(record);
+    }
+
+    /**
      * Validates the values of a renovation record so it can either be added to the database or rejected.
      * @param record this record is only used in edit mode to check if the name is the same.
      * @param name the name of the renovation to be validated
@@ -126,7 +162,8 @@ public class RenovationRecordService {
      *                 record rather than creating one
      * @throws IllegalArgumentException when the inputs arent valid/dont meet to ACs
      */
-    public void validateRenovationRecord(RenovationRecord record, String name, String description, List<Room> rooms, boolean editMode) throws IllegalArgumentException {
+    public void validateRenovationRecord(RenovationRecord record, String name, String description, List<Room> rooms,
+                                         List<String> locationInfo, boolean editMode) throws IllegalArgumentException {
         List<String> errors = new ArrayList<>();
         int maxTitleLength = 60;
 
@@ -154,6 +191,9 @@ public class RenovationRecordService {
             if (validationService.containsNonAlphaNumeric(room.getName())) {
                 errors.add(RENO_ROOM_NAME_INVALID);
             }
+        }
+        if (!locationService.locationErrors(locationInfo).isEmpty()) {
+            errors.add(locationService.locationErrors(locationInfo));
         }
 
         if (!errors.isEmpty()) {
@@ -222,5 +262,14 @@ public class RenovationRecordService {
             }
         }
         return true;
+    }
+
+    /**
+     * returns the renovationRecords where the user search string is contained within the record name or description
+     * @param searchString the user search string to check the record against
+     * @return a list of the records that contain the search string in the name or description.
+     */
+    public List<RenovationRecord> getMatchingRenovationRecords(String searchString) {
+        return renovationRecordRepository.findMatchingRenovationRecordsBySearchString(searchString);
     }
 }

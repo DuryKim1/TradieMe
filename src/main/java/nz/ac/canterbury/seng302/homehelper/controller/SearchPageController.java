@@ -61,15 +61,18 @@ public class SearchPageController {
 
         }
 
+        List<Integer> pages = new ArrayList<>();
         model.addAttribute("searchString", searchString);
         List<RenovationRecord> results = new ArrayList<>();
         if (searchString != null && !searchString.isEmpty()) {
             results = renovationRecordService.getMatchingRenovationRecords(searchString);
+            pages = renovationRecordService.getPageList(1, results);
         }
         if (searchString == null || searchString.isEmpty()) {
             results = renovationRecordService.getRenovationRecords();
         }
         model.addAttribute("results", results);
+        model.addAttribute("pages", pages);
         logger.info("Search results: {}", results);
         return "searchResultsTemplate";
     }

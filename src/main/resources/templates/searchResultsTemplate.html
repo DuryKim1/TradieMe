@@ -100,7 +100,7 @@
     </nav>
 
     <!-- Page Content -->
-    <div class="d-block" style="padding-top: 2%; padding-bottom: 5%; margin: auto; text-align: center">
+    <div class="d-block" style="padding-top: 2%; padding-bottom: 2%; margin: auto; text-align: center">
         <form th:action="@{/search}" method="post" style="margin-left: auto; margin-right: auto">
             <input type="text" class="form-control search-input w-50 d-inline-block" id="searchString"
                    th:name="searchString" placeholder="Search..." th:value="${searchString}"
@@ -108,24 +108,39 @@
             <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>
         </form>
     </div>
-    <div class="d-block">
-        <table th:if="${results.size() > 0}" class="table table-hover" style="margin-left: auto; margin-right: auto">
-            <thead>
-            <tr>
-                <th scope="col">Renovation</th>
-                <th scope="col">Description</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr style="cursor: pointer" th:each="record : ${results}" th:recordName="*{record.getName()}" th:recordId="*{record.getId()}" onclick="rowClicked(this.getAttribute('recordName'), this.getAttribute('recordId'))">
-                <td class="w-25" th:text="${record.getName()}">
-                    <!--                    <a th:href="@{'/my-renovations/details?name=' + ${record.getName()} + '&id=' + ${record.getId()}}" th:text="${record.getName()}"></a>-->
-                </td>
-                <td th:text="${record.getDescription()}"></td>
-            </tr>
-            </tbody>
-        </table>
-        <h3 th:if="${results.size() == 0}" class="text-center">No renovations match your search</h3>
+    <div class="list-group" th:each="record : ${results}">
+        <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between">
+            <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="list-group-item-action text-decoration-none text-black">
+                <div th:text="${record.getName()}"></div>
+            </a>
+        </div>
+    </div>
+    <div class="d-flex align-items-start">
+        <div th:if="${pages.size() > 1}">
+            <ul class="pagination">
+                <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == taskPage} ? 'active'" th:switch="${page}">
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="1" th:text="'First: 1'"></a>
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="*" th:text="${page}"></a>
+                </li>
+                <li th:class="page-item" th:classappend="${taskPage == 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage - 1}}" th:text="'Prev'"></a>
+                </li>
+                <li th:class="page-item" th:classappend="${taskPage == lastPage} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage + 1}}" th:text="'Next'"></a>
+                </li>
+            </ul>
+        </div>
+        <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3">
+            <form th:action="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage}}" method="post">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber"
+                           th:name="pageNumber" th:value="${pageNumber}">
+                    <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go to page number</button>
+                </div>
+                <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
+            </form>
+        </div>
     </div>
 </div>
 

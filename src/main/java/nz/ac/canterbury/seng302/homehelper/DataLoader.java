@@ -53,6 +53,11 @@ public class DataLoader implements CommandLineRunner {
                 task.setRenovationRecord(persistedRecord);
                 taskService.addTask(task);
             }
+
+            for (int i = 1; i <= 60; i++) {
+                renovationRecord = new RenovationRecord("Example Renovation Record "+i, "Example Renovation Record "+i, List.of(), "john@example.com" );
+                renovationRecordService.addRenovationRecord(renovationRecord);
+            }
         }
     }
 }

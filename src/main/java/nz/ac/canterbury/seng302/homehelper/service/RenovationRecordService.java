@@ -301,8 +301,14 @@ public class RenovationRecordService {
      * @param records The list of renovation records from the search query.
      * @return The sublist of the list containing the records to show on the page.
      */
-    public List<RenovationRecord> getTaskPages(Integer page, List<RenovationRecord> records) {
-        return records.subList(page * numberOfRecords, (page + 1) * numberOfRecords);
+    public List<RenovationRecord> getRenovationRecordPages(Integer page, List<RenovationRecord> records) {
+        int pageIndex = page - 1;
+        int startIndex = pageIndex * numberOfRecords;
+        int endIndex = (pageIndex + 1) * numberOfRecords;
+        if (endIndex > records.size()) {
+            endIndex = records.size();
+        }
+        return records.subList(startIndex, endIndex);
     }
 
     /**

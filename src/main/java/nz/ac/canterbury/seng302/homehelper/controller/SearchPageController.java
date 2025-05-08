@@ -6,10 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -44,10 +41,29 @@ public class SearchPageController {
     @GetMapping("/search")
     public String getSearchPage(@RequestParam(name = "searchString", required = false) String searchString,
                                 @RequestParam(name = "searchTags", required = false) List<String> searchTags,
+                                @RequestParam(name = "results-page", defaultValue = "1") Integer taskPage,
                                 Model model,
                                 Principal principal) {
-        logger.info("GET /search");
+        logger.info("GET /search?searchString={}", searchString);
+
+        List<RenovationRecord> results = new ArrayList<>();
+        if (searchString != null && !searchString.isEmpty()) {
+            results = renovationRecordService.getMatchingRenovationRecords(searchString);
+        }
+        if (searchString == null || searchString.isEmpty()) {
+            results = renovationRecordService.getRenovationRecords();
+        }
+
+        List<Integer> pages = renovationRecordService.getPageList(taskPage, results);
+        List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(taskPage, results);
+
         model.addAttribute("loggedIn", principal != null);
+        model.addAttribute("searchString", searchString);
+        model.addAttribute("results", paginatedResults);
+        model.addAttribute("pages", pages);
+        model.addAttribute("taskPage", taskPage);
+        model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
+
         if (principal != null) {
             User user = userService.getUser(principal.getName());
             if (user != null && user.getVerificationCode() != null) {
@@ -60,20 +76,6 @@ public class SearchPageController {
             }
 
         }
-
-        List<Integer> pages = new ArrayList<>();
-        model.addAttribute("searchString", searchString);
-        List<RenovationRecord> results = new ArrayList<>();
-        if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString);
-            pages = renovationRecordService.getPageList(1, results);
-        }
-        if (searchString == null || searchString.isEmpty()) {
-            results = renovationRecordService.getRenovationRecords();
-        }
-        model.addAttribute("results", results);
-        model.addAttribute("pages", pages);
-        logger.info("Search results: {}", results);
         return "searchResultsTemplate";
     }
 
@@ -94,5 +96,4 @@ public class SearchPageController {
         String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
         return "redirect:./search?searchString=" + searchEncode;
     }
-
 }

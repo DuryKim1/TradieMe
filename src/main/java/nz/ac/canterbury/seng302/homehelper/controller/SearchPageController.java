@@ -67,7 +67,9 @@ public class SearchPageController {
             results = renovationRecordService.getMatchingRenovationRecords(searchString);
         }
         if (searchString == null || searchString.isEmpty()) {
-            results = renovationRecordService.getRenovationRecords();
+            results = null;
+            model.addAttribute("publicRenovations",
+                    renovationRecordService.getRenovationRecords().stream().filter(r -> r.getIsPublic()).toList());
         }
         model.addAttribute("results", results);
         logger.info("Search results: {}", results);

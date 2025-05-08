@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
@@ -34,15 +35,17 @@ public class RegistrationFormController {
     private UserService userService;
     private EmailService emailService;
     private TaskScheduler taskScheduler;
+    private LocationService locationService;
     private PasswordEncoder passwordEncoder;
     private AuthenticationManager authenticationManager;
 
     @Autowired
     public RegistrationFormController(UserService userService, EmailService emailService, TaskScheduler taskScheduler,
-                                      PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
+                                      LocationService locationService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
         this.userService = userService;
         this.emailService = emailService;
         this.taskScheduler = taskScheduler;
+        this.locationService = locationService;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
     }
@@ -142,6 +145,9 @@ public class RegistrationFormController {
             model.addAttribute("emailErrorMessage", errorMessages.get(2));
             model.addAttribute("passwordErrorMessage", errorMessages.get(3));
             model.addAttribute("secondPasswordErrorMessage", errorMessages.get(4));
+
+            locationService.setLocationErrorMessages(e.getMessage(), model);
+
             return "registrationForm";
         }
     }

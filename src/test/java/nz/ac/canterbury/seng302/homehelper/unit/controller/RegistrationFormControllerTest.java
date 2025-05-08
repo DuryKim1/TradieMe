@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormController;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -18,10 +19,11 @@ public class RegistrationFormControllerTest {
         UserService userService = Mockito.mock(UserService.class);
         EmailService emailService = Mockito.mock(EmailService.class);
         TaskScheduler taskScheduler = Mockito.mock(TaskScheduler.class);
+        LocationService locationService = Mockito.mock(LocationService.class);
         PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
         AuthenticationManager authenticationManager = Mockito.mock(AuthenticationManager.class);
         RegistrationFormController registrationFormController = new RegistrationFormController(userService, emailService,
-                taskScheduler, passwordEncoder, authenticationManager);
+                taskScheduler, locationService, passwordEncoder, authenticationManager);
 
         Model model = Mockito.mock(Model.class);
 

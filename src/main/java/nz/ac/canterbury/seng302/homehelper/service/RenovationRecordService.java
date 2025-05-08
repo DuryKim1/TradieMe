@@ -18,6 +18,7 @@ public class RenovationRecordService {
     private final RenovationRecordRepository renovationRecordRepository;
     private final RoomRepository roomRepository;
     private final ValidationService validationService;
+    private final LocationService locationService;
 
     public static final String RENO_TITLE_EMPTY = "Renovation record name cannot be empty";
     public static final String RENO_TITLE_TOO_LONG = "Renovation record name must be 60 characters or less";
@@ -28,10 +29,11 @@ public class RenovationRecordService {
     public static final String RENO_ROOM_NAME_INVALID = "Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes";
 
     @Autowired
-    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository) {
+    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository, LocationService locationService) {
         this.renovationRecordRepository = renovationRecordRepository;
         this.roomRepository = roomRepository;
         this.validationService = new ValidationService();
+        this.locationService = locationService;
     }
 
     /**
@@ -190,8 +192,8 @@ public class RenovationRecordService {
                 errors.add(RENO_ROOM_NAME_INVALID);
             }
         }
-        if (!validationService.correctLocationInfo(locationInfo)) {
-            errors.add("Location must have at least a street address");
+        if (!locationService.locationErrors(locationInfo).isEmpty()) {
+            errors.add(locationService.locationErrors(locationInfo));
         }
 
         if (!errors.isEmpty()) {

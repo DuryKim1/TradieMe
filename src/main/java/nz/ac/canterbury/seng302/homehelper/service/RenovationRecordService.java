@@ -143,6 +143,16 @@ public class RenovationRecordService {
     }
 
     /**
+     * Changes the public status of a renovation record and saves this change
+     * @param record Renovation record being edited
+     * @param isPublic Boolean value that the record's public status is being set to
+     */
+    public void editRenovationRecordPublicStatus(RenovationRecord record, boolean isPublic) {
+        record.setIsPublic(isPublic);
+        renovationRecordRepository.save(record);
+    }
+
+    /**
      * Validates the values of a renovation record so it can either be added to the database or rejected.
      * @param record this record is only used in edit mode to check if the name is the same.
      * @param name the name of the renovation to be validated

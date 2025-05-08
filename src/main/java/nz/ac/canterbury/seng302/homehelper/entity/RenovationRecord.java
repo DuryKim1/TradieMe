@@ -47,6 +47,9 @@ public class RenovationRecord {
     @JoinColumn(name = "renovation_record_id")
     private List<Task> tasks;
 
+    @Column(nullable = false)
+    private boolean isPublic = false;
+
     /**
      * JPA required no-args constructor
      */
@@ -79,6 +82,10 @@ public class RenovationRecord {
         return name;
     }
 
+    public String getUserEmail() {
+        return this.userEmail;
+    }
+
     public String getDescription() {
         return description;
     }
@@ -91,10 +98,18 @@ public class RenovationRecord {
         return tasks;
     }
 
+    public boolean getIsPublic() {
+        return isPublic;
+    }
+
     public void setId(Long id) {this.id = id;}
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
     }
 
     public void setDescription(String description) {
@@ -145,14 +160,12 @@ public class RenovationRecord {
         this.rooms = rooms;
     }
 
-    public void setTasks(List<Task> tasks) {this.tasks = tasks;}
-
-    public String getUserEmail() {
-        return this.userEmail;
+    public void setTasks(List<Task> tasks) {
+        this.tasks = tasks;
     }
 
-    public void setUserEmail(String userEmail) {
-        this.userEmail = userEmail;
+    public void setIsPublic(boolean isPublic) {
+        this.isPublic = isPublic;
     }
 
     public Boolean authenticatePage(String name, long id, String userEmail) {

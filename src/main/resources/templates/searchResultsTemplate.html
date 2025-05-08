@@ -24,7 +24,7 @@
                     <li class="nav-item dropdown">
                         <a th:if="${loggedIn == true}" th:href="@{my-renovations}" class="nav-link dropdown-toggle">My Renovations</a>
                         <div class="dropdown-menu">
-                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
+                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
                             <div class="list-group" th:each="record : ${renovationRecords}">
                                 <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
                             </div>
@@ -62,7 +62,7 @@
 
     <!-- Mobile Navbar -->
     <nav class="navbar  navbar-light bg-light mobile-navbar">
-        <a class="navbar-brand ps-2" th:href="@{home}"> Home Helper</a>
+        <a class="navbar-brand ps-2" th:href="@{home}">Home Helper</a>
         <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -77,7 +77,7 @@
                             <span class="visually-hidden">Toggle Dropdown</span>
                         </button>
                         <div class="dropdown-menu position-absolute custom-dropdown" id="myRenosDropdown">
-                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
+                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
                             <div class="list-group" th:each="record : ${renovationRecords}">
                                 <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
                             </div>
@@ -98,35 +98,35 @@
             </ul>
         </div>
     </nav>
-</div>
 
-<!-- Page Content -->
-<div class="d-block" style="padding-top: 2%; padding-bottom: 5%; margin: auto; text-align: center">
-    <form th:action="@{/search}" method="post" style="margin-left: auto; margin-right: auto">
-        <input type="text" class="form-control search-input w-50 d-inline-block" id="searchString"
-               th:name="searchString" placeholder="Search..." th:value="${searchString}"
-               style="margin: auto; border-radius: 5em">
-        <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>
-    </form>
-</div>
-<div class="d-block" >
-    <table th:if="${results.size() > 0}" class="table table-hover w-75" style="margin-left: auto; margin-right: auto">
-        <thead>
+    <!-- Page Content -->
+    <div class="d-block" style="padding-top: 2%; padding-bottom: 5%; margin: auto; text-align: center">
+        <form th:action="@{/search}" method="post" style="margin-left: auto; margin-right: auto">
+            <input type="text" class="form-control search-input w-50 d-inline-block" id="searchString"
+                   th:name="searchString" placeholder="Search..." th:value="${searchString}"
+                   style="margin: auto; border-radius: 5em">
+            <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>
+        </form>
+    </div>
+    <div class="d-block">
+        <table th:if="${results.size() > 0}" class="table table-hover" style="margin-left: auto; margin-right: auto">
+            <thead>
             <tr>
                 <th scope="col">Renovation</th>
                 <th scope="col">Description</th>
             </tr>
-        </thead>
-        <tbody>
+            </thead>
+            <tbody>
             <tr style="cursor: pointer" th:each="record : ${results}" th:recordName="*{record.getName()}" th:recordId="*{record.getId()}" onclick="rowClicked(this.getAttribute('recordName'), this.getAttribute('recordId'))">
                 <td class="w-25" th:text="${record.getName()}">
-<!--                    <a th:href="@{'/my-renovations/details?name=' + ${record.getName()} + '&id=' + ${record.getId()}}" th:text="${record.getName()}"></a>-->
+                    <!--                    <a th:href="@{'/my-renovations/details?name=' + ${record.getName()} + '&id=' + ${record.getId()}}" th:text="${record.getName()}"></a>-->
                 </td>
                 <td th:text="${record.getDescription()}"></td>
             </tr>
-        </tbody>
-    </table>
-    <h3 th:if="${results.size() == 0}" class="text-center">No renovations match your search</h3>
+            </tbody>
+        </table>
+        <h3 th:if="${results.size() == 0}" class="text-center">No renovations match your search</h3>
+    </div>
 </div>
 
 <!--Script tag provided by ChatGPT-->

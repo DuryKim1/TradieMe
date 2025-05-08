@@ -32,26 +32,22 @@ import java.util.List;
 public class RegistrationFormController {
     Logger logger = LoggerFactory.getLogger(RegistrationFormController.class);
 
-    ValidationService validationService;
-    UserService userService;
-    EmailService emailService;
-    private final TaskScheduler taskScheduler;
-    private final LocationService locationService;
-
-    @Autowired
+    private UserService userService;
+    private EmailService emailService;
+    private TaskScheduler taskScheduler;
+    private LocationService locationService;
     private PasswordEncoder passwordEncoder;
-
-    @Autowired
     private AuthenticationManager authenticationManager;
 
     @Autowired
-    public RegistrationFormController(ValidationService validationService, UserService userService, EmailService emailService, TaskScheduler taskScheduler,
-                                      LocationService locationService) {
-        this.validationService = validationService;
+    public RegistrationFormController(UserService userService, EmailService emailService, TaskScheduler taskScheduler,
+                                      LocationService locationService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
         this.userService = userService;
         this.emailService = emailService;
         this.taskScheduler = taskScheduler;
         this.locationService = locationService;
+        this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
     }
 
     /**
@@ -155,7 +151,4 @@ public class RegistrationFormController {
             return "registrationForm";
         }
     }
-
-
-
 }

@@ -4,11 +4,12 @@ import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormCo
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.scheduling.TaskScheduler;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.ui.Model;
 
 public class RegistrationFormControllerTest {
@@ -16,11 +17,13 @@ public class RegistrationFormControllerTest {
     @Test
     void testRegistrationForm_DefaultValues() {
         UserService userService = Mockito.mock(UserService.class);
-        ValidationService validationService = Mockito.mock(ValidationService.class);
         EmailService emailService = Mockito.mock(EmailService.class);
         TaskScheduler taskScheduler = Mockito.mock(TaskScheduler.class);
         LocationService locationService = Mockito.mock(LocationService.class);
-        RegistrationFormController registrationFormController = new RegistrationFormController(validationService, userService, emailService, taskScheduler, locationService);
+        PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
+        AuthenticationManager authenticationManager = Mockito.mock(AuthenticationManager.class);
+        RegistrationFormController registrationFormController = new RegistrationFormController(userService, emailService,
+                taskScheduler, locationService, passwordEncoder, authenticationManager);
 
         Model model = Mockito.mock(Model.class);
 

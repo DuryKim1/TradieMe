@@ -14,7 +14,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import java.util.Collections;
 import java.util.List;
 
 @Component
@@ -24,13 +23,11 @@ public class DataLoader implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final RenovationRecordService renovationRecordService;
     private final TaskService taskService;
-    private final UserRepository userRepository;
 
-    public DataLoader(UserService userService, RenovationRecordService renovationRecordService, TaskService taskService, UserRepository userRepository) {
+    public DataLoader(UserService userService, RenovationRecordService renovationRecordService, TaskService taskService) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
         this.taskService = taskService;
-        this.userRepository = userRepository;
     }
 
     @Override

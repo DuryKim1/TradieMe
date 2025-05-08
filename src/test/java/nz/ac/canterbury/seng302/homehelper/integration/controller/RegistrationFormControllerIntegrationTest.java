@@ -7,7 +7,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
-import org.apache.el.parser.AstSetData;
 import org.springframework.security.core.Authentication;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -25,6 +24,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -151,7 +151,8 @@ public class RegistrationFormControllerIntegrationTest {
                 .param("suburb", "sub")
                 .param("city", "city")
                 .param("postcode", "post")
-                .param("country", "country"));
+                .param("country", "country"))
+                .andExpect(model().attribute("addressErrorMessage", "Location must contain a street address."));
 
         ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
         Mockito.verify(userRepository, Mockito.never()).save(argument.capture());
@@ -232,4 +233,205 @@ public class RegistrationFormControllerIntegrationTest {
         Assertions.assertNull(user.getPostcode());
         Assertions.assertNull(user.getCountry());
     }
+
+    @Test
+    public void registrationFormTestWithInvalidStreetAddress() throws Exception {
+        Authentication auth = Mockito.mock(Authentication.class);
+        Mockito.when(auth.isAuthenticated()).thenReturn(true);
+
+        Mockito.when(authenticationManager.authenticate(Mockito.any(Authentication.class))).thenReturn(auth);
+
+        SecurityContext securityContext = Mockito.mock(SecurityContext.class);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(auth);
+
+        SecurityContextHolder.setContext(securityContext);
+
+        mockMvc.perform(post("/registration-form")
+                .param("firstName", "John")
+                .param("lastName", "Doe")
+                .param("email", "john@example.com")
+                .param("password", "P4$$word")
+                .param("secondPassword", "P4$$word")
+                .param("streetAddress", "###")
+                .param("suburb", "")
+                .param("city", "")
+                .param("postcode", "")
+                .param("country", ""))
+                .andExpect(model().attribute("addressErrorMessage", "Street address contains invalid characters."));
+
+        ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
+        Mockito.verify(userRepository, Mockito.never()).save(argument.capture());
+
+    }
+
+    @Test
+    public void registrationFormTestWithAllInvalidLocation() throws Exception {
+        Authentication auth = Mockito.mock(Authentication.class);
+        Mockito.when(auth.isAuthenticated()).thenReturn(true);
+
+        Mockito.when(authenticationManager.authenticate(Mockito.any(Authentication.class))).thenReturn(auth);
+
+        SecurityContext securityContext = Mockito.mock(SecurityContext.class);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(auth);
+
+        SecurityContextHolder.setContext(securityContext);
+
+        mockMvc.perform(post("/registration-form")
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("email", "john@example.com")
+                        .param("password", "P4$$word")
+                        .param("secondPassword", "P4$$word")
+                        .param("streetAddress", "###")
+                        .param("suburb", "###")
+                        .param("city", "###")
+                        .param("postcode", "###")
+                        .param("country", "###"))
+                .andExpect(model().attribute("addressErrorMessage", "Street address contains invalid characters."))
+                .andExpect(model().attribute("suburbErrorMessage", "Suburb contains invalid characters."))
+                .andExpect(model().attribute("cityErrorMessage", "City contains invalid characters."))
+                .andExpect(model().attribute("postcodeErrorMessage", "Postcode contains invalid characters."))
+                .andExpect(model().attribute("countryErrorMessage", "Country contains invalid characters."));
+
+        ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
+        Mockito.verify(userRepository, Mockito.never()).save(argument.capture());
+
+    }
+
+    @Test
+    public void registrationFormTestWithNoStreetAddressAndInvalidCity() throws Exception {
+        Authentication auth = Mockito.mock(Authentication.class);
+        Mockito.when(auth.isAuthenticated()).thenReturn(true);
+
+        Mockito.when(authenticationManager.authenticate(Mockito.any(Authentication.class))).thenReturn(auth);
+
+        SecurityContext securityContext = Mockito.mock(SecurityContext.class);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(auth);
+
+        SecurityContextHolder.setContext(securityContext);
+
+        mockMvc.perform(post("/registration-form")
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("email", "john@example.com")
+                        .param("password", "P4$$word")
+                        .param("secondPassword", "P4$$word")
+                        .param("streetAddress", "")
+                        .param("suburb", "")
+                        .param("city", "###")
+                        .param("postcode", "")
+                        .param("country", ""))
+                .andExpect(model().attribute("addressErrorMessage", "Location must contain a street address."))
+                .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
+                .andExpect(model().attribute("cityErrorMessage", "City contains invalid characters."))
+                .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
+
+        ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
+        Mockito.verify(userRepository, Mockito.never()).save(argument.capture());
+
+    }
+
+    @Test
+    public void registrationFormTestWithInvalidSuburb() throws Exception {
+        Authentication auth = Mockito.mock(Authentication.class);
+        Mockito.when(auth.isAuthenticated()).thenReturn(true);
+
+        Mockito.when(authenticationManager.authenticate(Mockito.any(Authentication.class))).thenReturn(auth);
+
+        SecurityContext securityContext = Mockito.mock(SecurityContext.class);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(auth);
+
+        SecurityContextHolder.setContext(securityContext);
+
+        mockMvc.perform(post("/registration-form")
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("email", "john@example.com")
+                        .param("password", "P4$$word")
+                        .param("secondPassword", "P4$$word")
+                        .param("streetAddress", "street")
+                        .param("suburb", "###")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", ""))
+                .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
+                .andExpect(model().attribute("suburbErrorMessage", "Suburb contains invalid characters."))
+                .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
+
+        ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
+        Mockito.verify(userRepository, Mockito.never()).save(argument.capture());
+
+    }
+
+    @Test
+    public void registrationFormTestWithInvalidPostCode() throws Exception {
+        Authentication auth = Mockito.mock(Authentication.class);
+        Mockito.when(auth.isAuthenticated()).thenReturn(true);
+
+        Mockito.when(authenticationManager.authenticate(Mockito.any(Authentication.class))).thenReturn(auth);
+
+        SecurityContext securityContext = Mockito.mock(SecurityContext.class);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(auth);
+
+        SecurityContextHolder.setContext(securityContext);
+
+        mockMvc.perform(post("/registration-form")
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("email", "john@example.com")
+                        .param("password", "P4$$word")
+                        .param("secondPassword", "P4$$word")
+                        .param("streetAddress", "street")
+                        .param("suburb", "")
+                        .param("city", "")
+                        .param("postcode", "###")
+                        .param("country", ""))
+                .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
+                .andExpect(model().attribute("postcodeErrorMessage", "Postcode contains invalid characters."))
+                .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
+
+        ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
+        Mockito.verify(userRepository, Mockito.never()).save(argument.capture());
+
+    }
+
+    @Test
+    public void registrationFormTestWithInvalidCountry() throws Exception {
+        Authentication auth = Mockito.mock(Authentication.class);
+        Mockito.when(auth.isAuthenticated()).thenReturn(true);
+
+        Mockito.when(authenticationManager.authenticate(Mockito.any(Authentication.class))).thenReturn(auth);
+
+        SecurityContext securityContext = Mockito.mock(SecurityContext.class);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(auth);
+
+        SecurityContextHolder.setContext(securityContext);
+
+        mockMvc.perform(post("/registration-form")
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("email", "john@example.com")
+                        .param("password", "P4$$word")
+                        .param("secondPassword", "P4$$word")
+                        .param("streetAddress", "street")
+                        .param("suburb", "")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", "###"))
+                .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
+                .andExpect(model().attribute("countryErrorMessage", "Country contains invalid characters."));
+
+        ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
+        Mockito.verify(userRepository, Mockito.never()).save(argument.capture());
+
+    }
+
 }

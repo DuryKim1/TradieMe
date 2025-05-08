@@ -39,12 +39,14 @@ public class LocationSupportFeature {
     private static HttpServletRequest request;
     private static User user;
     private static RenovationRecord renovationRecord;
+    private static LocationService locationService;
 
 
     @BeforeAll
     public static void beforeAll() {
         userService = Mockito.mock(UserService.class);
         validationService = Mockito.mock(ValidationService.class);
+        locationService = Mockito.mock(LocationService.class);
         emailService = Mockito.mock(EmailService.class);
         taskScheduler = Mockito.mock(TaskScheduler.class);
         renovationRecordService = Mockito.mock(RenovationRecordService.class);
@@ -54,7 +56,7 @@ public class LocationSupportFeature {
 
     @Given("I register to the system")
     public void i_register_to_the_system() {
-        RegistrationFormController registrationFormController = new RegistrationFormController(validationService, userService, emailService, taskScheduler);
+        RegistrationFormController registrationFormController = new RegistrationFormController(validationService, userService, emailService, taskScheduler, locationService);
         model = Mockito.mock(Model.class);
         viewName = registrationFormController.registration(model);
         mockMvc = MockMvcBuilders.standaloneSetup(registrationFormController).build();
@@ -75,7 +77,7 @@ public class LocationSupportFeature {
         Mockito.when(principal.getName()).thenReturn("john@example.com");
         Mockito.when(userService.getUser(Mockito.anyString())).thenReturn(user);
 
-        EditProfileController editProfileController = new EditProfileController(userService, renovationRecordService, imageService);
+        EditProfileController editProfileController = new EditProfileController(userService, renovationRecordService, imageService, locationService);
         model = Mockito.mock(Model.class);
         viewName = editProfileController.editProfile(model, principal);
         mockMvc = MockMvcBuilders.standaloneSetup(editProfileController).build();
@@ -85,7 +87,7 @@ public class LocationSupportFeature {
 
     @Given("I create a renovation record on the add renovation record page")
     public void i_create_a_renovation_record_on_the_add_renovation_record_page() {
-        RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService);
+        RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService, locationService);
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
         viewName = renovationFormController.getCreateRenovationRecordForm("", model, request);
@@ -106,7 +108,7 @@ public class LocationSupportFeature {
         Mockito.when(principal.getName()).thenReturn("john@example.com");
         Mockito.when(renovationRecordService.getRecordById(Mockito.anyLong())).thenReturn(renovationRecord);
 
-        RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService);
+        RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService, locationService);
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
         viewName = renovationFormController.getEditRenovationRecordForm(renovationRecord.getId(),

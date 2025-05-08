@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
@@ -31,10 +32,12 @@ public class RenovationFormController {
     Logger logger = LoggerFactory.getLogger(RenovationFormController.class);
 
     private final RenovationRecordService renovationRecordService;
+    private final LocationService locationService;
 
     @Autowired
-    public RenovationFormController(RenovationRecordService renovationRecordService) {
+    public RenovationFormController(RenovationRecordService renovationRecordService, LocationService locationService) {
         this.renovationRecordService = renovationRecordService;
+        this.locationService = locationService;
     }
 
     /**
@@ -124,6 +127,9 @@ public class RenovationFormController {
             model.addAttribute("renovationTitleErrorMessage", errorMessages.get(0));
             model.addAttribute("renovationDescriptionErrorMessage", errorMessages.get(1));
             model.addAttribute("renovationRoomErrorMessage", errorMessages.get(2));
+
+            locationService.setLocationErrorMessages(e.getMessage(), model);
+
             return "renovationForm";
         }
     }
@@ -245,6 +251,8 @@ public class RenovationFormController {
             model.addAttribute("renovationTitleErrorMessage", errorMessages.get(0));
             model.addAttribute("renovationDescriptionErrorMessage", errorMessages.get(1));
             model.addAttribute("renovationRoomErrorMessage", errorMessages.get(2));
+
+            locationService.setLocationErrorMessages(e.getMessage(), model);
             return "renovationForm";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());

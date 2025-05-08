@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -10,19 +11,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+@Service
 public class LocationService {
 
-    @Value("${locationiq.api.key}") // This won't run with setting the field below to a valid LocationIQ api key
-    private String apiKey; //TODO: fix this
+    @Value("${location_iq.api.key}")
+    private String apiKey;
 
-    public static void main(String[] args) {
-        LocationService locationService = new LocationService();
-        for (String location : locationService.getLocationSuggestions("140 ", "132.181.15.57"))
-            System.out.println(location);
-    }
-
-    public List<String> getLocationSuggestions(String query ,String clientIp) {
-        String viewbox = getBoundingBoxFromIp(clientIp);
+    public List<String> getLocationSuggestions(String query, String viewbox) {
         String boundedUrl = buildLocationIqUrl(query, viewbox, true);
         try {
             String response;
@@ -65,7 +60,7 @@ public class LocationService {
         return restTemplate.getForObject(url, String.class);
     }
 
-    private String getBoundingBoxFromIp(String ip) {
+    public String getBoundingBoxFromIp(String ip) {
         try {
             String geoUrl = "https://ipapi.co/" + ip + "/json/";
             RestTemplate restTemplate = new RestTemplate();
@@ -75,7 +70,6 @@ public class LocationService {
             double offset = 1;
             return String.format("%f,%f,%f,%f", lon - offset, lat - offset, lon + offset, lat + offset);
         } catch (Exception e) {
-            System.err.println("IP location lookup failed, using fallback.");
             // Fallback to Christchurch bounding box
             double lat = -43.5321;
             double lon = 172.6362;

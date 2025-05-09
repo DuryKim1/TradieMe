@@ -151,6 +151,7 @@ public class RenovationDetailsController {
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());
+            model.addAttribute("isPublic", record.getIsPublic());
             model.addAttribute("rooms", record.getRooms());
             model.addAttribute("tasks", taskSlice.getContent());
             model.addAttribute("pages", pages);

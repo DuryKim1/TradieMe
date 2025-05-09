@@ -41,7 +41,7 @@ public class SearchPageController {
     @GetMapping("/search")
     public String getSearchPage(@RequestParam(name = "searchString", required = false) String searchString,
                                 @RequestParam(name = "searchTags", required = false) List<String> searchTags,
-                                @RequestParam(name = "results-page", defaultValue = "1") Integer taskPage,
+                                @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
                                 Model model,
                                 Principal principal) {
         logger.info("GET /search?searchString={}", searchString);
@@ -54,14 +54,14 @@ public class SearchPageController {
             results = renovationRecordService.getRenovationRecords();
         }
 
-        List<Integer> pages = renovationRecordService.getPageList(taskPage, results);
-        List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(taskPage, results);
+        List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
+        List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
 
         model.addAttribute("loggedIn", principal != null);
         model.addAttribute("searchString", searchString);
         model.addAttribute("results", paginatedResults);
         model.addAttribute("pages", pages);
-        model.addAttribute("taskPage", taskPage);
+        model.addAttribute("searchPage", resultsPage);
         model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
 
         if (principal != null) {
@@ -95,5 +95,46 @@ public class SearchPageController {
         }
         String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
         return "redirect:./search?searchString=" + searchEncode;
+    }
+
+    @PostMapping("/search-page-number")
+    public String postRenovationRecordPageNumber(
+            @RequestParam(name = "searchString", required = false) String searchString,
+            @RequestParam(name = "searchTags", required = false) List<String> searchTags,
+            @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
+            @RequestParam(name = "pageNumber") String pageNumber,
+            Principal principal,
+            Model model) {
+        List<RenovationRecord> results = new ArrayList<>();
+        if (searchString != null && !searchString.isEmpty()) {
+            results = renovationRecordService.getMatchingRenovationRecords(searchString);
+        }
+        if (searchString == null || searchString.isEmpty()) {
+            results = renovationRecordService.getRenovationRecords();
+        }
+
+        List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
+        List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
+
+        try {
+            int searchPageNumber = Integer.parseInt(pageNumber);
+            if (!(pages.get(0) <= searchPageNumber) || !(searchPageNumber <= pages.get(pages.size() - 1))) {
+                throw new IllegalArgumentException();
+            }
+
+            String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
+            return "redirect:./search?searchString=" + searchEncode + "&results-page=" + pageNumber;
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("searchString", searchString);
+            model.addAttribute("results", paginatedResults);
+            model.addAttribute("pages", pages);
+            model.addAttribute("searchPage", resultsPage);
+            model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
+            model.addAttribute("pageNumber", pageNumber);
+            model.addAttribute("pageNumberErrorMessage",
+                    "The page number is outside the range of available pages");
+            return "searchResultsTemplate";
+        }
     }
 }

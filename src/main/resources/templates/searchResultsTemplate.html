@@ -31,15 +31,6 @@
                         </div>
                     </li>
                 </ul>
-<!--                <ul class="navbar-nav me-auto ms-auto mb-2 mb-lg-0">-->
-<!--                    <li class="navbar-nav">-->
-<!--                        <form th:action="@{/search}" method="post">-->
-<!--                            <input type="text" class="form-control search-input w-75 d-inline-block" id="searchBar"-->
-<!--                                   th:name="searchBar" placeholder="Search...">-->
-<!--                            <button type="submit" class="btn btn-primary d-inline-block" style="border-radius: 5em">Search</button>-->
-<!--                        </form>-->
-<!--                    </li>-->
-<!--                </ul>-->
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
                     <li th:if="${loggedIn == true}" class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -118,21 +109,21 @@
     <div class="d-flex align-items-start">
         <div th:if="${pages.size() > 1}">
             <ul class="pagination">
-                <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == taskPage} ? 'active'" th:switch="${page}">
+                <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == searchPage} ? 'active'" th:switch="${page}">
                     <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="1" th:text="'First: 1'"></a>
                     <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
                     <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="*" th:text="${page}"></a>
                 </li>
-                <li th:class="page-item" th:classappend="${taskPage == 1} ? 'disabled'">
-                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${taskPage - 1}}" th:text="'Prev'"></a>
+                <li th:class="page-item" th:classappend="${searchPage == 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${searchPage - 1}}" th:text="'Prev'"></a>
                 </li>
-                <li th:class="page-item" th:classappend="${taskPage == lastPage} ? 'disabled'">
-                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${taskPage + 1}}" th:text="'Next'"></a>
+                <li th:class="page-item" th:classappend="${searchPage == lastPage} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${searchPage + 1}}" th:text="'Next'"></a>
                 </li>
             </ul>
         </div>
         <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3">
-            <form th:action="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${taskPage}}" method="post">
+            <form th:action="@{'/search-page-number?searchString=' + ${searchString} + '&results-page=' + ${searchPage}}" method="post">
                 <div class="input-group">
                     <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber"
                            th:name="pageNumber" th:value="${pageNumber}">
@@ -196,14 +187,30 @@
             (navigator.msMaxTouchPoints > 0));
     }
 
-    window.onload = toggleNavbar;
-    window.onresize = toggleNavbar;
+    window.onload = function() {
+        setTimeout(function() {
+            toggleNavbar();
+        }, 1);
 
+        if (document.getElementById("pageNumberErrorMessage").textContent !== "") {
+            document.getElementById("pageNumber").classList.add("is-invalid");
+        }
+    }
+
+    window.onresize = toggleNavbar;
 
     // Table row click
     function rowClicked(recordName, recordId) {
         location.href = '/my-renovations/details?name=' + recordName + '&id=' + recordId;
     }
 
+    document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
+        const pageNumber = document.getElementById("pageNumber").value.trim();
+        if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
+            event.preventDefault();
+            document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
+            document.getElementById("pageNumber").classList.add("is-invalid");
+        }
+    })
 </script>
 </html>

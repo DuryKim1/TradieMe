@@ -113,6 +113,10 @@ public class RenovationRecord {
         return tasks;
     }
 
+    public void setPublic(){
+        this.isPublic = true;
+    }
+
     public boolean getIsPublic() {
         return isPublic;
     }

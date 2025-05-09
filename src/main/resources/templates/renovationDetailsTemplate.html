@@ -266,6 +266,7 @@
         </div>
     </nav>
 
+    <a th:if="${searched == 'true'}" class="button btn-primary mt-3" th:href="@{'/search?searchString='+${search}}">Back to results</a>
     <div class="mt-xxl-3">
         <div class="header-container">
             <h1 class="text-break" th:text="${renoName}"></h1>
@@ -339,20 +340,20 @@
         <div th:if="${pages.size() > 1}">
             <ul class="pagination">
                 <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == taskPage} ? 'active'" th:switch="${page}">
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="1" th:text="'First: 1'"></a>
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="*" th:text="${page}"></a>
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page} + '&search=' + ${searched} + '-' + ${search}}" th:case="1" th:text="'First: 1'"></a>
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page} + '&search=' + ${searched} + '-' + ${search}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page} + '&search=' + ${searched} + '-' + ${search}}" th:case="*" th:text="${page}"></a>
                 </li>
                 <li th:class="page-item" th:classappend="${taskPage == 1} ? 'disabled'">
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage - 1}}" th:text="'Prev'"></a>
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage - 1} + '&search=' + ${searched} + '-' + ${search}}" th:text="'Prev'"></a>
                 </li>
                 <li th:class="page-item" th:classappend="${taskPage == lastPage} ? 'disabled'">
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage + 1}}" th:text="'Next'"></a>
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage + 1} + '&search=' + ${searched} + '-' + ${search}}" th:text="'Next'"></a>
                 </li>
             </ul>
         </div>
         <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3">
-            <form th:action="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage}}" method="post">
+            <form th:action="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage} + '&search=' + ${search}}" method="post">
                 <div class="input-group">
                     <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber"
                            th:name="pageNumber" th:value="${pageNumber}">

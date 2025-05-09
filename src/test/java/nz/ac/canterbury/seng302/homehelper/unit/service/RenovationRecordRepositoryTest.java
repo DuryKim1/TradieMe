@@ -45,41 +45,41 @@ public class RenovationRecordRepositoryTest {
 
     @Test
     public void returnRecordsMatching_StringAndName() {
-        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRenovationRecordsBySearchString("Kitchen");
+        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRenovationRecordsBySearchString("Kitchen", "user@email.com");
         List<RenovationRecord> expectedRecords = Arrays.asList(firstRecord, thirdRecord);
         Assertions.assertEquals(expectedRecords, retrievedRecord);
     }
 
     @Test
     public void returnRecordsMatching_StringAndDescription() {
-        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRenovationRecordsBySearchString("blue tiles");
+        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRenovationRecordsBySearchString("blue tiles", "user@email.com");
         List<RenovationRecord> expectedRecords = Arrays.asList(firstRecord, secondRecord);
         Assertions.assertEquals(expectedRecords, retrievedRecord);
     }
 
     @Test
     public void returnRecordsMatchingString_NoMatches() {
-        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRenovationRecordsBySearchString("Living room");
+        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRenovationRecordsBySearchString("Living room", "user@email.com");
         Assertions.assertEquals(0, retrievedRecord.size());
     }
 
     @Test
     public void returnRecordsMatching_StringAndNameAndDescription() {
-        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRenovationRecordsBySearchString("bathroom");
+        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRenovationRecordsBySearchString("bathroom", "user@email.com");
         List<RenovationRecord> expectedRecords = Arrays.asList(secondRecord, thirdRecord);
         Assertions.assertEquals(expectedRecords, retrievedRecord);
     }
 
     @Test
     public void returnRecordsMatching_StringCaseInsensitive_UpperCase() {
-        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRenovationRecordsBySearchString("KITCHEN");
+        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRenovationRecordsBySearchString("KITCHEN", "user@email.com");
         List<RenovationRecord> expectedRecords = Arrays.asList(firstRecord, thirdRecord);
         Assertions.assertEquals(expectedRecords, retrievedRecord);
     }
 
     @Test
     public void returnRecordsMatching_StringCaseInsensitive_LowerCase() {
-        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRenovationRecordsBySearchString("garage");
+        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRenovationRecordsBySearchString("garage", "user@email.com");
         List<RenovationRecord> expectedRecords = Collections.singletonList(fourthRecord);
         Assertions.assertEquals(expectedRecords, retrievedRecord);
     }

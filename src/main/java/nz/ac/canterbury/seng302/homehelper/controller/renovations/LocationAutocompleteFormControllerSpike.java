@@ -1,7 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.controller.CustomAuthenticationProvider;
+import nz.ac.canterbury.seng302.homehelper.entity.LocationQuery;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,13 +20,13 @@ import java.util.List;
 @Controller
 public class LocationAutocompleteFormControllerSpike {
 
+    Logger logger = LoggerFactory.getLogger(CustomAuthenticationProvider.class);
+
     @Autowired
     private LocationService locationService;
 
-    private String viewbox;
-
     @GetMapping("/")
-    public String index(HttpServletRequest request) {
+    public String index(HttpServletRequest request, HttpSession session) {
         String ipAddress = request.getHeader("X-Forwarded-For");
         if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
             ipAddress = request.getRemoteAddr();
@@ -29,14 +34,22 @@ public class LocationAutocompleteFormControllerSpike {
             // If there are multiple IPs in X-Forwarded-For, take the first one
             ipAddress = ipAddress.split(",")[0];
         }
-        System.out.println(ipAddress);
-        viewbox = locationService.getBoundingBoxFromIp(ipAddress);
+        LocationQuery query = new LocationQuery("", locationService.getBoundingBoxFromIp(ipAddress), null);
+        session.setAttribute("locationQuery", query);
         return "locationAutocompleteFormSpike";
     }
 
     @GetMapping("/suggest")
     @ResponseBody
-    public List<String> suggest(@RequestParam String q) {
-        return locationService.getLocationSuggestions(q, viewbox);
+    public List<String> suggest(@RequestParam String q, HttpSession session) {
+        LocationQuery locationQuery = (LocationQuery) session.getAttribute("locationQuery");
+        if (locationQuery == null) {
+            return List.of(); // or reinitialize based on default
+        }
+        if (q != locationQuery.getQuery()) {
+            locationQuery.setQuery(q);
+            locationService.enqueueQuery(locationQuery);
+        }
+        return locationQuery.getSuggestions();
     }
 }

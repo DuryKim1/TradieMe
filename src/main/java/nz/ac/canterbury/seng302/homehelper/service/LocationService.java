@@ -2,17 +2,19 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import nz.ac.canterbury.seng302.homehelper.entity.LocationQuery;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class LocationService {
+
+    private final Queue<LocationQuery> queryQueue = new LinkedList<>();
 
     @Value("${location_iq.api.key}")
     private String apiKey;
@@ -36,6 +38,19 @@ public class LocationService {
             return locationSuggestions;
         } catch (Exception e) { // no matched addresses
             return null;
+        }
+    }
+
+    public void enqueueQuery(LocationQuery query) {
+        queryQueue.remove(query);
+        queryQueue.add(query);
+    }
+
+    @Scheduled(fixedRate = 1000)
+    public void updateQueue() {
+        LocationQuery query = queryQueue.poll();
+        if (query != null) {
+            query.setSuggestions(getLocationSuggestions(query.getQuery(), query.getViewbox()));
         }
     }
 

@@ -30,9 +30,12 @@
 <script>
     const input = document.getElementById('searchInput');
     const suggestionsBox = document.getElementById('suggestions');
+    let lastSuggestions = [];
 
-    input.addEventListener('input', async () => {
-        const query = input.value;
+    // Poll every 500ms
+    setInterval(async () => {
+        const query = input.value.trim();
+
         if (!query) {
             suggestionsBox.innerHTML = '';
             return;
@@ -41,18 +44,22 @@
         const response = await fetch(`/suggest?q=${encodeURIComponent(query)}`);
         const suggestions = await response.json();
 
-        suggestionsBox.innerHTML = '';
-        suggestions.forEach(s => {
-            const div = document.createElement('div');
-            div.className = 'suggestion';
-            div.textContent = s;
-            div.addEventListener('click', () => {
-                input.value = s;
-                suggestionsBox.innerHTML = '';
+        // Only update if suggestions changed
+        if (JSON.stringify(suggestions) !== JSON.stringify(lastSuggestions)) {
+            lastSuggestions = suggestions;
+            suggestionsBox.innerHTML = '';
+            suggestions.forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'suggestion';
+                div.textContent = s;
+                div.addEventListener('click', () => {
+                    input.value = s;
+                    suggestionsBox.innerHTML = '';
+                });
+                suggestionsBox.appendChild(div);
             });
-            suggestionsBox.appendChild(div);
-        });
-    });
+        }
+    }, 50); // Poll every 500ms
 </script>
 </body>
 </html>

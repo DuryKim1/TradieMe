@@ -4,7 +4,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -32,7 +31,6 @@ public class DataLoader implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-//        userRepository.deleteAll();
         if (userService.getUser("john@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
             User newUser = new User("John", "Doe", "john@example.com", hashedPassword, null, null);
@@ -60,24 +58,6 @@ public class DataLoader implements CommandLineRunner {
                 RenovationRecord exampleRenovationRecord = new RenovationRecord("Example Renovation Record"+i, "Example Renovation Record"+i, exampleRooms, "john@example.com" );
                 renovationRecordService.addRenovationRecord(exampleRenovationRecord);
             }
-
         }
-
-//        if (renovationRecordService.getRenovationRecordsByOwner("jane@example.com").isEmpty()) {
-//            for (int i = 1; i <= 60; i++) {
-//                List<Room> exampleRooms = List.of(new Room("example room1"), new Room("example room2"), new Room("example room3"));
-//                RenovationRecord renovationRecord = new RenovationRecord("Example Renovation Record"+i, "Example Renovation Record"+i, exampleRooms, "jane@example.com" );
-//                renovationRecordService.addRenovationRecord(renovationRecord);
-//            }
-//        }
-
-//
-//        if (renovationRecordService.getRenovationRecordsByOwner("jane@example.com").isEmpty()) {
-//            for (int i = 1; i <= 60; i++) {
-//                List<Room> exampleRooms = List.of(new Room("example room1"), new Room("example room2"), new Room("example room3"));
-//                RenovationRecord renovationRecord = new RenovationRecord("Example Renovation Record"+i, "Example Renovation Record"+i, exampleRooms, "jane@example.com" );
-//                renovationRecordService.addRenovationRecord(renovationRecord);
-//            }
-//        }
     }
 }

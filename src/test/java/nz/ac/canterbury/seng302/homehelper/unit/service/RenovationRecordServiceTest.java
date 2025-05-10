@@ -213,5 +213,16 @@ public class RenovationRecordServiceTest {
     @Test
     public void getFirstPageResults_MoreThanOnePage() {
         int currentPage = 1;
+        List<RenovationRecord> recordList = makeRenovationRecordList(46);
+
+        Assertions.assertEquals(recordList.subList(0, 6), renovationRecordService.getRenovationRecordPages(currentPage, recordList));
+    }
+
+    @Test
+    public void getLastPageResults_NotFullPage() {
+        int currentPage = 7;
+        List<RenovationRecord> recordsList = makeRenovationRecordList(38);
+
+        Assertions.assertEquals(recordsList.subList(36, 38), renovationRecordService.getRenovationRecordPages(currentPage, recordsList));
     }
 }

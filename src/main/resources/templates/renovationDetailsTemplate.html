@@ -277,6 +277,17 @@
 
     <div class="container mb-4">
         <p class="text-break" th:text="${renoDescription}"></p>
+
+        <div class="container mb-4">
+            <div th:if="${!rooms.isEmpty()}" class="my-3">
+                <div class="d-flex flex-wrap gap-2">
+                <span class="badge rounded-pill bg-light text-dark fs-6"
+                      th:each="room : ${rooms}"
+                      th:text="${room.name}">Room</span>
+                </div>
+            </div>
+        </div>
+
         <div class="fs-5 form-check">
             <form th:action="@{/my-renovations/details/update-public-status(id=${renoId}, public=${!isPublic})}" method="post">
                 <input class="form-check-input" type="checkbox" id="publicCheckbox" th:checked="${isPublic}"
@@ -287,6 +298,7 @@
             </form>
         </div>
     </div>
+
 
     <h3>Rooms</h3>
     <div class="container mb-4">

@@ -53,8 +53,10 @@ public class SearchPageController {
         if (searchString == null || searchString.isEmpty()) {
             results = renovationRecordService.getRenovationRecords();
         }
-
+        logger.info("resultsPage param value: {}", resultsPage);
+        logger.info("Records: {}", results.size());
         List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
+        logger.info("resultsPage param value: {}", pages.toString());
         List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
 
         model.addAttribute("loggedIn", principal != null);
@@ -97,6 +99,16 @@ public class SearchPageController {
         return "redirect:./search?searchString=" + searchEncode;
     }
 
+    /**
+     * Swaps the page around based on user input from a button or a text box
+     * @param searchString the user defined string to search by
+     * @param searchTags the user defined tags to search by
+     * @param resultsPage the current page the user is on
+     * @param pageNumber the page number of the page the user wants to go to
+     * @param principal the currently authenticated user
+     * @param model the data for the template to display
+     * @return
+     */
     @PostMapping("/search-page-number")
     public String postRenovationRecordPageNumber(
             @RequestParam(name = "searchString", required = false) String searchString,

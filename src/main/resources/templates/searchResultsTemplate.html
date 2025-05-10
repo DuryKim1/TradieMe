@@ -106,6 +106,7 @@
             </a>
         </div>
     </div>
+    <h3 th:if="${results.size() == 0}" class="text-center">No renovations match your search</h3>
     <div class="d-flex align-items-start">
         <div th:if="${pages.size() > 1}">
             <ul class="pagination">

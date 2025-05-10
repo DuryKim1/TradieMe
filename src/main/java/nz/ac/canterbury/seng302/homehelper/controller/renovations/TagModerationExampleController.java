@@ -1,0 +1,49 @@
+package nz.ac.canterbury.seng302.homehelper.controller.renovations;
+
+import nz.ac.canterbury.seng302.homehelper.service.ModerationService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.parameters.P;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.io.IOException;
+
+/**
+ * Controller for example of how tag moderation will be implemented
+ */
+@Controller
+public class TagModerationExampleController {
+    Logger logger = LoggerFactory.getLogger(RenovationFormController.class);
+
+    private final ModerationService moderationService;
+
+    @Autowired
+    public TagModerationExampleController(ModerationService moderationService) {
+        this.moderationService = moderationService;
+    }
+
+    @GetMapping("/moderate-tag")
+    public String moderateTag() {
+        logger.info("GET /registration-form");
+        return "tagModerationExample";
+    }
+
+    @PostMapping("/moderate-tag")
+    public String moderateTagPost(@RequestParam(name = "tag") String tag,
+                                  Model model) throws IOException {
+        logger.info("POST /registration-form");
+        if (moderationService.getProfanityScore(tag) > 0.5) {
+            model.addAttribute("tag", tag);
+            model.addAttribute("message", "Tags cannot contain profanity");
+        } else {
+            model.addAttribute("message", "tag added successfully");
+        }
+        return "tagModerationExample";
+    }
+
+}

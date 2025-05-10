@@ -30,18 +30,20 @@
     </div>
     <form th:action="@{edit-profile}" method="post" class="d-block">
       <input type="hidden" name="actionType" value="updateUser" th:name="actionType">
-      <div class="mb-3">
-        <input type="hidden" th:name="userId" th:value="*{userId}" />
-        <label for="firstName" class="form-label">First Name</label>
-        <input type="text" class="form-control" id="firstName" placeholder="Peter"
-               th:name="firstName" th:value="*{firstName}" autofocus>
-        <div id="firstNameErrorMessage" th:text="${firstNameErrorMessage}" class="invalid-feedback"></div>
-      </div>
-      <div class="mb-3">
-        <label for="lastName" class="form-label">Last Name</label>
-        <input type="text" class="form-control" id="lastName" placeholder="Parker"
-               th:name="lastName" th:value="*{lastName}">
-        <div id="lastNameErrorMessage" th:text="${lastNameErrorMessage}" class="invalid-feedback"></div>
+      <div class="row">
+        <div class="mb-3 col-md-6">
+          <input type="hidden" th:name="userId" th:value="*{userId}" />
+          <label for="firstName" class="form-label">First Name</label>
+          <input type="text" class="form-control" id="firstName" placeholder="Peter"
+                 th:name="firstName" th:value="*{firstName}" autofocus>
+          <div id="firstNameErrorMessage" th:text="${firstNameErrorMessage}" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3 col-md-6">
+          <label for="lastName" class="form-label">Last Name</label>
+          <input type="text" class="form-control" id="lastName" placeholder="Parker"
+                 th:name="lastName" th:value="*{lastName}">
+          <div id="lastNameErrorMessage" th:text="${lastNameErrorMessage}" class="invalid-feedback"></div>
+        </div>
       </div>
       <div class="mb-3">
         <label for="email" class="form-label">Email</label>
@@ -49,35 +51,40 @@
                th:name="email" th:value="*{email}">
         <div id="emailErrorMessage" th:text="${emailErrorMessage}" class="invalid-feedback"></div>
       </div>
-      <div class="mb-3">
-        <label for="streetAddress" class="form-label">Street Address</label>
-        <input type="text" class="form-control" id="streetAddress" placeholder="Street Address"
-               th:name="streetAddress" th:value="${streetAddress}">
-        <div id="streetAddressErrorMessage" th:text="${addressErrorMessage}" class="invalid-feedback"></div>
+      <div class="row">
+        <div class="mb-3 col-md-6">
+          <label for="streetAddress" class="form-label">Street Address</label>
+          <input type="text" class="form-control" id="streetAddress" placeholder="Street Address"
+                 th:name="streetAddress" th:value="${streetAddress}">
+          <div id="streetAddressErrorMessage" th:text="${addressErrorMessage}" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3 col-md-6">
+          <label for="suburb" class="form-label">Suburb</label>
+          <input type="text" class="form-control" id="suburb" placeholder="Suburb"
+                 th:name="suburb" th:value="${suburb}">
+          <div id="suburbErrorMessage" th:text="${suburbErrorMessage}" class="invalid-feedback"></div>
+        </div>
       </div>
-      <div class="mb-3">
-        <label for="suburb" class="form-label">Suburb</label>
-        <input type="text" class="form-control" id="suburb" placeholder="Suburb"
-               th:name="suburb" th:value="${suburb}">
-        <div id="suburbErrorMessage" th:text="${suburbErrorMessage}" class="invalid-feedback"></div>
-      </div>
-      <div class="mb-3">
-        <label for="city" class="form-label">City</label>
-        <input type="text" class="form-control" id="city" placeholder="City"
-               th:name="city" th:value="${city}">
-        <div id="cityErrorMessage" th:text="${cityErrorMessage}" class="invalid-feedback"></div>
-      </div>
-      <div class="mb-3">
-        <label for="postcode" class="form-label">Postcode</label>
-        <input type="text" class="form-control" id="postcode" placeholder="Postcode"
-               th:name="postcode" th:value="${postcode}">
-        <div id="postcodeErrorMessage" th:text="${postcodeErrorMessage}" class="invalid-feedback"></div>
-      </div>
-      <div class="mb-3">
-        <label for="country" class="form-label">Country</label>
-        <input type="text" class="form-control" id="country" placeholder="Country"
-               th:name="country" th:value="${country}">
-        <div id="countryErrorMessage" th:text="${countryErrorMessage}" class="invalid-feedback"></div>
+
+      <div class="row">
+        <div class="mb-3 col-md-4">
+          <label for="city" class="form-label">City</label>
+          <input type="text" class="form-control" id="city" placeholder="City"
+                 th:name="city" th:value="${city}">
+          <div id="cityErrorMessage" th:text="${cityErrorMessage}" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3 col-md-4">
+          <label for="postcode" class="form-label">Postcode</label>
+          <input type="text" class="form-control" id="postcode" placeholder="Postcode"
+                 th:name="postcode" th:value="${postcode}">
+          <div id="postcodeErrorMessage" th:text="${postcodeErrorMessage}" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3 col-md-4">
+          <label for="country" class="form-label">Country</label>
+          <input type="text" class="form-control" id="country" placeholder="Country"
+                 th:name="country" th:value="${country}">
+          <div id="countryErrorMessage" th:text="${countryErrorMessage}" class="invalid-feedback"></div>
+        </div>
       </div>
       <button type="submit" class="btn btn-primary d-block" style="width:75%; margin: 4px auto;">Submit</button>
     </form>

@@ -8,17 +8,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.*;
-import java.net.*;
-import java.nio.charset.StandardCharsets;
 
 @Service
 public class ModerationService {
 
     private final PerspectiveApiConfig config;
+
+    private final Object lock = new Object();
+    private long lastQueryTime = 0;
+    private static final long MIN_INTERVAL = 1000;
 
     @Autowired
     public ModerationService(PerspectiveApiConfig config) {
@@ -27,6 +27,20 @@ public class ModerationService {
 
 
     public double getProfanityScore(String text) throws IOException {
+        synchronized (lock) {
+            long now = System.currentTimeMillis();
+            long timeSinceLastQuery = now - lastQueryTime;
+
+            if (timeSinceLastQuery < MIN_INTERVAL) {
+                try {
+                    Thread.sleep(MIN_INTERVAL - timeSinceLastQuery);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+            lastQueryTime = System.currentTimeMillis();
+        }
+
         String url = "https://commentanalyzer.googleapis.com/v1alpha1/comments:analyze?key=" + config.getApiKey();
         String jsonInput = """
         {

@@ -47,6 +47,14 @@ public class RenovationRecord {
     @JoinColumn(name = "renovation_record_id")
     private List<Task> tasks;
 
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "renovation_record_tag",
+            joinColumns = @JoinColumn(name = "renovation_record_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private List<Tag> tags;
+
     @Column(nullable = false)
     private boolean isPublic = false;
 
@@ -171,4 +179,8 @@ public class RenovationRecord {
     public Boolean authenticatePage(String name, long id, String userEmail) {
         return this.name.equals(name) && this.userEmail.equals(userEmail) && this.id == id;
     }
+
+    public List<Tag> getTags() {return tags;}
+
+    public void setTags(List<Tag> tags) {this.tags = tags;}
 }

@@ -145,7 +145,7 @@ public class SearchPageController {
             model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
             model.addAttribute("pageNumber", pageNumber);
             model.addAttribute("pageNumberErrorMessage",
-                    "The page number is outside the range of available pages");
+                    "The page number is outside the range of available pages.");
             return "searchResultsTemplate";
         }
     }

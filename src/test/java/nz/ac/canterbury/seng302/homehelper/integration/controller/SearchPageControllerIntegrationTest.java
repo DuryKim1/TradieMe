@@ -80,7 +80,7 @@ public class SearchPageControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("searchResultsTemplate"))
                 .andExpect(model().attribute("searchString", "test"))
-                .andExpect(model().attribute("pageNumberErrorMessage", "The page number is outside the range of available pages"))
+                .andExpect(model().attribute("pageNumberErrorMessage", "The page number is outside the range of available pages."))
                 .andExpect(model().attribute("pageNumber", "5"));
 
     }

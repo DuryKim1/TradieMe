@@ -40,7 +40,6 @@ public class RenovationDetailsController {
             "fa-solid fa-bolt",
             "fa-solid fa-house-damage"
     );
-    private final TagRepository tagRepository;
     private final TagService tagService;
 
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
@@ -50,11 +49,10 @@ public class RenovationDetailsController {
     private final UserService userService;
 
     @Autowired
-    public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService, TaskService taskService, TagRepository tagRepository, TagService tagService) {
+    public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService, TaskService taskService, TagService tagService) {
         this.renovationRecordService = renovationRecordService;
         this.taskService = taskService;
         this.userService = userService;
-        this.tagRepository = tagRepository;
         this.tagService = tagService;
     }
 

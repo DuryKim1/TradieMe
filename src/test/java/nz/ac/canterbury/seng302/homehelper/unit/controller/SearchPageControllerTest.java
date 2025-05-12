@@ -88,9 +88,9 @@ public class SearchPageControllerTest {
                 .filter(RenovationRecord::getIsPublic).toList();
         Assertions.assertEquals(2, allTestRecords.size());
         Assertions.assertEquals(1, publicRecords.size());
-        Assertions.assertEquals(publicRecords.getFirst().getId(), publicTestRecord.getId());
-        Assertions.assertEquals(publicRecords.getFirst().getName(), publicTestRecord.getName());
-        Assertions.assertEquals(publicRecords.getFirst().getUserEmail(), publicTestRecord.getUserEmail());
+        Assertions.assertEquals(publicRecords.get(0).getId(), publicTestRecord.getId());
+        Assertions.assertEquals(publicRecords.get(0).getName(), publicTestRecord.getName());
+        Assertions.assertEquals(publicRecords.get(0).getUserEmail(), publicTestRecord.getUserEmail());
     }
 
     @Test
@@ -112,20 +112,9 @@ public class SearchPageControllerTest {
             Assertions.assertTrue(record.getIsPublic());
         }
         Assertions.assertEquals(2, publicTestRecords.size());
-        Assertions.assertEquals("public", publicTestRecords.getFirst().getName()); // beforeall contains the first public record
+        Assertions.assertEquals("public", publicTestRecords.get(0).getName()); // beforeall contains the first public record
         Assertions.assertEquals("name1", publicTestRecords.get(1).getName());
-        Assertions.assertEquals("john@example.com", publicTestRecords.getFirst().getUserEmail());
-    }
-
-    @Test
-    public void testEmptySearchShowsPublicRenovations() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders.get("/search")
-                        .param("searchString", ""))
-                .andExpect(status().isOk())
-                .andExpect(model().attributeExists("publicRenovations"))
-                .andExpect(model().attributeDoesNotExist("results"))
-                .andExpect(view().name("searchResultsTemplate"));
-
+        Assertions.assertEquals("john@example.com", publicTestRecords.get(0).getUserEmail());
     }
 
     @Test
@@ -140,7 +129,6 @@ public class SearchPageControllerTest {
                 .param("searchString", searchString))
                 .andExpect(status().isOk())
                 .andExpect(view().name("searchResultsTemplate"))
-                .andExpect(model().attributeExists("results"))
-                .andExpect(model().attributeDoesNotExist("publicRenovations"));
+                .andExpect(model().attributeExists("results"));
     }
 }

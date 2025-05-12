@@ -31,20 +31,9 @@
                         </div>
                     </li>
                     <li class="navbar-nav">
-                        <a th:href="@{/search}" class="nav-link">Browse Renovations</a>
+                        <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
                     </li>
                 </ul>
-<!--                <ul class="navbar-nav me-auto ms-auto mb-2 mb-lg-0">-->
-<!--                    <li class="navbar-nav">-->
-<!--                        <form th:action="@{/search}" method="post">-->
-<!--                            <div class="d-flex justify-content-center">-->
-<!--                                <input type="text" class="form-control search-input w-75 d-inline-block" id="searchBar"-->
-<!--                                       th:name="searchString" placeholder="Search...">-->
-<!--                                <button type="submit" class="btn btn-primary d-inline-block" style="border-radius: 5em">Search</button>-->
-<!--                            </div>-->
-<!--                        </form>-->
-<!--                    </li>-->
-<!--                </ul>-->
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
                     <li th:if="${loggedIn == true}" class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -90,7 +79,7 @@
                     </div>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:href="@{/search}" class="nav-link">Browse Renovations</a>
+                    <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center">
                     <a th:if="${loggedIn == true}" th:href="@{profile}" class="nav-link">My Profile</a>
@@ -107,53 +96,55 @@
         </div>
     </nav>
 
-<!-- Page Content -->
-<div class="d-block" style="padding-top: 2%; padding-bottom: 5%; margin: auto; text-align: center">
-    <form th:action="@{/search}" method="post" style="margin-left: auto; margin-right: auto">
-        <input type="text" class="form-control search-input w-50 d-inline-block" id="searchString"
-               th:name="searchString" placeholder="Search..." th:value="${searchString}"
-               style="margin: auto; border-radius: 5em">
-        <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>
-    </form>
-</div>
-<div class="d-block">
-    <table th:if="${results != null && results.size() > 0}" class="table table-hover" style="margin-left: auto; margin-right: auto">
-        <thead>
-            <tr>
-                <th scope="col">Renovation</th>
-                <th scope="col">Description</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr style="cursor: pointer" th:each="record : ${results}" th:recordName="*{record.getName()}" th:recordId="*{record.getId()}" onclick="rowClicked(this.getAttribute('recordName'), this.getAttribute('recordId'))">
-                <td class="w-25" th:text="${record.getName()}">
-                    <!--                    <a th:href="@{'/my-renovations/details?name=' + ${record.getName()} + '&id=' + ${record.getId()}}" th:text="${record.getName()}"></a>-->
-                </td>
-                <td th:text="${record.getDescription()}"></td>
-            </tr>
-        </tbody>
-    </table>
-    <h3 th:if="${results != null && results.size() == 0}" class="text-center">No renovations match your search</h3>
-    <div th:if="${results == null}">
-        <h3  class="text-center">Browse public renovations</h3>
-        <table  class="table table-hover" style="margin-left: auto; margin-right: auto">
-            <thead>
-            <tr>
-                <th scope="col">Renovation</th>
-                <th scope="col">Description</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr style="cursor: pointer" th:each="record : ${publicRenovations}" th:recordName="*{record.getName()}" th:recordId="*{record.getId()}" onclick="rowClicked(this.getAttribute('recordName'), this.getAttribute('recordId'))">
-                <td class="w-25" th:text="${record.getName()}">
-                    <!--                    <a th:href="@{'/my-renovations/details?name=' + ${record.getName()} + '&id=' + ${record.getId()}}" th:text="${record.getName()}"></a>-->
-                </td>
-                <td th:text="${record.getDescription()}"></td>
-            </tr>
-            </tbody>
-        </table>
+    <!-- Page Content -->
+    <div class="d-block" style="padding-top: 2%; padding-bottom: 2%; margin: auto; text-align: center">
+        <form th:action="@{/search}" method="post" style="margin-left: auto; margin-right: auto">
+            <input type="text" class="form-control search-input w-50 d-inline-block" id="searchString"
+                   th:name="searchString" placeholder="Search..." th:value="${searchString}"
+                   style="margin: auto; border-radius: 5em">
+            <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>
+        </form>
     </div>
-
+    <h3 th:if="${(searchString != null && !searchString.isEmpty()) && results.size() == 0}" class="text-center">
+        No renovations match your search
+    </h3>
+    <h3 th:if="${searchString == null || searchString.isEmpty()}" class="text-center">
+        Browse public renovations
+    </h3>
+    <div class="list-group" th:each="record : ${results}">
+        <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between">
+            <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.getId()},name=${record.getName()})}" class="list-group-item-action text-decoration-none text-black">
+                <div th:text="${record.getName()}"></div>
+            </a>
+        </div>
+    </div>
+    <div class="d-flex align-items-start">
+        <div th:if="${pages.size() > 1}">
+            <ul class="pagination">
+                <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == searchPage} ? 'active'" th:switch="${page}">
+                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="1" th:text="'First: 1'"></a>
+                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
+                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="*" th:text="${page}"></a>
+                </li>
+                <li th:class="page-item" th:classappend="${searchPage == 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${searchPage - 1}}" th:text="'Prev'"></a>
+                </li>
+                <li th:class="page-item" th:classappend="${searchPage == lastPage} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${searchPage + 1}}" th:text="'Next'"></a>
+                </li>
+            </ul>
+        </div>
+        <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3">
+            <form th:action="@{'/search-page-number?searchString=' + ${searchString} + '&results-page=' + ${searchPage}}" method="post">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber"
+                           th:name="pageNumber" th:value="${pageNumber}">
+                    <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go to page number</button>
+                </div>
+                <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <!--Script tag provided by ChatGPT-->
@@ -208,14 +199,30 @@
             (navigator.msMaxTouchPoints > 0));
     }
 
-    window.onload = toggleNavbar;
-    window.onresize = toggleNavbar;
+    window.onload = function() {
+        setTimeout(function() {
+            toggleNavbar();
+        }, 1);
 
+        if (document.getElementById("pageNumberErrorMessage").textContent !== "") {
+            document.getElementById("pageNumber").classList.add("is-invalid");
+        }
+    }
+
+    window.onresize = toggleNavbar;
 
     // Table row click
     function rowClicked(recordName, recordId) {
         location.href = '/my-renovations/details?name=' + recordName + '&id=' + recordId;
     }
 
+    document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
+        const pageNumber = document.getElementById("pageNumber").value.trim();
+        if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
+            event.preventDefault();
+            document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
+            document.getElementById("pageNumber").classList.add("is-invalid");
+        }
+    })
 </script>
 </html>

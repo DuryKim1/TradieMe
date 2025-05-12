@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,6 +31,17 @@ public class RenovationRecordServiceTest {
     public RoomRepository roomRepository;
     @InjectMocks
     public RenovationRecordService renovationRecordService;
+
+    public List<RenovationRecord> makeRenovationRecordList(int value) {
+        List<RenovationRecord> renovationRecords = new ArrayList<>();
+        int i = 0;
+        while (i < value) {
+            renovationRecords.add(new RenovationRecord(("example" + i), "text", null, null));
+            i++;
+        }
+        return renovationRecords;
+    }
+
 
     @Test
     public void setEmptyLocationsToNull_LocationInfoProvided_EmptyInfoSetToNull() {
@@ -140,5 +152,77 @@ public class RenovationRecordServiceTest {
         Mockito.when(renovationRecordRepository.findAll()).thenReturn(
                 List.of(new RenovationRecord("Record 1", "Record Description")));
         Assertions.assertFalse(renovationRecordService.checkIsUnique("Record 1"));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_FinalPage() {
+        int currentPage = 11;
+        List<Integer> expectedPages = Arrays.asList(1, 9, 10, 11);
+
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(65)));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_FirstPage() {
+        int currentPage = 1;
+        List<Integer> expectedPages = Arrays.asList(1, 2, 3, 11);
+
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(65)));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_TwoFromFirstPage() {
+        int currentPage = 3;
+        List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 11);
+
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(65)));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_TwoFromFinalPage() {
+        int currentPage = 9;
+        List<Integer> expectedPages = Arrays.asList(1, 7, 8, 9, 10, 11);
+
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(65)));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_MiddlePage() {
+        int currentPage = 6;
+        List<Integer> expectedPages = Arrays.asList(1, 4, 5, 6, 7, 8, 11);
+
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(65)));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_10Pages() {
+        int currentPage = 9;
+        List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(60)));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_LessThan10Pages() {
+        int currentPage = 2;
+        List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 6);
+
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(35)));
+    }
+
+    @Test
+    public void getFirstPageResults_MoreThanOnePage() {
+        int currentPage = 1;
+        List<RenovationRecord> recordList = makeRenovationRecordList(46);
+
+        Assertions.assertEquals(recordList.subList(0, 6), renovationRecordService.getRenovationRecordPages(currentPage, recordList));
+    }
+
+    @Test
+    public void getLastPageResults_NotFullPage() {
+        int currentPage = 7;
+        List<RenovationRecord> recordsList = makeRenovationRecordList(38);
+
+        Assertions.assertEquals(recordsList.subList(36, 38), renovationRecordService.getRenovationRecordPages(currentPage, recordsList));
     }
 }

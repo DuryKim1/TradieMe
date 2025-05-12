@@ -6,10 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -45,10 +42,37 @@ public class SearchPageController {
     @GetMapping("/search")
     public String getSearchPage(@RequestParam(name = "searchString", required = false) String searchString,
                                 @RequestParam(name = "searchTags", required = false) List<String> searchTags,
+                                @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
                                 Model model,
                                 Principal principal) {
-        logger.info("GET /search");
+        logger.info("GET /search?searchString={}", searchString);
+
+        List<RenovationRecord> results = new ArrayList<>();
+        if (searchString != null && !searchString.isEmpty()) {
+            results = renovationRecordService.getMatchingRenovationRecords(searchString);
+        }
+        if (searchString == null || searchString.isEmpty()) {
+            results = renovationRecordService.getRenovationRecords().stream()
+                    .filter(RenovationRecord::getIsPublic)
+                    .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
+                    .toList();
+        }
+        logger.info("");
+        model.addAttribute("results", results);
+        logger.info("Search results: {}", results);
+        logger.info("resultsPage param value: {}", resultsPage);
+        logger.info("Records: {}", results.size());
+        List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
+        logger.info("resultsPage param value: {}", pages.toString());
+        List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
+
         model.addAttribute("loggedIn", principal != null);
+        model.addAttribute("searchString", searchString);
+        model.addAttribute("results", paginatedResults);
+        model.addAttribute("pages", pages);
+        model.addAttribute("searchPage", resultsPage);
+        model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
+
         if (principal != null) {
             User user = userService.getUser(principal.getName());
             if (user != null && user.getVerificationCode() != null) {
@@ -61,23 +85,6 @@ public class SearchPageController {
             }
 
         }
-
-        model.addAttribute("searchString", searchString);
-        List<RenovationRecord> results = new ArrayList<>();
-        if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString);
-        }
-        if (searchString == null || searchString.isEmpty()) {
-            results = null;
-            model.addAttribute("publicRenovations",
-                    renovationRecordService.getRenovationRecords().stream()
-                            .filter(r -> r.getIsPublic())
-                            .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
-                            .toList());
-        }
-        logger.info("");
-        model.addAttribute("results", results);
-        logger.info("Search results: {}", results);
         return "searchResultsTemplate";
     }
 
@@ -99,4 +106,54 @@ public class SearchPageController {
         return "redirect:./search?searchString=" + searchEncode;
     }
 
+    /**
+     * Swaps the page around based on user input from a button or a text box
+     * @param searchString the user defined string to search by
+     * @param searchTags the user defined tags to search by
+     * @param resultsPage the current page the user is on
+     * @param pageNumber the page number of the page the user wants to go to
+     * @param principal the currently authenticated user
+     * @param model the data for the template to display
+     * @return
+     */
+    @PostMapping("/search-page-number")
+    public String postRenovationRecordPageNumber(
+            @RequestParam(name = "searchString", required = false) String searchString,
+            @RequestParam(name = "searchTags", required = false) List<String> searchTags,
+            @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
+            @RequestParam(name = "pageNumber") String pageNumber,
+            Principal principal,
+            Model model) {
+        List<RenovationRecord> results = new ArrayList<>();
+        if (searchString != null && !searchString.isEmpty()) {
+            results = renovationRecordService.getMatchingRenovationRecords(searchString);
+        }
+        if (searchString == null || searchString.isEmpty()) {
+            results = renovationRecordService.getRenovationRecords();
+        }
+
+        List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
+        List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
+
+        try {
+            int searchPageNumber = Integer.parseInt(pageNumber);
+            if (!(pages.get(0) <= searchPageNumber) || !(searchPageNumber <= pages.get(pages.size() - 1))) {
+                throw new IllegalArgumentException();
+            }
+
+            String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
+            return "redirect:./search?searchString=" + searchEncode + "&results-page=" + pageNumber;
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("searchString", searchString);
+            model.addAttribute("results", paginatedResults);
+            model.addAttribute("pages", pages);
+            model.addAttribute("searchPage", resultsPage);
+            model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
+            model.addAttribute("pageNumber", pageNumber);
+            model.addAttribute("pageNumberErrorMessage",
+                    "The page number is outside the range of available pages.");
+            return "searchResultsTemplate";
+        }
+    }
 }

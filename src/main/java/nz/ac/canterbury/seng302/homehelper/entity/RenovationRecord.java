@@ -53,7 +53,7 @@ public class RenovationRecord {
             joinColumns = @JoinColumn(name = "renovation_record_id"),
             inverseJoinColumns = @JoinColumn(name = "tag_id")
     )
-    private List<Tag> tags;
+    private List<Tag> tags = new ArrayList<>();
 
     @Column(nullable = false)
     private boolean isPublic = false;

@@ -287,7 +287,7 @@ public class RenovationDetailsController {
                 tagService.addTag(tag);
             }
             return "redirect:" + request.getHeader("Referer");
-        } catch (NullPointerException e) {
+        } catch (IllegalArgumentException e) {
             RenovationRecord record = renovationRecordService.getRecordById(id);
             record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
             Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);

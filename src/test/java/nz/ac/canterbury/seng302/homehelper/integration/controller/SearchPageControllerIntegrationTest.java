@@ -79,8 +79,9 @@ public class SearchPageControllerIntegrationTest {
     public void userInputtedPage_ValidInput() throws Exception {
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(List.of(1, 2, 3, 4));
         mockMvc.perform(post("/search-page-number")
-                .param("pageNumber", "3")
-                        .param("searchString", ""))
+                    .param("pageNumber", "3")
+                    .param("searchString", "")
+                        .principal(authentication))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:./search?searchString=&results-page=3"));
     }
@@ -90,7 +91,8 @@ public class SearchPageControllerIntegrationTest {
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(List.of(1, 2, 3, 4));
         mockMvc.perform(post("/search-page-number")
                 .param("pageNumber", "5")
-                .param("searchString", "test"))
+                .param("searchString", "test")
+                        .principal(authentication))
                 .andExpect(status().isOk())
                 .andExpect(view().name("searchResultsTemplate"))
                 .andExpect(model().attribute("searchString", "test"))

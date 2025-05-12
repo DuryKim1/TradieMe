@@ -148,7 +148,7 @@ public class RenovationFormController {
     public String getEditRenovationRecordForm(
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "name") String renoName,
-            @RequestParam(name = "search") String search,
+            @RequestParam(name = "search", required = false) String search,
             Principal principal,
             Model model,
             HttpServletRequest request) {

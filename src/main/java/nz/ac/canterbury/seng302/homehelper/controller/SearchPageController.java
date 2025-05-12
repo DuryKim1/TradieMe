@@ -6,10 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -126,10 +123,10 @@ public class SearchPageController {
             Model model) {
         List<RenovationRecord> results = new ArrayList<>();
         if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString);
+            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName());
         }
         if (searchString == null || searchString.isEmpty()) {
-            results = renovationRecordService.getRenovationRecords();
+            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName());
         }
 
         List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);

@@ -167,6 +167,15 @@
       const suggestions = await response.json();
 
       suggestionsBox.innerHTML = '';
+
+      if (suggestions.length === 0) {
+        const div = document.createElement('div');
+        div.className = 'suggestion text-muted';
+        div.textContent = 'No location suggestions are available';
+        suggestionsBox.appendChild(div);
+        return;
+      }
+
       suggestions.forEach(suggestion => {
         const [street, suburb, city, postcode, country, fullAddress] = suggestion;
 

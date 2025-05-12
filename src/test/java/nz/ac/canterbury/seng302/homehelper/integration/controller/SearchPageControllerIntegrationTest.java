@@ -60,4 +60,28 @@ public class SearchPageControllerIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:./search?searchString=test"));
     }
+
+    @Test
+    public void userInputtedPage_ValidInput() throws Exception {
+        Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(List.of(1, 2, 3, 4));
+        mockMvc.perform(post("/search-page-number")
+                .param("pageNumber", "3")
+                        .param("searchString", ""))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:./search?searchString=&results-page=3"));
+    }
+
+    @Test
+    public void userInputtedPage_InvalidInput() throws Exception {
+        Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(List.of(1, 2, 3, 4));
+        mockMvc.perform(post("/search-page-number")
+                .param("pageNumber", "5")
+                .param("searchString", "test"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("searchResultsTemplate"))
+                .andExpect(model().attribute("searchString", "test"))
+                .andExpect(model().attribute("pageNumberErrorMessage", "The page number is outside the range of available pages."))
+                .andExpect(model().attribute("pageNumber", "5"));
+
+    }
 }

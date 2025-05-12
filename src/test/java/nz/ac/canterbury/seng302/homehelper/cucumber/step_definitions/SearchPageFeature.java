@@ -54,7 +54,7 @@ public class SearchPageFeature {
         userService = Mockito.mock(UserService.class);
         renovationRecordService = Mockito.mock(RenovationRecordService.class);
         User user = new User("first", "last", "john@example.com", "P4$$word",
-        null, null);
+                null, null);
         searchPageController = new SearchPageController(renovationRecordService, userService);
         homePageController = new HomePageController(renovationRecordService, userService);
         UsernamePasswordAuthenticationToken authenticationToken = Mockito.mock(UsernamePasswordAuthenticationToken.class);

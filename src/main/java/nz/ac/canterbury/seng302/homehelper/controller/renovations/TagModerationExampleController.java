@@ -27,21 +27,37 @@ public class TagModerationExampleController {
         this.moderationService = moderationService;
     }
 
+    /**
+     * Loads tag moderation example page
+     * @return The tag moderation template
+     */
     @GetMapping("/moderate-tag")
     public String moderateTag() {
         logger.info("GET /registration-form");
         return "tagModerationExample";
     }
 
+    /**
+     * Returns a message to the user about if their given tag contains profanity when the add button is pressed
+     * @param tag A string of the tag the user wants to create
+     * @param model the attributes to be displayed to the user, contains the error messages.
+     * @return The tag moderation template
+     */
     @PostMapping("/moderate-tag")
     public String moderateTagPost(@RequestParam(name = "tag") String tag,
                                   Model model) throws IOException {
         logger.info("POST /registration-form");
-        if (moderationService.getProfanityScore(tag) > 0.5) {
+        try {
+            if (moderationService.getProfanityScore(tag) > 0.5) {
+                model.addAttribute("tag", tag);
+                model.addAttribute("message", "Tags cannot contain profanity");
+            } else if (moderationService.getProfanityScore(tag) == -1) {
+                model.addAttribute("message", "Tag added successfully");
+            }
+        } catch (IOException | IllegalArgumentException e) {
             model.addAttribute("tag", tag);
-            model.addAttribute("message", "Tags cannot contain profanity");
-        } else {
-            model.addAttribute("message", "tag added successfully");
+            model.addAttribute("message", e.getMessage());
+            return "tagModerationExample";
         }
         return "tagModerationExample";
     }

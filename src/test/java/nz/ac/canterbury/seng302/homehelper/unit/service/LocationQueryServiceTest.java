@@ -26,4 +26,24 @@ public class LocationQueryServiceTest {
                 "street, suburb, city, postcode, country");
     }
 
+    @Test
+    public void formatLocationComponents_MissingComponents_ReducedString() {
+        List<String> locationComponents = List.of("street", "", "city", "", "country");
+        Assertions.assertEquals(locationQueryService.formatLocationComponents(locationComponents),
+                "street, city, country");
+    }
+
+    @Test
+    public void getBoundingBoxFromIp_UnusableIp_ChristchurchFallback() {
+        String ip = "0.0.0.0";
+        Assertions.assertEquals(locationQueryService.getBoundingBoxFromIp(ip).split(",")[0], "171.636200");
+        Assertions.assertEquals(locationQueryService.getBoundingBoxFromIp(ip).split(",")[1], "-44.532100");
+    }
+
+    @Test
+    public void getStructuredLocationSuggestions_NoMatchedSuggestions_EmptyList() {
+        String query = "asdasdsfsrgkjb jhfbajhfdbahjbdhjabdjhadghj asdasd"; //nonsense that won't match any address
+        String viewbox = locationQueryService.getBoundingBoxFromIp("0.0.0.0");
+        Assertions.assertEquals(locationQueryService.getStructuredLocationSuggestions(query, viewbox).size(), 0);
+    }
 }

@@ -52,7 +52,7 @@ public class LocationQueryService {
      * @param bounded should the query be location bounded.
      * @return the suggestions.
      */
-    private String buildLocationIqUrl(String query, String viewbox, boolean bounded) {
+    public String buildLocationIqUrl(String query, String viewbox, boolean bounded) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl("https://us1.locationiq.com/v1/autocomplete.php")
                 .queryParam("key", apiKey)
                 .queryParam("q", query)
@@ -73,7 +73,7 @@ public class LocationQueryService {
      * @param url the link/url of api used.
      * @return a rest template.
      */
-    private String fetchResponse(String url) {
+    public String fetchResponse(String url) {
         RestTemplate restTemplate = new RestTemplate();
         return restTemplate.getForObject(url, String.class);
     }

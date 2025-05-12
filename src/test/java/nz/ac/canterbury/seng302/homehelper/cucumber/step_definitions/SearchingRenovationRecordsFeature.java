@@ -5,20 +5,19 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.SearchPageController;
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.MyRenovationsController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.security.Principal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -39,7 +38,7 @@ public class SearchingRenovationRecordsFeature {
         List<RenovationRecord> renovationRecords = new ArrayList<>();
         int i = 0;
         while (i < value) {
-            renovationRecords.add(new RenovationRecord(("example" + i), "text", null, null));
+            renovationRecords.add(new RenovationRecord(("example" + i), "text", null, "john@example.com"));
             i++;
         }
         return renovationRecords;
@@ -105,10 +104,13 @@ public class SearchingRenovationRecordsFeature {
         List<Integer> paginationNumbers = Arrays.asList(1, 2, 3, 4, 5);
         Mockito.when(renovationRecordService.getMatchingRenovationRecords("e")).thenReturn(renovationRecords);
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(paginationNumbers);
+        Principal principal = Mockito.mock(Principal.class);
+        Mockito.when(principal.getName()).thenReturn("john@example.com");
 
         mockMvc.perform(get("/search")
-                .param("searchString", "e")
-                .param("results-page", "3"))
+                        .param("searchString", "e")
+                        .param("results-page", "3")
+                        .principal(principal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("pages", paginationNumbers));
     }

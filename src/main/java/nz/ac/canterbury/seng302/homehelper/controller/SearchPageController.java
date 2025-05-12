@@ -49,7 +49,10 @@ public class SearchPageController {
 
         List<RenovationRecord> results = new ArrayList<>();
         if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString);
+            results = renovationRecordService.getMatchingRenovationRecords(searchString).stream()
+                    .filter(r -> r.getIsPublic() || r.getUserEmail().equals(principal.getName()))
+                    .sorted(Comparator.comparing(RenovationRecord::getIsPublic))
+                    .toList();
         }
         if (searchString == null || searchString.isEmpty()) {
             results = renovationRecordService.getRenovationRecords().stream()

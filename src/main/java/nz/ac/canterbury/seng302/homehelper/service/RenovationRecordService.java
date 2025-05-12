@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -149,6 +150,16 @@ public class RenovationRecordService {
      */
     public void editRenovationRecordPublicStatus(RenovationRecord record, boolean isPublic) {
         record.setIsPublic(isPublic);
+        renovationRecordRepository.save(record);
+    }
+
+    /**
+     * Adds a tag to the renovation record and saves this change
+     * @param record Renovation record being edited
+     * @param tag the tag being added to the renovations list of tags
+     */
+    public void editRenovationRecordTags(RenovationRecord record, Tag tag) {
+        record.addTag(tag);
         renovationRecordRepository.save(record);
     }
 

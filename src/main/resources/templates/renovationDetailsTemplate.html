@@ -279,13 +279,22 @@
         <p class="text-break" th:text="${renoDescription}"></p>
 
         <div class="container mb-4">
-            <div th:if="${!rooms.isEmpty()}" class="my-3">
+            <div th:if="${!tags.isEmpty()}" class="my-3">
                 <div class="d-flex flex-wrap gap-2">
                 <span class="badge rounded-pill bg-light text-dark fs-6"
-                      th:each="room : ${rooms}"
-                      th:text="${room.name}">Room</span>
+                      th:each="tag : ${tags}"
+                      th:text="${tag.getName()}">room</span>
                 </div>
             </div>
+            <button class="btn btn-primary" onclick="showAddTag()" id="showTagInput">Add new tag</button>
+            <form th:action="@{/my-renovations/details/add-tag(id=${renoId})}" method="post">
+                <div class="input-group" id="hiddenTagCreator" hidden>
+                    <input type="text" class="form-control" placeholder="Enter Tag" id="tagName"
+                           th:name="newTag" th:value="${newTag}">
+                    <button type="submit" class="btn btn-primary">Add</button>
+                </div>
+                <div id="tagErrorMessage" th:text="${tagErrorMessage}" class="invalid-feedback d-block"></div>
+            </form>
         </div>
 
         <div class="fs-5 form-check">
@@ -368,7 +377,7 @@
                 <div class="input-group">
                     <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber"
                            th:name="pageNumber" th:value="${pageNumber}">
-                    <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go to page number</button>
+                    <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
                 </div>
                 <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
             </form>
@@ -384,6 +393,9 @@
 
         if (document.getElementById("pageNumberErrorMessage").textContent !== "") {
             document.getElementById("pageNumber").classList.add("is-invalid");
+        }
+        if (document.getElementById("tagErrorMessage").textContent !== "") {
+            document.getElementById("tagName").classList.add("is-invalid");
         }
     }
 
@@ -457,6 +469,15 @@
             (navigator.maxTouchPoints > 0) ||
             (navigator.msMaxTouchPoints > 0));
     }
+
+    function showAddTag() {
+        var x = document.getElementById("hiddenTagCreator");
+        var y = document.getElementById("showTagInput")
+        x.hidden = false;
+        y.hidden = true;
+
+    }
+    hiddenTagCreator
 
     document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
         const pageNumber = document.getElementById("pageNumber").value.trim();

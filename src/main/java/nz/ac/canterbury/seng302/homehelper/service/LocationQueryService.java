@@ -16,7 +16,7 @@ import java.util.*;
  * This class interacts with LocationIQ API and IP API
  */
 @Service
-public class LocationService {
+public class LocationQueryService {
 
     private final Queue<LocationQuery> queryQueue = new LinkedList<>();
 

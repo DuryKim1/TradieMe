@@ -4,7 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.CustomAuthenticationProvider;
 import nz.ac.canterbury.seng302.homehelper.entity.LocationQuery;
-import nz.ac.canterbury.seng302.homehelper.service.LocationService;
+import nz.ac.canterbury.seng302.homehelper.service.LocationQueryService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +23,7 @@ public class LocationAutocompleteFormControllerSpike {
     Logger logger = LoggerFactory.getLogger(CustomAuthenticationProvider.class);
 
     @Autowired
-    private LocationService locationService;
+    private LocationQueryService locationQueryService;
 
     @GetMapping("/")
     public String index(HttpServletRequest request, HttpSession session) {
@@ -34,7 +34,7 @@ public class LocationAutocompleteFormControllerSpike {
             // If there are multiple IPs in X-Forwarded-For, take the first one
             ipAddress = ipAddress.split(",")[0];
         }
-        LocationQuery query = new LocationQuery("", locationService.getBoundingBoxFromIp(ipAddress), null);
+        LocationQuery query = new LocationQuery("", locationQueryService.getBoundingBoxFromIp(ipAddress), null);
         session.setAttribute("locationQuery", query);
         return "locationAutocompleteFormSpike";
     }
@@ -48,7 +48,7 @@ public class LocationAutocompleteFormControllerSpike {
         }
         if (q != locationQuery.getQuery()) {
             locationQuery.setQuery(q);
-            locationService.enqueueQuery(locationQuery);
+            locationQueryService.enqueueQuery(locationQuery);
         }
         return locationQuery.getSuggestions();
     }

@@ -37,7 +37,6 @@ public class LocationAutocompleteFormController {
     @GetMapping("/suggest")
     @ResponseBody
     public List<List<String>> suggest(@RequestParam String q, HttpSession session) {
-        logger.info("Suggest query: {}", q);
         LocationQuery locationQuery = (LocationQuery) session.getAttribute("locationQuery");
         if (locationQuery == null) {
             return List.of(); // or reinitialize based on default
@@ -57,7 +56,6 @@ public class LocationAutocompleteFormController {
             }
             return extendedSuggestions;
         } catch (NullPointerException e) {
-            logger.info("code 3");
             return List.of();
         }
     }

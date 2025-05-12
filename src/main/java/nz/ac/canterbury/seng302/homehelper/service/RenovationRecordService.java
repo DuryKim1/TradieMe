@@ -2,12 +2,18 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Service class for RenovationRecords.
@@ -19,6 +25,8 @@ public class RenovationRecordService {
     private final RoomRepository roomRepository;
     private final ValidationService validationService;
     private final LocationService locationService;
+
+    private final Integer numberOfRecords = 6;
 
     public static final String RENO_TITLE_EMPTY = "Renovation record name cannot be empty";
     public static final String RENO_TITLE_TOO_LONG = "Renovation record name must be 60 characters or less";
@@ -271,5 +279,55 @@ public class RenovationRecordService {
      */
     public List<RenovationRecord> getMatchingRenovationRecords(String searchString, String currentUser) {
         return renovationRecordRepository.findMatchingRenovationRecordsBySearchString(searchString, currentUser);
+    }
+
+    /**
+     * Gets the total number of pages of records when paginating
+     * Uses Math.ceil to round up the result so that the remaining tasks have a page.
+     * @param records The RenovationRecords for which are returned by a search.
+     * @return The total number of pages to be displayed.
+     */
+    public int getNumPages(List<RenovationRecord> records) {
+        if (records == null || records.isEmpty()) {
+            return 0;
+        }
+        return (int)Math.ceil((double) (records.size()) / numberOfRecords);
+    }
+
+    /**
+     * Gets the sublist of records for the given page.
+     * Uses the set numberOfRecords to determine the number of records to be included in the sublist.
+     * @param page The page number to select.
+     * @param records The list of renovation records from the search query.
+     * @return The sublist of the list containing the records to show on the page.
+     */
+    public List<RenovationRecord> getRenovationRecordPages(Integer page, List<RenovationRecord> records) {
+        int pageIndex = page - 1;
+        int startIndex = pageIndex * numberOfRecords;
+        int endIndex = (pageIndex + 1) * numberOfRecords;
+        if (endIndex > records.size()) {
+            endIndex = records.size();
+        }
+        return records.subList(startIndex, endIndex);
+    }
+
+    /**
+     * Gets a list of the pages to be displayed for task pagination.
+     * If the list is more than 10 then it gets the 4 pages surrounding the current page and the final and first page and returns
+     * the list as distinct elements that are filtered to be between the final and 0.
+     * Makes the check and creates different lists in order to match the AC3 of UserStory 15
+     * Used by the RenovationDetailsController
+     * @param currentPage the currently active page to base the others off of.
+     * @param records the record for which the tasks are from.
+     * @return A list of the visible pagination button pages.
+     */
+    public List<Integer> getPageList(Integer currentPage, List<RenovationRecord> records) {
+        int numPages = getNumPages(records);
+        if (numPages > 10) {
+            return Stream.of(1, currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2, numPages)
+                    .filter(num -> num > 0 && num <= numPages).distinct().toList();
+        } else {
+            return IntStream.range(1, (numPages+1)).boxed().toList();
+        }
     }
 }

@@ -201,7 +201,7 @@
                         </div>
                     </li>
                     <li class="navbar-nav">
-                        <a th:href="@{/search}" class="nav-link">Browse Renovations</a>
+                        <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
                     </li>
                 </ul>
                 <ul class="navbar-nav me-auto ms-auto mb-2 mb-lg-0">
@@ -260,13 +260,18 @@
                     </div>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:href="@{/search}" class="nav-link">Browse Renovations</a>
+                    <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:href="@{profile}" class="nav-link">My Profile</a>
+                    <a th:href="@{'/search'}" class="nav-link">Search</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:href="@{search}" class="nav-link">Search</a>
+                    <a th:href="@{'/profile'}" class="nav-link">My Profile</a>
+                </li>
+                <li class="nav-item ps-3 dropdown d-flex align-items-center">
+                    <form th:action="@{'/logout'}" method="post">
+                        <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
+                    </form>
                 </li>
             </ul>
         </div>
@@ -456,7 +461,7 @@
         const pageNumber = document.getElementById("pageNumber").value.trim();
         if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
             event.preventDefault();
-            document.getElementById("pageNumberErrorMessage").textContent = "Please enter a number";
+            document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
             document.getElementById("pageNumber").classList.add("is-invalid");
         }
     })

@@ -72,7 +72,9 @@ public class RenovationDetailsController {
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(renoId);
-            record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
+            if (!record.getIsPublic() && !Objects.equals(record.getUserEmail(), principal.getName())) {
+                record = null;
+            }
             Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
             List<Integer> pages = taskService.getPageList(taskPage, record);
 
@@ -151,6 +153,7 @@ public class RenovationDetailsController {
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());
+            model.addAttribute("isPublic", record.getIsPublic());
             model.addAttribute("rooms", record.getRooms());
             model.addAttribute("tasks", taskSlice.getContent());
             model.addAttribute("pages", pages);
@@ -160,7 +163,7 @@ public class RenovationDetailsController {
                     renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("pageNumber", pageNumber);
             model.addAttribute("pageNumberErrorMessage",
-                    "The page number is outside the range of available pages");
+                    "The page number is outside the range of available pages.");
 
             String email = principal.getName();
             User user = userService.getUser(email);

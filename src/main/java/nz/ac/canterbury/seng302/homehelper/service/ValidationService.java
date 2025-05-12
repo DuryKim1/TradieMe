@@ -167,7 +167,7 @@ public class ValidationService {
      * @return True if there is at least a street address and false if not
      */
     public boolean correctLocationInfo(List<String> locationInfo) {
-        if (locationInfo.getFirst() == null) {
+        if (locationInfo.get(0) == null) {
             for (String location : locationInfo.subList(1, locationInfo.size())) {
                 if (location != null) {
                     return false;

@@ -135,7 +135,7 @@ public class LocationSupportFeature {
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
         viewName = renovationFormController.getEditRenovationRecordForm(renovationRecord.getId(),
-                renovationRecord.getName(), principal, model, request);
+                renovationRecord.getName(), "false", principal, model, request);
         mockMvc = MockMvcBuilders.standaloneSetup(renovationFormController).build();
 
         Assertions.assertEquals("renovationForm", viewName);

@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
@@ -50,8 +51,10 @@ public class TaskFormController {
     public String getCreateTaskForm(
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "search", required = false) String search,
             Principal principal,
-            Model model) {
+            Model model,
+            HttpServletRequest request) {
         logger.info("GET /my-renovations/create-task?name={}&id={}", renoName, renoId);
 
         try {
@@ -61,6 +64,8 @@ public class TaskFormController {
             model.addAttribute("renoName", renoName);
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("descriptionLength", "0/512");
+            model.addAttribute("prevPage", request.getHeader("Referer"));
+            model.addAttribute("search", search);
             return "taskFormTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
@@ -90,6 +95,8 @@ public class TaskFormController {
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "prevPage", required = false) String prevPage,
+            @RequestParam(name = "search", required = false) String search,
             Principal principal,
             Model model) {
         logger.info("POST /my-renovations/create-task?name={}&id={}", renoName, renoId);
@@ -123,8 +130,9 @@ public class TaskFormController {
 
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
-                    +"&id="+record.getId();
+                    +"&id="+record.getId() + "&search="+search;
         } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
+
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
@@ -138,6 +146,8 @@ public class TaskFormController {
             model.addAttribute("newTaskNameErrorMessage", errorMessages.get(0));
             model.addAttribute("taskDescriptionErrorMessage", errorMessages.get(1));
             model.addAttribute("taskDueDateErrorMessage", errorMessages.get(2));
+            model.addAttribute("prevPage", prevPage);
+            model.addAttribute("search", search);
 
             return "taskFormTemplate";
         } catch (NullPointerException e) {
@@ -163,6 +173,8 @@ public class TaskFormController {
             @RequestParam(name = "name") String renoName,
             @RequestParam(name = "taskId") long taskId,
             @RequestParam(name = "taskName") String taskName,
+            @RequestParam(name = "search", required = false) String search,
+            HttpServletRequest request,
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations/edit-task?name={}&id={}&taskName={}&taskId={}", renoName, renoId, taskName, taskId);
@@ -192,6 +204,8 @@ public class TaskFormController {
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("taskRooms", task.getRooms().stream().map(Room::getName).toList());
             model.addAttribute("mode", "edit");
+            model.addAttribute("prevPage", request.getHeader("Referer"));
+            model.addAttribute("search", search);
 
             return "taskFormTemplate";
         } catch (NullPointerException e) {
@@ -226,6 +240,8 @@ public class TaskFormController {
             @RequestParam(name = "taskDescription") String taskDescription,
             @RequestParam(name = "taskDueDate") String taskDueDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
+            @RequestParam(name = "prevPage", required = false) String prevPage,
+            @RequestParam(name = "search", required = false) String search,
             Principal principal,
             Model model) {
         logger.info("POST /my-renovations/edit-task?name={}&id={}&taskName={}&taskId={}", renoName, renoId, oldTaskName, taskId);
@@ -259,7 +275,7 @@ public class TaskFormController {
 
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
-                    +"&id="+record.getId();
+                    +"&id="+record.getId() + "&search="+search;
         } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
@@ -273,6 +289,8 @@ public class TaskFormController {
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("taskRooms", selectedRooms);
             model.addAttribute("mode", "edit");
+            model.addAttribute("prevPage", prevPage);
+            model.addAttribute("search", search);
 
             List<String> errorMessages = taskService.getErrorMessages(e.getMessage());
             model.addAttribute("newTaskNameErrorMessage", errorMessages.get(0));

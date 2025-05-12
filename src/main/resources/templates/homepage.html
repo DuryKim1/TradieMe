@@ -93,13 +93,13 @@
               <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
             </li>
             <li class="nav-item ps-3 dropdown d-flex align-items-center">
-              <a th:if="${loggedIn == true}" th:href="@{profile}" class="nav-link">My Profile</a>
+              <a th:href="@{'/search'}" class="nav-link">Search</a>
             </li>
             <li class="nav-item ps-3 dropdown d-flex align-items-center">
-              <a th:href="@{search}" class="nav-link">Search</a>
+              <a th:if="${loggedIn == true}" th:href="@{'/profile'}" class="nav-link">My Profile</a>
             </li>
             <li class="nav-item ps-3 dropdown d-flex align-items-center">
-              <form th:action="@{logout}" method="post">
+              <form th:action="@{'/logout'}" method="post">
                 <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
               </form>
             </li>

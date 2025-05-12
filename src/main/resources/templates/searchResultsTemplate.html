@@ -56,7 +56,8 @@
 
     <!-- Mobile Navbar -->
     <nav class="navbar  navbar-light bg-light mobile-navbar">
-        <a class="navbar-brand ps-2" th:href="@{home}">Home Helper</a>
+        <a class="navbar-brand ps-2" th:href="@{home}"
+        th:text="${searchString == null || searchString.isEmpty() ? 'Home Helper > Browse Renovations' : 'Home Helper > Search'}"></a>
         <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -82,13 +83,13 @@
                     <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:if="${loggedIn == true}" th:href="@{profile}" class="nav-link">My Profile</a>
+                    <a th:href="@{'/search'}" class="nav-link">Search</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:href="@{search}" class="nav-link">Search</a>
+                    <a th:if="${loggedIn == true}" th:href="@{'/profile'}" class="nav-link">My Profile</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <form th:action="@{logout}" method="post">
+                    <form th:action="@{'/logout'}" method="post">
                         <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
                     </form>
                 </li>

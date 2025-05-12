@@ -13,7 +13,7 @@ import java.util.*;
 
 /**
  * Service class for Location Querys.
- * This class interacts with LocationIQ API and IP API
+ * This class interacts with LocationIQ API and IP API.
  */
 @Service
 public class LocationQueryService {
@@ -22,34 +22,6 @@ public class LocationQueryService {
 
     @Value("${location_iq.api.key}")
     private String apiKey;
-
-    /**
-     * Uses the LocationIQ API to gather a max of 5 location suggestions
-     * @param query string query to make suggestions for
-     * @param viewbox region of query
-     * @return a list of strings that are suggestions.
-     */
-    public List<String> getLocationSuggestions(String query, String viewbox) {
-        String boundedUrl = buildLocationIqUrl(query, viewbox, true);
-        try {
-            String response;
-            try {
-                response = fetchResponse(boundedUrl);
-            } catch (Exception e) { // No matches in region
-                String unboundedUrl = buildLocationIqUrl(query, null, false);
-                response = fetchResponse(unboundedUrl);
-            }
-            ObjectMapper mapper = new ObjectMapper();
-            JsonNode root = mapper.readTree(response);
-            List<String> locationSuggestions = new ArrayList<>();
-            for (JsonNode suggestion : root) {
-                locationSuggestions.add(suggestion.path("display_name").asText());
-            }
-            return locationSuggestions;
-        } catch (Exception e) { // no matched addresses
-            return null;
-        }
-    }
 
     /**
      * Puts a users query at the back of the queue
@@ -68,7 +40,7 @@ public class LocationQueryService {
     public void updateQueue() {
         LocationQuery query = queryQueue.poll();
         if (query != null) {
-            query.setSuggestions(getLocationSuggestions(query.getQuery(), query.getViewbox()));
+            query.setSuggestions(getStructuredLocationSuggestions(query.getQuery(), query.getViewbox()));
         }
     }
 
@@ -128,4 +100,76 @@ public class LocationQueryService {
             return String.format("%f,%f,%f,%f", lon - offset, lat - offset, lon + offset, lat + offset);
         }
     }
+
+
+    /**
+     * Gets structured location suggestions as list of components:
+     * [street address, suburb, city, postcode, country]
+     * this function was made with help of chatgpt
+     * @param query the search string
+     * @param viewbox optional bounding box
+     * @return list of lists of address components formatted as [[street, suburb, city, postcode, country, fullAddress], ...]
+     */
+    public List<List<String>> getStructuredLocationSuggestions(String query, String viewbox) {
+        String boundedUrl = buildLocationIqUrl(query, viewbox, true);
+        try {
+            String response;
+            try {
+                response = fetchResponse(boundedUrl);
+            } catch (Exception e) { // fallback to unbounded search
+                String unboundedUrl = buildLocationIqUrl(query, null, false);
+                response = fetchResponse(unboundedUrl);
+            }
+
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode root = mapper.readTree(response);
+            List<List<String>> structuredSuggestions = new ArrayList<>();
+
+            for (JsonNode suggestion : root) {
+                JsonNode address = suggestion.path("address");
+
+                String houseNumber = address.path("house_number").asText("");
+                String road = address.path("road").asText("");
+                String suburb = address.path("suburb").asText("");
+                String city = address.path("city").asText("");
+                if (city.isEmpty()) {
+                    city = address.path("town").asText("");
+                }
+                if (city.isEmpty()) {
+                    city = address.path("village").asText("");
+                }
+                String postcode = address.path("postcode").asText("");
+                String country = address.path("country").asText("");
+
+                String streetAddress = (houseNumber + " " + road).trim();
+
+                List<String> components = Arrays.asList(
+                        streetAddress,
+                        suburb,
+                        city,
+                        postcode,
+                        country
+                );
+                structuredSuggestions.add(components);
+            }
+            return structuredSuggestions;
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    /**
+     * Formats a list of address components into a readable address string.
+     * Skips any empty components.
+     * @param components [street, suburb, city, postcode, country]
+     * @return formatted address string
+     */
+    public String formatLocationComponents(List<String> components) {
+        return components.stream()
+                .filter(s -> s != null && !s.isBlank())
+                .reduce((a, b) -> a + ", " + b)
+                .orElse("");
+    }
+
 }
+

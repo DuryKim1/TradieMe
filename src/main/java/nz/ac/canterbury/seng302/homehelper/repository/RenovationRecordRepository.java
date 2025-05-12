@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -23,4 +24,10 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
 
     @Query("SELECT record FROM RenovationRecord record WHERE record.userEmail = :email")
     List<RenovationRecord> findRenovationRecordsByEmail(@Param("email") String email);
+
+
+    @Transactional
+    @Query(value = "SELECT r FROM RenovationRecord r WHERE upper(r.name) LIKE upper(concat('%', :searchString, '%')) " +
+            "OR upper(r.description) LIKE upper(concat('%', :searchString, '%'))")
+    List<RenovationRecord> findMatchingRenovationRecordsBySearchString(@Param("searchString") String searchString);
 }

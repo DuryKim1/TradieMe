@@ -6,9 +6,9 @@ public class LocationQuery {
 
     private String query;
     private final String viewbox;
-    private List<String> suggestions;
+    private List<List<String>> suggestions;
 
-    public LocationQuery(String query, String viewbox, List<String> suggestions) {
+    public LocationQuery(String query, String viewbox, List<List<String>> suggestions) {
         this.query = query;
         this.viewbox = viewbox;
         this.suggestions = suggestions;
@@ -18,11 +18,11 @@ public class LocationQuery {
         return viewbox;
     }
 
-    public List<String> getSuggestions() {
+    public List<List<String>> getSuggestions() {
         return suggestions;
     }
 
-    public void setSuggestions(List<String> suggestions) {
+    public void setSuggestions(List<List<String>> suggestions) {
         this.suggestions = suggestions;
     }
 

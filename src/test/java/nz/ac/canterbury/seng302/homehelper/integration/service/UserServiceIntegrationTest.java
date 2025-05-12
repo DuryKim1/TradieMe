@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -15,6 +16,8 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.scheduling.TaskScheduler;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.stream.Stream;
 
 @SpringBootTest
@@ -52,7 +55,8 @@ public class UserServiceIntegrationTest {
             String firstName, String lastName, String email, String password, String secondPassword) {
 
         Assertions.assertDoesNotThrow(() ->
-                userService.validateUserWithPasswordAndEmailUnique(firstName, lastName, email, password, secondPassword, null, true));
+                userService.validateUserWithPasswordAndEmailUnique(firstName, lastName, email, password, secondPassword,
+                        List.of("Street Address", "Suburb", "City", "Postcode", "Country"), null, true));
     }
 
     static Stream<Arguments> invalidUserDetails() {
@@ -91,6 +95,19 @@ public class UserServiceIntegrationTest {
                 .thenReturn(duplicateUser);
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
-                userService.validateUserWithPasswordAndEmailUnique(firstName, lastName, email, password, secondPassword, null,true));
+                userService.validateUserWithPasswordAndEmailUnique(firstName, lastName, email, password, secondPassword,
+                        List.of("Street Address", "Suburb", "City", "Postcode", "Country"), null,true));
+    }
+
+    @Test
+    public void validateLocation_validLocationInfo_ExceptionNotThrown() {
+        Assertions.assertDoesNotThrow(() ->
+                userService.validateLocation(Arrays.asList("Street Address", "Suburb", "City", "Postcode", "Country")));
+    }
+
+    @Test
+    public void validateLocation_InvalidLocationInfo_ExceptionThrown() {
+        Assertions.assertThrows(IllegalArgumentException.class, () ->
+                userService.validateLocation(Arrays.asList(null, "Suburb", "City", "Postcode", "Country")));
     }
 }

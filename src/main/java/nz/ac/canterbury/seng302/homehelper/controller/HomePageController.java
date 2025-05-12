@@ -31,12 +31,11 @@ public class HomePageController {
      * Redirects GET default url '/' to '/demo'
      * @return redirect to /demo
      */
-//    @GetMapping("/")
-//    public String home() {
-//        logger.info("GET /");
-//        return "redirect:./home";
-//    }
-
+    @GetMapping("/")
+    public String home() {
+        logger.info("GET /");
+        return "redirect:./home";
+    }
 
     /**
      * Gets the thymeleaf page representing the /demo page (a basic welcome screen with some links)

@@ -48,7 +48,7 @@
         if (JSON.stringify(suggestions) !== JSON.stringify(lastSuggestions)) {
             lastSuggestions = suggestions;
             suggestionsBox.innerHTML = '';
-            suggestions.forEach(s => {
+            suggestions.forEach(s => {return "locationAutocompleteFormSpike";
                 const div = document.createElement('div');
                 div.className = 'suggestion';
                 div.textContent = s;

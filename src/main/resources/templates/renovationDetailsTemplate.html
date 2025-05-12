@@ -450,7 +450,7 @@
         const pageNumber = document.getElementById("pageNumber").value.trim();
         if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
             event.preventDefault();
-            document.getElementById("pageNumberErrorMessage").textContent = "Please enter a number";
+            document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
             document.getElementById("pageNumber").classList.add("is-invalid");
         }
     })

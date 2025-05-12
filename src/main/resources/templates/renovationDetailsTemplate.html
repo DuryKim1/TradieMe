@@ -266,11 +266,11 @@
         </div>
     </nav>
 
-    <a th:if="${searched == 'true'}" class="button btn-primary mt-3" th:href="@{'/search?searchString='+${search}}">Back to results</a>
+    <a th:if="${searched == 'true'}" class="button btn-primary mt-3" th:href="@{'/search?searchString='+${search} + '&results-page=' + ${searchPage}}">Back to results</a>
     <div class="mt-xxl-3">
         <div class="header-container">
             <h1 class="text-break" th:text="${renoName}"></h1>
-            <a th:href="@{'/my-renovations/edit-renovation?name=' + ${renoName} + '&id=' + ${renoId} + '&search=' + ${searched} + '-' + ${search}}" class="btn btn-secondary ms-4" th:if="${publicUser == false}">
+            <a th:href="@{'/my-renovations/edit-renovation?name=' + ${renoName} + '&id=' + ${renoId} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}" class="btn btn-secondary ms-4" th:if="${publicUser == false}">
                 <i class="bi bi-x-circle"></i>Edit &#10000
             </a>
         </div>
@@ -301,7 +301,7 @@
 
     <div class="header-container mb-3">
         <h3 class="me-4">Tasks</h3>
-        <a th:href="@{'/my-renovations/create-task?name=' + ${renoName} + '&id=' + ${renoId} + '&search=' + ${searched} + '-' + ${search}}" class="btn btn-primary" th:if="${publicUser == false}">
+        <a th:href="@{'/my-renovations/create-task?name=' + ${renoName} + '&id=' + ${renoId} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}" class="btn btn-primary" th:if="${publicUser == false}">
             Add new task
         </a>
     </div>
@@ -330,7 +330,7 @@
                 <p th:if="${task.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${task.getDueDate()}"></p>
             </div>
             <div class="ms-3 w-25" th:if="${publicUser == false}">
-                <a th:href="@{'/my-renovations/edit-task?name=' + ${renoName} + '&id=' + ${renoId} + '&taskName=' + ${task.getName()} + '&taskId=' + ${task.getId()} + '&search=' + ${searched} + '-' + ${search}}" class="btn btn-secondary">
+                <a th:href="@{'/my-renovations/edit-task?name=' + ${renoName} + '&id=' + ${renoId} + '&taskName=' + ${task.getName()} + '&taskId=' + ${task.getId()} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}" class="btn btn-secondary">
                     <i class="bi bi-x-circle"></i>Edit &#10000
                 </a>
             </div>

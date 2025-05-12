@@ -66,7 +66,7 @@ public class RenovationDetailsController {
             @RequestParam(name = "name") String renoName,
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "task-page", defaultValue = "1") Integer taskPage,
-            @RequestParam(name = "search", defaultValue = "false-") String search,
+            @RequestParam(name = "search", defaultValue = "false-0-") String search,
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage);
@@ -87,16 +87,10 @@ public class RenovationDetailsController {
                 throw new NullPointerException("Page number is above the range of available pages");
             }
 
-//            if (search != null) {
-//
-//            }
-//            if (Objects.equals(search, "null")) {
-//                search = "";
-//
-//            }
 
-            model.addAttribute("searched", search.split("-", 2)[0]);
-            model.addAttribute("search", ((Objects.equals(search.split("-", 2)[1], "null"))) ? "" : search.split("-", 2)[1]);
+            model.addAttribute("searched", search.split("-", 3)[0]);
+            model.addAttribute("searchPage", search.split("-", 3)[1]);
+            model.addAttribute("search", ((Objects.equals(search.split("-", 3)[2], "null"))) ? "" : search.split("-", 3)[2]);
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());

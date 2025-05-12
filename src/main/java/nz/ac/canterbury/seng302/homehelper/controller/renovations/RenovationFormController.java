@@ -238,8 +238,7 @@ public class RenovationFormController {
         } catch (IllegalArgumentException | URISyntaxException e) {
             logger.error("Edit form submission error {}", e.getMessage());
 
-            model.addAttribute("searched", search.split("-", 2)[0]);
-            model.addAttribute("search", ((Objects.equals(search.split("-", 2)[1], "null"))) ? "" : search.split("-", 2)[1]);
+            model.addAttribute("search", search);
             model.addAttribute("renoName", title);
             model.addAttribute("oldName", oldTitle);
             model.addAttribute("renoId", renoId);

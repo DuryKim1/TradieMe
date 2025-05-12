@@ -51,7 +51,7 @@ public class TagModerationExampleController {
             if (moderationService.getProfanityScore(tag) > 0.5) {
                 model.addAttribute("tag", tag);
                 model.addAttribute("message", "Tags cannot contain profanity");
-            } else if (moderationService.getProfanityScore(tag) == -1) {
+            } else  {
                 model.addAttribute("message", "Tag added successfully");
             }
         } catch (IOException | IllegalArgumentException e) {

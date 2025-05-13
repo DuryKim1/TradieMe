@@ -4,40 +4,23 @@ import io.cucumber.java.BeforeAll;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import jakarta.annotation.PostConstruct;
-import jakarta.servlet.Filter;
 import nz.ac.canterbury.seng302.homehelper.controller.HomePageController;
 import nz.ac.canterbury.seng302.homehelper.controller.SearchPageController;
-import nz.ac.canterbury.seng302.homehelper.controller.account.LoginController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.h2.engine.Session;
-import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mockito;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.ui.Model;
-import org.springframework.web.context.WebApplicationContext;
-
-import java.security.Principal;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -79,7 +62,8 @@ public class SearchPageFeature {
     @When("I press the Browse Renovations button")
     public void i_press_the_button() throws Exception{
         mockMvc = MockMvcBuilders.standaloneSetup(searchPageController).build();
-        mockMvc.perform(get("/search"))
+        mockMvc.perform(get("/search")
+                        .principal(() -> "john@example.com"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("searchResultsTemplate"));
     }

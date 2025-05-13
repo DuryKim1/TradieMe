@@ -32,13 +32,13 @@ public class SearchingRenovationRecordsFeature {
 
     private static MockMvc mockMvc;
     private static RenovationRecordService renovationRecordService;
-
+    private static Principal principal;
 
     public List<RenovationRecord> makeRenovationRecordList(int value) {
         List<RenovationRecord> renovationRecords = new ArrayList<>();
         int i = 0;
         while (i < value) {
-            renovationRecords.add(new RenovationRecord(("example" + i), "text", null, "john@example.com"));
+            renovationRecords.add(new RenovationRecord(("example" + i), "text", null, null));
             i++;
         }
         return renovationRecords;
@@ -53,6 +53,8 @@ public class SearchingRenovationRecordsFeature {
         LocationService locationService = new LocationService(validationService);
         UserService userService = new UserService(userRepository, validationService, taskScheduler, locationService);
         SearchPageController searchPageController = new SearchPageController(renovationRecordService, userService);
+
+        principal = Mockito.mock(Principal.class);
         mockMvc = MockMvcBuilders.standaloneSetup(searchPageController).build();
     }
 
@@ -61,7 +63,8 @@ public class SearchingRenovationRecordsFeature {
         Mockito.when(renovationRecordService.getRenovationRecords()).thenReturn(makeRenovationRecordList(14));
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(List.of(1, 2, 3));
 
-        mockMvc.perform(get("/search"))
+        mockMvc.perform(get("/search")
+                        .principal(principal))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("searchString"));
     }
@@ -70,7 +73,8 @@ public class SearchingRenovationRecordsFeature {
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(List.of(1, 2, 3));
 
         mockMvc.perform(post("/search")
-                        .param("searchString", searchString))
+                        .param("searchString", searchString)
+                        .principal(principal))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:./search?searchString=" + searchString));
     }
@@ -81,7 +85,8 @@ public class SearchingRenovationRecordsFeature {
         Mockito.when(renovationRecordService.getRenovationRecordPages(any(), any(List.class))).thenReturn(renovationRecords.subList(4,5));
 
         mockMvc.perform(get("/search")
-                .param("searchString", "3"))
+                .param("searchString", "3")
+                        .principal(principal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("results", renovationRecords.subList(4, 5)));
     }
@@ -93,7 +98,8 @@ public class SearchingRenovationRecordsFeature {
         Mockito.when(renovationRecordService.getRenovationRecordPages(any(), any(List.class))).thenReturn(renovationRecords);
 
         mockMvc.perform(get("/search")
-                .param("searchString", "e"))
+                .param("searchString", "e")
+                        .principal(principal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("pages", paginationNumbers));
     }
@@ -102,14 +108,12 @@ public class SearchingRenovationRecordsFeature {
     public void i_see_pagination_buttons_set_up_for_more_than_pages() throws Exception {
         List<RenovationRecord> renovationRecords = makeRenovationRecordList(70);
         List<Integer> paginationNumbers = Arrays.asList(1, 2, 3, 4, 5);
-        Mockito.when(renovationRecordService.getMatchingRenovationRecords("e")).thenReturn(renovationRecords);
+        Mockito.when(renovationRecordService.getMatchingRenovationRecords("e", principal.getName())).thenReturn(renovationRecords);
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(paginationNumbers);
-        Principal principal = Mockito.mock(Principal.class);
-        Mockito.when(principal.getName()).thenReturn("john@example.com");
 
         mockMvc.perform(get("/search")
-                        .param("searchString", "e")
-                        .param("results-page", "3")
+                .param("searchString", "e")
+                .param("results-page", "3")
                         .principal(principal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("pages", paginationNumbers));

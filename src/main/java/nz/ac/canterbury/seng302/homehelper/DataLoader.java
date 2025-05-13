@@ -55,7 +55,7 @@ public class DataLoader implements CommandLineRunner {
             }
             for (int i = 1; i <= 100; i++) {
                 List<Room> exampleRooms = List.of(new Room("Example Room 1"), new Room("Example Room 2"), new Room("Example Room 3"));
-                RenovationRecord exampleRenovationRecord = new RenovationRecord("Example Renovation Record"+i, "Example Renovation Record"+i, exampleRooms, "john@example.com" );
+                RenovationRecord exampleRenovationRecord = new RenovationRecord("Example Renovation Record "+i, "Example Renovation Record "+i, exampleRooms, "john@example.com" );
                 exampleRenovationRecord.setIsPublic(true);
                 renovationRecordService.addRenovationRecord(exampleRenovationRecord);
             }

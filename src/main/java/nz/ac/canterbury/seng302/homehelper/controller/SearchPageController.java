@@ -49,24 +49,18 @@ public class SearchPageController {
 
         List<RenovationRecord> results = new ArrayList<>();
         if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString).stream()
-                    .filter(r -> r.getIsPublic() || r.getUserEmail().equals(principal.getName()))
+            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName()).stream()
                     .sorted(Comparator.comparing(RenovationRecord::getIsPublic))
                     .toList();
         }
         if (searchString == null || searchString.isEmpty()) {
-            results = renovationRecordService.getRenovationRecords().stream()
+            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName()).stream()
                     .filter(RenovationRecord::getIsPublic)
                     .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
                     .toList();
         }
-        logger.info("");
-        model.addAttribute("results", results);
-        logger.info("Search results: {}", results);
-        logger.info("resultsPage param value: {}", resultsPage);
-        logger.info("Records: {}", results.size());
+
         List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
-        logger.info("resultsPage param value: {}", pages.toString());
         List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
 
         model.addAttribute("loggedIn", principal != null);
@@ -86,7 +80,6 @@ public class SearchPageController {
             if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
-
         }
         return "searchResultsTemplate";
     }
@@ -129,10 +122,15 @@ public class SearchPageController {
             Model model) {
         List<RenovationRecord> results = new ArrayList<>();
         if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString);
+            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName()).stream()
+                    .sorted(Comparator.comparing(RenovationRecord::getIsPublic))
+                    .toList();
         }
         if (searchString == null || searchString.isEmpty()) {
-            results = renovationRecordService.getRenovationRecords();
+            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName()).stream()
+                    .filter(RenovationRecord::getIsPublic)
+                    .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
+                    .toList();
         }
 
         List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);

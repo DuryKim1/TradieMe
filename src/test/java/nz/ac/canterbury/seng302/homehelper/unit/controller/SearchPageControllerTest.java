@@ -126,7 +126,8 @@ public class SearchPageControllerTest {
                 .andExpect(redirectedUrl("./search?searchString=" + searchString));
 
         mockMvc.perform(get("/search")
-                .param("searchString", searchString))
+                .param("searchString", searchString)
+                        .principal(principal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("searchResultsTemplate"))
                 .andExpect(model().attributeExists("results"));

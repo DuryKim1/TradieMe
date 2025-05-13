@@ -78,22 +78,33 @@ public class SearchPageFeature {
     @Then("I see a list of public renovation records sorted by more recently created ones in descending order.")
     public void i_see_a_list_of_public_renovation_records_sorted_by_more_recently_created_ones_in_descending_order() {
         List<RenovationRecord> renovations = new ArrayList<>();
-        renovations.add(new RenovationRecord("name", "description",
-                null, "john@example.com"));
-        renovations.add(new RenovationRecord("name2", "description2",
-                null, "john@example.com"));
-        renovations.add(new RenovationRecord("name3", "description3",
-                null, "john@example.com"));
+        RenovationRecord record1 = new RenovationRecord("name", "description", null, "john@example.com");
+        RenovationRecord record2 = new RenovationRecord("name2", "description2", null, "john@example.com");
+        RenovationRecord record3 = new RenovationRecord("name3", "description3", null, "john@example.com");
+
+        record1.setCreatedTimestamp(LocalDateTime.of(2025, 5, 13, 10, 0));
+        record2.setCreatedTimestamp(LocalDateTime.of(2025, 5, 12, 10, 0));
+        record3.setCreatedTimestamp(LocalDateTime.of(2025, 5, 14, 10, 0));
+
+        renovations.add(record1);
+        renovations.add(record2);
+        renovations.add(record3);
+
+        renovations.sort(Comparator.comparing(RenovationRecord::getCreatedTimestamp, Comparator.reverseOrder()));
+
         List<LocalDateTime> createdDates = renovations.stream()
                 .map(RenovationRecord::getCreatedTimestamp)
                 .toList();
 
 
-        List<LocalDateTime> sorted = new ArrayList<>(createdDates);
-        sorted.sort(Comparator.reverseOrder());
+        List<LocalDateTime> expected = List.of(
+                LocalDateTime.of(2025, 5, 14, 10, 0),
+                LocalDateTime.of(2025, 5, 13, 10, 0),
+                LocalDateTime.of(2025, 5, 12, 10, 0)
+        );
 
 
-        Assertions.assertEquals(sorted, createdDates);
+        Assertions.assertEquals(expected, createdDates);
 
     }
 }

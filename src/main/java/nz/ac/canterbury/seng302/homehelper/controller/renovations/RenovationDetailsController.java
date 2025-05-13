@@ -2,9 +2,12 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.slf4j.Logger;
@@ -37,6 +40,7 @@ public class RenovationDetailsController {
             "fa-solid fa-bolt",
             "fa-solid fa-house-damage"
     );
+    private final TagService tagService;
 
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
@@ -45,10 +49,11 @@ public class RenovationDetailsController {
     private final UserService userService;
 
     @Autowired
-    public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService, TaskService taskService) {
+    public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService, TaskService taskService, TagService tagService) {
         this.renovationRecordService = renovationRecordService;
         this.taskService = taskService;
         this.userService = userService;
+        this.tagService = tagService;
     }
 
     /**
@@ -66,13 +71,19 @@ public class RenovationDetailsController {
             @RequestParam(name = "name") String renoName,
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "task-page", defaultValue = "1") Integer taskPage,
+            @RequestParam(name = "search", defaultValue = "false-0-") String search,
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage);
 
         try {
+            boolean publicUser = false;
             RenovationRecord record = renovationRecordService.getRecordById(renoId);
-            record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
+            record = (Objects.equals(record.getUserEmail(), principal.getName()) || record.getIsPublic()) ? record : null;
+            if (record != null && record.getIsPublic() && !record.getUserEmail().equals(principal.getName())) {
+                publicUser = true;
+            }
+
             Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
             List<Integer> pages = taskService.getPageList(taskPage, record);
 
@@ -81,6 +92,10 @@ public class RenovationDetailsController {
                 throw new NullPointerException("Page number is above the range of available pages");
             }
 
+            model.addAttribute("publicUser", publicUser);
+            model.addAttribute("searched", search.split("-", 3)[0]);
+            model.addAttribute("searchPage", search.split("-", 3)[1]);
+            model.addAttribute("search", ((Objects.equals(search.split("-", 3)[2], "null"))) ? "" : search.split("-", 3)[2]);
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());
@@ -92,6 +107,7 @@ public class RenovationDetailsController {
             model.addAttribute("lastPage", taskService.getNumPages(record));
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("icons", ICON_LIST);
+            model.addAttribute("tags", record.getTags());
 
             String email = principal.getName();
             User user = userService.getUser(email);
@@ -247,6 +263,73 @@ public class RenovationDetailsController {
             logger.warn(e.getMessage());
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
+        }
+    }
+
+    /**
+     * This post is used to add a tag to a renovation record. After the tag is added then
+     * the user is sent back to the page they were on.
+     * @param id the renovation that has the task.
+     * @param tagName the name of the tag
+     * @param principal the users authentication
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param request link requester to find the prev link
+     * @return thymleaf template
+     */
+    @PostMapping("/my-renovations/details/add-tag")
+    public String addTag(@RequestParam(name = "id") long id,
+                         @RequestParam(name = "newTag") String tagName,
+                         @RequestParam(name = "task-page", defaultValue = "1") Integer taskPage,
+                         Principal principal,
+                         Model model,
+                         HttpServletRequest request) {
+        logger.info("/my-renovations/details/add-tag");
+
+        try {
+            RenovationRecord record = renovationRecordService.getRecordById(id);
+            Tag oldTag = tagService.getTagByName(tagName.toLowerCase());
+            if (oldTag != null) {
+                oldTag.addRenovationRecord(record);
+                renovationRecordService.editRenovationRecordTags(record, oldTag);
+            } else {
+                Tag tag = new Tag(tagName.toLowerCase());
+                record.addTag(tag);
+                tag.addRenovationRecord(record);
+                tagService.addTag(tag);
+            }
+            return "redirect:" + request.getHeader("Referer");
+        } catch (IllegalArgumentException e) {
+            RenovationRecord record = renovationRecordService.getRecordById(id);
+            record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
+            Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
+            List<Integer> pages = taskService.getPageList(taskPage, record);
+
+            if ((pages.isEmpty() && taskPage > pages.size() + 1) ||
+                    (!pages.isEmpty() && taskPage > pages.get(pages.size() - 1))) {
+                throw new NullPointerException("Page number is above the range of available pages");
+            }
+
+            model.addAttribute("renoName", record.getName());
+            model.addAttribute("renoId", record.getId());
+            model.addAttribute("renoDescription", record.getDescription());
+            model.addAttribute("isPublic", record.getIsPublic());
+            model.addAttribute("rooms", record.getRooms());
+            model.addAttribute("tasks", taskSlice.getContent());
+            model.addAttribute("pages", pages);
+            model.addAttribute("taskPage", taskPage);
+            model.addAttribute("lastPage", taskService.getNumPages(record));
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            model.addAttribute("icons", ICON_LIST);
+            model.addAttribute("tags", record.getTags());
+            model.addAttribute("tagErrorMessage", "Error creating your tag");
+
+            String email = principal.getName();
+            User user = userService.getUser(email);
+            if (user.getProfilePicture() != null) {
+                model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+            }
+
+            return "renovationDetailsTemplate";
         }
     }
 }

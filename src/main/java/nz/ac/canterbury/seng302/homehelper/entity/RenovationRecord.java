@@ -2,6 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -47,8 +49,19 @@ public class RenovationRecord {
     @JoinColumn(name = "renovation_record_id")
     private List<Task> tasks;
 
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "renovation_record_tag",
+            joinColumns = @JoinColumn(name = "renovation_record_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private List<Tag> tags = new ArrayList<>();
+
     @Column(nullable = false)
     private boolean isPublic = false;
+
+    @Column
+    private LocalDateTime createdTimestamp;
 
     /**
      * JPA required no-args constructor
@@ -65,6 +78,7 @@ public class RenovationRecord {
         this.description = description;
         this.rooms = new ArrayList<>();
         this.tasks = new ArrayList<>();
+        this.createdTimestamp = LocalDateTime.now();
     }
 
     public RenovationRecord(String name, String description, List<Room> rooms, String userEmail) {
@@ -72,6 +86,15 @@ public class RenovationRecord {
         this.description = description;
         this.rooms = rooms;
         this.userEmail = userEmail;
+        this.createdTimestamp = LocalDateTime.now();
+    }
+
+    public LocalDateTime getCreatedTimestamp() {
+        return createdTimestamp;
+    }
+
+    public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
+        this.createdTimestamp = createdTimestamp;
     }
 
     public Long getId() {
@@ -96,6 +119,10 @@ public class RenovationRecord {
 
     public List<Task> getTasks() {
         return tasks;
+    }
+
+    public void setPublic(){
+        this.isPublic = true;
     }
 
     public boolean getIsPublic() {
@@ -171,4 +198,8 @@ public class RenovationRecord {
     public Boolean authenticatePage(String name, long id, String userEmail) {
         return this.name.equals(name) && this.userEmail.equals(userEmail) && this.id == id;
     }
+
+    public List<Tag> getTags() {return tags;}
+
+    public void addTag(Tag tag) {this.tags.add(tag);}
 }

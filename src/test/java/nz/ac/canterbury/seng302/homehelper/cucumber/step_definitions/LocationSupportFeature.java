@@ -5,6 +5,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.account.EditProfileController;
 import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormController;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationFormController;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
@@ -53,6 +55,8 @@ public class LocationSupportFeature {
     private static LocationService locationService;
     private static PasswordEncoder passwordEncoder;
     private static AuthenticationManager authenticationManager;
+    private static LocationQueryService locationQueryService;
+    private static HttpSession session;
 
     private static ArgumentCaptor<User> userCaptor;
 
@@ -71,14 +75,17 @@ public class LocationSupportFeature {
         principal = Mockito.mock(Principal.class);
         passwordEncoder = Mockito.mock(PasswordEncoder.class);
         authenticationManager = Mockito.mock(AuthenticationManager.class);
+        locationQueryService = Mockito.mock(LocationQueryService.class);
+        session = Mockito.mock(HttpSession.class);
+        request = Mockito.mock(HttpServletRequest.class);
     }
 
     @Given("I register to the system on the registration page")
     public void i_register_to_the_system_on_the_registration_page() {
         RegistrationFormController registrationFormController = new RegistrationFormController(userService, emailService,
-                taskScheduler, locationService, passwordEncoder, authenticationManager);
+                taskScheduler, locationService, passwordEncoder, authenticationManager, locationQueryService);
         model = Mockito.mock(Model.class);
-        viewName = registrationFormController.registration(model);
+        viewName = registrationFormController.registration(model, request, Mockito.mock(HttpSession.class));
         mockMvc = MockMvcBuilders.standaloneSetup(registrationFormController).build();
         Assertions.assertEquals("registrationForm", viewName);
     }
@@ -98,9 +105,9 @@ public class LocationSupportFeature {
         Mockito.when(principal.getName()).thenReturn("john@example.com");
         Mockito.when(userService.getUser(Mockito.anyString())).thenReturn(user);
 
-        EditProfileController editProfileController = new EditProfileController(userService, renovationRecordService, imageService, locationService);
+        EditProfileController editProfileController = new EditProfileController(userService, renovationRecordService, imageService, locationService, locationQueryService);
         model = Mockito.mock(Model.class);
-        viewName = editProfileController.editProfile(model, principal);
+        viewName = editProfileController.editProfile(model, principal, request, Mockito.mock(HttpSession.class));
         mockMvc = MockMvcBuilders.standaloneSetup(editProfileController).build();
 
         Assertions.assertEquals("editProfileTemplate", viewName);
@@ -109,10 +116,10 @@ public class LocationSupportFeature {
     // AC3
     @Given("I create a renovation record on the add renovation record page")
     public void i_create_a_renovation_record_on_the_add_renovation_record_page() {
-        RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService, locationService);
+        RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService, locationService, locationQueryService);
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
-        viewName = renovationFormController.getCreateRenovationRecordForm("", model, request);
+        viewName = renovationFormController.getCreateRenovationRecordForm("", model, request, Mockito.mock(HttpSession.class));
         mockMvc = MockMvcBuilders.standaloneSetup(renovationFormController).build();
         Assertions.assertEquals("renovationForm", viewName);
     }
@@ -131,11 +138,11 @@ public class LocationSupportFeature {
         Mockito.when(principal.getName()).thenReturn("john@example.com");
         Mockito.when(renovationRecordService.getRecordById(Mockito.anyLong())).thenReturn(renovationRecord);
 
-        RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService, locationService);
+        RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService, locationService, locationQueryService);
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
         viewName = renovationFormController.getEditRenovationRecordForm(renovationRecord.getId(),
-                renovationRecord.getName(), principal, model, request);
+                renovationRecord.getName(),"false-", principal, model, request, Mockito.mock(HttpSession.class));
         mockMvc = MockMvcBuilders.standaloneSetup(renovationFormController).build();
 
         Assertions.assertEquals("renovationForm", viewName);
@@ -188,7 +195,8 @@ public class LocationSupportFeature {
         mockMvc.perform(get("/my-renovations/edit-renovation")
                         .principal(principal)
                         .param("id", renovationRecord.getId().toString())
-                        .param("name", renovationRecord.getName()))
+                        .param("name", renovationRecord.getName())
+                        .param("search", "false-"))
                 .andExpect(model().attribute("renoName", renovationRecord.getName()))
                 .andExpect(model().attribute("renoDescription", renovationRecord.getDescription()))
                 .andExpect(model().attribute("descLen", renovationRecord.getDescription().length()+"/512"))
@@ -209,8 +217,8 @@ public class LocationSupportFeature {
         SecurityContextHolder.setContext(securityContext);
 
         RegistrationFormController registrationFormController = new RegistrationFormController(userService, emailService,
-                taskScheduler, locationService, passwordEncoder, authenticationManager);
-        viewName = registrationFormController.registration(model);
+                taskScheduler, locationService, passwordEncoder, authenticationManager, locationQueryService);
+        viewName = registrationFormController.registration(model, request, Mockito.mock(HttpSession.class));
         mockMvc = MockMvcBuilders.standaloneSetup(registrationFormController).build();
         mockMvc.perform(post("/registration-form")
                 .param("firstName", "John")
@@ -268,7 +276,8 @@ public class LocationSupportFeature {
         mockMvc.perform(get("/my-renovations/edit-renovation")
                         .principal(principal)
                         .param("id", renovationRecord.getId().toString())
-                        .param("name", renovationRecord.getName()))
+                        .param("name", renovationRecord.getName())
+                        .param("search", "false-"))
                 .andExpect(model().attribute("streetAddress", ""))
                 .andExpect(model().attribute("suburb", ""))
                 .andExpect(model().attribute("city", ""))

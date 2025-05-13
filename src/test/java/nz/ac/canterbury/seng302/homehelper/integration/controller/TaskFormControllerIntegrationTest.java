@@ -70,6 +70,7 @@ public class TaskFormControllerIntegrationTest {
         mockMvc.perform(get("/my-renovations/create-task")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
+                        .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("taskFormTemplate"))
@@ -91,6 +92,7 @@ public class TaskFormControllerIntegrationTest {
         mockMvc.perform(get("/my-renovations/create-task")
                         .param("name", "Renovation")
                         .param("id", Long.toString(2L))
+                        .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("error"));
@@ -112,6 +114,7 @@ public class TaskFormControllerIntegrationTest {
                         .param("taskDescription", "Task 1 Description")
                         .param("taskDueDate", "01/01/3025")
                         .param("selectedRooms", "")
+                        .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("error"));
@@ -134,10 +137,12 @@ public class TaskFormControllerIntegrationTest {
                         .param("taskDescription", "Task 1 Description")
                         .param("taskDueDate", "01/01/3025")
                         .param("selectedRooms", "")
+                        .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("redirect:/my-renovations/details?name="
                         + record.getName()
-                        + "&id=" + record.getId()));
+                        + "&id=" + record.getId()
+                        + "&search=false"));
 
         ArgumentCaptor<Task> taskCaptor = ArgumentCaptor.forClass(Task.class);
         Mockito.verify(taskRepository).save(taskCaptor.capture());
@@ -165,10 +170,12 @@ public class TaskFormControllerIntegrationTest {
                         .param("taskDescription", "Task 1 Description")
                         .param("taskDueDate", "01/01/3025")
                         .param("selectedRooms", "Kitchen`Laundry")
+                        .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("redirect:/my-renovations/details?name="
                         + record.getName()
-                        + "&id=" + record.getId()));
+                        + "&id=" + record.getId()
+                        + "&search=false"));
 
         ArgumentCaptor<Task> taskCaptor = ArgumentCaptor.forClass(Task.class);
         Mockito.verify(taskRepository).save(taskCaptor.capture());
@@ -207,6 +214,7 @@ public class TaskFormControllerIntegrationTest {
                         .param("newTaskName", invalidName)
                         .param("taskDescription", "Task 1 Description")
                         .param("taskDueDate", "01/01/3025")
+                        .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("taskFormTemplate"))
                 .andExpect(model().attribute("newTaskNameErrorMessage", expectedErrorMessage));
@@ -293,6 +301,7 @@ public class TaskFormControllerIntegrationTest {
                         .param("id", Long.toString(record.getId()))
                         .param("taskId", Long.toString(task.getId()))
                         .param("taskName", task.getName())
+                        .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("taskFormTemplate"))
                 .andExpect(model().attribute("renoId", record.getId()))
@@ -327,6 +336,7 @@ public class TaskFormControllerIntegrationTest {
                         .param("id", Long.toString(record.getId()))
                         .param("taskId", Long.toString(2L))
                         .param("taskName", task.getName())
+                        .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("error"));
     }
@@ -379,10 +389,11 @@ public class TaskFormControllerIntegrationTest {
                         .param("taskDescription", "New Task Description")
                         .param("taskDueDate", "01/01/3025")
                         .param("selectedRooms", "")
+                        .param("search", "false-")
                         .principal(mockPrincipal))
                 .andExpect(view().name("redirect:/my-renovations/details?name="
                         + record.getName()
-                        + "&id="+record.getId()));
+                        + "&id="+record.getId() + "&search=false-"));
 
         ArgumentCaptor<Task> taskCaptor = ArgumentCaptor.forClass(Task.class);
         Mockito.verify(taskRepository).save(taskCaptor.capture());
@@ -421,10 +432,12 @@ public class TaskFormControllerIntegrationTest {
                         .param("taskDescription", "New Task Description")
                         .param("taskDueDate", "01/01/3025")
                         .param("selectedRooms", "Kitchen`Laundry")
+                        .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("redirect:/my-renovations/details?name="
                         + record.getName()
-                        + "&id="+record.getId()));
+                        + "&id="+record.getId()
+                        + "&search=false"));
 
         ArgumentCaptor<Task> taskCaptor = ArgumentCaptor.forClass(Task.class);
         Mockito.verify(taskRepository).save(taskCaptor.capture());
@@ -459,6 +472,7 @@ public class TaskFormControllerIntegrationTest {
                         .param("taskDescription", "New Task Description")
                         .param("taskDueDate", "01/01/3025")
                         .param("selectedRooms", "")
+                        .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("taskFormTemplate"))
                 .andExpect(model().attribute("newTaskNameErrorMessage", expectedErrorMessage));
@@ -488,6 +502,7 @@ public class TaskFormControllerIntegrationTest {
                         .param("taskDescription", invalidDescription)
                         .param("taskDueDate", "01/01/3025")
                         .param("selectedRooms", "")
+                        .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("taskFormTemplate"))
                 .andExpect(model().attribute("taskDescriptionErrorMessage", expectedErrorMessage));
@@ -517,6 +532,7 @@ public class TaskFormControllerIntegrationTest {
                         .param("taskDescription", "New Task Description")
                         .param("taskDueDate", invalidDueDate)
                         .param("selectedRooms", "")
+                        .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("taskFormTemplate"))
                 .andExpect(model().attribute("taskDueDateErrorMessage", expectedErrorMessage));

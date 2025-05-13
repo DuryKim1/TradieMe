@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -161,6 +162,16 @@ public class RenovationRecordService {
     }
 
     /**
+     * Adds a tag to the renovation record and saves this change
+     * @param record Renovation record being edited
+     * @param tag the tag being added to the renovations list of tags
+     */
+    public void editRenovationRecordTags(RenovationRecord record, Tag tag) {
+        record.addTag(tag);
+        renovationRecordRepository.save(record);
+    }
+
+    /**
      * Validates the values of a renovation record so it can either be added to the database or rejected.
      * @param record this record is only used in edit mode to check if the name is the same.
      * @param name the name of the renovation to be validated
@@ -277,8 +288,8 @@ public class RenovationRecordService {
      * @param searchString the user search string to check the record against
      * @return a list of the records that contain the search string in the name or description.
      */
-    public List<RenovationRecord> getMatchingRenovationRecords(String searchString) {
-        return renovationRecordRepository.findMatchingRenovationRecordsBySearchString(searchString);
+    public List<RenovationRecord> getMatchingRenovationRecords(String searchString, String currentUser) {
+        return renovationRecordRepository.findMatchingRenovationRecordsBySearchString(searchString, currentUser);
     }
 
     /**

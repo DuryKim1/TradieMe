@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.HomePageController;
 import nz.ac.canterbury.seng302.homehelper.controller.SearchPageController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.LocationQueryService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
@@ -36,12 +37,13 @@ public class SearchPageFeature {
     private static SearchPageController searchPageController;
     private static HomePageController homePageController;
     private static RenovationRecordService renovationRecordService;
-    private static RenovationRecord renovationRecord;
+    private static LocationQueryService locationQueryService;
 
     @BeforeAll
     public static void beforeAll() {
         userService = Mockito.mock(UserService.class);
         renovationRecordService = Mockito.mock(RenovationRecordService.class);
+        locationQueryService = Mockito.mock(LocationQueryService.class);
         User user = new User("first", "last", "john@example.com", "P4$$word",
                 null, null);
         searchPageController = new SearchPageController(renovationRecordService, userService);
@@ -92,5 +94,6 @@ public class SearchPageFeature {
 
 
         Assertions.assertEquals(sorted, createdDates);
+
     }
 }

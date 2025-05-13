@@ -142,7 +142,7 @@ public class LocationSupportFeature {
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
         viewName = renovationFormController.getEditRenovationRecordForm(renovationRecord.getId(),
-                renovationRecord.getName(), principal, model, request, Mockito.mock(HttpSession.class));
+                renovationRecord.getName(),"false-", principal, model, request, Mockito.mock(HttpSession.class));
         mockMvc = MockMvcBuilders.standaloneSetup(renovationFormController).build();
 
         Assertions.assertEquals("renovationForm", viewName);
@@ -195,7 +195,8 @@ public class LocationSupportFeature {
         mockMvc.perform(get("/my-renovations/edit-renovation")
                         .principal(principal)
                         .param("id", renovationRecord.getId().toString())
-                        .param("name", renovationRecord.getName()))
+                        .param("name", renovationRecord.getName())
+                        .param("search", "false-"))
                 .andExpect(model().attribute("renoName", renovationRecord.getName()))
                 .andExpect(model().attribute("renoDescription", renovationRecord.getDescription()))
                 .andExpect(model().attribute("descLen", renovationRecord.getDescription().length()+"/512"))
@@ -275,7 +276,8 @@ public class LocationSupportFeature {
         mockMvc.perform(get("/my-renovations/edit-renovation")
                         .principal(principal)
                         .param("id", renovationRecord.getId().toString())
-                        .param("name", renovationRecord.getName()))
+                        .param("name", renovationRecord.getName())
+                        .param("search", "false-"))
                 .andExpect(model().attribute("streetAddress", ""))
                 .andExpect(model().attribute("suburb", ""))
                 .andExpect(model().attribute("city", ""))

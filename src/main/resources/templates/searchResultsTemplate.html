@@ -101,7 +101,9 @@
     </div>
     <div class="list-group" th:each="record : ${results}">
         <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between">
-            <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.getId()},name=${record.getName()})}" class="list-group-item-action text-decoration-none text-black">
+            <a th:href="@{/my-renovations/details?name={name}&id={id}&search=true-{searchPage}-{search}(id=${record.getId()},name=${record.getName()},searchPage = ${searchPage}, search=${searchString})}"
+               class="list-group-item-action text-decoration-none text-black">
+<!--                th:ref="@{'/my-renovations/details?name=' + ${record.getName()} + '&id=' + ${record.getId()} + '&search=true-' + ${searchPage} + '-' + ${searchString}}"-->
                 <div th:text="${record.getName()}"></div>
             </a>
         </div>
@@ -201,8 +203,9 @@
     window.onresize = toggleNavbar;
 
     // Table row click
-    function rowClicked(recordName, recordId) {
-        location.href = '/my-renovations/details?name=' + recordName + '&id=' + recordId;
+    function rowClicked(recordName, recordId, searchString) {
+
+        location.href = '/my-renovations/details?name=' + recordName + '&id=' + recordId + '&search=true-' + searchString;
     }
 
     document.getElementById("pageNumberBtn").addEventListener("click", function(event) {

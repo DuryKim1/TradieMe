@@ -24,6 +24,7 @@ import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.security.Principal;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /***
@@ -163,6 +164,7 @@ public class RenovationFormController {
     public String getEditRenovationRecordForm(
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "search", required = false) String search,
             Principal principal,
             Model model,
             HttpServletRequest request,
@@ -182,6 +184,8 @@ public class RenovationFormController {
             RenovationRecord record = renovationRecordService.getRecordById(renoId);
             record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
 
+            model.addAttribute("searched", search.split("-", 2)[0]);
+            model.addAttribute("search", ((Objects.equals(search.split("-", 2)[1], "null"))) ? "" : search.split("-", 2)[1]);
             model.addAttribute("renoName", renoName);
             model.addAttribute("oldName", renoName);
             model.addAttribute("renoId", renoId);
@@ -231,6 +235,7 @@ public class RenovationFormController {
             @RequestParam(name = "prevPage") String prevPage,
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "search") String search,
             Principal principal,
             Model model) {
         logger.info("POST /my-renovations/edit-renovation?name={}&id={}", oldTitle, renoId);
@@ -255,10 +260,11 @@ public class RenovationFormController {
 
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
-                    +"&id="+record.getId();
+                    +"&id="+record.getId() + "&search=" + search;
         } catch (IllegalArgumentException | URISyntaxException e) {
             logger.error("Edit form submission error {}", e.getMessage());
 
+            model.addAttribute("search", search);
             model.addAttribute("renoName", title);
             model.addAttribute("oldName", oldTitle);
             model.addAttribute("renoId", renoId);

@@ -294,6 +294,7 @@ public class RenovationDetailsController {
             Tag oldTag = tagService.getTagByName(tagName.toLowerCase());
             if (oldTag != null) {
                 oldTag.addRenovationRecord(record);
+                tagService.addTag(oldTag);
                 renovationRecordService.editRenovationRecordTags(record, oldTag);
             } else {
                 Tag tag = new Tag(tagName.toLowerCase());

@@ -66,13 +66,19 @@ public class RenovationDetailsController {
             @RequestParam(name = "name") String renoName,
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "task-page", defaultValue = "1") Integer taskPage,
+            @RequestParam(name = "search", defaultValue = "false-0-") String search,
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage);
 
         try {
+            boolean publicUser = false;
             RenovationRecord record = renovationRecordService.getRecordById(renoId);
-            record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
+            record = (Objects.equals(record.getUserEmail(), principal.getName()) || record.getIsPublic()) ? record : null;
+            if (record != null && record.getIsPublic() && !record.getUserEmail().equals(principal.getName())) {
+                publicUser = true;
+            }
+            model.addAttribute("publicUser", publicUser);
             Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
             List<Integer> pages = taskService.getPageList(taskPage, record);
 
@@ -81,6 +87,10 @@ public class RenovationDetailsController {
                 throw new NullPointerException("Page number is above the range of available pages");
             }
 
+
+            model.addAttribute("searched", search.split("-", 3)[0]);
+            model.addAttribute("searchPage", search.split("-", 3)[1]);
+            model.addAttribute("search", ((Objects.equals(search.split("-", 3)[2], "null"))) ? "" : search.split("-", 3)[2]);
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());

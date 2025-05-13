@@ -44,28 +44,8 @@ public class SearchPageController {
                                 @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
                                 Model model,
                                 Principal principal) {
-        logger.info("GET /search?searchString={}", searchString);
-
-        List<RenovationRecord> results = new ArrayList<>();
-        if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString);
-        }
-        if (searchString == null || searchString.isEmpty()) {
-            results = renovationRecordService.getRenovationRecords();
-        }
-        logger.info("resultsPage param value: {}", resultsPage);
-        logger.info("Records: {}", results.size());
-        List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
-        logger.info("resultsPage param value: {}", pages.toString());
-        List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
-
+        logger.info("GET /search");
         model.addAttribute("loggedIn", principal != null);
-        model.addAttribute("searchString", searchString);
-        model.addAttribute("results", paginatedResults);
-        model.addAttribute("pages", pages);
-        model.addAttribute("searchPage", resultsPage);
-        model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
-
         if (principal != null) {
             User user = userService.getUser(principal.getName());
             if (user != null && user.getVerificationCode() != null) {
@@ -78,6 +58,30 @@ public class SearchPageController {
             }
 
         }
+
+        model.addAttribute("searchString", searchString);
+        List<RenovationRecord> results = new ArrayList<>();
+        if (searchString != null && !searchString.isEmpty()) {
+            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName());
+        }
+        if (searchString == null || searchString.isEmpty()) {
+            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName());
+        }
+        model.addAttribute("results", results);
+        logger.info("Search results: {}", results);
+
+        logger.info("resultsPage param value: {}", resultsPage);
+        logger.info("Records: {}", results.size());
+        List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
+        logger.info("resultsPage param value: {}", pages.toString());
+        List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
+
+        model.addAttribute("searchString", searchString);
+        model.addAttribute("results", paginatedResults);
+        model.addAttribute("pages", pages);
+        model.addAttribute("searchPage", resultsPage);
+        model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
+
         return "searchResultsTemplate";
     }
 
@@ -119,10 +123,10 @@ public class SearchPageController {
             Model model) {
         List<RenovationRecord> results = new ArrayList<>();
         if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString);
+            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName());
         }
         if (searchString == null || searchString.isEmpty()) {
-            results = renovationRecordService.getRenovationRecords();
+            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName());
         }
 
         List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);

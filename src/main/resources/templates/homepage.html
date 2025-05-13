@@ -24,11 +24,22 @@
               <li class="nav-item dropdown">
                 <a th:if="${loggedIn == true}" th:href="@{my-renovations}" class="nav-link dropdown-toggle">My Renovations</a>
                 <div class="dropdown-menu">
-                  <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
+                  <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
                   <div class="list-group" th:each="record : ${renovationRecords}">
                     <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
                   </div>
                 </div>
+              </li>
+            </ul>
+            <ul class="navbar-nav me-auto ms-auto mb-2 mb-lg-0">
+              <li class="navbar-nav">
+                <form th:action="@{/search}" method="post">
+                  <div class="d-flex justify-content-center">
+                    <input type="text" class="form-control search-input w-75 d-inline-block" id="searchBar"
+                           th:name="searchString" placeholder="Search...">
+                    <button type="submit" class="btn btn-primary d-inline-block" style="border-radius: 5em">Search</button>
+                  </div>
+                </form>
               </li>
             </ul>
             <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
@@ -68,7 +79,7 @@
                   <span class="visually-hidden">Toggle Dropdown</span>
                 </button>
                 <div class="dropdown-menu position-absolute custom-dropdown" id="myRenosDropdown">
-                  <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
+                  <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
                   <div class="list-group" th:each="record : ${renovationRecords}">
                     <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
                   </div>
@@ -77,6 +88,9 @@
             </li>
             <li class="nav-item ps-3 dropdown d-flex align-items-center">
               <a th:if="${loggedIn == true}" th:href="@{profile}" class="nav-link">My Profile</a>
+            </li>
+            <li class="nav-item ps-3 dropdown d-flex align-items-center">
+              <a th:href="@{search}" class="nav-link">Search</a>
             </li>
             <li class="nav-item ps-3 dropdown d-flex align-items-center">
               <form th:action="@{logout}" method="post">
@@ -88,6 +102,7 @@
       </nav>
     </div>
 
+    <!-- Page Content -->
     <div class="container mt-5">
       <div class="d-flex justify-content-center">
         <div class="btn-group-vertical w-50">

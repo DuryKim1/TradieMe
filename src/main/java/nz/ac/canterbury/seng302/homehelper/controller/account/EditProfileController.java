@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.ImageService;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 
@@ -31,14 +32,17 @@ public class EditProfileController {
     private final UserService userService;
     private final RenovationRecordService renovationRecordService;
     private final ImageService imageService;
+    private final LocationService locationService;
 
     @Autowired
     public EditProfileController(UserService userService,
                                  RenovationRecordService renovationRecordService,
-                                 ImageService imageService) {
+                                 ImageService imageService,
+                                 LocationService locationService) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
         this.imageService = imageService;
+        this.locationService = locationService;
     }
 
     /**
@@ -53,12 +57,18 @@ public class EditProfileController {
         if (principal == null) {
             return "redirect:/login";
         }
+
         String email = principal.getName();
         User user = userService.getUser(email);
         model.addAttribute("userId", user.getId());
         model.addAttribute("firstName", user.getFirstName());
         model.addAttribute("lastName", user.getLastName());
         model.addAttribute("email", user.getEmail());
+        model.addAttribute("streetAddress", user.getStreetAddress());
+        model.addAttribute("suburb", user.getSuburb());
+        model.addAttribute("city", user.getCity());
+        model.addAttribute("postcode", user.getPostcode());
+        model.addAttribute("country", user.getCountry());
         if (user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
@@ -79,34 +89,50 @@ public class EditProfileController {
                               @RequestParam(name = "firstName") String firstName,
                               @RequestParam(name = "lastName") String lastName,
                               @RequestParam(name = "email") String email,
+                              @RequestParam(name = "streetAddress") String streetAddress,
+                              @RequestParam(name = "suburb") String suburb,
+                              @RequestParam(name = "city") String city,
+                              @RequestParam(name = "postcode") String postcode,
+                              @RequestParam(name = "country") String country,
                               Model model) {
+        logger.info("POST /edit-profile");
+
         try {
-            logger.info(email, firstName, lastName);
-            userService.validateUserWithPasswordAndEmailUnique(firstName, lastName, email, null, null, userId, false);
+            List<String> locationInfo = userService.setEmptyLocationsToNull(List.of(streetAddress, suburb, city, postcode, country));
+            userService.validateUserWithPasswordAndEmailUnique(firstName, lastName, email,
+                    null, null, locationInfo, userId, false);
+
+            User user = userService.getUserById(userId);
+            List<RenovationRecord> records = renovationRecordService.getRenovationRecordsByOwner(user.getEmail());
+            for (RenovationRecord record : records) {
+                record.setUserEmail(email);
+            }
+            userService.updateDetails(userId, email, firstName, lastName, user.getProfilePicture());
+            userService.updateLocation(userId, locationInfo);
         } catch (IllegalArgumentException e) {
             logger.info("Exception caught");
             model.addAttribute("userId", userId);
             model.addAttribute("firstName", firstName.trim());
             model.addAttribute("lastName", lastName.trim());
             model.addAttribute("email", email.trim());
+            model.addAttribute("streetAddress", streetAddress.trim());
+            model.addAttribute("suburb", suburb.trim());
+            model.addAttribute("city", city.trim());
+            model.addAttribute("postcode", postcode.trim());
+            model.addAttribute("country", country.trim());
 
             logger.error(e.getMessage());
             List<String> errorMessages = userService.getErrorMessages(e.getMessage());
-            logger.error(errorMessages.toString());
             model.addAttribute("firstNameErrorMessage", errorMessages.get(0));
             model.addAttribute("lastNameErrorMessage", errorMessages.get(1));
             model.addAttribute("emailErrorMessage", errorMessages.get(2));
 
+            locationService.setLocationErrorMessages(e.getMessage(), model);
+
             return "editProfileTemplate";
         }
-        User user = userService.getUserById(userId);
-        List<RenovationRecord> records = renovationRecordService.getRenovationRecordsByOwner(user.getEmail());
-        for (RenovationRecord record : records) {
-            record.setUserEmail(email);
-        }
-        userService.updateProfile(userId, email, firstName, lastName, user.getProfilePicture());
-        User updatedUser = userService.getUserById(userId);
 
+        User updatedUser = userService.getUserById(userId);
         try {
             Authentication authentication = new UsernamePasswordAuthenticationToken(email, updatedUser.getPassword(), updatedUser.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);

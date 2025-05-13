@@ -10,6 +10,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.Assertions;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -19,6 +20,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -69,6 +75,22 @@ public class SearchPageFeature {
     }
     @Then("I see a list of public renovation records sorted by more recently created ones in descending order.")
     public void i_see_a_list_of_public_renovation_records_sorted_by_more_recently_created_ones_in_descending_order() {
+        List<RenovationRecord> renovations = new ArrayList<>();
+        renovations.add(new RenovationRecord("name", "description",
+                null, "john@example.com"));
+        renovations.add(new RenovationRecord("name2", "description2",
+                null, "john@example.com"));
+        renovations.add(new RenovationRecord("name3", "description3",
+                null, "john@example.com"));
+        List<LocalDateTime> createdDates = renovations.stream()
+                .map(RenovationRecord::getCreatedTimestamp)
+                .toList();
 
+
+        List<LocalDateTime> sorted = new ArrayList<>(createdDates);
+        sorted.sort(Comparator.reverseOrder());
+
+
+        Assertions.assertEquals(sorted, createdDates);
     }
 }

@@ -298,14 +298,16 @@
                       th:text="${tag.getName()}">room</span>
                 </div>
             </div>
-            <button class="btn btn-primary" onclick="showAddTag()" id="showTagInput">Add new tag</button>
-            <form th:action="@{/my-renovations/details/add-tag(id=${renoId})}" method="post">
-                <div class="input-group" id="hiddenTagCreator" hidden>
+            <button class="btn btn-primary" onclick="showAddTag()" id="showTagInput" th:if="${tagName == null}">Add new tag</button>
+            <form th:action="@{/my-renovations/details/add-tag(id=${renoId}, search=${searched} + '-'+${searchPage}+'-'+${search})}" method="post">
+                <div class="input-group" id="hiddenTagCreator" th:hidden="${tagName == null}">
                     <input type="text" class="form-control" placeholder="Enter Tag" id="tagName"
-                           th:name="newTag" th:value="${newTag}">
+                           th:name="newTag" th:value="${tagName}">
                     <button type="submit" class="btn btn-primary">Add</button>
                 </div>
                 <div id="tagErrorMessage" th:text="${tagErrorMessage}" class="invalid-feedback d-block"></div>
+                <input type="hidden" th:value="${taskPage}" th:name="taskPage">
+<!--                <input type="hidden" th:value="${searched} + '-'+${searchPage}+'-'+${search}" th:name="search">-->
             </form>
         </div>
 
@@ -371,20 +373,20 @@
         <div th:if="${pages.size() > 1}">
             <ul class="pagination">
                 <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == taskPage} ? 'active'" th:switch="${page}">
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page} + '&search=' + ${searched} + '-' + ${search}}" th:case="1" th:text="'First: 1'"></a>
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page} + '&search=' + ${searched} + '-' + ${search}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page} + '&search=' + ${searched} + '-' + ${search}}" th:case="*" th:text="${page}"></a>
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}" th:case="1" th:text="'First: 1'"></a>
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}" th:case="*" th:text="${page}"></a>
                 </li>
                 <li th:class="page-item" th:classappend="${taskPage == 1} ? 'disabled'">
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage - 1} + '&search=' + ${searched} + '-' + ${search}}" th:text="'Prev'"></a>
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage - 1} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}" th:text="'Prev'"></a>
                 </li>
                 <li th:class="page-item" th:classappend="${taskPage == lastPage} ? 'disabled'">
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage + 1} + '&search=' + ${searched} + '-' + ${search}}" th:text="'Next'"></a>
+                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage + 1} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}" th:text="'Next'"></a>
                 </li>
             </ul>
         </div>
         <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3">
-            <form th:action="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage} + '&search=' + ${search}}" method="post">
+            <form th:action="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage} + '&search=' + ${searched} + '-' + ${searchPage} + '-' +${search}}" method="post">
                 <div class="input-group">
                     <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber"
                            th:name="pageNumber" th:value="${pageNumber}">

@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -299,7 +300,7 @@ public class ValidationService {
         if (!matcher.matches()) {
             error += "LETTER ";
         }
-        if (tag.length() > 256) {
+        if (tag.length() > 15) {
             error += "LENGTH";
         }
         return error;
@@ -316,6 +317,16 @@ public class ValidationService {
     }
 
     /**
+     * Checks if a renovation record already contains a tag
+     * @param record the renovation to check
+     * @param tag the tag to check
+     * @return true if the renovation record contains the tag, false otherwise.
+     */
+    public Boolean checkRenovationContainsTag(RenovationRecord record, String tag) {
+        return (record.getTags().stream().map(Tag::getName).toList().contains(tag));
+    }
+
+    /**
      * Checks a tag and gets all the errors associated with that tag.
      * @param record (RenovationRecord) the renovation record the tag is being added to.
      * @param tag (String) the tag being added
@@ -323,14 +334,18 @@ public class ValidationService {
      *          'LETTER' is contained in the error string if the tag does not contain any letters.
      *          'LENGTH' is contained if the length of the tag is too long (i.e. greater than 256)
      *          'TAG-NUM' is contained if the renovation record already has 5 tags.
+     *          'TAG_EXISTS' is contained if the renovation record already has the tag.
      */
-
     public String tagErrors(RenovationRecord record, String tag) {
         String error = "";
         error += checkTagFormat(tag);
 
         if (!checkTagsLessThanFive(record)) {
             error += " TAG-NUM";
+        }
+
+        if (checkRenovationContainsTag(record, tag)) {
+            error += " TAG-EXISTS";
         }
         return error;
     }

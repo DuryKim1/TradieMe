@@ -5,11 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +37,7 @@ public class RenovationDetailsController {
             "fa-solid fa-house-damage"
     );
     private final TagService tagService;
+    private final ValidationService validationService;
 
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
@@ -49,11 +46,12 @@ public class RenovationDetailsController {
     private final UserService userService;
 
     @Autowired
-    public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService, TaskService taskService, TagService tagService) {
+    public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService, TaskService taskService, TagService tagService, ValidationService validationService) {
         this.renovationRecordService = renovationRecordService;
         this.taskService = taskService;
         this.userService = userService;
         this.tagService = tagService;
+        this.validationService = validationService;
     }
 
     /**
@@ -140,6 +138,7 @@ public class RenovationDetailsController {
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "task-page", defaultValue = "1") Integer taskPage,
             @RequestParam(name = "pageNumber") String pageNumber,
+            @RequestParam(name = "search", required = false) String search,
             Principal principal,
             Model model) {
         logger.info("POST /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage);
@@ -162,7 +161,7 @@ public class RenovationDetailsController {
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
                     +"&id="+record.getId()
-                    +"&task-page="+pageNumber;
+                    +"&task-page="+pageNumber + "&search="+search;
         } catch (IllegalArgumentException | URISyntaxException e) {
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
@@ -178,6 +177,7 @@ public class RenovationDetailsController {
             model.addAttribute("pageNumber", pageNumber);
             model.addAttribute("pageNumberErrorMessage",
                     "The page number is outside the range of available pages.");
+            model.addAttribute("search", search);
 
             String email = principal.getName();
             User user = userService.getUser(email);
@@ -280,6 +280,7 @@ public class RenovationDetailsController {
     public String addTag(@RequestParam(name = "id") long id,
                          @RequestParam(name = "newTag") String tagName,
                          @RequestParam(name = "task-page", defaultValue = "1") Integer taskPage,
+                         @RequestParam(name = "search", required = false) String search,
                          Principal principal,
                          Model model,
                          HttpServletRequest request) {
@@ -289,16 +290,27 @@ public class RenovationDetailsController {
             RenovationRecord record = renovationRecordService.getRecordById(id);
             Tag oldTag = tagService.getTagByName(tagName.toLowerCase());
             if (oldTag != null) {
+                if (!(validationService.tagErrors(record, oldTag.getName()).isEmpty())) {
+                    throw new IllegalArgumentException(validationService.tagErrors(record, oldTag.getName()));
+                }
                 oldTag.addRenovationRecord(record);
                 renovationRecordService.editRenovationRecordTags(record, oldTag);
             } else {
                 Tag tag = new Tag(tagName.toLowerCase());
+                if (!(validationService.tagErrors(record, tag.getName()).isEmpty())) {
+                    throw new IllegalArgumentException(validationService.tagErrors(record, tag.getName()));
+                }
                 record.addTag(tag);
                 tag.addRenovationRecord(record);
                 tagService.addTag(tag);
             }
-            return "redirect:" + request.getHeader("Referer");
-        } catch (IllegalArgumentException e) {
+//            return "redirect:" + request.getHeader("Referer");
+//            return "redirect:/my-renovations/details/my-renovations";
+            return "redirect:/my-renovations/details?name="
+                    +new URI(null, null, record.getName(), null).toASCIIString()
+                    +"&id="+record.getId()
+                    +"&task-page="+taskPage + "&search=" + search;
+        } catch (IllegalArgumentException | URISyntaxException  e) {
             RenovationRecord record = renovationRecordService.getRecordById(id);
             record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
             Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
@@ -308,7 +320,8 @@ public class RenovationDetailsController {
                     (!pages.isEmpty() && taskPage > pages.get(pages.size() - 1))) {
                 throw new NullPointerException("Page number is above the range of available pages");
             }
-
+            logger.info("{}", e.getMessage());
+            tagService.setTagErrorMessages(model, e.getMessage());
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());
@@ -321,7 +334,10 @@ public class RenovationDetailsController {
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("icons", ICON_LIST);
             model.addAttribute("tags", record.getTags());
-            model.addAttribute("tagErrorMessage", "Error creating your tag");
+            model.addAttribute("tagName", tagName);
+            model.addAttribute("searched", search.split("-", 3)[0]);
+            model.addAttribute("searchPage", search.split("-", 3)[1]);
+            model.addAttribute("search", ((Objects.equals(search.split("-", 3)[2], "null"))) ? "" : search.split("-", 3)[2]);
 
             String email = principal.getName();
             User user = userService.getUser(email);

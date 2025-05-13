@@ -3,8 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import nz.ac.canterbury.seng302.homehelper.PerspectiveApiConfig;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
@@ -16,16 +15,13 @@ import java.io.*;
 @Service
 public class ModerationService {
 
-    private final PerspectiveApiConfig config;
+    @Value("${perspective.api.key}")
+    private String apiKey;
 
     private final Object lock = new Object();
     private long lastQueryTime = 0;
     private static final long MIN_INTERVAL = 1000;
 
-    @Autowired
-    public ModerationService(PerspectiveApiConfig config) {
-        this.config = config;
-    }
 
 
     /**
@@ -33,10 +29,10 @@ public class ModerationService {
      * to avoid multiple queries happening at the same time and also returns an error to the controller if the api
      * call is not successful.
      * @param text The tag entered by the user
-     * @return A rating from perspective api of the probability that the tag includes profanity
+     * @return Returns true if probability of profanity is too high (above 0.5) and false if not
      * @throws IOException
      */
-    public double getProfanityScore(String text) throws IOException {
+    public boolean getProfanityScore(String text) throws IOException {
         synchronized (lock) {
             long now = System.currentTimeMillis();
             long timeSinceLastQuery = now - lastQueryTime;
@@ -51,7 +47,7 @@ public class ModerationService {
             lastQueryTime = System.currentTimeMillis();
         }
 
-        String url = "https://commentanalyzer.googleapis.com/v1alpha1/comments:analyze?key=" + config.getApiKey();
+        String url = "https://commentanalyzer.googleapis.com/v1alpha1/comments:analyze?key=" + apiKey;
         String jsonInput = """
         {
         "comment": {"text": "%s"},
@@ -70,7 +66,7 @@ public class ModerationService {
 
         try {
             ResponseEntity<String> response = restTemplate.postForEntity(url, request, String.class);
-            return findProfanityScore(response.getBody());
+            return findProfanityScore(response.getBody()) > 0.5;
         } catch (HttpClientErrorException | HttpServerErrorException e) {
             throw new IllegalArgumentException("An error occurred while validating tag please try again");
         }

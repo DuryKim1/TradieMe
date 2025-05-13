@@ -288,8 +288,8 @@ public class RenovationRecordService {
      * @param searchString the user search string to check the record against
      * @return a list of the records that contain the search string in the name or description.
      */
-    public List<RenovationRecord> getMatchingRenovationRecords(String searchString) {
-        return renovationRecordRepository.findMatchingRenovationRecordsBySearchString(searchString);
+    public List<RenovationRecord> getMatchingRenovationRecords(String searchString, String currentUser) {
+        return renovationRecordRepository.findMatchingRenovationRecordsBySearchString(searchString, currentUser);
     }
 
     /**

@@ -22,10 +22,12 @@ import java.util.List;
 @Controller
 public class LocationAutocompleteFormController {
 
-    Logger logger = LoggerFactory.getLogger(CustomAuthenticationProvider.class);
+    private LocationQueryService locationQueryService;
 
     @Autowired
-    private LocationQueryService locationQueryService;
+    public LocationAutocompleteFormController(LocationQueryService locationQueryService) {
+        this.locationQueryService = locationQueryService;
+    }
 
     /**
      * returns a list of suggestion to the page. It uses a location query service to

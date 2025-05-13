@@ -19,6 +19,9 @@ import java.util.*;
 public class LocationQueryService {
 
     private final Queue<LocationQuery> queryQueue = new LinkedList<>();
+    private final double CHRISTCHURCH_LAT = -43.5321;
+    private final double CHRISTCHURCH_LON = 172.6362;
+    private final double BOUNDING_BOX_OFFSET = 1;
 
     @Value("${location_iq.api.key}")
     private String apiKey;
@@ -90,14 +93,17 @@ public class LocationQueryService {
             Map<String, Object> geoData = restTemplate.getForObject(geoUrl, Map.class);
             double lat = Double.parseDouble(geoData.get("latitude").toString());
             double lon = Double.parseDouble(geoData.get("longitude").toString());
-            double offset = 1;
-            return String.format("%f,%f,%f,%f", lon - offset, lat - offset, lon + offset, lat + offset);
+            return String.format("%f,%f,%f,%f",
+                    lon - BOUNDING_BOX_OFFSET,
+                    lat - BOUNDING_BOX_OFFSET,
+                    lon + BOUNDING_BOX_OFFSET,
+                    lat + BOUNDING_BOX_OFFSET);
         } catch (Exception e) {
-            // Fallback to Christchurch bounding box
-            double lat = -43.5321;
-            double lon = 172.6362;
-            double offset = 1;
-            return String.format("%f,%f,%f,%f", lon - offset, lat - offset, lon + offset, lat + offset);
+            return String.format("%f,%f,%f,%f",
+                    CHRISTCHURCH_LON - BOUNDING_BOX_OFFSET,
+                    CHRISTCHURCH_LAT - BOUNDING_BOX_OFFSET,
+                    CHRISTCHURCH_LON + BOUNDING_BOX_OFFSET,
+                    CHRISTCHURCH_LAT + BOUNDING_BOX_OFFSET);
         }
     }
 

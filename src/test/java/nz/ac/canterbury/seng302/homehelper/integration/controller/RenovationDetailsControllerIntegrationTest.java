@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
+import java.util.List;
 import java.util.Optional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -59,70 +60,65 @@ public class RenovationDetailsControllerIntegrationTest {
                 .param("newTag", "Chic")
                 .param("task-page", "1")
                 .principal(principal));
-        ArgumentCaptor<Tag> tagArgumentCaptor = ArgumentCaptor.forClass(Tag.class);
-        Mockito.verify(tagRepository, Mockito.times(1)).save(tagArgumentCaptor.capture());
-        Tag tag = tagArgumentCaptor.getValue();
+        Tag tag = renovationRecord.getTags().get(0);
         Assertions.assertEquals("chic", tag.getName());
     }
 
     @Test
     void removeTag_UserIsNotOwner_TagIsNotRemoved() throws Exception {
-        RenovationRecord record = new RenovationRecord("name", "description");
-        record.setUserEmail("test@test.com");
-        Tag tag = new Tag("chic");
+        RenovationRecord record = new RenovationRecord("name", "description", List.of(), "test@test.com");
+        Tag tag = new Tag("choc");
 
         record.addTag(tag);
         tag.addRenovationRecord(record);
 
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(record));
-        Mockito.when(tagRepository.findByName("chic")).thenReturn(tag);
+        Mockito.when(tagRepository.findByName("choc")).thenReturn(tag);
 
         Principal principal = Mockito.mock(Principal.class);
         Mockito.when(principal.getName()).thenReturn("evil@evil.com");
 
         Assertions.assertTrue(!renovationRecordService.getRecordById(1).getTags().isEmpty());
-        Assertions.assertTrue(!tagService.getTagByName("chic").getRenovationRecords().isEmpty());
+        Assertions.assertTrue(!tagService.getTagByName("choc").getRenovationRecords().isEmpty());
 
         mockMvc.perform(post("/my-renovations/details/remove-tag")
                 .param("id", "1")
-                .param("tagNameRemove", "Chic")
+                .param("tagNameRemove", "Choc")
                 .principal(principal));
 
         Assertions.assertTrue(!renovationRecordService.getRecordById(1).getTags().isEmpty());
-        Assertions.assertTrue(!tagService.getTagByName("chic").getRenovationRecords().isEmpty());
+        Assertions.assertTrue(!tagService.getTagByName("choc").getRenovationRecords().isEmpty());
     }
 
     @Test
     void removeTag_UserIsOwnerAndTagExists_TagIsRemoved() throws Exception {
-        RenovationRecord record = new RenovationRecord("name", "description");
-        record.setUserEmail("test@test.com");
-        Tag tag = new Tag("chic");
+        RenovationRecord record = new RenovationRecord("name", "description", List.of(), "test@test.com");
+        Tag tag = new Tag("choc");
 
         record.addTag(tag);
         tag.addRenovationRecord(record);
 
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(record));
-        Mockito.when(tagRepository.findByName("chic")).thenReturn(tag);
+        Mockito.when(tagRepository.findByName("choc")).thenReturn(tag);
 
         Principal principal = Mockito.mock(Principal.class);
         Mockito.when(principal.getName()).thenReturn("test@test.com");
 
         Assertions.assertTrue(!renovationRecordService.getRecordById(1).getTags().isEmpty());
-        Assertions.assertTrue(!tagService.getTagByName("chic").getRenovationRecords().isEmpty());
+        Assertions.assertTrue(!tagService.getTagByName("choc").getRenovationRecords().isEmpty());
 
         mockMvc.perform(post("/my-renovations/details/remove-tag")
                 .param("id", "1")
-                .param("tagNameRemove", "Chic")
+                .param("tagNameRemove", "Choc")
                 .principal(principal));
 
         Assertions.assertTrue(renovationRecordService.getRecordById(1).getTags().isEmpty());
-        Assertions.assertTrue(tagService.getTagByName("chic").getRenovationRecords().isEmpty());
+        Assertions.assertTrue(tagService.getTagByName("choc").getRenovationRecords().isEmpty());
     }
 
     @Test
     void removeTag_UserIsOwnerAndTagNotExists_NoTagsAreRemoved() throws Exception {
-        RenovationRecord record = new RenovationRecord("name", "description");
-        record.setUserEmail("test@test.com");
+        RenovationRecord record = new RenovationRecord("name", "description", List.of(), "test@test.com");
 
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(record));
 
@@ -133,7 +129,7 @@ public class RenovationDetailsControllerIntegrationTest {
 
         mockMvc.perform(post("/my-renovations/details/remove-tag")
                 .param("id", "1")
-                .param("tagNameRemove", "Chic")
+                .param("tagNameRemove", "Choc")
                 .principal(principal));
 
         Assertions.assertTrue(renovationRecordService.getRecordById(1).getTags().size() == renoSize);

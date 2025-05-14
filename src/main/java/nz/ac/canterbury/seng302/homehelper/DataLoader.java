@@ -52,9 +52,9 @@ public class DataLoader implements CommandLineRunner {
 
             List<Room> jERooms = List.of(new Room("031"), new Room("101"), new Room("110"), new Room("201"));
             RenovationRecord jERenovationRecord = new RenovationRecord("Jack Erskine", "Renovations for bathroom plumbing adding new hand towels. Upgrading heat in some tutorial rooms. Renovations for bathroom plumbing adding new hand towels. Upgrading heat in some tutorial rooms. Renovations for bathroom plumbing adding new hand towels. Upgrading heat in some tutorial rooms.", jERooms, "john@example.com" );
-            Tag plumbingTag = new Tag("Plumbing");
-            Tag heatingTag = new Tag("Heating");
-            Tag computerTag = new Tag("Computer");
+            Tag plumbingTag = new Tag("plumbing");
+            Tag heatingTag = new Tag("heating");
+            Tag computerTag = new Tag("computer");
             jERenovationRecord.setIsPublic(true);
             jERenovationRecord.addTag(plumbingTag);
             jERenovationRecord.addTag(heatingTag);

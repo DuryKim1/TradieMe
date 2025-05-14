@@ -37,13 +37,13 @@ public class RenovationDetailsController {
             "fa-solid fa-bolt",
             "fa-solid fa-house-damage"
     );
-    private final TagService tagService;
 
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
     private final RenovationRecordService renovationRecordService;
     private final TaskService taskService;
     private final UserService userService;
+    private final TagService tagService;
 
     @Autowired
     public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService, TaskService taskService, TagService tagService) {
@@ -72,9 +72,6 @@ public class RenovationDetailsController {
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage);
-
-        model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
-
 
         try {
             boolean publicUser = false;

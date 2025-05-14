@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
@@ -34,6 +35,8 @@ public class RenovationDetailsControllerTest {
     private TaskService taskService;
     @Mock
     private UserService userService;
+    @Mock
+    private TagService tagService;
     @InjectMocks
     private RenovationDetailsController renovationDetailsController;
 

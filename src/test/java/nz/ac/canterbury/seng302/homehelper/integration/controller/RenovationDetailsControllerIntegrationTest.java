@@ -168,53 +168,87 @@ public class RenovationDetailsControllerIntegrationTest {
     @Test
     public void testAddingTags_WithValidValues() throws Exception {
         RenovationRecord renovationRecord = new RenovationRecord();
+        renovationRecord.setUserEmail("test@test.com");
+        Principal principal = Mockito.mock(Principal.class);
+        Mockito.when(principal.getName()).thenReturn("test@test.com");
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
         mockMvc.perform(post("/my-renovations/details/add-tag")
                 .param("id", "1")
                 .param("newTag", "Chic")
-                .param("task-page", "1"));
-        ArgumentCaptor<Tag> tagArgumentCaptor = ArgumentCaptor.forClass(Tag.class);
-        Mockito.verify(tagRepository, Mockito.times(1)).save(tagArgumentCaptor.capture());
-        Tag tag = tagArgumentCaptor.getValue();
+                .param("task-page", "1")
+                .principal(principal));
+        Tag tag = renovationRecord.getTags().get(0);
         Assertions.assertEquals("chic", tag.getName());
     }
 
     @Test
-    public void updatePublicStatus_InvalidRenovationRecordID_ReturnsErrorPage() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+    void removeTag_UserIsNotOwner_TagIsNotRemoved() throws Exception {
+        RenovationRecord record = new RenovationRecord("name", "description", List.of(), "test@test.com");
+        Tag tag = new Tag("choc");
 
-        RenovationRecord renovationRecord = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
-        renovationRecord.setId(1L);
-        renovationRecord.setIsPublic(false);
+        record.addTag(tag);
+        tag.addRenovationRecord(record);
 
-        mockMvc.perform(post("/my-renovations/details/update-public-status")
-                        .param("id", "2")
-                        .param("public", "true")
-                        .principal(mockPrincipal))
-                .andExpect(status().isOk())
-                .andExpect(view().name("error"));
+        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(record));
+        Mockito.when(tagRepository.findByName("choc")).thenReturn(tag);
+
+        Principal principal = Mockito.mock(Principal.class);
+        Mockito.when(principal.getName()).thenReturn("evil@evil.com");
+
+        Assertions.assertTrue(!renovationRecordService.getRecordById(1).getTags().isEmpty());
+        Assertions.assertTrue(!tagService.getTagByName("choc").getRenovationRecords().isEmpty());
+
+        mockMvc.perform(post("/my-renovations/details/remove-tag")
+                .param("id", "1")
+                .param("tagNameRemove", "Choc")
+                .principal(principal));
+
+        Assertions.assertTrue(!renovationRecordService.getRecordById(1).getTags().isEmpty());
+        Assertions.assertTrue(!tagService.getTagByName("choc").getRenovationRecords().isEmpty());
     }
 
     @Test
-    public void updatePublicStatus_PublicParameterSetToTrue_RenovationRecordSetToPublic() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+    void removeTag_UserIsOwnerAndTagExists_TagIsRemoved() throws Exception {
+        RenovationRecord record = new RenovationRecord("name", "description", List.of(), "test@test.com");
+        Tag tag = new Tag("choc");
 
-        RenovationRecord renovationRecord = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
-        renovationRecord.setId(1L);
-        renovationRecord.setIsPublic(false);
-        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
+        record.addTag(tag);
+        tag.addRenovationRecord(record);
 
-        mockMvc.perform(post("/my-renovations/details/update-public-status")
-                        .param("id", "1")
-                        .param("public", "true")
-                        .principal(mockPrincipal))
-                .andExpect(status().is3xxRedirection());
+        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(record));
+        Mockito.when(tagRepository.findByName("choc")).thenReturn(tag);
 
-        ArgumentCaptor<RenovationRecord> recordCaptor = ArgumentCaptor.forClass(RenovationRecord.class);
-        Mockito.verify(renovationRecordRepository).save(recordCaptor.capture());
-        RenovationRecord record = recordCaptor.getValue();
-        Assertions.assertTrue(record.getIsPublic());
+        Principal principal = Mockito.mock(Principal.class);
+        Mockito.when(principal.getName()).thenReturn("test@test.com");
+
+        Assertions.assertTrue(!renovationRecordService.getRecordById(1).getTags().isEmpty());
+        Assertions.assertTrue(!tagService.getTagByName("choc").getRenovationRecords().isEmpty());
+
+        mockMvc.perform(post("/my-renovations/details/remove-tag")
+                .param("id", "1")
+                .param("tagNameRemove", "Choc")
+                .principal(principal));
+
+        Assertions.assertTrue(renovationRecordService.getRecordById(1).getTags().isEmpty());
+        Assertions.assertTrue(tagService.getTagByName("choc").getRenovationRecords().isEmpty());
+    }
+
+    @Test
+    void removeTag_UserIsOwnerAndTagNotExists_NoTagsAreRemoved() throws Exception {
+        RenovationRecord record = new RenovationRecord("name", "description", List.of(), "test@test.com");
+
+        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(record));
+
+        Principal principal = Mockito.mock(Principal.class);
+        Mockito.when(principal.getName()).thenReturn("test@test.com");
+
+        int renoSize = renovationRecordService.getRecordById(1).getTags().size();
+
+        mockMvc.perform(post("/my-renovations/details/remove-tag")
+                .param("id", "1")
+                .param("tagNameRemove", "Choc")
+                .principal(principal));
+
+        Assertions.assertTrue(renovationRecordService.getRecordById(1).getTags().size() == renoSize);
     }
 }

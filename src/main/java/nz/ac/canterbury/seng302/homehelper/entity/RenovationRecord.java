@@ -73,14 +73,6 @@ public class RenovationRecord {
      * @param name name of the renovation record
      * @param description description of the renovation in the record
      */
-    public RenovationRecord(String name, String description) {
-        this.name = name;
-        this.description = description;
-        this.rooms = new ArrayList<>();
-        this.tasks = new ArrayList<>();
-        this.createdTimestamp = LocalDateTime.now();
-    }
-
     public RenovationRecord(String name, String description, List<Room> rooms, String userEmail) {
         this.name = name;
         this.description = description;

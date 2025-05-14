@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -221,7 +220,7 @@ public class RenovationDetailsController {
             Model model,
             Principal principal,
             HttpServletRequest request) {
-        logger.info("/my-renovations/details/make-public");
+        logger.info("POST /my-renovations/details/update-public-status");
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(renoId);

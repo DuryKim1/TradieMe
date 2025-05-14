@@ -30,6 +30,9 @@
                             </div>
                         </div>
                     </li>
+                    <li class="navbar-nav">
+                        <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
+                    </li>
                 </ul>
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
                     <li th:if="${loggedIn == true}" class="nav-item dropdown">
@@ -53,7 +56,8 @@
 
     <!-- Mobile Navbar -->
     <nav class="navbar  navbar-light bg-light mobile-navbar">
-        <a class="navbar-brand ps-2" th:href="@{home}">Home Helper</a>
+        <a class="navbar-brand ps-2" th:href="@{home}"
+        th:text="${searchString == null || searchString.isEmpty() ? 'Home Helper > Browse Renovations' : 'Home Helper > Search'}"></a>
         <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -76,13 +80,16 @@
                     </div>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:if="${loggedIn == true}" th:href="@{profile}" class="nav-link">My Profile</a>
+                    <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:href="@{search}" class="nav-link">Search</a>
+                    <a th:href="@{'/search'}" class="nav-link">Search</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <form th:action="@{logout}" method="post">
+                    <a th:if="${loggedIn == true}" th:href="@{'/profile'}" class="nav-link">My Profile</a>
+                </li>
+                <li class="nav-item ps-3 dropdown d-flex align-items-center">
+                    <form th:action="@{'/logout'}" method="post">
                         <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
                     </form>
                 </li>
@@ -99,6 +106,12 @@
             <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>
         </form>
     </div>
+    <h3 th:if="${(searchString != null && !searchString.isEmpty()) && results.size() == 0}" class="text-center">
+        No renovations match your search
+    </h3>
+    <h3 th:if="${searchString == null || searchString.isEmpty()}" class="text-center">
+        Browse public renovations
+    </h3>
     <div class="list-group" th:each="record : ${results}">
         <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between">
             <a th:href="@{/my-renovations/details?name={name}&id={id}&search=true-{searchPage}-{search}(id=${record.getId()},name=${record.getName()},searchPage = ${searchPage}, search=${searchString})}"
@@ -108,7 +121,6 @@
             </a>
         </div>
     </div>
-    <h3 th:if="${results.size() == 0}" class="text-center">No renovations match your search</h3>
     <div class="d-flex align-items-start">
         <div th:if="${pages.size() > 1}">
             <ul class="pagination">
@@ -140,7 +152,7 @@
 
 <!--Script tag provided by ChatGPT-->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
 </body>
 <script>

@@ -17,6 +17,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.security.Principal;
+import java.util.Comparator;
 import java.util.List;
 
 @Controller
@@ -44,8 +45,31 @@ public class SearchPageController {
                                 @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
                                 Model model,
                                 Principal principal) {
-        logger.info("GET /search");
+        logger.info("GET /search?searchString={}", searchString);
+
+        List<RenovationRecord> results = new ArrayList<>();
+        if (searchString != null && !searchString.isEmpty()) {
+            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName()).stream()
+                    .sorted(Comparator.comparing(RenovationRecord::getIsPublic))
+                    .toList();
+        }
+        if (searchString == null || searchString.isEmpty()) {
+            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName()).stream()
+                    .filter(RenovationRecord::getIsPublic)
+                    .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
+                    .toList();
+        }
+
+        List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
+        List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
+
         model.addAttribute("loggedIn", principal != null);
+        model.addAttribute("searchString", searchString);
+        model.addAttribute("results", paginatedResults);
+        model.addAttribute("pages", pages);
+        model.addAttribute("searchPage", resultsPage);
+        model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
+
         if (principal != null) {
             User user = userService.getUser(principal.getName());
             if (user != null && user.getVerificationCode() != null) {
@@ -56,32 +80,7 @@ public class SearchPageController {
             if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
-
         }
-
-        model.addAttribute("searchString", searchString);
-        List<RenovationRecord> results = new ArrayList<>();
-        if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName());
-        }
-        if (searchString == null || searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName());
-        }
-        model.addAttribute("results", results);
-        logger.info("Search results: {}", results);
-
-        logger.info("resultsPage param value: {}", resultsPage);
-        logger.info("Records: {}", results.size());
-        List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
-        logger.info("resultsPage param value: {}", pages.toString());
-        List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
-
-        model.addAttribute("searchString", searchString);
-        model.addAttribute("results", paginatedResults);
-        model.addAttribute("pages", pages);
-        model.addAttribute("searchPage", resultsPage);
-        model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
-
         return "searchResultsTemplate";
     }
 
@@ -123,10 +122,15 @@ public class SearchPageController {
             Model model) {
         List<RenovationRecord> results = new ArrayList<>();
         if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName());
+            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName()).stream()
+                    .sorted(Comparator.comparing(RenovationRecord::getIsPublic))
+                    .toList();
         }
         if (searchString == null || searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName());
+            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName()).stream()
+                    .filter(RenovationRecord::getIsPublic)
+                    .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
+                    .toList();
         }
 
         List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);

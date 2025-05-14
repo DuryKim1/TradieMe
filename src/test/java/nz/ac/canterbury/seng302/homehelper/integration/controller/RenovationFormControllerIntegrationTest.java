@@ -229,8 +229,8 @@ public class RenovationFormControllerIntegrationTest {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
-        RenovationRecord existingRenovation = new RenovationRecord("Test", "Existing Description");
-        existingRenovation.setRooms(new ArrayList<>());
+        RenovationRecord existingRenovation = new RenovationRecord("Test", "Existing Description",
+                new ArrayList<>(), "john@example.com");
         when(renovationRecordRepository.findByName("Test")).thenReturn(Optional.of(existingRenovation));
 
         mockMvc.perform(post("/my-renovations/create-renovation")

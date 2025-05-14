@@ -1,8 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.LocationQuery;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.service.LocationQueryService;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.apache.commons.text.StringEscapeUtils;
@@ -34,11 +37,14 @@ public class RenovationFormController {
 
     private final RenovationRecordService renovationRecordService;
     private final LocationService locationService;
+    private final LocationQueryService locationQueryService;
 
     @Autowired
-    public RenovationFormController(RenovationRecordService renovationRecordService, LocationService locationService) {
+    public RenovationFormController(RenovationRecordService renovationRecordService, LocationService locationService,
+                                    LocationQueryService locationQueryService) {
         this.renovationRecordService = renovationRecordService;
         this.locationService = locationService;
+        this.locationQueryService = locationQueryService;
     }
 
     /**
@@ -52,8 +58,18 @@ public class RenovationFormController {
     public String getCreateRenovationRecordForm(
             @RequestParam(name = "displayRooms", defaultValue = "") String displayRooms,
             Model model,
-            HttpServletRequest request) {
+            HttpServletRequest request, HttpSession session) {
         logger.info("GET /my-renovations/create-renovation");
+
+        String ipAddress = request.getHeader("X-Forwarded-For");
+        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
+            ipAddress = request.getRemoteAddr();
+        } else {
+            ipAddress = ipAddress.split(",")[0];
+        }
+        LocationQuery query = new LocationQuery("", locationQueryService.getBoundingBoxFromIp(ipAddress), null);
+        session.setAttribute("locationQuery", query);
+
         model.addAttribute("renoName", "");
         model.addAttribute("renoDescription", "");
         model.addAttribute("streetAddress", "");
@@ -151,8 +167,18 @@ public class RenovationFormController {
             @RequestParam(name = "search", required = false) String search,
             Principal principal,
             Model model,
-            HttpServletRequest request) {
+            HttpServletRequest request,
+            HttpSession session) {
         logger.info("GET /my-renovations/edit-renovation?name={}&id={}", renoName, renoId);
+
+        String ipAddress = request.getHeader("X-Forwarded-For");
+        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
+            ipAddress = request.getRemoteAddr();
+        } else {
+            ipAddress = ipAddress.split(",")[0];
+        }
+        LocationQuery query = new LocationQuery("", locationQueryService.getBoundingBoxFromIp(ipAddress), null);
+        session.setAttribute("locationQuery", query);
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(renoId);

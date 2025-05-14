@@ -5,8 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Edit Profile</title>
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-
   <style>
+    #suggestions {
+      border: 1px solid #ccc;
+      max-width: 400px;
+      position: absolute;
+      background: white;
+    }
+    .suggestion {
+      padding: 5px;
+      cursor: pointer;
+    }
+    .suggestion:hover {
+      background-color: #f0f0f0;
+    }
     img {
       width: 20%;
       height: 15%;
@@ -49,10 +61,11 @@
                th:name="email" th:value="*{email}">
         <div id="emailErrorMessage" th:text="${emailErrorMessage}" class="invalid-feedback"></div>
       </div>
-      <div class="mb-3">
+      <div class="mb-3 position-relative">
         <label for="streetAddress" class="form-label">Street Address</label>
-        <input type="text" class="form-control" id="streetAddress" placeholder="Street Address"
-               th:name="streetAddress" th:value="${streetAddress}">
+        <input type="text" class="form-control" id="streetAddress" placeholder="Street Address" autocomplete="off"
+               th:name="streetAddress" th:value="*{streetAddress}">
+        <div id="suggestions" class="position-absolute"></div>
         <div id="streetAddressErrorMessage" th:text="${addressErrorMessage}" class="invalid-feedback"></div>
       </div>
       <div class="mb-3">
@@ -108,7 +121,7 @@
     </div>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 </body>
 <script>
   function submitImageForm() {
@@ -131,5 +144,58 @@
       myModal.show();
     }
   }
+
+  const input = document.getElementById('streetAddress');
+  const suggestionsBox = document.getElementById('suggestions');
+  const suburbField = document.getElementById('suburb');
+  const cityField = document.getElementById('city');
+  const postcodeField = document.getElementById('postcode');
+  const countryField = document.getElementById('country');
+  let timeoutId;
+
+  input.addEventListener('input', () => {
+    clearTimeout(timeoutId);
+    const query = input.value.trim();
+
+    if (!query) {
+      suggestionsBox.innerHTML = '';
+      return;
+    }
+
+    timeoutId = setTimeout(async () => {
+      const response = await fetch(`/suggest?q=${encodeURIComponent(query)}`);
+      const suggestions = await response.json();
+
+      suggestionsBox.innerHTML = '';
+
+      if (suggestions.length === 0) {
+        const div = document.createElement('div');
+        div.className = 'suggestion text-muted';
+        div.textContent = 'No location suggestions are available';
+        suggestionsBox.appendChild(div);
+        return;
+      }
+
+      suggestions.forEach(suggestion => {
+        const [street, suburb, city, postcode, country, fullAddress] = suggestion;
+
+        const div = document.createElement('div');
+        div.className = 'suggestion';
+        div.textContent = fullAddress;
+
+        div.addEventListener('click', () => {
+          input.value = street;
+          suggestionsBox.innerHTML = '';
+
+          if (suburb) suburbField.value = suburb;
+          if (city) cityField.value = city;
+          if (postcode) postcodeField.value = postcode;
+          if (country) countryField.value = country;
+        });
+
+        suggestionsBox.appendChild(div);
+      });
+    }, 100);
+  });
 </script>
 </html>

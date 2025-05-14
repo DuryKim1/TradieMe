@@ -29,6 +29,20 @@
                 </div>
               </div>
             </li>
+            <li class="navbar-nav">
+              <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
+            </li>
+          </ul>
+          <ul class="navbar-nav me-auto ms-auto mb-2 mb-lg-0">
+            <li class="navbar-nav">
+              <form th:action="@{/search}" method="post">
+                <div class="d-flex justify-content-center">
+                  <input type="text" class="form-control search-input w-75 d-inline-block" id="searchBar"
+                         th:name="searchString" placeholder="Search...">
+                  <button type="submit" class="btn btn-primary d-inline-block" style="border-radius: 5em">Search</button>
+                </div>
+              </form>
+            </li>
           </ul>
           <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
             <li class="nav-item dropdown">
@@ -52,7 +66,7 @@
 
     <!-- Mobile Navbar -->
     <nav class="navbar navbar-light bg-light mobile-navbar" style="display: none;">
-      <a class="navbar-brand ps-2" th:href="@{/home}"> Home Helper > My Renovations</a>
+      <a class="navbar-brand ps-2" th:href="@{/home}">Home Helper</a>
       <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -74,6 +88,20 @@
               </div>
             </div>
           </li>
+          <li class="nav-item ps-3 dropdown d-flex align-items-center">
+            <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
+          </li>
+          <li class="nav-item ps-3 dropdown d-flex align-items-center">
+            <a th:href="@{'/search'}" class="nav-link">Search</a>
+          </li>
+          <li class="nav-item ps-3 dropdown d-flex align-items-center">
+            <a th:if="${loggedIn == true}" th:href="@{'/profile'}" class="nav-link">My Profile</a>
+          </li>
+          <li class="nav-item ps-3 dropdown d-flex align-items-center">
+            <form th:action="@{'/logout'}" method="post">
+              <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
+            </form>
+          </li>
         </ul>
       </div>
     </nav>
@@ -83,6 +111,9 @@
     </div>
     <p class="d-flex justify-content-center">Sorry, this page either does not exist or has since been removed</p>
   </div>
+  <!--Script tag provided by ChatGPT-->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
   <script>
     function toggleNavbar() {
       let desktopNav = document.querySelector('.desktop-navbar');
@@ -99,7 +130,8 @@
         navbarToggler.style.position = 'absolute';
         navbarToggler.style.right = '0px';
         navbarToggler.style.transform = 'translateY(-14%)';
-      } else {desktopNav.style.display = "block";
+      } else {
+        desktopNav.style.display = "block";
         bigTitle.style.display = "block";
         mobileNav.style.display = "none";
       }

@@ -108,6 +108,7 @@ public class RenovationDetailsController {
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("icons", ICON_LIST);
             model.addAttribute("tags", record.getTags());
+            model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
 
             String email = principal.getName();
             User user = userService.getUser(email);
@@ -287,9 +288,13 @@ public class RenovationDetailsController {
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(id);
+            if (!record.getUserEmail().equals(principal.getName())) {
+                return "redirect:" + request.getHeader("Referer");
+            }
             Tag oldTag = tagService.getTagByName(tagName.toLowerCase());
             if (oldTag != null) {
                 oldTag.addRenovationRecord(record);
+                tagService.addTag(oldTag);
                 renovationRecordService.editRenovationRecordTags(record, oldTag);
             } else {
                 Tag tag = new Tag(tagName.toLowerCase());
@@ -331,5 +336,34 @@ public class RenovationDetailsController {
 
             return "renovationDetailsTemplate";
         }
+    }
+
+
+    /**
+     * Used to remove tags from renovation records. this only actually removes the tag if you are the owner.
+     * regardless of the owner you are redirected back to the page you came from.
+     * @param id of the record to be updated.
+     * @param tagName name of tag to be removed.
+     * @param principal user details of logged-in user.
+     * @param request HttpServletRequest of session.
+     * @return the redirect back to the users last page.
+     */
+    @PostMapping("/my-renovations/details/remove-tag")
+    public String removeTag(@RequestParam(name = "id") long id,
+                         @RequestParam(name = "tagNameRemove") String tagName,
+                         Principal principal,
+                         HttpServletRequest request) {
+        logger.info("/my-renovations/details/remove-tag");
+        RenovationRecord record = renovationRecordService.getRecordById(id);
+        if (record.getUserEmail().equals(principal.getName())) {
+            Tag tag = tagService.getTagByName(tagName.toLowerCase());
+            if (tag != null) {
+                tag.getRenovationRecords().remove(record);
+                record.getTags().remove(tag);
+                tagService.addTag(tag);
+                renovationRecordService.addRenovationRecord(record);
+            }
+        }
+        return "redirect:" + request.getHeader("Referer");
     }
 }

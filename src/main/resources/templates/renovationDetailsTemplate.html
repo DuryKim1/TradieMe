@@ -175,6 +175,20 @@
     cursor: pointer;
     text-align: center;
 }
+
+        button.badge {
+            cursor: pointer;
+            background-color: #e0e0e0;
+            color: #333;
+        }
+
+        button.badge:hover {
+            background-color: #d0d0d0;
+        }
+
+        button.badge i {
+            font-size: 0.8em;
+        }
     </style>
 </head>
 <body>
@@ -292,12 +306,22 @@
         <div class="container mb-4">
             <div th:if="${!tags.isEmpty()}" class="my-3">
                 <div class="d-flex flex-wrap gap-2">
-                <span class="badge rounded-pill bg-light text-dark fs-6"
-                      th:each="tag : ${tags}"
-                      th:text="${tag.getName()}">room</span>
+                    <form th:each="tag : ${tags}"
+                          th:action="@{/my-renovations/details/remove-tag(id=${renoId}, tagNameRemove=${tag.getName()})}"
+                          method="post"
+                          class="d-inline badge rounded-pill bg-light text-dark fs-6 border-0">
+                        <span th:text="${tag.getName()}">Tag</span>
+                        <button th:if="${userIsOwner}"
+                                type="submit"
+                                class="rounded bg-light text-dark fs-6 border-0"
+                                style="cursor: pointer;">
+                            <i class="fa fa-times ms-2 text-muted"
+                               style="font-size: 0.8em;"></i>
+                        </button>
+                    </form>
                 </div>
             </div>
-            <button class="btn btn-primary" onclick="showAddTag()" id="showTagInput">Add new tag</button>
+            <button th:if="${userIsOwner}" class="btn btn-primary" onclick="showAddTag()" id="showTagInput">Add new tag</button>
             <form th:action="@{/my-renovations/details/add-tag(id=${renoId})}" method="post">
                 <div class="input-group" id="hiddenTagCreator" hidden>
                     <input type="text" class="form-control" placeholder="Enter Tag" id="tagName"

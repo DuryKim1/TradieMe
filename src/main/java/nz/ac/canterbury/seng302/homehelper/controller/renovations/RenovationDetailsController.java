@@ -108,6 +108,7 @@ public class RenovationDetailsController {
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("icons", ICON_LIST);
             model.addAttribute("tags", record.getTags());
+            model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
 
             String email = principal.getName();
             User user = userService.getUser(email);

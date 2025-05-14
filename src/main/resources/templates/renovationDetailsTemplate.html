@@ -416,6 +416,7 @@
 </div>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>
+    const userIsOwner = [[${userIsOwner}]];
     window.onload = function() {
         setTimeout(function() {
             toggleNavbar();
@@ -446,7 +447,7 @@
 
         document.addEventListener('click', function (event) {
             const isClickInside = event.target.closest('.dropdown, .icon-picker-btn');
-            if (!isClickInside) {
+            if (!isClickInside && userIsOwner) {
                 document.querySelectorAll('.task-dropdown.show').forEach(function (dropdown) {
                     dropdown.classList.remove('show');
                 });

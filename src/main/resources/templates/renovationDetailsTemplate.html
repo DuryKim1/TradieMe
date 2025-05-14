@@ -309,13 +309,13 @@
                     <form th:each="tag : ${tags}"
                           th:action="@{/my-renovations/details/remove-tag(id=${renoId}, tagNameRemove=${tag.getName()})}"
                           method="post"
-                          class="d-inline">
-                        <button type="submit"
-                                class="badge rounded-pill bg-light text-dark fs-6 border-0"
+                          class="d-inline badge rounded-pill bg-light text-dark fs-6 border-0">
+                        <span th:text="${tag.getName()}">Tag</span>
+                        <button th:if="${userIsOwner}"
+                                type="submit"
+                                class="rounded bg-light text-dark fs-6 border-0"
                                 style="cursor: pointer;">
-                            <span th:text="${tag.getName()}">Tag</span>
                             <i class="fa fa-times ms-2 text-muted"
-                               th:if="${userIsOwner}"
                                style="font-size: 0.8em;"></i>
                         </button>
                     </form>

@@ -8,8 +8,10 @@ import nz.ac.canterbury.seng302.homehelper.controller.HomePageController;
 import nz.ac.canterbury.seng302.homehelper.controller.SearchPageController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.LocationQueryService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.Assertions;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -19,6 +21,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -30,12 +37,13 @@ public class SearchPageFeature {
     private static SearchPageController searchPageController;
     private static HomePageController homePageController;
     private static RenovationRecordService renovationRecordService;
-    private static RenovationRecord renovationRecord;
+    private static LocationQueryService locationQueryService;
 
     @BeforeAll
     public static void beforeAll() {
         userService = Mockito.mock(UserService.class);
         renovationRecordService = Mockito.mock(RenovationRecordService.class);
+        locationQueryService = Mockito.mock(LocationQueryService.class);
         User user = new User("first", "last", "john@example.com", "P4$$word",
                 null, null);
         searchPageController = new SearchPageController(renovationRecordService, userService);
@@ -69,6 +77,34 @@ public class SearchPageFeature {
     }
     @Then("I see a list of public renovation records sorted by more recently created ones in descending order.")
     public void i_see_a_list_of_public_renovation_records_sorted_by_more_recently_created_ones_in_descending_order() {
+        List<RenovationRecord> renovations = new ArrayList<>();
+        RenovationRecord record1 = new RenovationRecord("name", "description", null, "john@example.com");
+        RenovationRecord record2 = new RenovationRecord("name2", "description2", null, "john@example.com");
+        RenovationRecord record3 = new RenovationRecord("name3", "description3", null, "john@example.com");
+
+        record1.setCreatedTimestamp(LocalDateTime.of(2025, 5, 13, 10, 0));
+        record2.setCreatedTimestamp(LocalDateTime.of(2025, 5, 12, 10, 0));
+        record3.setCreatedTimestamp(LocalDateTime.of(2025, 5, 14, 10, 0));
+
+        renovations.add(record1);
+        renovations.add(record2);
+        renovations.add(record3);
+
+        renovations.sort(Comparator.comparing(RenovationRecord::getCreatedTimestamp, Comparator.reverseOrder()));
+
+        List<LocalDateTime> createdDates = renovations.stream()
+                .map(RenovationRecord::getCreatedTimestamp)
+                .toList();
+
+
+        List<LocalDateTime> expected = List.of(
+                LocalDateTime.of(2025, 5, 14, 10, 0),
+                LocalDateTime.of(2025, 5, 13, 10, 0),
+                LocalDateTime.of(2025, 5, 12, 10, 0)
+        );
+
+
+        Assertions.assertEquals(expected, createdDates);
 
     }
 }

@@ -56,7 +56,8 @@ public class RenovationRecordServiceTest {
 
     @Test
     public void setRenovationRecordLocation_NonEmptyLocationInfo_LocationInformationSaved() {
-        RenovationRecord testRecord = new RenovationRecord("Name", "Description");
+        RenovationRecord testRecord = new RenovationRecord("Name", "Description",
+                null, null);
         List<String> locationInfo = List.of("Street Address", "Suburb", "City", "Postcode", "Country");
         renovationRecordService.setRenovationRecordLocation(testRecord, locationInfo);
         Assertions.assertEquals("Street Address", testRecord.getStreetAddress());
@@ -68,9 +69,9 @@ public class RenovationRecordServiceTest {
 
     @Test
     public void editRenovationRecord_AllDetailsDifferent_RenovationRecordEdited() {
-        RenovationRecord testRecord = new RenovationRecord("Record Name", "Record Description");
         List<Room> roomList = new ArrayList(List.of(new Room("Room 1"), new Room("Room 2")));
-        testRecord.setRooms(roomList);
+        RenovationRecord testRecord = new RenovationRecord("Record Name", "Record Description",
+                roomList, null);
 
         List<Room> newRoomList = new ArrayList(List.of(new Room("Room 3"), new Room("Room 4")));
         renovationRecordService.editRenovationRecord(testRecord, "New Record Name",
@@ -87,7 +88,8 @@ public class RenovationRecordServiceTest {
 
     @Test
     public void editRenovationRecordPublicStatus_StatusGiven_PublicStatusChanged() {
-        RenovationRecord renovationRecord = new RenovationRecord("Record Name", "Record Description");
+        RenovationRecord renovationRecord = new RenovationRecord("Record Name", "Record Description",
+                null, null);
         Assertions.assertFalse(renovationRecord.getIsPublic());
         renovationRecordService.editRenovationRecordPublicStatus(renovationRecord, true);
 
@@ -143,14 +145,16 @@ public class RenovationRecordServiceTest {
     @Test
     public void checkIsUnique_UniqueNameGiven_ReturnsTrue() {
         Mockito.when(renovationRecordRepository.findAll()).thenReturn(
-                List.of(new RenovationRecord("Record 1", "Record Description")));
+                List.of(new RenovationRecord("Record 1", "Record Description",
+                        null, null)));
         Assertions.assertTrue(renovationRecordService.checkIsUnique("Record 2"));
     }
 
     @Test
     public void checkIsUnique_NotUniqueNameGiven_ReturnsFalse() {
         Mockito.when(renovationRecordRepository.findAll()).thenReturn(
-                List.of(new RenovationRecord("Record 1", "Record Description")));
+                List.of(new RenovationRecord("Record 1", "Record Description",
+                        null, null)));
         Assertions.assertFalse(renovationRecordService.checkIsUnique("Record 1"));
     }
 

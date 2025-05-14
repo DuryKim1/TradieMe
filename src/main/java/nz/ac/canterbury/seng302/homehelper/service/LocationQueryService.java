@@ -23,7 +23,7 @@ public class LocationQueryService {
     private final double CHRISTCHURCH_LON = 172.6362;
     private final double BOUNDING_BOX_OFFSET = 1;
 
-    @Value("pk.f23c8614414e487058e65880960b7889")
+    @Value("${GOOGLE_API_KEY}")
     private String apiKey;
 
     /**

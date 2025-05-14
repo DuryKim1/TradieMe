@@ -181,16 +181,6 @@
     document.getElementById("descriptionHelpBlock").textContent = length + "/512";
   })
 
-  document.addEventListener("DOMContentLoaded", function () {
-    updateHiddenRoomList();
-    const errorMessage = document.getElementById("errorMessage").textContent.trim();
-    let errorBox = document.getElementById("errorBox");
-
-    if (errorMessage !== "") {
-      errorBox.classList.remove("d-none");
-    }
-  })
-
   const input = document.getElementById('streetAddress');
   const suggestionsBox = document.getElementById('suggestions');
   const suburbField = document.getElementById('suburb');

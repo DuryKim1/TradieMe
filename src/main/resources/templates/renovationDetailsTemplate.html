@@ -416,7 +416,8 @@
             toggleNavbar();
         }, 1);
 
-        if (document.getElementById("pageNumberErrorMessage").textContent !== "") {
+        if (document.getElementById("pageNumberErrorMessage") !== null &&
+            document.getElementById("pageNumberErrorMessage").textContent !== "") {
             document.getElementById("pageNumber").classList.add("is-invalid");
         }
         if (document.getElementById("tagErrorMessage").textContent !== "") {
@@ -502,16 +503,17 @@
         y.hidden = true;
 
     }
-    hiddenTagCreator
 
-    document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
-        const pageNumber = document.getElementById("pageNumber").value.trim();
-        if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
-            event.preventDefault();
-            document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
-            document.getElementById("pageNumber").classList.add("is-invalid");
-        }
-    })
+    if (document.getElementById("pageNumberBtn") !== null) {
+        document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
+            const pageNumber = document.getElementById("pageNumber").value.trim();
+            if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
+                event.preventDefault();
+                document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
+                document.getElementById("pageNumber").classList.add("is-invalid");
+            }
+        })
+    }
 
     const input = document.getElementById('tagName');
     const suggestionsBox = document.getElementById('suggestions');

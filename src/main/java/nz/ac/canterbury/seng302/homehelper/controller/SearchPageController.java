@@ -69,6 +69,7 @@ public class SearchPageController {
         model.addAttribute("pages", pages);
         model.addAttribute("searchPage", resultsPage);
         model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
+        model.addAttribute("onSearchPage", true);
 
         if (principal != null) {
             User user = userService.getUser(principal.getName());

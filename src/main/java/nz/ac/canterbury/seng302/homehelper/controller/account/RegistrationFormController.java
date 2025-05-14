@@ -1,11 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.LocationQuery;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.EmailService;
-import nz.ac.canterbury.seng302.homehelper.service.LocationService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,16 +37,19 @@ public class RegistrationFormController {
     private LocationService locationService;
     private PasswordEncoder passwordEncoder;
     private AuthenticationManager authenticationManager;
+    private LocationQueryService locationQueryService;
 
     @Autowired
     public RegistrationFormController(UserService userService, EmailService emailService, TaskScheduler taskScheduler,
-                                      LocationService locationService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
+                                      LocationService locationService, PasswordEncoder passwordEncoder,
+                                      AuthenticationManager authenticationManager, LocationQueryService locationQueryService) {
         this.userService = userService;
         this.emailService = emailService;
         this.taskScheduler = taskScheduler;
         this.locationService = locationService;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
+        this.locationQueryService = locationQueryService;
     }
 
     /**
@@ -57,7 +59,16 @@ public class RegistrationFormController {
      * @return thymeleaf registrationForm
      */
     @GetMapping("/registration-form")
-    public String registration(Model model) {
+    public String registration(Model model, HttpServletRequest request, HttpSession session) {
+        String ipAddress = request.getHeader("X-Forwarded-For");
+        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
+            ipAddress = request.getRemoteAddr();
+        } else {
+            ipAddress = ipAddress.split(",")[0];
+        }
+        LocationQuery query = new LocationQuery("", locationQueryService.getBoundingBoxFromIp(ipAddress), null);
+        session.setAttribute("locationQuery", query);
+
         logger.info("GET /registration-form");
         model.addAttribute("firstName", "");
         model.addAttribute("lastName", "");

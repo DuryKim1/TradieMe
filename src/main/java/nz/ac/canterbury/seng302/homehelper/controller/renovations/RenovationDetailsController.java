@@ -83,7 +83,7 @@ public class RenovationDetailsController {
             if (record != null && record.getIsPublic() && !record.getUserEmail().equals(principal.getName())) {
                 publicUser = true;
             }
-            model.addAttribute("publicUser", publicUser);
+
             Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
             List<Integer> pages = taskService.getPageList(taskPage, record);
 
@@ -92,7 +92,7 @@ public class RenovationDetailsController {
                 throw new NullPointerException("Page number is above the range of available pages");
             }
 
-
+            model.addAttribute("publicUser", publicUser);
             model.addAttribute("searched", search.split("-", 3)[0]);
             model.addAttribute("searchPage", search.split("-", 3)[1]);
             model.addAttribute("search", ((Objects.equals(search.split("-", 3)[2], "null"))) ? "" : search.split("-", 3)[2]);

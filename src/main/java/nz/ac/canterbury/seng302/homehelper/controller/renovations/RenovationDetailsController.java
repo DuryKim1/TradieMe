@@ -288,24 +288,26 @@ public class RenovationDetailsController {
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(id);
+            if (!(validationService.tagErrors(record, tagName.toLowerCase()).isEmpty())) {
+                throw new IllegalArgumentException(validationService.tagErrors(record, tagName.toLowerCase()));
+            }
             Tag oldTag = tagService.getTagByName(tagName.toLowerCase());
             if (oldTag != null) {
-                if (!(validationService.tagErrors(record, oldTag.getName()).isEmpty())) {
-                    throw new IllegalArgumentException(validationService.tagErrors(record, oldTag.getName()));
-                }
+//                if (!(validationService.tagErrors(record, oldTag.getName()).isEmpty())) {
+//                    throw new IllegalArgumentException(validationService.tagErrors(record, oldTag.getName()));
+//                }
                 oldTag.addRenovationRecord(record);
                 renovationRecordService.editRenovationRecordTags(record, oldTag);
             } else {
                 Tag tag = new Tag(tagName.toLowerCase());
-                if (!(validationService.tagErrors(record, tag.getName()).isEmpty())) {
-                    throw new IllegalArgumentException(validationService.tagErrors(record, tag.getName()));
-                }
+//                if (!(validationService.tagErrors(record, tag.getName()).isEmpty())) {
+//                    throw new IllegalArgumentException(validationService.tagErrors(record, tag.getName()));
+//                }
                 record.addTag(tag);
                 tag.addRenovationRecord(record);
                 tagService.addTag(tag);
             }
-//            return "redirect:" + request.getHeader("Referer");
-//            return "redirect:/my-renovations/details/my-renovations";
+
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
                     +"&id="+record.getId()

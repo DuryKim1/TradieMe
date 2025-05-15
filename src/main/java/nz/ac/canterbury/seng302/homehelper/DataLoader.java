@@ -1,10 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper;
 
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.boot.CommandLineRunner;
@@ -22,11 +20,14 @@ public class DataLoader implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final RenovationRecordService renovationRecordService;
     private final TaskService taskService;
+    private final TagService tagService;
 
-    public DataLoader(UserService userService, RenovationRecordService renovationRecordService, TaskService taskService) {
+    public DataLoader(UserService userService, RenovationRecordService renovationRecordService, TaskService taskService,
+                      TagService tagService) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
         this.taskService = taskService;
+        this.tagService = tagService;
     }
 
     @Override
@@ -48,6 +49,24 @@ public class DataLoader implements CommandLineRunner {
             List<Room> rooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Bedroom"));
             RenovationRecord renovationRecord = new RenovationRecord("Example Renovation Record", "Example Renovation Record", rooms, "john@example.com" );
             RenovationRecord persistedRecord = renovationRecordService.addRenovationRecord(renovationRecord);
+
+            List<Room> jERooms = List.of(new Room("031"), new Room("101"), new Room("110"), new Room("201"));
+            RenovationRecord jERenovationRecord = new RenovationRecord("Jack Erskine", "Renovations for bathroom plumbing adding new hand towels. Upgrading heat in some tutorial rooms. Renovations for bathroom plumbing adding new hand towels. Upgrading heat in some tutorial rooms. Renovations for bathroom plumbing adding new hand towels. Upgrading heat in some tutorial rooms.", jERooms, "john@example.com" );
+            Tag plumbingTag = new Tag("plumbing");
+            Tag heatingTag = new Tag("heating");
+            Tag computerTag = new Tag("computer");
+            jERenovationRecord.setIsPublic(true);
+            jERenovationRecord.addTag(plumbingTag);
+            jERenovationRecord.addTag(heatingTag);
+            jERenovationRecord.addTag(computerTag);
+            plumbingTag.addRenovationRecord(jERenovationRecord);
+            heatingTag.addRenovationRecord(jERenovationRecord);
+            computerTag.addRenovationRecord(jERenovationRecord);
+            tagService.addTag(plumbingTag);
+            tagService.addTag(heatingTag);
+            tagService.addTag(computerTag);
+            renovationRecordService.addRenovationRecord(jERenovationRecord);
+
             for (int i = 1; i <= 60; i++) {
                 Task task = new Task("Example Task "+i, "Example Task "+i, "31/12/2025");
                 task.setRenovationRecord(persistedRecord);

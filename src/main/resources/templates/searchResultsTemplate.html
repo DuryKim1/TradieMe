@@ -6,6 +6,30 @@
     <title>Search</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
+
+    <style>
+
+        #suggestions {
+            position: absolute;
+            top: 100%;
+            left: 10px; /* Move right by 10 pixels */
+            right: 0;
+            z-index: 1000;
+            border: 1px solid #ccc;
+            background: white;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .suggestion {
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        .suggestion:hover {
+            background-color: #f0f0f0;
+        }
+
+    </style>
+
 </head>
 <body>
 
@@ -15,9 +39,12 @@
     <!-- Page Content -->
     <div class="d-block" style="padding-top: 2%; padding-bottom: 2%; margin: auto; text-align: center">
         <form th:action="@{/search}" method="post" style="margin-left: auto; margin-right: auto">
-            <input type="text" class="form-control search-input w-50 d-inline-block" id="searchString"
-                   th:name="searchString" placeholder="Search..." th:value="${searchString}"
-                   style="margin: auto; border-radius: 5em">
+            <div style="position: relative; display: inline-block;" class="w-50">
+                <input type="text" class="form-control search-input w-100" id="searchString"
+                       th:name="searchString" placeholder="Search..." th:value="${searchString}"
+                       style="border-radius: 5em">
+                <div id="suggestions" class="text-break"></div>
+            </div>
             <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>
         </form>
     </div>
@@ -79,5 +106,37 @@
             document.getElementById("pageNumber").classList.add("is-invalid");
         }
     })
+
+    const input = document.getElementById('searchString');
+    const suggestionsBox = document.getElementById('suggestions');
+
+    input.addEventListener('input', () => {
+        const inputValue = input.value.toLowerCase().trim();
+
+        let suggestions = "[[${tagNames}]]";
+        suggestions = suggestions.slice(1, -1)
+        let suggestionList = [];
+        if (suggestions != "") {
+            suggestionList = suggestions.split('`').map(suggestion => suggestion.trim());
+        }
+        suggestionsBox.innerHTML = '';
+        let suggestionMatch = false;
+        suggestionList.forEach(suggestion => {
+            if (suggestion.includes(inputValue)) {
+                suggestionMatch = true;
+                const div = document.createElement('div');
+                div.className = 'suggestion';
+                div.textContent = suggestion;
+
+                div.addEventListener('click', () => {
+                    input.value = suggestion;
+                    suggestionsBox.innerHTML = '';
+                });
+
+                suggestionsBox.appendChild(div);
+            }
+        });
+    });
+
 </script>
 </html>

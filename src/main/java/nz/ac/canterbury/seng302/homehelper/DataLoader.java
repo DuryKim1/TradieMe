@@ -1,0 +1,83 @@
+package nz.ac.canterbury.seng302.homehelper;
+
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+@Component
+@Profile("!test")
+public class DataLoader implements CommandLineRunner {
+    private final UserService userService;
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final RenovationRecordService renovationRecordService;
+    private final TaskService taskService;
+    private final TagService tagService;
+
+    public DataLoader(UserService userService, RenovationRecordService renovationRecordService, TaskService taskService,
+                      TagService tagService) {
+        this.userService = userService;
+        this.renovationRecordService = renovationRecordService;
+        this.taskService = taskService;
+        this.tagService = tagService;
+    }
+
+    @Override
+    public void run(String... args) {
+        if (userService.getUser("john@example.com") == null) {
+            String hashedPassword = passwordEncoder.encode("P4$$word");
+            User newUser = new User("John", "Doe", "john@example.com", hashedPassword, null, null);
+            newUser.grantAuthority("ROLE_USER");
+            userService.addUser(newUser);
+        }
+        if (userService.getUser("jane@example.com") == null) {
+            String hashedPassword = passwordEncoder.encode("P4$$word");
+            User newUser = new User("Jane", "Doe", "jane@example.com", hashedPassword, null, null);
+            newUser.grantAuthority("ROLE_USER");
+            userService.addUser(newUser);
+        }
+
+        if (renovationRecordService.getRenovationRecordsByOwner("john@example.com").isEmpty()) {
+            List<Room> rooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Bedroom"));
+            RenovationRecord renovationRecord = new RenovationRecord("Example Renovation Record", "Example Renovation Record", rooms, "john@example.com" );
+            RenovationRecord persistedRecord = renovationRecordService.addRenovationRecord(renovationRecord);
+
+            List<Room> jERooms = List.of(new Room("031"), new Room("101"), new Room("110"), new Room("201"));
+            RenovationRecord jERenovationRecord = new RenovationRecord("Jack Erskine", "Renovations for bathroom plumbing adding new hand towels. Upgrading heat in some tutorial rooms. Renovations for bathroom plumbing adding new hand towels. Upgrading heat in some tutorial rooms. Renovations for bathroom plumbing adding new hand towels. Upgrading heat in some tutorial rooms.", jERooms, "john@example.com" );
+            Tag plumbingTag = new Tag("plumbing");
+            Tag heatingTag = new Tag("heating");
+            Tag computerTag = new Tag("computer");
+            jERenovationRecord.setIsPublic(true);
+            jERenovationRecord.addTag(plumbingTag);
+            jERenovationRecord.addTag(heatingTag);
+            jERenovationRecord.addTag(computerTag);
+            plumbingTag.addRenovationRecord(jERenovationRecord);
+            heatingTag.addRenovationRecord(jERenovationRecord);
+            computerTag.addRenovationRecord(jERenovationRecord);
+            tagService.addTag(plumbingTag);
+            tagService.addTag(heatingTag);
+            tagService.addTag(computerTag);
+            renovationRecordService.addRenovationRecord(jERenovationRecord);
+
+            for (int i = 1; i <= 60; i++) {
+                Task task = new Task("Example Task "+i, "Example Task "+i, "31/12/2025");
+                task.setRenovationRecord(persistedRecord);
+                taskService.addTask(task);
+            }
+            for (int i = 1; i <= 100; i++) {
+                List<Room> exampleRooms = List.of(new Room("Example Room 1"), new Room("Example Room 2"), new Room("Example Room 3"));
+                RenovationRecord exampleRenovationRecord = new RenovationRecord("Example Renovation Record "+i, "Example Renovation Record "+i, exampleRooms, "john@example.com" );
+                exampleRenovationRecord.setIsPublic(true);
+                renovationRecordService.addRenovationRecord(exampleRenovationRecord);
+            }
+        }
+    }
+}

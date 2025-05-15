@@ -1,11 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -22,39 +23,54 @@ public class SecurityConfiguration {
 
     @Autowired
     private CustomAuthenticationProvider authProvider;
+    @Autowired
+    private UserService userService;
+
     @Bean
     public AuthenticationManager authManager(HttpSecurity http) throws  Exception {
         AuthenticationManagerBuilder authenticationManagerBuilder = http.getSharedObject(AuthenticationManagerBuilder.class);
         authenticationManagerBuilder.authenticationProvider(authProvider);
         return authenticationManagerBuilder.build();
     }
+    @SuppressWarnings("removal")
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
         http.authorizeHttpRequests(auth -> auth.requestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")).permitAll())
                 .headers(headers -> headers.frameOptions().disable())
                 .csrf(csrf -> csrf.ignoringRequestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")))
                 .authorizeHttpRequests()
-//        http.authorizeHttpRequests(auth ->
-//                auth.requestMatchers("/css/**", "/static/**", "/resources/**","/.*.css", "/js/**", "/images/**").permitAll());
-//        http.authorizeHttpRequests(auth ->
-                .requestMatchers("/resources/**","/webjars/**","/", "/registrationForm", "/login", "/sign-in","/images/**","/css/**")
+                .requestMatchers("/home","/webjars/**","/", "/registration-form", "/login", "/login-error", "/registration-code","/resources/**", "/css/**", "/images/**", "/forgot-password", "/reset-password", "logout","/suggest")
                 .permitAll()
                 .requestMatchers("/admin")
                 .hasRole("ADMIN")
                 .anyRequest()
-                .authenticated()
+                .access((authentication, context) -> { //Chatgpt helped me write this
+                    if (authentication == null || !authentication.get().isAuthenticated()) {
+                        return new AuthorizationDecision(false); // Deny access
+                    }
+                    var principal = context.getRequest().getUserPrincipal();
+                    if (principal == null) {
+                        return new AuthorizationDecision(false); // Treat as unauthenticated
+                    }
+                    String email = principal.getName(); // Get email/username
+                    var user = userService.getUser(email); // Fetch user
+                    return new AuthorizationDecision(user != null && user.getVerificationCode() == null); // Allow only if code == null
+                })
                 .and()
-                .formLogin().loginPage("/login").loginProcessingUrl("/login").defaultSuccessUrl("/home")
+                .formLogin().loginPage("/login").loginProcessingUrl("/login").defaultSuccessUrl("/home", true).failureUrl("/login-error")
                 .and()
-                .logout().logoutUrl("/logout").logoutSuccessUrl("/login").invalidateHttpSession(true).deleteCookies("JSESSIONID");
-//        http.formLogin(fL -> fL.loginPage("/login").permitAll());
-//        http.logout(lOut -> {
-//            lOut.invalidateHttpSession(true)
-//                    .clearAuthentication(true)
-//                    .logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
-//                    .logoutSuccessUrl("/login?logout")
-//                    .permitAll();
-//        });
+                .logout().logoutUrl("/logout").logoutSuccessUrl("/login").invalidateHttpSession(true).deleteCookies("JSESSIONID")
+                .and().exceptionHandling().accessDeniedHandler((request,response,accessDeniedException) -> {
+                    if (request.getUserPrincipal() != null) {
+                        var user = userService.getUser(request.getUserPrincipal().getName());
+                        if (user != null && user.getVerificationCode() != null) {
+                            response.sendRedirect("/registration-code");
+                        }
+                    } else {
+                        response.sendRedirect("/login-error");
+                    }
+                });
         return http.build();
     }
 

@@ -4,14 +4,13 @@ import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Table(name = "tab_user")
 public class User {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "user_id")
@@ -30,9 +29,30 @@ public class User {
     private String password;
 
     @Column
-    private LocalDateTime createdTimestamp;
+    private String streetAddress;
 
-    @Column()
+    @Column
+    private String suburb;
+
+    @Column
+    private String city;
+
+    @Column
+    private String postcode;
+
+    @Column
+    private String country;
+
+    @Column
+    private LocalDate createdTimestamp;
+
+    @Column
+    private String verificationCode;
+
+    @Column
+    private String profilePictureFilename;
+
+    @Column
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")
     private List<Authority> userRoles;
@@ -46,11 +66,14 @@ public class User {
      * @param email the user's email
      * @param password the hashed password for the user.
      */
-    public User(String firstName, String lastName, String email, String password) {
+    public User(String firstName, String lastName, String email, String password,
+                String profilePictureFilename, String verificationCode) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
+        this.profilePictureFilename = profilePictureFilename;
+        this.verificationCode = verificationCode;
     }
 
     /**
@@ -64,7 +87,7 @@ public class User {
     }
 
     /**
-     * Gets the authorities currently given to the user.
+     * Gets a copy of the authorities currently given to the user.
      * @return a list of granted authorities.
      */
     public List<GrantedAuthority> getAuthorities(){
@@ -82,6 +105,14 @@ public class User {
     }
 
     /**
+     * Sets the user's first name.
+     * @param firstName
+     */
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    /**
      * Gets the user's last name.
      * @return The user's last name as a String
      */
@@ -90,11 +121,26 @@ public class User {
     }
 
     /**
+     * sets the user's last name
+     * @param lastName
+     */
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+    /**
      * Gets the user's email.
      * @return The user's email as a String.
      */
     public String getEmail() {
         return email;
+    }
+
+    /**
+     * Sets user email.
+     * @param email
+     */
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     /**
@@ -106,18 +152,113 @@ public class User {
     }
 
     /**
-     * Gets the timestamp for the creation of the users profile.
-     * @return The timestamp for user creation as a LocalDateTime
+     * Sets user street address.
+     * @param streetAddress
      */
-    public LocalDateTime getCreatedTimestamp() {
+    public void setStreetAddress(String streetAddress) {
+        this.streetAddress = streetAddress;
+    }
+
+    /**
+     * Gets the user's street address.
+     * @return The user's street address as a String.
+     */
+    public String getStreetAddress() {
+        return streetAddress;
+    }
+
+    /**
+     * Sets user suburb.
+     * @param suburb
+     */
+    public void setSuburb(String suburb) {
+        this.suburb = suburb;
+    }
+
+    /**
+     * Gets the user's suburb.
+     * @return The user's suburb as a String.
+     */
+    public String getSuburb() {
+        return suburb;
+    }
+
+    /**
+     * Sets user city.
+     * @param city
+     */
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    /**
+     * Gets the user's city.
+     * @return The user's city as a String.
+     */
+    public String getCity() {
+        return city;
+    }
+
+    /**
+     * Sets user postcode.
+     * @param postcode
+     */
+    public void setPostcode(String postcode) {
+        this.postcode = postcode;
+    }
+
+    /**
+     * Gets the user's postcode.
+     * @return The user's postcode as a String.
+     */
+    public String getPostcode() {
+        return postcode;
+    }
+
+    /**
+     * Sets user country.
+     * @param country
+     */
+    public void setCountry(String country) {
+        this.country = country;
+    }
+
+    /**
+     * Gets the user's country.
+     * @return The user's country as a String.
+     */
+    public String getCountry() {
+        return country;
+    }
+
+    /**
+     * Gets the timestamp for the creation of the users profile.
+     * @return The timestamp for user creation as a LocalDate
+     */
+    public LocalDate getCreatedTimestamp() {
         return createdTimestamp;
     }
 
     /**
-     * Sets the creation timestamp for the user.
-     * @param now the LocalDateTime for the user creation
+     * Gets the user's verification code.
+     * @return The user's verification code as a string
      */
-    public void setCreatedTimestamp(LocalDateTime now) {
+    public String getVerificationCode() {
+        return verificationCode;
+    }
+
+    /**
+     * Sets the users verification code to be null, this means the user is verified
+     */
+    public void setUserVerifyCodeNull() {
+        this.verificationCode = null;
+    }
+
+    /**
+     * Sets the creation timestamp for the user.
+     * @param now the LocalDate for the user creation
+     */
+    public void setCreatedTimestamp(LocalDate now) {
         createdTimestamp = now;
     }
 
@@ -136,4 +277,14 @@ public class User {
     public Long getId() {
         return id;
     }
+
+    public String getProfilePicture() {  return profilePictureFilename; }
+
+    public void setProfilePicture(String profilePicture) { this.profilePictureFilename = profilePicture; }
+
+    /**
+     * Set the user id for testing purposes only
+     * @param id A long
+     */
+    public void setId(Long id) {this.id = id;};
 }

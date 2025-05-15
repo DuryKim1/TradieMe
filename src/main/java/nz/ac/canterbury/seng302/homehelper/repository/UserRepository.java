@@ -1,7 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
-import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -24,8 +25,35 @@ public interface UserRepository extends CrudRepository<User, Long> {
     @Query("SELECT u FROM User u WHERE LOWER(u.email) = LOWER(:email)")
     User findByEmailContainingIgnoreCase(@Param("email") String email);
 
+    @Query("SELECT u.verificationCode FROM User u WHERE u.verificationCode = :verificationCode")
+    String findVerificationCodeByVerificationCode(@Param("verificationCode") String verificationCode);
 
+    @Transactional
+    @Modifying
+    @Query("UPDATE User u SET u.password =:newHashedPassword WHERE u.email = :userEmail")
+    void updatePasswordWithUserEmail(@Param("userEmail") String userEmail, @Param("newHashedPassword") String newHashedPassword);
 
+    @Query("SELECT u FROM User u WHERE u.id = :id")
+    User findUserById(@Param("id") Long id);
 
+    @Transactional
+    @Modifying
+    @Query("UPDATE User u SET u.email = :newEmail, u.firstName = :newFirstName, u.lastName = :newLastName, " +
+            "u.profilePictureFilename = :newProfileImage WHERE u.id = :userId")
+    void updateDetails(@Param("userId") Long userId,
+                       @Param("newEmail") String newEmail,
+                       @Param("newFirstName") String newFirstName,
+                       @Param("newLastName") String newLastName,
+                       @Param("newProfileImage") String newProfileImage);
 
+    @Transactional
+    @Modifying
+    @Query("UPDATE User u SET u.streetAddress = :newStreetAddress, u.suburb = :newSuburb, u.city = :newCity, " +
+            "u.postcode = :newPostcode, u.country = :newCountry WHERE u.id = :userId")
+    void updateLocation(@Param("userId") Long userId,
+                        @Param("newStreetAddress") String newStreetAddress,
+                        @Param("newSuburb") String newSuburb,
+                        @Param("newCity") String newCity,
+                        @Param("newPostcode") String newPostcode,
+                        @Param("newCountry") String newCountry);
 }

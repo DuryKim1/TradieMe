@@ -1,9 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.time.LocalDate;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -11,7 +14,7 @@ import java.util.regex.Pattern;
 @Service
 public class ValidationService {
 
-    @Autowired
+
     public ValidationService() {}
 
     /**
@@ -20,12 +23,27 @@ public class ValidationService {
      * @param password the password string to be checked.
      * @return true if the password passes all checks, false if the password is weak.
      */
-    public boolean checkPassword(String password) {
+    public boolean checkPassword(String password, User user) {
         boolean containCapital = false;
         boolean containLower = false;
         boolean containNumber = false;
         boolean containSpecial = false;
         char character;
+
+        if (user.getCreatedTimestamp() == null) {
+            if (password.contains(LocalDate.now().toString())) {
+                return false;
+            }
+        } else {
+            if (password.contains(user.getCreatedTimestamp().toString())) {
+                return false;
+            }
+        }
+        if (!user.getEmail().isEmpty() && password.contains(user.getEmail()) ||
+                (!user.getFirstName().isEmpty()) && password.contains(user.getFirstName()) ||
+                (!user.getLastName().isEmpty() && password.contains(user.getLastName()))) {
+            return false;
+        }
 
         if (password.length() < 8) {
             return false;
@@ -81,26 +99,31 @@ public class ValidationService {
         return p.matcher(name).find();
     }
 
-
-
     /**
      * Checks that a given name string is 64 characters long or less.
      * @param name the string to be checked.
      * @return true if the name is 64 or less characters long, false if the string is longer than 64 characters.
      */
-    public boolean checkNameLength(String name){
-        return (name.length() <= 64);
+    public boolean correctNameLength(String name) {
+        return name.length() <= 64;
     }
 
-    public boolean checkDescriptionLength(String description){return description.length() < 512;}
+    /**
+     * Checks that a given description string is 512 characters long or less
+     * @param description the string to be checked
+     * @return true if the description is 512 characters long or less, false if the string is longer than 512 characters
+     */
+    public boolean correctDescriptionLength(String description) {
+        return description.length() <= 512;
+    }
 
     /**
      * Checks if a given string is empty.
      * @param string the string to be checked.
      * @return true if the string is empty, false otherwise.
      */
-    public boolean checkStringEmpty(String string) {
-        return(string == null || string.trim().isEmpty());
+    public boolean stringEmpty(String string) {
+        return string == null || string.trim().isEmpty();
     }
 
     /**
@@ -109,9 +132,153 @@ public class ValidationService {
      * @return true if the email string is of the correct form, false otherwise.
      */
     public boolean checkEmailForm(String email) {
-        String emailRegex = "^[a-zA-Z0-9-.]+@[a-zA-Z0-9-.]+\\.[a-zA-Z]{2,}$";
+        String emailRegex = "^[\\p{L}\\p{N}\\p{M}་!#$%&'*+/=?^_`{|}~.-]+@[\\p{L}\\p{N}\\p{M}་.-]+\\.[a-zA-Z]{2,}$";
         Pattern pattern = Pattern.compile(emailRegex);
         Matcher matcher = pattern.matcher(email);
         return matcher.matches();
+    }
+
+    /**
+     * Checks if a given file is a valid file type for a user image
+     * @param file a file submitted by the user
+     * @return true if image is valid type and fasle if not
+     */
+    public boolean checkImageType(MultipartFile file) {
+        List<String> validTypes = new ArrayList<>();
+        validTypes.add("image/jpeg");
+        validTypes.add("image/png");
+        validTypes.add("image/svg");
+        String fileType = file.getContentType();
+        return validTypes.contains(fileType);
+    }
+
+    /**
+     * Checks if a given file is larger than 10MB
+     * @param file a file submitted by the user
+     * @return true if the image is smaller than 10MB and false if not
+     */
+    public boolean checkImageSize(MultipartFile file) {
+        return file.getSize() <= 10000000;
+    }
+
+    /**
+     * Checks if the location information provided has at least a street address
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     * @return True if there is at least a street address and false if not
+     */
+    public boolean correctLocationInfo(List<String> locationInfo) {
+        if (locationInfo.get(0) == null) {
+            for (String location : locationInfo.subList(1, locationInfo.size())) {
+                if (location != null) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Checks the street address for a location such that it contains only
+     * letters, hyphen, apostrophe, number, space, dot
+     * @param streetAddress the street address string to be checked.
+     * @return true if the string contains only accepted characters, false otherwise.
+     */
+    public boolean checkStreetAddress(String streetAddress) {
+        String addressRegex = "^[\\p{L}\\p{N}\\s.'-]*$";
+        Pattern pattern = Pattern.compile(addressRegex);
+        Matcher matcher = pattern.matcher(streetAddress);
+        return matcher.matches();
+    }
+
+    /**
+     * Checks the suburb for a location such that it contains only
+     * letters, hyphen, apostrophe, number, space
+     * @param suburb the suburb string to be checked.
+     * @return true if the string contains only accepted characters, false otherwise.
+     */
+    public boolean checkSuburb(String suburb) {
+        String suburbRegex = "^[\\p{L}\\p{N}\\s'-]*$";
+        Pattern pattern = Pattern.compile(suburbRegex);
+        Matcher matcher = pattern.matcher(suburb);
+        return matcher.matches();
+    }
+
+    /**
+     * Checks the city for a location such that it contains only
+     * letter, hyphen, apostrophe, space
+     * @param city the city string to be checked.
+     * @return true if the string contains only accepted characters, false otherwise.
+     */
+    public boolean checkCity(String city) {
+        String cityRegex = "^[\\p{L}\\s'-]*$";
+        Pattern pattern = Pattern.compile(cityRegex);
+        Matcher matcher = pattern.matcher(city);
+        return matcher.matches();
+    }
+
+    /**
+     * Checks the post code for a location such that it only contains
+     * letters, number, single space
+     * @param postCode the post code string to be checked.
+     * @return true if the string contains only accepted characters, false otherwise.
+     */
+    public boolean checkPostCode(String postCode) {
+        String postCodeRegex = "^[\\p{L}\\p{N}]* ?[\\p{L}\\p{N}]*$";
+        Pattern pattern = Pattern.compile(postCodeRegex);
+        Matcher matcher = pattern.matcher(postCode);
+        return matcher.matches();
+    }
+
+    /**
+     * Checks the country of a location such that it only contains
+     * letters, hyphen, apostrophe, single space
+     * @param country the country string to be checked.
+     * @return true if the string contains only accepted characters, false otherwise.
+     */
+    public boolean checkCountry(String country) {
+        String countryRegex = "^[\\p{L}-']* ?[\\p{L}-']*$";
+        Pattern pattern = Pattern.compile(countryRegex);
+        Matcher matcher = pattern.matcher(country);
+        return matcher.matches();
+    }
+
+    /**
+     * Checks a location to see if the components are considered valid.
+     * @param locationInfo the location to check.
+     * @return A list of the components that are not considered valid.
+     */
+    public List<String> checkLocation(List<String> locationInfo) {
+        List<String> errorList = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            switch (i) {
+               case 0:
+                   if (locationInfo.get(i) != null && !checkStreetAddress(locationInfo.get(i))) {
+                       errorList.add("ADDRESS");
+                   }
+                   break;
+               case 1:
+                   if (locationInfo.get(i) != null && !checkSuburb(locationInfo.get(i))) {
+                       errorList.add("SUBURB");
+                   }
+                   break;
+               case 2:
+                   if (locationInfo.get(i) != null && !checkCity(locationInfo.get(i))) {
+                       errorList.add("CITY");
+                   }
+                   break;
+               case 3:
+                   if (locationInfo.get(i) != null && !checkPostCode(locationInfo.get(i))) {
+                       errorList.add("POSTCODE");
+                   }
+                   break;
+               case 4:
+                   if (locationInfo.get(i) != null && !checkCountry(locationInfo.get(i))) {
+                       errorList.add("COUNTRY");
+                   }
+                   break;
+            }
+        }
+        return errorList;
     }
 }

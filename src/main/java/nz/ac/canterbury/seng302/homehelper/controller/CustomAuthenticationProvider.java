@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,8 +10,10 @@ import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.crypto.bcrypt.BCrypt;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import java.util.Objects;
 
 /**
  * Custom Authentication Provider class, to allow for handling authentication in any way we see fit.
@@ -18,12 +21,15 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class CustomAuthenticationProvider implements AuthenticationProvider {
+    Logger logger = LoggerFactory.getLogger(CustomAuthenticationProvider.class);
     /**
      * Autowired user service for custom authentication using our own user objects
      */
     @Autowired
     private UserService userService;
-    Logger logger = LoggerFactory.getLogger(CustomAuthenticationProvider.class);
+    private final ValidationService validationService = new ValidationService();
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
     public CustomAuthenticationProvider() {
         super();
     }
@@ -38,18 +44,26 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
     public Authentication authenticate(Authentication authentication) {
         String email = String.valueOf(authentication.getName());
         String password = String.valueOf(authentication.getCredentials());
-        if (email == null || email.isEmpty() || password == null || password.isEmpty()) {
-            throw new BadCredentialsException("Bad credentials");
+        String errors = "";
+        logger.info("email: " + email);
+        if (email == null || email.isEmpty() || email.equals("") || password == null || !validationService.checkEmailForm(email)) {
+            errors += "Email-form ";
         }
+
         User u = userService.getUser(email);
-        if (u == null) {
-            throw new BadCredentialsException("Invalid username or password");
+        if (u == null ||!passwordEncoder.matches(password, u.getPassword()) || Objects.requireNonNull(password).isEmpty()) {
+            errors += "Email-unknown";
         }
-        if (!BCrypt.checkpw(password, u.getPassword())) {
-            throw new BadCredentialsException("Wrong password.");
+        if (errors.isEmpty()) {
+            return new UsernamePasswordAuthenticationToken(u.getEmail(), null, u.getAuthorities());
+        } else {
+            errors += "|" + email;
+            logger.error(errors);
+            throw new BadCredentialsException(errors);
         }
-        return new UsernamePasswordAuthenticationToken(u.getEmail(), null, u.getAuthorities());
     }
+
+
     @Override
     public boolean supports(Class<?> authentication) {
         return authentication.equals(UsernamePasswordAuthenticationToken.class);

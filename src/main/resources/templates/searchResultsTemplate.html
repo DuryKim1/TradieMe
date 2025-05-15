@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Search</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+    <div class="jumbotron text-center" id="bigTitle" style="display: none;">
+        <h1 class="display-1"> Search</h1>
+    </div>
+
+    <!-- Desktop Navbar -->
+    <nav class="navbar navbar-expand-lg bg-light desktop-navbar">
+        <div class="container-fluid">
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="navbar-nav">
+                        <a th:href="@{home}" class="nav-link active">Home</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a th:if="${loggedIn == true}" th:href="@{my-renovations}" class="nav-link dropdown-toggle">My Renovations</a>
+                        <div class="dropdown-menu">
+                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
+                            <div class="list-group" th:each="record : ${renovationRecords}">
+                                <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="navbar-nav">
+                        <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <li th:if="${loggedIn == true}" class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img th:src="${profileImage ?: 'images/DefaultProfileImage.png'}" class="avatar" alt="" loading="lazy">
+                        </a>
+                        <ul class="dropdown-menu" id="myProfileDropdown" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" th:href="@{profile}">My Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form th:action="@{logout}" method="post">
+                                    <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Navbar -->
+    <nav class="navbar  navbar-light bg-light mobile-navbar">
+        <a class="navbar-brand ps-2" th:href="@{home}"
+        th:text="${searchString == null || searchString.isEmpty() ? 'Home Helper > Browse Renovations' : 'Home Helper > Search'}"></a>
+        <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mobileNav">
+            <ul class="navbar-nav">
+                <li class="nav-item ps-3"><a th:href="@{home}" class="nav-link active">Home</a></li>
+                <li th:if="${loggedIn == true}" class="nav-item ps-3 dropdown d-flex align-items-center">
+                    <a  th:href="@{my-renovations}" class="nav-link">My Renovations</a>
+                    <div>
+                        <button class="btn dropdown-toggle" type="button" onclick="toggleDropdown()"
+                                aria-expanded="false" id="dropdownMenuButton">
+                            <span class="visually-hidden">Toggle Dropdown</span>
+                        </button>
+                        <div class="dropdown-menu position-absolute custom-dropdown" id="myRenosDropdown">
+                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
+                            <div class="list-group" th:each="record : ${renovationRecords}">
+                                <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <li class="nav-item ps-3 dropdown d-flex align-items-center">
+                    <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
+                </li>
+                <li class="nav-item ps-3 dropdown d-flex align-items-center">
+                    <a th:href="@{'/search'}" class="nav-link">Search</a>
+                </li>
+                <li class="nav-item ps-3 dropdown d-flex align-items-center">
+                    <a th:if="${loggedIn == true}" th:href="@{'/profile'}" class="nav-link">My Profile</a>
+                </li>
+                <li class="nav-item ps-3 dropdown d-flex align-items-center">
+                    <form th:action="@{'/logout'}" method="post">
+                        <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Content -->
+    <div class="d-block" style="padding-top: 2%; padding-bottom: 2%; margin: auto; text-align: center">
+        <form th:action="@{/search}" method="post" style="margin-left: auto; margin-right: auto">
+            <input type="text" class="form-control search-input w-50 d-inline-block" id="searchString"
+                   th:name="searchString" placeholder="Search..." th:value="${searchString}"
+                   style="margin: auto; border-radius: 5em">
+            <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>
+        </form>
+    </div>
+    <h3 th:if="${(searchString != null && !searchString.isEmpty()) && results.size() == 0}" class="text-center">
+        No renovations match your search
+    </h3>
+    <h3 th:if="${searchString == null || searchString.isEmpty()}" class="text-center">
+        Browse public renovations
+    </h3>
+    <div class="list-group" th:each="record : ${results}">
+        <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between">
+            <a th:href="@{/my-renovations/details?name={name}&id={id}&search=true-{searchPage}-{search}(id=${record.getId()},name=${record.getName()},searchPage = ${searchPage}, search=${searchString})}"
+               class="list-group-item-action text-decoration-none text-black">
+<!--                th:ref="@{'/my-renovations/details?name=' + ${record.getName()} + '&id=' + ${record.getId()} + '&search=true-' + ${searchPage} + '-' + ${searchString}}"-->
+                <div th:text="${record.getName()}"></div>
+            </a>
+        </div>
+    </div>
+    <div class="d-flex align-items-start">
+        <div th:if="${pages.size() > 1}">
+            <ul class="pagination">
+                <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == searchPage} ? 'active'" th:switch="${page}">
+                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="1" th:text="'First: 1'"></a>
+                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
+                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="*" th:text="${page}"></a>
+                </li>
+                <li th:class="page-item" th:classappend="${searchPage == 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${searchPage - 1}}" th:text="'Prev'"></a>
+                </li>
+                <li th:class="page-item" th:classappend="${searchPage == lastPage} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${searchPage + 1}}" th:text="'Next'"></a>
+                </li>
+            </ul>
+        </div>
+        <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3">
+            <form th:action="@{'/search-page-number?searchString=' + ${searchString} + '&results-page=' + ${searchPage}}" method="post">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber"
+                           th:name="pageNumber" th:value="${pageNumber}">
+                    <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go to page number</button>
+                </div>
+                <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!--Script tag provided by ChatGPT-->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+</body>
+<script>
+    function toggleNavbar() {
+        let desktopNav = document.querySelector('.desktop-navbar');
+        let mobileNav = document.querySelector('.mobile-navbar');
+        let bigTitle = document.getElementById("bigTitle");
+        if (window.innerWidth <= 992 || isTouchDevice()) {
+            desktopNav.style.display = "none";
+            bigTitle.style.display = "none";
+            mobileNav.style.display = "block";
+            var navbar = document.querySelector('.navbar');
+            var navbarToggler = document.querySelector('.navbar-toggler');
+            var navbarRect = navbar.getBoundingClientRect();
+            var rightEndPosition = navbarRect.right;
+            navbarToggler.style.position = 'absolute';
+            navbarToggler.style.right = '0px';
+            navbarToggler.style.transform = 'translateY(-14%)';
+        } else {
+            desktopNav.style.display = "block";
+            bigTitle.style.display = "block";
+            mobileNav.style.display = "none";
+        }
+    }
+
+    function toggleDropdown() {
+        var dropdown = document.getElementById("myRenosDropdown");
+        if (dropdown.style.display === "block") {
+            dropdown.style.display = "none";
+        } else {
+            dropdown.style.display = "block";
+        }
+    }
+
+    function toggleProfileDropdown() {
+        var dropdown = document.getElementById("myProfileDropdown");
+        if (dropdown.style.display === "block") {
+            dropdown.style.display = "none";
+        } else {
+            dropdown.style.display = "block";
+        }
+    }
+
+    function isTouchDevice() {
+        return (('ontouchstart' in window) ||
+            (navigator.maxTouchPoints > 0) ||
+            (navigator.msMaxTouchPoints > 0));
+    }
+
+    window.onload = function() {
+        setTimeout(function() {
+            toggleNavbar();
+        }, 1);
+
+        if (document.getElementById("pageNumberErrorMessage").textContent !== "") {
+            document.getElementById("pageNumber").classList.add("is-invalid");
+        }
+    }
+
+    window.onresize = toggleNavbar;
+
+    // Table row click
+    function rowClicked(recordName, recordId, searchString) {
+
+        location.href = '/my-renovations/details?name=' + recordName + '&id=' + recordId + '&search=true-' + searchString;
+    }
+
+    document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
+        const pageNumber = document.getElementById("pageNumber").value.trim();
+        if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
+            event.preventDefault();
+            document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
+            document.getElementById("pageNumber").classList.add("is-invalid");
+        }
+    })
+</script>
+</html>

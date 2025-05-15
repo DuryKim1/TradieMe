@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Profile</title>
+  <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+  <style>
+    #suggestions {
+      border: 1px solid #ccc;
+      max-width: 400px;
+      position: absolute;
+      background: white;
+    }
+    .suggestion {
+      padding: 5px;
+      cursor: pointer;
+    }
+    .suggestion:hover {
+      background-color: #f0f0f0;
+    }
+    img {
+      width: 20%;
+      height: 15%;
+    }
+  </style>
+</head>
+<body>
+<div class="container mt-5">
+  <div class="card p-4 shadow-sm">
+    <h4 class="card-title mb-4">Edit Profile</h4>
+    <img th:src="${profileImage ?: 'images/DefaultProfileImage.png'}" alt="Profile Picture" class="mb-3">
+    <div class="d-flex justify-content-center mb-2">
+      <div class="btn-group-vertical w-100">
+        <button type="button" id="modalButton" class="btn btn-primary mb-2 w-100" data-bs-toggle="modal" data-bs-target="#uploadImageModal">
+          Edit Profile Picture
+        </button>
+        <a th:href="@{update-password}" class="btn btn-primary w-100">
+          Change Password
+        </a>
+      </div>
+    </div>
+    <form th:action="@{edit-profile}" method="post" class="d-block">
+      <input type="hidden" name="actionType" value="updateUser" th:name="actionType">
+      <div class="mb-3">
+        <input type="hidden" th:name="userId" th:value="*{userId}" />
+        <label for="firstName" class="form-label">First Name</label>
+        <input type="text" class="form-control" id="firstName" placeholder="Peter"
+               th:name="firstName" th:value="*{firstName}" autofocus>
+        <div id="firstNameErrorMessage" th:text="${firstNameErrorMessage}" class="invalid-feedback"></div>
+      </div>
+      <div class="mb-3">
+        <label for="lastName" class="form-label">Last Name</label>
+        <input type="text" class="form-control" id="lastName" placeholder="Parker"
+               th:name="lastName" th:value="*{lastName}">
+        <div id="lastNameErrorMessage" th:text="${lastNameErrorMessage}" class="invalid-feedback"></div>
+      </div>
+      <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input type="text" class="form-control" id="email" placeholder="Email"
+               th:name="email" th:value="*{email}">
+        <div id="emailErrorMessage" th:text="${emailErrorMessage}" class="invalid-feedback"></div>
+      </div>
+      <div class="mb-3 position-relative">
+        <label for="streetAddress" class="form-label">Street Address</label>
+        <input type="text" class="form-control" id="streetAddress" placeholder="Street Address" autocomplete="off"
+               th:name="streetAddress" th:value="*{streetAddress}">
+        <div id="suggestions" class="position-absolute"></div>
+        <div id="streetAddressErrorMessage" th:text="${addressErrorMessage}" class="invalid-feedback"></div>
+      </div>
+      <div class="mb-3">
+        <label for="suburb" class="form-label">Suburb</label>
+        <input type="text" class="form-control" id="suburb" placeholder="Suburb"
+               th:name="suburb" th:value="${suburb}">
+        <div id="suburbErrorMessage" th:text="${suburbErrorMessage}" class="invalid-feedback"></div>
+      </div>
+      <div class="mb-3">
+        <label for="city" class="form-label">City</label>
+        <input type="text" class="form-control" id="city" placeholder="City"
+               th:name="city" th:value="${city}">
+        <div id="cityErrorMessage" th:text="${cityErrorMessage}" class="invalid-feedback"></div>
+      </div>
+      <div class="mb-3">
+        <label for="postcode" class="form-label">Postcode</label>
+        <input type="text" class="form-control" id="postcode" placeholder="Postcode"
+               th:name="postcode" th:value="${postcode}">
+        <div id="postcodeErrorMessage" th:text="${postcodeErrorMessage}" class="invalid-feedback"></div>
+      </div>
+      <div class="mb-3">
+        <label for="country" class="form-label">Country</label>
+        <input type="text" class="form-control" id="country" placeholder="Country"
+               th:name="country" th:value="${country}">
+        <div id="countryErrorMessage" th:text="${countryErrorMessage}" class="invalid-feedback"></div>
+      </div>
+      <button type="submit" class="btn btn-primary d-block" style="width:75%; margin: 4px auto;">Submit</button>
+    </form>
+    <div class="d-flex justify-content-center">
+      <div class="btn-group-vertical w-75" role="group">
+        <a class="btn btn-primary" th:href="@{profile}" role="button">Cancel</a>
+      </div>
+  </div>
+</div>
+</div>
+<div class="modal fade" id="uploadImageModal" tabindex="-1" data-bs-keyboard="false">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="uploadImageLabel">Upload Profile Image</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="imageForm" th:action="@{update-image}" method="post" enctype="multipart/form-data">
+          <input type="hidden" name="actionType" value="updatePicture" th:name="actionType">
+          <input type="hidden" th:name="userId" th:value="*{userId}">
+          <input type="file" name="file" onchange="submitImageForm()" class="form-control"
+                 th:name="submittedFile" aria-label="file example" required>
+          <div id="fileErrorMessage" th:text="${fileErrorMessage}" class="invalid-feedback"></div>
+        </form>
+        <button type="button" class="mt-3 btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+<script>
+  function submitImageForm() {
+    document.getElementById('imageForm').classList.remove("was-validated");
+    document.getElementById('imageForm').submit();
+  }
+
+  window.onload = function() {
+    const inputFields = ["firstName", "lastName", "email", "streetAddress", "suburb", "city", "postcode", "country"];
+    inputFields.forEach((inputField) => {
+      if (document.getElementById(inputField + "ErrorMessage").textContent !== "") {
+        document.getElementById(inputField).classList.add("is-invalid");
+      }
+    })
+
+    if (document.getElementById("fileErrorMessage").textContent !== "") {
+      document.getElementById('imageForm').classList.add("was-validated");
+      // JavaScript code for opening the modal provided by ChatGPT
+      const myModal = new bootstrap.Modal(document.getElementById('uploadImageModal'));
+      myModal.show();
+    }
+  }
+
+  const input = document.getElementById('streetAddress');
+  const suggestionsBox = document.getElementById('suggestions');
+  const suburbField = document.getElementById('suburb');
+  const cityField = document.getElementById('city');
+  const postcodeField = document.getElementById('postcode');
+  const countryField = document.getElementById('country');
+  let timeoutId;
+
+  input.addEventListener('input', () => {
+    clearTimeout(timeoutId);
+    const query = input.value.trim();
+
+    if (!query) {
+      suggestionsBox.innerHTML = '';
+      return;
+    }
+
+    timeoutId = setTimeout(async () => {
+      const response = await fetch(`/suggest?q=${encodeURIComponent(query)}`);
+      const suggestions = await response.json();
+
+      suggestionsBox.innerHTML = '';
+
+      if (suggestions.length === 0) {
+        const div = document.createElement('div');
+        div.className = 'suggestion text-muted';
+        div.textContent = 'No location suggestions are available';
+        suggestionsBox.appendChild(div);
+        return;
+      }
+
+      suggestions.forEach(suggestion => {
+        const [street, suburb, city, postcode, country, fullAddress] = suggestion;
+
+        const div = document.createElement('div');
+        div.className = 'suggestion';
+        div.textContent = fullAddress;
+
+        div.addEventListener('click', () => {
+          input.value = street;
+          suggestionsBox.innerHTML = '';
+
+          if (suburb) suburbField.value = suburb;
+          if (city) cityField.value = city;
+          if (postcode) postcodeField.value = postcode;
+          if (country) countryField.value = country;
+        });
+
+        suggestionsBox.appendChild(div);
+      });
+    }, 100);
+  });
+</script>
+</html>

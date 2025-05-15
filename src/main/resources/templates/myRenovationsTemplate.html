@@ -5,37 +5,66 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Renovations</title>
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
   <link th:href="@{/css/styles.css}" rel="stylesheet">
 </head>
 <body>
   <div class="container mt-5">
 <!--    Desktop Navbar -->
-    <div class="jumbotron text-center" id="bigTitle" style="display: none;">
-      <h1 class="display-1" >My Renovations</h1>
-    </div>
-    <nav class="navbar navbar-expand-lg bg-light desktop-navbar">
+    <nav class="navbar navbar-expand-lg rounded desktop-navbar"  style="padding: 5px;">
       <div class="container-fluid">
         <div class="collapse navbar-collapse">
-          <div class="navbar-nav">
-            <a th:href="@{home}" class="nav-link">Home</a>
-            <div class="nav-item dropdown">
-              <a th:href="@{my-renovations}" class="nav-link dropdown-toggle active">My Renovations</a>
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="navbar-nav">
+              <a th:href="@{home}" class="nav-link active">Home</a>
+            </li>
+            <li class="nav-item dropdown">
+              <a th:href="@{my-renovations}" class="nav-link dropdown-toggle">My Renovations</a>
               <div class="dropdown-menu">
-                <a class="dropdown-item" th:href="@{CreateRenovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
+                <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
                 <div class="list-group" th:each="record : ${renovationRecords}">
                   <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
                 </div>
               </div>
-            </div>
-          </div>
+            </li>
+            <li class="navbar-nav">
+              <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
+            </li>
+          </ul>
+          <ul class="navbar-nav me-auto ms-auto mb-2 mb-lg-0">
+            <li class="navbar-nav">
+              <form th:action="@{/search}" method="post">
+                <div class="d-flex justify-content-center">
+                  <input type="text" class="form-control search-input w-75 d-inline-block" id="searchBar"
+                         th:name="searchString" placeholder="Search...">
+                  <button type="submit" class="btn btn-primary d-inline-block" style="border-radius: 5em">Search</button>
+                </div>
+              </form>
+            </li>
+          </ul>
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <img th:src="${profileImage ?: 'images/DefaultProfileImage.png'}" class="avatar" alt="" loading="lazy">
+              </a>
+              <ul class="dropdown-menu" id="myProfileDropdown" aria-labelledby="navbarDropdown">
+                <li><a class="dropdown-item" th:href="@{profile}">My Profile</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form th:action="@{logout}" method="post">
+                    <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
+                  </form>
+                </li>
+              </ul>
+            </li>
+          </ul>
         </div>
       </div>
     </nav>
 
     <!-- Mobile Navbar -->
-    <nav class="navbar navbar-light bg-light mobile-navbar">
-      <a class="navbar-brand ps-2" th:href="@{home}"> Home Helper > My Renovations</a>
+    <nav class="navbar navbar-light mobile-navbar rounded" >
+        <a class="navbar-brand ps-2" th:href="@{home}" style="font-size: clamp(12px, 4vw, 24px);">
+          Home Helper > My Renovations</a>
       <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -50,26 +79,56 @@
                 <span class="visually-hidden">Toggle Dropdown</span>
               </button>
               <div class="dropdown-menu position-absolute custom-dropdown" id="myRenosDropdown">
-                <a class="dropdown-item" th:href="@{CreateRenovation}"><span style="font-size: 24px;">+</span> Create new renovation record</a>
+                <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
                 <div class="list-group" th:each="record : ${renovationRecords}">
                   <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
                 </div>
               </div>
             </div>
           </li>
+          <li class="nav-item ps-3 dropdown d-flex align-items-center">
+            <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
+          </li>
+          <li class="nav-item ps-3 dropdown d-flex align-items-center">
+            <a th:href="@{'/search'}" class="nav-link">Search</a>
+          </li>
+          <li class="nav-item ps-3 dropdown d-flex align-items-center">
+            <a th:href="@{'/profile'}" class="nav-link">My Profile</a>
+          </li>
+          <li class="nav-item ps-3 dropdown d-flex align-items-center">
+            <form th:action="@{'/logout'}" method="post">
+              <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
+            </form>
+          </li>
         </ul>
       </div>
     </nav>
 
-    <a th:href="@{CreateRenovation}" class="btn btn-primary m-3"><i class="bi bi-plus"></i> Create new renovation record</a>
-    <div class="list-group" th:each="record : ${renovationRecords}">
-      <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between">
-        <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="list-group-item-action text-decoration-none text-black">
-          <div th:text="${record.getName()}"></div>
+    <div class="rounded">
+      <!-- Flex container for top row -->
+      <div class="d-flex justify-content-between align-items-center px-3 pt-3">
+        <a class="navbar-brand ps-2" th:href="@{home}" id="directory">
+          Home Helper &gt; My Renovations
         </a>
-        <button type="button" class="btn btn-danger fs-6" data-bs-toggle="modal" data-bs-target="#confirmationPrompt" th:data-record-id="${record.getId()}">
-          Delete
-        </button>
+        <a th:href="@{/my-renovations/create-renovation}" class="btn btn-primary" >
+          Create new renovation record
+        </a>
+      </div>
+
+      <!-- Renovation records list -->
+      <div class="list-group mt-3" th:each="record : ${renovationRecords}">
+        <div class="list-group-item list-group-item-action mb-0 fs-2 d-flex justify-content-between">
+          <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}"
+             class="list-group-item-action text-decoration-none text-black">
+            <div class="flex-grow-1 me-3" style="font-size: clamp(12px, 4vw, 24px);">
+              <div th:text="${record.getName()}"></div>
+            </div>
+          </a>
+          <button type="button" class="btn btn-danger fs-6" data-bs-toggle="modal"
+                  data-bs-target="#confirmationPrompt" th:data-record-id="${record.getId()}">
+            Delete
+          </button>
+        </div>
       </div>
     </div>
     <!-- HTML modal code provided by Bootstrap website: https://getbootstrap.com/docs/5.3/components/modal/ -->
@@ -91,7 +150,7 @@
     </div>
   </div>
   <!--Scripts provided by ChatGPT-->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       let confirmationPrompt = document.getElementById("confirmationPrompt");
@@ -104,12 +163,12 @@
     });
 
     function toggleNavbar() {
+      let directory = document.getElementById("directory");
       let desktopNav = document.querySelector('.desktop-navbar');
       let mobileNav = document.querySelector('.mobile-navbar');
-      let bigTitle = document.getElementById("bigTitle");
       if (window.innerWidth <= 992 || isTouchDevice()) {
+        directory.style.display = "none";
         desktopNav.style.display = "none";
-        bigTitle.style.display = "none";
         mobileNav.style.display = "block";
         var navbar = document.querySelector('.navbar');
         var navbarToggler = document.querySelector('.navbar-toggler');
@@ -119,14 +178,23 @@
         navbarToggler.style.right = '0px';
         navbarToggler.style.transform = 'translateY(-14%)';
       } else {
+        directory.style.display = "block";
         desktopNav.style.display = "block";
-        bigTitle.style.display = "block";
         mobileNav.style.display = "none";
       }
     }
 
     function toggleDropdown() {
       var dropdown = document.getElementById("myRenosDropdown");
+      if (dropdown.style.display === "block") {
+        dropdown.style.display = "none";
+      } else {
+        dropdown.style.display = "block";
+      }
+    }
+
+    function toggleProfileDropdown() {
+      var dropdown = document.getElementById("myProfileDropdown");
       if (dropdown.style.display === "block") {
         dropdown.style.display = "none";
       } else {

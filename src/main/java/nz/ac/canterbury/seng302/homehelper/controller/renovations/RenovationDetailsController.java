@@ -1,11 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +41,7 @@ public class RenovationDetailsController {
     private final RenovationRecordService renovationRecordService;
     private final TaskService taskService;
     private final UserService userService;
+    private final TagService tagService;
 
     @Autowired
     public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService, TaskService taskService, TagService tagService, ValidationService validationService) {
@@ -106,6 +104,7 @@ public class RenovationDetailsController {
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("icons", ICON_LIST);
             model.addAttribute("tags", record.getTags());
+            model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
             model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
 
             String email = principal.getName();
@@ -139,7 +138,7 @@ public class RenovationDetailsController {
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "task-page", defaultValue = "1") Integer taskPage,
             @RequestParam(name = "pageNumber") String pageNumber,
-            @RequestParam(name = "search", required = false) String search,
+            @RequestParam(name = "search", defaultValue = "false-0-") String search,
             Principal principal,
             Model model) {
         logger.info("POST /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage);
@@ -147,12 +146,17 @@ public class RenovationDetailsController {
         RenovationRecord record = null;
         Slice<Task> taskSlice = null;
         List<Integer> pages = null;
+        boolean publicUser = false;
 
         try {
             record = renovationRecordService.getRecordById(renoId);
             taskSlice = taskService.getTaskPages(taskPage, record);
             pages = taskService.getPageList(taskPage, record);
-            record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
+
+            record = (Objects.equals(record.getUserEmail(), principal.getName()) || record.getIsPublic()) ? record : null;
+            if (record != null && record.getIsPublic() && !record.getUserEmail().equals(principal.getName())) {
+                publicUser = true;
+            }
 
             int taskPageNumber = Integer.parseInt(pageNumber);
             if (!(pages.get(0) <= taskPageNumber) || !(taskPageNumber <= pages.get(pages.size() - 1))) {
@@ -164,6 +168,10 @@ public class RenovationDetailsController {
                     +"&id="+record.getId()
                     +"&task-page="+pageNumber + "&search="+search;
         } catch (IllegalArgumentException | URISyntaxException e) {
+            model.addAttribute("publicUser", publicUser);
+            model.addAttribute("searched", search.split("-", 3)[0]);
+            model.addAttribute("searchPage", search.split("-", 3)[1]);
+            model.addAttribute("search", ((Objects.equals(search.split("-", 3)[2], "null"))) ? "" : search.split("-", 3)[2]);
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());
@@ -175,6 +183,8 @@ public class RenovationDetailsController {
             model.addAttribute("lastPage", taskService.getNumPages(record));
             model.addAttribute("renovationRecords",
                     renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            model.addAttribute("tags", record.getTags());
+            model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
             model.addAttribute("pageNumber", pageNumber);
             model.addAttribute("pageNumberErrorMessage",
                     "The page number is outside the range of available pages.");
@@ -211,7 +221,7 @@ public class RenovationDetailsController {
             Model model,
             Principal principal,
             HttpServletRequest request) {
-        logger.info("/my-renovations/details/make-public");
+        logger.info("POST /my-renovations/details/update-public-status");
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(renoId);
@@ -246,7 +256,7 @@ public class RenovationDetailsController {
             Principal principal,
             Model model,
             HttpServletRequest request) {
-        logger.info("/my-renovations/details/update-icon?id="+id+"&taskId="+taskId+"&selectedIcon="+selectedIcon);
+        logger.info("POST /my-renovations/details/update-icon?id="+id+"&taskId="+taskId+"&selectedIcon="+selectedIcon);
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(id);
@@ -285,7 +295,7 @@ public class RenovationDetailsController {
                          Principal principal,
                          Model model,
                          HttpServletRequest request) {
-        logger.info("/my-renovations/details/add-tag");
+        logger.info("POST /my-renovations/details/add-tag");
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(id);
@@ -297,17 +307,11 @@ public class RenovationDetailsController {
             }
             Tag oldTag = tagService.getTagByName(tagName.toLowerCase());
             if (oldTag != null) {
-//                if (!(validationService.tagErrors(record, oldTag.getName()).isEmpty())) {
-//                    throw new IllegalArgumentException(validationService.tagErrors(record, oldTag.getName()));
-//                }
                 oldTag.addRenovationRecord(record);
                 tagService.addTag(oldTag);
                 renovationRecordService.editRenovationRecordTags(record, oldTag);
             } else {
                 Tag tag = new Tag(tagName.toLowerCase());
-//                if (!(validationService.tagErrors(record, tag.getName()).isEmpty())) {
-//                    throw new IllegalArgumentException(validationService.tagErrors(record, tag.getName()));
-//                }
                 record.addTag(tag);
                 tag.addRenovationRecord(record);
                 tagService.addTag(tag);
@@ -345,6 +349,8 @@ public class RenovationDetailsController {
             model.addAttribute("searched", search.split("-", 3)[0]);
             model.addAttribute("searchPage", search.split("-", 3)[1]);
             model.addAttribute("search", ((Objects.equals(search.split("-", 3)[2], "null"))) ? "" : search.split("-", 3)[2]);
+            model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
+            model.addAttribute("tagErrorMessage", "Error creating your tag");
 
             String email = principal.getName();
             User user = userService.getUser(email);
@@ -355,7 +361,6 @@ public class RenovationDetailsController {
             return "renovationDetailsTemplate";
         }
     }
-
 
     /**
      * Used to remove tags from renovation records. this only actually removes the tag if you are the owner.
@@ -371,7 +376,7 @@ public class RenovationDetailsController {
                          @RequestParam(name = "tagNameRemove") String tagName,
                          Principal principal,
                          HttpServletRequest request) {
-        logger.info("/my-renovations/details/remove-tag");
+        logger.info("POST /my-renovations/details/remove-tag");
         RenovationRecord record = renovationRecordService.getRecordById(id);
         if (record.getUserEmail().equals(principal.getName())) {
             Tag tag = tagService.getTagByName(tagName.toLowerCase());

@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 
+import java.util.List;
+
 
 @Service
 public class TagService {
@@ -38,4 +40,8 @@ public class TagService {
             model.addAttribute("tagErrorMessage", "The tag must contain at least one letter.");
         }
     }
+    public List<Tag> getAllTags() {
+        return tagRepository.findAll();
+    }
+
 }

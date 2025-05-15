@@ -29,6 +29,8 @@ public class SearchPageController {
     private final UserService userService;
     private final TagService tagService;
 
+    private List<String> searchTags = new ArrayList<>();
+
     @Autowired
     public SearchPageController(RenovationRecordService renovationRecordService, UserService userService,
                                 TagService tagService) {
@@ -40,13 +42,11 @@ public class SearchPageController {
     /**
      * Handles the get request for the search page.
      * @param searchString the user search.
-     * @param searchTags the user search tags.
      * @param model the data for the template to display
      * @return the search results template.
      */
     @GetMapping("/search")
     public String getSearchPage(@RequestParam(name = "searchString", required = false) String searchString,
-                                @RequestParam(name = "searchTags", required = false) List<String> searchTags,
                                 @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
                                 Model model,
                                 Principal principal) {
@@ -70,7 +70,7 @@ public class SearchPageController {
 
         model.addAttribute("loggedIn", principal != null);
         model.addAttribute("searchString", searchString);
-        model.addAttribute("searchTags", List.of());
+        model.addAttribute("searchTags", searchTags);
         model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
         model.addAttribute("results", paginatedResults);
         model.addAttribute("pages", pages);
@@ -167,10 +167,8 @@ public class SearchPageController {
     }
 
     @PostMapping("/search-add-tag")
-    public String postSearchTag(@RequestParam(name = "newTag") String tagName,
-                                Model model,
-                                Principal principal) {
-        model.addAttribute("searchTags", List.of(tagName));
-        return "searchResultsTemplate";
+    public String postSearchTag(@RequestParam(name = "newTag") String tagName) {
+        searchTags.add(tagName);
+        return "redirect:./search?searchString=";
     }
 }

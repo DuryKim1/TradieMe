@@ -6,6 +6,7 @@
     <title>Search</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         /*
         CSS for putting tags into the search bar was provided by GeeksForGeeks:
@@ -16,10 +17,8 @@
             position: relative;
             border: 1px solid #ccc;
             border-radius: 4px;
-            padding: 5px;
-            box-shadow: 2px 2px 5px #00000033;
+            padding: 3px;
             width: 50%;
-            margin: auto;
         }
 
         .tags-input ul {
@@ -58,9 +57,10 @@
         }
 
         #suggestions {
+            position: absolute;
+            bottom: -35px;
             border: 1px solid #ccc;
             max-width: 250px;
-            position: absolute;
             background: white;
             z-index: 1;
             margin: auto
@@ -80,26 +80,31 @@
     <div class="container ">
         <!-- Page Content -->
         <div class="d-block" style="padding-top: 2%; padding-bottom: 2%; margin: auto; text-align: center">
-            <form th:action="@{'/search-add-tag?newTag=tag'}" method="post" id="addTagForm"></form>
-            <form th:action="@{/search}" method="post" class="tags-input" style="margin-left: auto; margin-right: auto">
-                <div th:if="${!searchTags.isEmpty()}" class="my-3">
-                    <div class="d-flex flex-wrap gap-2">
-                            <span th:text="${tag.getName()}"></span>
+            <form th:action="@{/search}" method="post">
+                <div class="d-flex justify-content-center align-items-end">
+                    <div class="tags-input d-flex flex-wrap gap-2">
+                        <form th:each="tag : ${searchTags}" method="post"
+                              class="d-inline badge rounded-pill bg-light text-dark fs-6 border-0">
+                            <span th:text="${tag}"></span>
                             <button type="submit"
                                     class="rounded bg-light text-dark fs-6 border-0"
                                     style="cursor: pointer;">
                                 <i class="fa fa-times ms-2 text-muted"
                                    style="font-size: 0.8em;"></i>
                             </button>
+                        </form>
+                        <input type="text" class="form-control search-input" id="searchString"
+                               placeholder="Search..." autocomplete="off" th:name="searchString" th:value="${searchString}"
+                               style="border-radius: 4px">
+                        <div id="suggestions" class="text-break"></div>
                     </div>
+                    <button type="submit" class="btn btn-primary" style="border-radius: 4px">Search</button>
                 </div>
-                <input type="text" class="form-control search-input" id="searchString"
-                       placeholder="Search..." autocomplete="off" th:name="searchString" th:value="${searchString}"
-                       style="border-radius: 4px">
-                <div id="suggestions" class="text-break"></div>
             </form>
-            <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>
         </div>
+        <form th:action="@{'/search-add-tag'}" method="post" id="addTagForm">
+            <input id="addTagInput" th:name="newTag" hidden>
+        </form>
         <h3 th:if="${(searchString != null && !searchString.isEmpty()) && results.size() == 0}" class="text-center">
             No renovations match your search
         </h3>
@@ -135,7 +140,7 @@
                     <div class="input-group">
                         <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber"
                                th:name="pageNumber" th:value="${pageNumber}">
-                        <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go to page number</button>
+                        <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
                     </div>
                     <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
                 </form>
@@ -181,7 +186,7 @@
                         div.addEventListener('click', () => {
                             /* JavaScript code for putting tags in the search bar was provided by GeeksForGeeks:
                             https://www.geeksforgeeks.org/how-to-create-tags-input-box-in-html-css-and-javascript/ */
-                            input.value = suggestion;
+                            document.getElementById("addTagInput").value = suggestion;
                             document.getElementById("addTagForm").submit();
                             suggestionsBox.innerHTML = '';
                             const tag = document.createElement('li');
@@ -209,11 +214,11 @@
 
         /* JavaScript code for deleting tags from the search bar was provided by GeeksForGeeks:
         https://www.geeksforgeeks.org/how-to-create-tags-input-box-in-html-css-and-javascript/ */
-        tags.addEventListener('click', function (event) {
-            if (event.target.classList.contains('delete-button')) {
-                event.target.parentNode.remove();
-            }
-        });
+        // tags.addEventListener('click', function (event) {
+        //     if (event.target.classList.contains('delete-button')) {
+        //         event.target.parentNode.remove();
+        //     }
+        // });
     </script>
 </body>
 </html>

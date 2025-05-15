@@ -20,6 +20,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.SliceImpl;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -35,6 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 
 @SpringBootTest
+@ActiveProfiles("test")
 public class RenovationDetailsControllerIntegrationTest {
     @MockBean
     private TagRepository tagRepository;
@@ -71,12 +73,15 @@ public class RenovationDetailsControllerIntegrationTest {
 
     @Test
     void testAddingTag_WithValidValues_TagAdded() throws Exception {
-        RenovationRecord renovationRecord = new RenovationRecord();
+
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
+        Mockito.when(principal.getName()).thenReturn("john@cena.com");
+
         mockMvc.perform(post("/my-renovations/details/add-tag")
                         .param("id", "1")
                         .param("newTag", "Chic")
-                        .param("task-page", "1"))
+                        .param("task-page", "1")
+                        .principal(principal))
                 .andExpect(model().attributeDoesNotExist("tagErrorMessage"));
         ArgumentCaptor<Tag> tagArgumentCaptor = ArgumentCaptor.forClass(Tag.class);
         Mockito.verify(tagRepository, Mockito.times(1)).save(tagArgumentCaptor.capture());
@@ -86,6 +91,7 @@ public class RenovationDetailsControllerIntegrationTest {
 
     @Test
     void testAddingTags_WithValidValues() throws Exception {
+
         RenovationRecord renovationRecord = new RenovationRecord();
         renovationRecord.setUserEmail("test@test.com");
         Principal principal = Mockito.mock(Principal.class);
@@ -96,7 +102,7 @@ public class RenovationDetailsControllerIntegrationTest {
                 .param("newTag", "Chic")
                 .param("task-page", "1")
                 .principal(principal));
-        Tag tag = renovationRecord.getTags().get(0);
+        Tag tag = renovationRecord.getTags().getFirst();
         Assertions.assertEquals("chic", tag.getName());
     }
 

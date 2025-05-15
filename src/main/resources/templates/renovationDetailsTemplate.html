@@ -1,7 +1,5 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-
-
 <head>
     <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +9,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <style>
-
         /* chatgpt told me how to do this*/
         .header-container {
             display: flex;
@@ -58,123 +55,123 @@
         flex-shrink: 0;
         }
 
-/* Use grid layout for the icons */
-.icon-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Adjusts the number of columns */
-    gap: 10px; /* Space between items */
-    width: 100%; /* Ensures it takes the full width of the dropdown */
-}
+        /* Use grid layout for the icons */
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Adjusts the number of columns */
+            gap: 10px; /* Space between items */
+            width: 100%; /* Ensures it takes the full width of the dropdown */
+        }
 
-/* Circular and larger button */
-.icon-picker-btn {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    font-size: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.3s, color 0.3s;
-    border: none;
-}
+        /* Circular and larger button */
+        .icon-picker-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s, color 0.3s;
+            border: none;
+        }
 
-/* Remove Bootstrap's dropdown arrow */
-.icon-picker-btn::after {
-    display: none !important;
-}
+        /* Remove Bootstrap's dropdown arrow */
+        .icon-picker-btn::after {
+            display: none !important;
+        }
 
-/* Default grey plus when no icon is selected */
-.icon-picker-btn.no-icon {
-    background: #f0f0f0;
-    color: #888;
-}
+        /* Default grey plus when no icon is selected */
+        .icon-picker-btn.no-icon {
+            background: #f0f0f0;
+            color: #888;
+        }
 
-/* Darker grey plus on hover */
-.icon-picker-btn.no-icon:hover {
-    background: #ddd;
-    color: #555;
-}
+        /* Darker grey plus on hover */
+        .icon-picker-btn.no-icon:hover {
+            background: #ddd;
+            color: #555;
+        }
 
-/* Icon selection styling */
-.icon-option {
-    font-size: 24px;
-    padding: 10px;
-    cursor: pointer;
-}
+        /* Icon selection styling */
+        .icon-option {
+            font-size: 24px;
+            padding: 10px;
+            cursor: pointer;
+        }
 
-.icon-option:hover {
-    color: #007bff;
-}
+        .icon-option:hover {
+            color: #007bff;
+        }
 
-/* Styling for the remove (X) option */
-.icon-remove {
-    font-size: 24px;
-    padding: 10px;
-    cursor: pointer;
-    color: red;
-}
+        /* Styling for the remove (X) option */
+        .icon-remove {
+            font-size: 24px;
+            padding: 10px;
+            cursor: pointer;
+            color: red;
+        }
 
-.icon-remove:hover {
-    color: darkred;
-}
+        .icon-remove:hover {
+            color: darkred;
+        }
 
-/* Dropdown visibility */
-.dropdown-menu-icons {
-    display: none;
-    position: absolute;
-}
+        /* Dropdown visibility */
+        .dropdown-menu-icons {
+            display: none;
+            position: absolute;
+        }
 
-.dropdown-menu-icons.show {
-    display: block;
-}
+        .dropdown-menu-icons.show {
+            display: block;
+        }
 
-/* Style all buttons in the dropdown */
-.icon-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem 1rem; /* Adjust padding to fit icons properly */
-    font-size: 1.25rem; /* Adjust the font size to match the icon size */
-    min-width: 3rem; /* Ensure all buttons have a consistent width */
-    height: 3rem; /* Make sure all buttons are the same height */
-    border: none; /* Optional: remove border */
-    background-color: transparent; /* Optional: make background transparent */
-}
+        /* Style all buttons in the dropdown */
+        .icon-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem; /* Adjust padding to fit icons properly */
+            font-size: 1.25rem; /* Adjust the font size to match the icon size */
+            min-width: 3rem; /* Ensure all buttons have a consistent width */
+            height: 3rem; /* Make sure all buttons are the same height */
+            border: none; /* Optional: remove border */
+            background-color: transparent; /* Optional: make background transparent */
+        }
 
-.icon-btn i {
-    font-size: 1.25rem; /* Make sure the icon size is consistent */
-}
-/* Dropdown visibility */
-.dropdown-menu-icons {
-    display: none; /* Hidden by default */
-<!--    position: fixed; /* Use fixed positioning for centering */-->
-    top: 50%; /* Position the dropdown vertically in the center of the screen */
-<!--    left: 50%; /* Position the dropdown horizontally in the center of the screen */-->
-    transform: translate(-50%, -50%); /* Adjust to truly center the element */
-    width: auto; /* Adjust width based on content */
-    max-width: 500px; /* Optional: Set a max width if you want to limit the dropdown size */
-    padding: 20px; /* Optional: Add some padding for spacing */
-    background-color: white; /* Add a background for visibility */
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Add shadow for better appearance */
-    border-radius: 8px; /* Optional: Rounded corners */
-    z-index: 9999; /* Ensure it's above other content */
-}
+        .icon-btn i {
+            font-size: 1.25rem; /* Make sure the icon size is consistent */
+        }
+        /* Dropdown visibility */
+        .dropdown-menu-icons {
+            display: none; /* Hidden by default */
+        <!--    position: fixed; /* Use fixed positioning for centering */-->
+            top: 50%; /* Position the dropdown vertically in the center of the screen */
+        <!--    left: 50%; /* Position the dropdown horizontally in the center of the screen */-->
+            transform: translate(-50%, -50%); /* Adjust to truly center the element */
+            width: auto; /* Adjust width based on content */
+            max-width: 500px; /* Optional: Set a max width if you want to limit the dropdown size */
+            padding: 20px; /* Optional: Add some padding for spacing */
+            background-color: white; /* Add a background for visibility */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Add shadow for better appearance */
+            border-radius: 8px; /* Optional: Rounded corners */
+            z-index: 9999; /* Ensure it's above other content */
+        }
 
-/* When the dropdown is visible, apply flexible horizontal grid layout */
-.dropdown-menu-icons.show {
-    display: grid; /* Use grid for layout */
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Flexible number of columns */
-    gap: 10px; /* Space between items */
-    justify-items: center; /* Center the icons horizontally */
-}
+        /* When the dropdown is visible, apply flexible horizontal grid layout */
+        .dropdown-menu-icons.show {
+            display: grid; /* Use grid for layout */
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Flexible number of columns */
+            gap: 10px; /* Space between items */
+            justify-items: center; /* Center the icons horizontally */
+        }
 
-/* Optional: Styling for the dropdown items */
-.dropdown-item-icons {
-    padding: 10px;
-    cursor: pointer;
-    text-align: center;
-}
+        /* Optional: Styling for the dropdown items */
+        .dropdown-item-icons {
+            padding: 10px;
+            cursor: pointer;
+            text-align: center;
+        }
 
         button.badge {
             cursor: pointer;
@@ -204,108 +201,12 @@
         .suggestion:hover {
             background-color: #f0f0f0;
         }
-
     </style>
 </head>
 <body>
-<div class="container mt-5">
-    <!--    Desktop Navbar -->
-    <div class="jumbotron text-center" id="bigTitle" style="display: none;">
-        <h1 class="display-1" >My Renovations</h1>
-    </div>
-    <nav class="navbar navbar-expand-lg bg-light desktop-navbar" style="display: none;">
-        <div class="container-fluid">
-            <div class="collapse navbar-collapse">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="navbar-nav">
-                        <a th:href="@{/home}" class="nav-link active">Home</a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a th:href="@{/my-renovations}" class="nav-link dropdown-toggle">My Renovations</a>
-                        <div class="dropdown-menu">
-                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
-                            <div class="list-group" th:each="record : ${renovationRecords}">
-                                <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
-                            </div>
-                        </div>
-                    </li>
-                    <li class="navbar-nav">
-                        <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
-                    </li>
-                </ul>
-                <ul class="navbar-nav me-auto ms-auto mb-2 mb-lg-0">
-                    <li class="navbar-nav">
-                        <form th:action="@{/search}" method="post">
-                            <div class="d-flex justify-content-center">
-                                <input type="text" class="form-control search-input w-75 d-inline-block" id="searchBar"
-                                       th:name="searchString" placeholder="Search...">
-                                <button type="submit" class="btn btn-primary d-inline-block" style="border-radius: 5em">Search</button>
-                            </div>
-                        </form>
-                    </li>
-                </ul>
-                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img th:src="${profileImage ?: '/images/DefaultProfileImage.png'}" class="avatar" alt="" loading="lazy" style="border: 0px solid #c7c7c7" >
-                        </a>
-                        <ul class="dropdown-menu" id="myProfileDropdown" aria-labelledby="navbarDropdown">
-                            <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <form th:action="@{/logout}" method="post">
-                                    <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
-                                </form>
-                            </li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+<div th:replace="~{fragments/header :: header}"></div>
 
-    <!-- Mobile Navbar -->
-    <nav class="navbar navbar-light bg-light mobile-navbar" style="display: none;">
-        <a class="navbar-brand ps-2" th:href="@{/home}"> Home Helper > My Renovations</a>
-        <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="mobileNav">
-            <ul class="navbar-nav">
-                <li class="nav-item ps-3"><a th:href="@{/home}" class="nav-link">Home</a></li>
-                <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:href="@{/my-renovations}" class="nav-link active">My Renovations</a>
-                    <div>
-                        <button class="btn dropdown-toggle" type="button" onclick="toggleDropdown()"
-                                aria-expanded="false" id="dropdownMenuButton">
-                            <span class="visually-hidden">Toggle Dropdown</span>
-                        </button>
-                        <div class="dropdown-menu position-absolute custom-dropdown" id="myRenosDropdown">
-                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
-                            <div class="list-group" th:each="record : ${renovationRecords}">
-                                <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
-                            </div>
-                        </div>
-                    </div>
-                </li>
-                <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
-                </li>
-                <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:href="@{'/search'}" class="nav-link">Search</a>
-                </li>
-                <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:href="@{'/profile'}" class="nav-link">My Profile</a>
-                </li>
-                <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <form th:action="@{'/logout'}" method="post">
-                        <button type="submit" class="dropdown-item" style="color:red; text-decoration: underline;">Logout</button>
-                    </form>
-                </li>
-            </ul>
-        </div>
-    </nav>
-
+<div class="container">
     <a th:if="${searched == 'true'}" class="button btn-primary mt-3" th:href="@{'/search?searchString='+${search} + '&results-page=' + ${searchPage}}">Back to results</a>
     <div class="mt-xxl-3">
         <div class="header-container">
@@ -583,7 +484,7 @@
             }
             let suggestionMatch = false;
             suggestionList.forEach(suggestion => {
-                if (suggestion.includes(inputValue)) {
+                if (suggestion.startsWith(inputValue)) {
                     suggestionMatch = true;
                     const div = document.createElement('div');
                     div.className = 'suggestion';

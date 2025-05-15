@@ -331,7 +331,7 @@
         <h3 class="me-4">Tags</h3>
         <div th:if="${publicUser == false}">
             <button class="btn btn-primary" onclick="showAddTag()" id="showTagInput">Add new tag</button>
-            <form th:action="@{/my-renovations/details/add-tag(id=${renoId})}" method="post">
+            <form id="tagNameForm" th:action="@{/my-renovations/details/add-tag(id=${renoId})}" method="post">
                 <div class="input-group" id="hiddenTagCreator" hidden>
                     <input type="text" class="form-control" placeholder="Enter Tag" id="tagName" autocomplete="off"
                            th:name="newTag" th:value="${newTag}">
@@ -572,37 +572,39 @@
 
     input.addEventListener('input', () => {
         const inputValue = input.value.toLowerCase().trim();
-
-        let suggestions = "[[${tagNames}]]";
-        suggestions = suggestions.slice(1, -1)
-        let suggestionList = [];
-        if (suggestions != "") {
-            suggestionList = suggestions.split('`').map(suggestion => suggestion.trim());
-        }
         suggestionsBox.innerHTML = '';
-        let suggestionMatch = false;
-        suggestionList.forEach(suggestion => {
-            if (suggestion.includes(inputValue)) {
-                suggestionMatch = true;
-                const div = document.createElement('div');
-                div.className = 'suggestion';
-                div.textContent = suggestion;
 
-                div.addEventListener('click', () => {
-                    input.value = suggestion;
-                    suggestionsBox.innerHTML = '';
-                });
-
-                suggestionsBox.appendChild(div);
+        if (inputValue.length > 0) {
+            let suggestions = "[[${tagNames}]]";
+            suggestions = suggestions.slice(1, -1)
+            let suggestionList = [];
+            if (suggestions != "") {
+                suggestionList = suggestions.split('`').map(suggestion => suggestion.trim());
             }
-        });
+            let suggestionMatch = false;
+            suggestionList.forEach(suggestion => {
+                if (suggestion.includes(inputValue)) {
+                    suggestionMatch = true;
+                    const div = document.createElement('div');
+                    div.className = 'suggestion';
+                    div.textContent = suggestion;
 
-        if (!suggestionMatch) {
-            const div = document.createElement('div');
-            div.className = 'suggestion text-muted';
-            div.textContent = 'No matching tags';
-            suggestionsBox.appendChild(div);
-            return;
+                    div.addEventListener('click', () => {
+                        input.value = suggestion;
+                        document.getElementById("tagNameForm").submit();
+                    });
+
+                    suggestionsBox.appendChild(div);
+                }
+            });
+
+            if (!suggestionMatch) {
+                const div = document.createElement('div');
+                div.className = 'suggestion text-muted';
+                div.textContent = 'No matching tags';
+                suggestionsBox.appendChild(div);
+                return;
+            }
         }
     });
 </script>

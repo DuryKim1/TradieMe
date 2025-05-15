@@ -256,7 +256,7 @@ public class RenovationDetailsController {
             Principal principal,
             Model model,
             HttpServletRequest request) {
-        logger.info("/my-renovations/details/update-icon?id="+id+"&taskId="+taskId+"&selectedIcon="+selectedIcon);
+        logger.info("POST /my-renovations/details/update-icon?id="+id+"&taskId="+taskId+"&selectedIcon="+selectedIcon);
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(id);
@@ -294,7 +294,7 @@ public class RenovationDetailsController {
                          Principal principal,
                          Model model,
                          HttpServletRequest request) {
-        logger.info("/my-renovations/details/add-tag");
+        logger.info("POST /my-renovations/details/add-tag");
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(id);
@@ -363,7 +363,7 @@ public class RenovationDetailsController {
                          @RequestParam(name = "tagNameRemove") String tagName,
                          Principal principal,
                          HttpServletRequest request) {
-        logger.info("/my-renovations/details/remove-tag");
+        logger.info("POST /my-renovations/details/remove-tag");
         RenovationRecord record = renovationRecordService.getRecordById(id);
         if (record.getUserEmail().equals(principal.getName())) {
             Tag tag = tagService.getTagByName(tagName.toLowerCase());

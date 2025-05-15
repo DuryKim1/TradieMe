@@ -33,3 +33,19 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
             "OR upper(r.description) LIKE upper(concat('%', :searchString, '%')) )")
     List<RenovationRecord> findMatchingRenovationRecordsBySearchString(@Param("searchString") String searchString, @Param("currentUser") String currentUser);
 }
+//SELECT *
+//FROM RENOVATION_RECORD
+//JOIN RENOVATION_RECORD_TAG ON RENOVATION_RECORD.RENOVATION_RECORD_ID = RENOVATION_RECORD_TAG.RENOVATION_RECORD_ID
+//JOIN TAG ON TAG.TAG_ID = RENOVATION_RECORD_TAG.TAG_ID
+
+//SELECT *
+//FROM RENOVATION_RECORD, RENOVATION_RECORD_TAG, TAG
+//WHERE RENOVATION_RECORD.RENOVATION_RECORD_ID = RENOVATION_RECORD_TAG.RENOVATION_RECORD_ID
+//AND RENOVATION_RECORD_TAG.TAG_ID =TAG.TAG_ID
+
+//SELECT DISTINCT *
+// FROM RENO_RECORD
+//WHERE (r.isPublic = TRUE OR r.userEmail = :currentUser) " +
+//        "AND (upper(r.name) LIKE upper(concat('%', :searchString, '%')) " +
+//        "OR upper(r.description) LIKE upper(concat('%', :searchString, '%')) )")
+// OR RECORD_ID IN (SELECT RECORD_ID FROM RECORD TAG JOIN TAG WHERE TAG IN TAG LIST)

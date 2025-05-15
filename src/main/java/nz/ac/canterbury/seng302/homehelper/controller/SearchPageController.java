@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,11 +27,14 @@ public class SearchPageController {
     Logger logger = LoggerFactory.getLogger(SearchPageController.class);
     private final RenovationRecordService renovationRecordService;
     private final UserService userService;
+    private final TagService tagService;
 
     @Autowired
-    public SearchPageController(RenovationRecordService renovationRecordService, UserService userService) {
+    public SearchPageController(RenovationRecordService renovationRecordService, UserService userService,
+                                TagService tagService) {
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
+        this.tagService = tagService;
     }
 
     /**
@@ -65,6 +70,8 @@ public class SearchPageController {
 
         model.addAttribute("loggedIn", principal != null);
         model.addAttribute("searchString", searchString);
+        model.addAttribute("searchTags", List.of());
+        model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
         model.addAttribute("results", paginatedResults);
         model.addAttribute("pages", pages);
         model.addAttribute("searchPage", resultsPage);
@@ -157,5 +164,13 @@ public class SearchPageController {
                     "The page number is outside the range of available pages.");
             return "searchResultsTemplate";
         }
+    }
+
+    @PostMapping("/search-add-tag")
+    public String postSearchTag(@RequestParam(name = "newTag") String tagName,
+                                Model model,
+                                Principal principal) {
+        model.addAttribute("searchTags", List.of(tagName));
+        return "searchResultsTemplate";
     }
 }

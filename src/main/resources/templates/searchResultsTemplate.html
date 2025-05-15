@@ -6,78 +6,214 @@
     <title>Search</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
+    <style>
+        /*
+        CSS for putting tags into the search bar was provided by GeeksForGeeks:
+        https://www.geeksforgeeks.org/how-to-create-tags-input-box-in-html-css-and-javascript/
+        */
+        .tags-input {
+            display: inline-block;
+            position: relative;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 5px;
+            box-shadow: 2px 2px 5px #00000033;
+            width: 50%;
+            margin: auto;
+        }
+
+        .tags-input ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .tags-input li {
+            display: inline-block;
+            background-color: #f2f2f2;
+            color: #333;
+            border-radius: 20px;
+            padding: 5px 10px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .tags-input input[type="text"] {
+            border: none;
+            outline: none;
+            padding: 5px;
+            font-size: 14px;
+        }
+
+        .tags-input input[type="text"]:focus {
+            outline: none;
+        }
+
+        .tags-input .delete-button {
+            background-color: transparent;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        #suggestions {
+            border: 1px solid #ccc;
+            max-width: 250px;
+            position: absolute;
+            background: white;
+            z-index: 1;
+            margin: auto
+        }
+        .suggestion {
+            padding: 5px;
+            cursor: pointer;
+        }
+        .suggestion:hover {
+            background-color: #f0f0f0;
+        }
+    </style>
 </head>
 <body>
+    <div th:replace="~{fragments/header :: header}"></div>
 
-<div th:replace="~{fragments/header :: header}"></div>
-
-<div class="container ">
-    <!-- Page Content -->
-    <div class="d-block" style="padding-top: 2%; padding-bottom: 2%; margin: auto; text-align: center">
-        <form th:action="@{/search}" method="post" style="margin-left: auto; margin-right: auto">
-            <input type="text" class="form-control search-input w-50 d-inline-block" id="searchString"
-                   th:name="searchString" placeholder="Search..." th:value="${searchString}"
-                   style="margin: auto; border-radius: 5em">
-            <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>
-        </form>
-    </div>
-    <h3 th:if="${(searchString != null && !searchString.isEmpty()) && results.size() == 0}" class="text-center">
-        No renovations match your search
-    </h3>
-    <h3 th:if="${searchString == null || searchString.isEmpty()}" class="text-center">
-        Browse public renovations
-    </h3>
-    <div class="list-group" th:each="record : ${results}">
-        <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between">
-            <a th:href="@{/my-renovations/details?name={name}&id={id}&search=true-{searchPage}-{search}(id=${record.getId()},name=${record.getName()},searchPage = ${searchPage}, search=${searchString})}"
-               class="list-group-item-action text-decoration-none text-black">
-<!--                th:ref="@{'/my-renovations/details?name=' + ${record.getName()} + '&id=' + ${record.getId()} + '&search=true-' + ${searchPage} + '-' + ${searchString}}"-->
-                <div th:text="${record.getName()}"></div>
-            </a>
-        </div>
-    </div>
-    <div class="d-flex align-items-start">
-        <div th:if="${pages.size() > 1}">
-            <ul class="pagination">
-                <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == searchPage} ? 'active'" th:switch="${page}">
-                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="1" th:text="'First: 1'"></a>
-                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
-                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="*" th:text="${page}"></a>
-                </li>
-                <li th:class="page-item" th:classappend="${searchPage == 1} ? 'disabled'">
-                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${searchPage - 1}}" th:text="'Prev'"></a>
-                </li>
-                <li th:class="page-item" th:classappend="${searchPage == lastPage} ? 'disabled'">
-                    <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${searchPage + 1}}" th:text="'Next'"></a>
-                </li>
-            </ul>
-        </div>
-        <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3">
-            <form th:action="@{'/search-page-number?searchString=' + ${searchString} + '&results-page=' + ${searchPage}}" method="post">
-                <div class="input-group">
-                    <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber"
-                           th:name="pageNumber" th:value="${pageNumber}">
-                    <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go to page number</button>
+    <div class="container ">
+        <!-- Page Content -->
+        <div class="d-block" style="padding-top: 2%; padding-bottom: 2%; margin: auto; text-align: center">
+            <form th:action="@{'/search-add-tag?newTag=tag'}" method="post" id="addTagForm"></form>
+            <form th:action="@{/search}" method="post" class="tags-input" style="margin-left: auto; margin-right: auto">
+                <div th:if="${!searchTags.isEmpty()}" class="my-3">
+                    <div class="d-flex flex-wrap gap-2">
+                            <span th:text="${tag.getName()}"></span>
+                            <button type="submit"
+                                    class="rounded bg-light text-dark fs-6 border-0"
+                                    style="cursor: pointer;">
+                                <i class="fa fa-times ms-2 text-muted"
+                                   style="font-size: 0.8em;"></i>
+                            </button>
+                    </div>
                 </div>
-                <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
+                <input type="text" class="form-control search-input" id="searchString"
+                       placeholder="Search..." autocomplete="off" th:name="searchString" th:value="${searchString}"
+                       style="border-radius: 4px">
+                <div id="suggestions" class="text-break"></div>
             </form>
+            <button type="submit" class="btn btn-primary" style="border-radius: 5em">Search</button>
+        </div>
+        <h3 th:if="${(searchString != null && !searchString.isEmpty()) && results.size() == 0}" class="text-center">
+            No renovations match your search
+        </h3>
+        <h3 th:if="${searchString == null || searchString.isEmpty()}" class="text-center">
+            Browse public renovations
+        </h3>
+        <div class="list-group" th:each="record : ${results}">
+            <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between">
+                <a th:href="@{/my-renovations/details?name={name}&id={id}&search=true-{searchPage}-{search}(id=${record.getId()},name=${record.getName()},searchPage = ${searchPage}, search=${searchString})}"
+                   class="list-group-item-action text-decoration-none text-black">
+                    <div th:text="${record.getName()}"></div>
+                </a>
+            </div>
+        </div>
+        <div class="d-flex align-items-start">
+            <div th:if="${pages.size() > 1}">
+                <ul class="pagination">
+                    <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == searchPage} ? 'active'" th:switch="${page}">
+                        <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="1" th:text="'First: 1'"></a>
+                        <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
+                        <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="*" th:text="${page}"></a>
+                    </li>
+                    <li th:class="page-item" th:classappend="${searchPage == 1} ? 'disabled'">
+                        <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${searchPage - 1}}" th:text="'Prev'"></a>
+                    </li>
+                    <li th:class="page-item" th:classappend="${searchPage == lastPage} ? 'disabled'">
+                        <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${searchPage + 1}}" th:text="'Next'"></a>
+                    </li>
+                </ul>
+            </div>
+            <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3">
+                <form th:action="@{'/search-page-number?searchString=' + ${searchString} + '&results-page=' + ${searchPage}}" method="post">
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber"
+                               th:name="pageNumber" th:value="${pageNumber}">
+                        <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go to page number</button>
+                    </div>
+                    <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
+                </form>
+            </div>
         </div>
     </div>
-</div>
+    <!--Script tag provided by ChatGPT-->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script>
+        document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
+            const pageNumber = document.getElementById("pageNumber").value.trim();
+            if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
+                event.preventDefault();
+                document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
+                document.getElementById("pageNumber").classList.add("is-invalid");
+            }
+        })
 
-<!--Script tag provided by ChatGPT-->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+        const tags = document.getElementById('tags');
+        const input = document.getElementById('searchString');
+        const suggestionsBox = document.getElementById('suggestions');
 
+        input.addEventListener('input', () => {
+            const inputValue = input.value.toLowerCase().trim();
+            suggestionsBox.innerHTML = '';
+
+            if (inputValue.length > 0) {
+                let suggestions = "[[${tagNames}]]";
+                suggestions = suggestions.slice(1, -1)
+                let suggestionList = [];
+                if (suggestions != "") {
+                    suggestionList = suggestions.split('`').map(suggestion => suggestion.trim());
+                }
+                let suggestionMatch = false;
+                suggestionList.forEach(suggestion => {
+                    if (suggestion.startsWith(inputValue)) {
+                        suggestionMatch = true;
+                        const div = document.createElement('div');
+                        div.className = 'suggestion';
+                        div.textContent = suggestion;
+
+                        div.addEventListener('click', () => {
+                            /* JavaScript code for putting tags in the search bar was provided by GeeksForGeeks:
+                            https://www.geeksforgeeks.org/how-to-create-tags-input-box-in-html-css-and-javascript/ */
+                            input.value = suggestion;
+                            document.getElementById("addTagForm").submit();
+                            suggestionsBox.innerHTML = '';
+                            const tag = document.createElement('li');
+                            const tagContent = suggestion;
+                            if (tagContent !== '') {
+                                tag.innerText = tagContent;
+                                tag.innerHTML += '<button class="delete-button">X</button>';
+                                tags.appendChild(tag);
+                                input.value = '';
+                            }
+                        });
+                        suggestionsBox.appendChild(div);
+                    }
+                });
+
+                if (!suggestionMatch) {
+                    const div = document.createElement('div');
+                    div.className = 'suggestion text-muted';
+                    div.textContent = 'No matching tags';
+                    suggestionsBox.appendChild(div);
+                    return;
+                }
+            }
+        });
+
+        /* JavaScript code for deleting tags from the search bar was provided by GeeksForGeeks:
+        https://www.geeksforgeeks.org/how-to-create-tags-input-box-in-html-css-and-javascript/ */
+        tags.addEventListener('click', function (event) {
+            if (event.target.classList.contains('delete-button')) {
+                event.target.parentNode.remove();
+            }
+        });
+    </script>
 </body>
-<script>
-    document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
-        const pageNumber = document.getElementById("pageNumber").value.trim();
-        if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
-            event.preventDefault();
-            document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
-            document.getElementById("pageNumber").classList.add("is-invalid");
-        }
-    })
-</script>
 </html>

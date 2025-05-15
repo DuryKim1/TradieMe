@@ -605,7 +605,7 @@ public class ValidationServiceTest {
         record.addTag(new Tag("c"));
         record.addTag(new Tag("d"));
         record.addTag(new Tag("e"));
-        Assertions.assertEquals("LETTER  TAG-NUM", validationService.tagErrors(record, "123!@#").trim());
+        Assertions.assertEquals("LETTER TAG-NUM", validationService.tagErrors(record, "123!@#").trim());
     }
 
     @Test
@@ -616,7 +616,7 @@ public class ValidationServiceTest {
         record.addTag(new Tag("c"));
         record.addTag(new Tag("d"));
         record.addTag(new Tag("e"));
-        Assertions.assertEquals("LETTER  TAG-NUM", validationService.tagErrors(record, "").trim());
+        Assertions.assertEquals("LETTER TAG-NUM", validationService.tagErrors(record, "").trim());
     }
 
     @Test

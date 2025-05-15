@@ -298,7 +298,7 @@ public class ValidationService {
         Pattern pattern = Pattern.compile(tagRegex);
         Matcher matcher = pattern.matcher(tag);
         if (!matcher.matches()) {
-            error += "LETTER ";
+            error += "LETTER";
         }
         if (tag.length() > 15) {
             error += "LENGTH";

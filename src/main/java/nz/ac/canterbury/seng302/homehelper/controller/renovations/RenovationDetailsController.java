@@ -41,7 +41,6 @@ public class RenovationDetailsController {
     private final RenovationRecordService renovationRecordService;
     private final TaskService taskService;
     private final UserService userService;
-    private final TagService tagService;
 
     @Autowired
     public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService, TaskService taskService, TagService tagService, ValidationService validationService) {
@@ -350,7 +349,6 @@ public class RenovationDetailsController {
             model.addAttribute("searchPage", search.split("-", 3)[1]);
             model.addAttribute("search", ((Objects.equals(search.split("-", 3)[2], "null"))) ? "" : search.split("-", 3)[2]);
             model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
-            model.addAttribute("tagErrorMessage", "Error creating your tag");
 
             String email = principal.getName();
             User user = userService.getUser(email);

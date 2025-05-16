@@ -21,6 +21,7 @@ public class ModerationService {
     private final Object lock = new Object();
     private long lastQueryTime = 0;
     private static final long MIN_INTERVAL = 1000;
+    private final double PROFANITY_THRESHOLD = 0.5;
 
 
 
@@ -32,7 +33,7 @@ public class ModerationService {
      * @return Returns true if probability of profanity is too high (above 0.5) and false if not
      * @throws IOException
      */
-    public boolean getProfanityScore(String text) throws IOException {
+    public boolean isProfanity(String text) throws IOException {
         synchronized (lock) {
             long now = System.currentTimeMillis();
             long timeSinceLastQuery = now - lastQueryTime;
@@ -66,7 +67,7 @@ public class ModerationService {
 
         try {
             ResponseEntity<String> response = restTemplate.postForEntity(url, request, String.class);
-            return findProfanityScore(response.getBody()) > 0.5;
+            return findProfanityScore(response.getBody()) > PROFANITY_THRESHOLD;
         } catch (HttpClientErrorException | HttpServerErrorException e) {
             throw new IllegalArgumentException("An error occurred while validating tag please try again");
         }

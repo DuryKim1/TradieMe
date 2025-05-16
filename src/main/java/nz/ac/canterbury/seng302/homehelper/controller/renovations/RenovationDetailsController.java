@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.security.Principal;
@@ -35,6 +36,7 @@ public class RenovationDetailsController {
     );
     private final TagService tagService;
     private final ValidationService validationService;
+    private final ModerationService moderationService;
 
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
@@ -49,6 +51,7 @@ public class RenovationDetailsController {
         this.userService = userService;
         this.tagService = tagService;
         this.validationService = validationService;
+        this.moderationService = new ModerationService();
     }
 
     /**
@@ -298,9 +301,13 @@ public class RenovationDetailsController {
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(id);
-            if (!(validationService.tagErrors(record, tagName.toLowerCase()).isEmpty())) {
-                throw new IllegalArgumentException(validationService.tagErrors(record, tagName.toLowerCase()));
+            String tagsErrors = validationService.tagErrors(record, tagName.toLowerCase());
+            if (!tagsErrors.isEmpty()) {
+                throw new IllegalArgumentException(tagsErrors);
+            } else if (moderationService.isProfanity(tagName.toLowerCase())) {
+                throw new IllegalArgumentException("Profanity error");
             }
+
             if (!record.getUserEmail().equals(principal.getName())) {
                 return "redirect:" + request.getHeader("Referer");
             }
@@ -320,7 +327,7 @@ public class RenovationDetailsController {
                     +new URI(null, null, record.getName(), null).toASCIIString()
                     +"&id="+record.getId()
                     +"&task-page="+taskPage + "&search=" + search;
-        } catch (IllegalArgumentException | URISyntaxException  e) {
+        } catch (IllegalArgumentException | URISyntaxException e) {
             RenovationRecord record = renovationRecordService.getRecordById(id);
             record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
             Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
@@ -332,6 +339,9 @@ public class RenovationDetailsController {
             }
             logger.info("{}", e.getMessage());
             tagService.setTagErrorMessages(model, e.getMessage());
+            if (Objects.equals(e.getMessage(), "Profanity error")) {
+                model.addAttribute("profanityError", "The tag must not contain any profanity.");
+            }
 
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
@@ -362,6 +372,8 @@ public class RenovationDetailsController {
             }
 
             return "renovationDetailsTemplate";
+        } catch (IOException e) {
+            return "error";
         }
     }
 

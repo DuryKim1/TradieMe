@@ -29,30 +29,30 @@
         }
 
         img {
-        border: 5px solid #c7c7c7;
-        border-radius: 15px;
-        width: 100%;
-        height: auto;
+            border: 5px solid #c7c7c7;
+            border-radius: 15px;
+            width: 100%;
+            height: auto;
         }
 
         .row{
-        align-items: stretch;
-        display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        overflow-x: scroll;
-        overflow-y: hidden;
+            align-items: stretch;
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            overflow-x: scroll;
+            overflow-y: hidden;
         }
 
         .card {
-        border-radius: 10px;
-        max-width: 30%;
-        padding: .75rem;
-        margin-bottom: -1rem;
-        border: 0;
-        flex-basis: 33.333%;
-        flex-grow: 0;
-        flex-shrink: 0;
+            border-radius: 10px;
+            max-width: 30%;
+            padding: .75rem;
+            margin-bottom: -1rem;
+            border: 0;
+            flex-basis: 33.333%;
+            flex-grow: 0;
+            flex-shrink: 0;
         }
 
         /* Use grid layout for the icons */
@@ -232,10 +232,10 @@
         <h3 class="me-4">Tags</h3>
         <div th:if="${publicUser == false}">
             <button class="btn btn-primary" onclick="showAddTag()" id="showTagInput">Add new tag</button>
-            <form id="tagNameForm" th:action="@{/my-renovations/details/add-tag(id=${renoId})}" method="post">
+            <form id="tagNameForm" th:action="@{/my-renovations/details/add-tag(id=${renoId}, search=${searched} + '-'+${searchPage}+'-'+${search})}" method="post">
                 <div class="input-group" id="hiddenTagCreator" hidden>
                     <input type="text" class="form-control" placeholder="Enter Tag" id="tagName" autocomplete="off"
-                           th:name="newTag" th:value="${newTag}">
+                           th:name="newTag" th:value="${tagName}">
                     <button type="submit" class="btn btn-primary">Add</button>
                 </div>
                 <div id="suggestions" class="position-absolute text-break"></div>

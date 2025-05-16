@@ -270,7 +270,7 @@
     <div class="container mb-3">
         <div th:if="${!rooms.isEmpty()}" class="row">
             <div class="card" th:each="room : ${rooms}">
-                <img src="/images/RenovationRoomDefault.png" loading="lazy">
+                <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy">
                 <h5 class="text-break" th:text="${room.getName()}"></h5>
             </div>
         </div>

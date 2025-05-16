@@ -33,9 +33,9 @@
                 </ul>
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <button class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <img th:src="@{${profileImage ?: '/images/DefaultProfileImage.png'}}" class="avatar" alt="" loading="lazy" style="border: 0px solid #c7c7c7" >
-                        </a>
+                        </button>
                         <ul class="dropdown-menu" id="myProfileDropdown" aria-labelledby="navbarDropdown">
                             <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
                             <li><hr class="dropdown-divider"></li>
@@ -54,14 +54,14 @@
     <!-- Mobile Navbar -->
     <nav class="navbar navbar-light bg-light mobile-navbar" style="display: none;">
         <a class="navbar-brand ps-2" th:href="@{/home}"> Home Helper > My Renovations</a>
-        <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav">
+        <button class="navbar-toggler ms-auto" type="button" id="mobileNavbarToggler">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="mobileNav">
             <ul class="navbar-nav">
                 <li class="nav-item ps-3"><a th:href="@{/home}" class="nav-link">Home</a></li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:href="@{/my-renovations}" class="nav-link active">My Renovations</a>
+                    <a th:href="@{/my-renovations}" class="nav-link">My Renovations</a>
                     <div>
                         <button class="btn dropdown-toggle" type="button" onclick="toggleDropdown()"
                                 aria-expanded="false" id="dropdownMenuButton">
@@ -94,6 +94,10 @@
     </nav>
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <script>
+
+        function toggleMobileNavbar() {
+
+        }
 
         window.onload = function() {
             setTimeout(function() {
@@ -152,5 +156,13 @@
                 (navigator.maxTouchPoints > 0) ||
                 (navigator.msMaxTouchPoints > 0));
         }
-    </script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const toggler = document.getElementById("mobileNavbarToggler");
+            const mobileNav = document.getElementById("mobileNav");
+
+            toggler.addEventListener("click", function () {
+                mobileNav.classList.toggle("show"); // Bootstrap's "show" class controls visibility
+            });
+        });    </script>
 </div>

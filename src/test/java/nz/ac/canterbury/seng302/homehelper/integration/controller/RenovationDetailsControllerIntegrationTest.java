@@ -96,19 +96,21 @@ public class RenovationDetailsControllerIntegrationTest {
 
     @Test
     public void getRenovationDetails_RenovationRecordIsPrivateAndUserIsTheOwner_ReturnsRenovationDetailsTemplate() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+        Mockito.when(principal.getName()).thenReturn("john@example.com");
         User user = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
         Mockito.when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
 
-        RenovationRecord renovationRecord = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
-        renovationRecord.setId(1L);
-        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
+        RenovationRecord renovationRecord1 = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
+        renovationRecord1.setId(1L);
+        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord1));
+        Mockito.when(taskRepository.findAllFromRenovationRecord(eq(renovationRecord1), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
+
 
         mockMvc.perform(get("/my-renovations/details")
                         .param("name", "Record")
                         .param("id", "1")
-                        .principal(mockPrincipal))
+                        .param("task-page", "1")
+                        .principal(principal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("renovationDetailsTemplate"))
                 .andExpect(model().attribute("publicUser", false));
@@ -142,6 +144,8 @@ public class RenovationDetailsControllerIntegrationTest {
         renovationRecord.setId(1L);
         renovationRecord.setIsPublic(true);
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
+        Mockito.when(taskRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
+
 
         mockMvc.perform(get("/my-renovations/details")
                         .param("name", "Record")

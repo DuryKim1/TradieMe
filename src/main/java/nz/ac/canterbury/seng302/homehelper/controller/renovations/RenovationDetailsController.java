@@ -45,13 +45,15 @@ public class RenovationDetailsController {
     private final UserService userService;
 
     @Autowired
-    public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService, TaskService taskService, TagService tagService, ValidationService validationService) {
+    public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService,
+                                       TaskService taskService, TagService tagService,
+                                       ValidationService validationService, ModerationService moderationService) {
         this.renovationRecordService = renovationRecordService;
         this.taskService = taskService;
         this.userService = userService;
         this.tagService = tagService;
         this.validationService = validationService;
-        this.moderationService = new ModerationService();
+        this.moderationService = moderationService;
     }
 
     /**
@@ -108,6 +110,8 @@ public class RenovationDetailsController {
             model.addAttribute("tags", record.getTags());
             model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
             model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
+            model.addAttribute("showAddTagField", false);
+
 
             String email = principal.getName();
             User user = userService.getUser(email);
@@ -298,13 +302,17 @@ public class RenovationDetailsController {
                          Model model,
                          HttpServletRequest request) {
         logger.info("POST /my-renovations/details/add-tag");
-
+        boolean showAddTagField = false;
         try {
+            showAddTagField = false;
             RenovationRecord record = renovationRecordService.getRecordById(id);
             String tagsErrors = validationService.tagErrors(record, tagName.toLowerCase());
+
             if (!tagsErrors.isEmpty()) {
+                showAddTagField = true;
                 throw new IllegalArgumentException(tagsErrors);
             } else if (moderationService.isProfanity(tagName.toLowerCase())) {
+                showAddTagField = true;
                 throw new IllegalArgumentException("Profanity error");
             }
 
@@ -339,8 +347,11 @@ public class RenovationDetailsController {
             }
             logger.info("{}", e.getMessage());
             tagService.setTagErrorMessages(model, e.getMessage());
+
             if (Objects.equals(e.getMessage(), "Profanity error")) {
-                model.addAttribute("profanityError", "The tag must not contain any profanity.");
+                model.addAttribute("tagErrorMessage", "The tag must not contain any profanity.");
+                model.addAttribute("showAddTagField", true);
+
             }
 
             model.addAttribute("renoName", record.getName());
@@ -356,6 +367,7 @@ public class RenovationDetailsController {
             model.addAttribute("icons", ICON_LIST);
             model.addAttribute("tags", record.getTags());
             model.addAttribute("tagName", tagName);
+            model.addAttribute("showAddTagField", showAddTagField);
             model.addAttribute("searched", search.split("-", 3)[0]);
             model.addAttribute("searchPage", search.split("-", 3)[1]);
             model.addAttribute("search", ((Objects.equals(search.split("-", 3)[2], "null"))) ? "" : search.split("-", 3)[2]);

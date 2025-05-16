@@ -10,6 +10,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.ModerationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -60,6 +61,9 @@ public class RenovationDetailsControllerIntegrationTest {
     @Autowired
     private TagService tagService;
 
+    @MockBean
+    private ModerationService moderationService;
+
     @Autowired
     private RenovationRecordService renovationRecordService;
 
@@ -81,6 +85,7 @@ public class RenovationDetailsControllerIntegrationTest {
 
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
         Mockito.when(principal.getName()).thenReturn("john@cena.com");
+        Mockito.when(moderationService.isProfanity(Mockito.anyString())).thenReturn(false);
 
         mockMvc.perform(post("/my-renovations/details/add-tag")
                         .param("id", "1")
@@ -208,6 +213,7 @@ public class RenovationDetailsControllerIntegrationTest {
         Principal principal = Mockito.mock(Principal.class);
         Mockito.when(principal.getName()).thenReturn("test@test.com");
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
+        Mockito.when(moderationService.isProfanity("Chic")).thenReturn(false);
         mockMvc.perform(post("/my-renovations/details/add-tag")
                 .param("id", "1")
                 .param("newTag", "Chic")
@@ -243,7 +249,6 @@ public class RenovationDetailsControllerIntegrationTest {
         Mockito.when(principal.getName()).thenReturn("john@cena.com");
         Mockito.when(taskRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
         Mockito.when(userRepository.findByEmailContainingIgnoreCase("john@cena.com")).thenReturn(user);
-
         mockMvc.perform(post("/my-renovations/details/add-tag")
                         .param("id", "1")
                         .param("newTag", "12345")

@@ -205,6 +205,7 @@
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
+<div th:if="showAddTagField"
 
 <div class="container">
     <a th:if="${searched == 'true'}" class="button btn-primary mt-3" th:href="@{'/search?searchString='+${search} + '&results-page=' + ${searchPage}}">Back to results</a>
@@ -231,7 +232,7 @@
     <div class="d-flex justify-content-start mb-3">
         <h3 class="me-4">Tags</h3>
         <div th:if="${publicUser == false}">
-            <button class="btn btn-primary" onclick="showAddTag()" id="showTagInput">Add new tag</button>
+            <button class="btn btn-primary" th:if="${tags.size() <= 5}" onclick="showAddTag()" id="showTagInput">Add new tag</button>
             <form id="tagNameForm" th:action="@{/my-renovations/details/add-tag(id=${renoId}, search=${searched} + '-'+${searchPage}+'-'+${search})}" method="post">
                 <div class="input-group" id="hiddenTagCreator" hidden>
                     <input type="text" class="form-control" placeholder="Enter Tag" id="tagName" autocomplete="off"
@@ -376,6 +377,15 @@
         if (document.getElementById("tagErrorMessage").textContent !== "") {
             document.getElementById("tagName").classList.add("is-invalid");
         }
+        if ("[[${showAddTagField}]]" === "true") {
+            showAddTag()
+        }
+
+        // if (tags.size() === 5) {
+        //     var x = document.getElementById("hiddenTagCreator");
+        //     x.hidden = false;
+        // }
+
     }
 
     window.onresize = toggleNavbar;
@@ -508,6 +518,8 @@
             }
         }
     });
+
+
 </script>
 </body>
 </html>

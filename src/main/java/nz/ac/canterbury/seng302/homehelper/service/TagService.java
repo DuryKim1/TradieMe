@@ -26,4 +26,8 @@ public class TagService {
         return tagRepository.findByName(name);
     }
 
+    public List<Tag> getAllTags() {
+        return tagRepository.findAll();
+    }
+
 }

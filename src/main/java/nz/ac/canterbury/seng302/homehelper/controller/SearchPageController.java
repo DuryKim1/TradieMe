@@ -45,6 +45,7 @@ public class SearchPageController {
      */
     @GetMapping("/search")
     public String getSearchPage(@RequestParam(name = "searchString", required = false) String searchString,
+                                @RequestParam(name = "searchTags", required = false, defaultValue = "") String searchTags,
                                 @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
                                 Model model,
                                 Principal principal) {
@@ -68,7 +69,7 @@ public class SearchPageController {
 
         model.addAttribute("loggedIn", principal != null);
         model.addAttribute("searchString", searchString);
-        model.addAttribute("searchTags", tagService.getSearchTags());
+        model.addAttribute("searchTags", searchTags);
         model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
         model.addAttribute("results", paginatedResults);
         model.addAttribute("pages", pages);
@@ -96,12 +97,15 @@ public class SearchPageController {
      * @return redirect to the search results with user search queries as the parameters.
      */
     @PostMapping("/search")
-    public String postSearchPage(@RequestParam(name = "searchString", required = false) String searchString) {
+    public String postSearchPage(@RequestParam(name = "searchString", required = false) String searchString,
+                                 @RequestParam(name = "searchTags") String searchTags) {
+        logger.info("POST /search?searchString={}&searchTags={}", searchString, searchTags);
+
         if (searchString == null) {
             searchString = "";
         }
         String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
-        return "redirect:./search?searchString=" + searchEncode;
+        return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags;
     }
 
     /**
@@ -115,13 +119,15 @@ public class SearchPageController {
      * @return
      */
     @PostMapping("/search-page-number")
-    public String postRenovationRecordPageNumber(
+    public String postSearchPageNumber(
             @RequestParam(name = "searchString", required = false) String searchString,
-            @RequestParam(name = "searchTags", required = false) List<String> searchTags,
+            @RequestParam(name = "searchTags") String searchTags,
             @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
             @RequestParam(name = "pageNumber") String pageNumber,
             Principal principal,
             Model model) {
+        logger.info("POST /search-page-number");
+
         List<RenovationRecord> results = new ArrayList<>();
         if (searchString != null && !searchString.isEmpty()) {
             results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName()).stream()
@@ -145,10 +151,11 @@ public class SearchPageController {
             }
 
             String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
-            return "redirect:./search?searchString=" + searchEncode + "&results-page=" + pageNumber;
+            return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + pageNumber;
         } catch (IllegalArgumentException e) {
             model.addAttribute("loggedIn", principal != null);
             model.addAttribute("searchString", searchString);
+            model.addAttribute("searchTags", searchTags);
             model.addAttribute("results", paginatedResults);
             model.addAttribute("pages", pages);
             model.addAttribute("searchPage", resultsPage);
@@ -168,13 +175,21 @@ public class SearchPageController {
      */
     @PostMapping("/search-add-tag")
     public String postSearchTag(@RequestParam(name = "searchString", required = false) String searchString,
+                                @RequestParam(name = "searchTags") String searchTags,
+                                @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
                                 @RequestParam(name = "newTag") String tagName) {
-        tagService.addSearchTag(tagName);
+        logger.info("POST /search-add-tag");
+
+        if (searchTags == null || searchTags.isEmpty()) {
+            searchTags = tagName;
+        } else {
+            searchTags += ";" + tagName;
+        }
 
         if (searchString == null) {
             searchString = "";
         }
         String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
-        return "redirect:./search?searchString=" + searchEncode;
+        return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage;
     }
 }

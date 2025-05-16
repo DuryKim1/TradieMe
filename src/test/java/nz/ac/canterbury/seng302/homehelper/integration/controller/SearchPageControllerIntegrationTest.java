@@ -82,28 +82,31 @@ public class SearchPageControllerIntegrationTest {
     @Test
     public void postSearch() throws Exception {
         mockMvc.perform(post("/search")
-                .param("searchString", "test"))
+                        .param("searchString", "test")
+                        .param("searchTags", ""))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:./search?searchString=test"));
+                .andExpect(view().name("redirect:./search?searchString=test&searchTags="));
     }
 
     @Test
     public void userInputtedPage_ValidInput() throws Exception {
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(List.of(1, 2, 3, 4));
         mockMvc.perform(post("/search-page-number")
-                    .param("pageNumber", "3")
-                    .param("searchString", "")
+                        .param("pageNumber", "3")
+                        .param("searchString", "")
+                        .param("searchTags", "")
                         .principal(authentication))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:./search?searchString=&results-page=3"));
+                .andExpect(view().name("redirect:./search?searchString=&searchTags=&results-page=3"));
     }
 
     @Test
     public void userInputtedPage_InvalidInput() throws Exception {
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(List.of(1, 2, 3, 4));
         mockMvc.perform(post("/search-page-number")
-                .param("pageNumber", "5")
-                .param("searchString", "test")
+                        .param("pageNumber", "5")
+                        .param("searchString", "test")
+                        .param("searchTags", "")
                         .principal(authentication))
                 .andExpect(status().isOk())
                 .andExpect(view().name("searchResultsTemplate"))
@@ -117,17 +120,11 @@ public class SearchPageControllerIntegrationTest {
     public void postSearchTag_TagNameProvided_TagNameAddedToSearchTags() throws Exception {
         mockMvc.perform(post("/search-add-tag")
                         .param("searchString", "test")
+                        .param("searchTags", "")
+                        .param("results-page", "")
                         .param("newTag", "Tag 1")
                         .principal(authentication))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:./search?searchString=test"));
-
-        mockMvc.perform(get("/search")
-                .param("searchString", "test")
-                .principal(authentication))
-                .andExpect(status().isOk())
-                .andExpect(view().name("searchResultsTemplate"))
-                .andExpect(model().attribute("searchString", "test"))
-                .andExpect(model().attribute("searchTags", List.of("Tag 1")));
+                .andExpect(view().name("redirect:./search?searchString=test&searchTags=Tag 1&results-page=1"));
     }
 }

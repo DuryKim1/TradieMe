@@ -66,15 +66,18 @@ public class SearchingRenovationRecordsFeature {
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("searchString"));
     }
+
     @When("I enter a search string {string} and search for it")
     public void i_enter_a_search_string_and_search_for_it(String searchString) throws Exception {
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(List.of(1, 2, 3));
 
         mockMvc.perform(post("/search")
                         .param("searchString", searchString)
+                        .param("searchTags", "")
+                        .param("results-page", "1")
                         .principal(principal))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:./search?searchString=" + searchString));
+                .andExpect(view().name("redirect:./search?searchString="+searchString+"&searchTags="));
     }
 
     @Then("I am only shown my renovation records whose name or description include my search value")

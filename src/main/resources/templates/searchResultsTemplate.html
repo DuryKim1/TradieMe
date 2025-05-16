@@ -53,8 +53,9 @@
             <form th:action="@{/search}" method="post">
                 <div class="d-flex justify-content-center align-items-end">
                     <div class="tags-input d-flex flex-wrap gap-2">
-                        <div th:if="${!searchTags.isEmpty()}">Tags:</div>
-                        <div th:each="tag : ${searchTags}" class="badge rounded-pill bg-light text-dark fs-6 border-0">
+                        <div th:if="${searchTags != null && !searchTags.isEmpty()}">Tags:</div>
+                        <div th:if="${searchTags != null && !searchTags.isEmpty()}" th:each="tag : ${searchTags.split(';')}"
+                             class="badge rounded-pill bg-light text-dark fs-6 border-0">
                             <form method="post">
                                 <span th:text="${tag}"></span>
                                 <button type="submit"
@@ -68,13 +69,14 @@
                         <input type="text" class="form-control search-input" id="searchString"
                                placeholder="Search..." autocomplete="off" th:name="searchString" th:value="${searchString}"
                                style="border-radius: 4px">
+                        <input hidden th:name="searchTags" th:value="${searchTags}">
                         <div id="suggestions" class="text-break"></div>
                     </div>
                     <button type="submit" class="btn btn-primary" style="border-radius: 4px">Search</button>
                 </div>
             </form>
         </div>
-        <form th:action="@{'/search-add-tag?searchString=' + ${searchString}}" method="post" id="addTagForm">
+        <form th:action="@{/search-add-tag(searchString=${searchString},searchTags=${searchTags},results-page=${searchPage})}" method="post" id="addTagForm">
             <input id="addTagInput" th:name="newTag" hidden>
         </form>
         <h3 th:if="${(searchString != null && !searchString.isEmpty()) && results.size() == 0}" class="text-center">
@@ -85,7 +87,9 @@
         </h3>
         <div class="list-group" th:each="record : ${results}">
             <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between">
-                <a th:href="@{/my-renovations/details?name={name}&id={id}&search=true-{searchPage}-{search}(id=${record.getId()},name=${record.getName()},searchPage = ${searchPage}, search=${searchString})}"
+                <a th:href="@{/my-renovations/details?name={name}&id={id}&search=true-{searchPage}-{search}-{searchTags}
+                   (id=${record.getId()},name=${record.getName()},searchPage = ${searchPage},search=${searchString},
+                   searchTags=${searchTags})}"
                    class="list-group-item-action text-decoration-none text-black">
                     <div th:text="${record.getName()}"></div>
                 </a>
@@ -95,22 +99,22 @@
             <div th:if="${pages.size() > 1}">
                 <ul class="pagination">
                     <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == searchPage} ? 'active'" th:switch="${page}">
-                        <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="1" th:text="'First: 1'"></a>
-                        <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
-                        <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${page}}" th:case="*" th:text="${page}"></a>
+                        <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${page}}" th:case="1" th:text="'First: 1'"></a>
+                        <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${page}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
+                        <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${page}}" th:case="*" th:text="${page}"></a>
                     </li>
                     <li th:class="page-item" th:classappend="${searchPage == 1} ? 'disabled'">
-                        <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${searchPage - 1}}" th:text="'Prev'"></a>
+                        <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${searchPage - 1}}" th:text="'Prev'"></a>
                     </li>
                     <li th:class="page-item" th:classappend="${searchPage == lastPage} ? 'disabled'">
-                        <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&results-page=' + ${searchPage + 1}}" th:text="'Next'"></a>
+                        <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${searchPage + 1}}" th:text="'Next'"></a>
                     </li>
                 </ul>
             </div>
             <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3">
-                <form th:action="@{'/search-page-number?searchString=' + ${searchString} + '&results-page=' + ${searchPage}}" method="post">
+                <form th:action="@{'/search-page-number?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${searchPage}}" method="post">
                     <div class="input-group">
-                        <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber"
+                        <input type="text" class="form-control w-25" placeholder="Enter page number" id="pageNumber"
                                th:name="pageNumber" th:value="${pageNumber}">
                         <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
                     </div>

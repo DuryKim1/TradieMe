@@ -100,7 +100,8 @@
                 toggleNavbar();
             }, 1);
 
-            if (document.getElementById("pageNumberErrorMessage").textContent !== "") {
+            if (document.getElementById("pageNumberErrorMessage") !== null &&
+                document.getElementById("pageNumberErrorMessage").textContent !== "") {
                 document.getElementById("pageNumber").classList.add("is-invalid");
             }
             if (document.getElementById("tagErrorMessage") !== null &&

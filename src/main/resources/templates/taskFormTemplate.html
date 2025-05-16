@@ -5,7 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${mode == 'edit' ? 'Edit Task' : 'Add Task'}"></title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-<!--    <link th:href="@{/css/styles.css}" rel="stylesheet">-->
+<style>
+    body {
+        background-image: url("../images/background.png");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        height: 100vh;
+        margin: 0;
+    }
+</style>
 </head>
 <body>
 <div class="container mt-5">

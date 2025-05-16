@@ -332,6 +332,7 @@ public class RenovationDetailsController {
             }
             logger.info("{}", e.getMessage());
             tagService.setTagErrorMessages(model, e.getMessage());
+
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());
@@ -349,8 +350,12 @@ public class RenovationDetailsController {
             model.addAttribute("searchPage", search.split("-", 3)[1]);
             model.addAttribute("search", ((Objects.equals(search.split("-", 3)[2], "null"))) ? "" : search.split("-", 3)[2]);
             model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
+            model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
+
+
 
             String email = principal.getName();
+            model.addAttribute("publicUser", !Objects.equals(record.getUserEmail(), email));
             User user = userService.getUser(email);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());

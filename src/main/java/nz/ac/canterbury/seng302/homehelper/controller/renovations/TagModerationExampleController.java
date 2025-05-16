@@ -48,7 +48,7 @@ public class TagModerationExampleController {
                                   Model model) throws IOException {
         logger.info("POST /registration-form");
         try {
-            if (moderationService.getProfanityScore(tag)) {
+            if (moderationService.isProfanity(tag)) {
                 model.addAttribute("tag", tag);
                 model.addAttribute("message", "Tags cannot contain profanity");
             } else  {

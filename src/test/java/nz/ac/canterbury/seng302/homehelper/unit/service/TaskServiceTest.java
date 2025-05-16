@@ -277,7 +277,7 @@ public class TaskServiceTest {
 
         verify(taskRepository, times(1)).save(task); // task has added
 
-        taskService.editIcon(task.getId(), "fa-solid fa-paint-roller");
+        taskService.editIcon(task.getId(), "paint-roller-solid");
 
         verify(taskRepository, times(2)).save(task); // task has been updated
     }
@@ -291,7 +291,7 @@ public class TaskServiceTest {
 
         verify(taskRepository, times(1)).save(task); // task has added
 
-        taskService.editIcon(task.getId(), "fa-solid fa-hammer");
+        taskService.editIcon(task.getId(), "hammer-solid");
 
         verify(taskRepository, times(2)).save(task); // task has been updated
     }
@@ -305,7 +305,7 @@ public class TaskServiceTest {
 
         verify(taskRepository, times(1)).save(task); // task has added
 
-        taskService.editIcon(task.getId(), "fa-solid fa-faucet");
+        taskService.editIcon(task.getId(), "faucet-solid");
 
         verify(taskRepository, times(2)).save(task); // task has been updated
     }
@@ -319,7 +319,7 @@ public class TaskServiceTest {
 
         verify(taskRepository, times(1)).save(task); // task has added
 
-        taskService.editIcon(task.getId(), "fa-solid fa-broom");
+        taskService.editIcon(task.getId(), "broom-solid");
 
         verify(taskRepository, times(2)).save(task); // task has been updated
     }
@@ -333,7 +333,7 @@ public class TaskServiceTest {
 
         verify(taskRepository, times(1)).save(task); // task has added
 
-        taskService.editIcon(task.getId(), "fa-solid fa-bolt");
+        taskService.editIcon(task.getId(), "bolt-solid");
 
         verify(taskRepository, times(2)).save(task); // task has been updated
     }
@@ -347,7 +347,7 @@ public class TaskServiceTest {
 
         verify(taskRepository, times(1)).save(task); // task has added
 
-        taskService.editIcon(task.getId(), "fa-solid fa-house-damage");
+        taskService.editIcon(task.getId(), "house-chimney-crack-solid");
 
         verify(taskRepository, times(2)).save(task); // task has been updated
     }

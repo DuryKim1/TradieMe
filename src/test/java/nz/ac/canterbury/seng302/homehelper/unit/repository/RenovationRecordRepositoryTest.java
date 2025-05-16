@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.unit.service;
+package nz.ac.canterbury.seng302.homehelper.unit.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
@@ -83,6 +83,8 @@ public class RenovationRecordRepositoryTest {
         List<RenovationRecord> expectedRecords = Collections.singletonList(fourthRecord);
         Assertions.assertEquals(expectedRecords, retrievedRecord);
     }
+
+
 
 
 }

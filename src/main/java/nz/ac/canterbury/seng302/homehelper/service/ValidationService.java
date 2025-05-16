@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -167,7 +169,7 @@ public class ValidationService {
      * @return True if there is at least a street address and false if not
      */
     public boolean correctLocationInfo(List<String> locationInfo) {
-        if (locationInfo.get(0) == null) {
+        if (locationInfo.getFirst() == null) {
             for (String location : locationInfo.subList(1, locationInfo.size())) {
                 if (location != null) {
                     return false;
@@ -281,4 +283,71 @@ public class ValidationService {
         }
         return errorList;
     }
+
+    /**
+     * Checks that the tag string contains a letter and that it is of a valid length.
+     * @param tag the tag string to be checked.
+     * @return a string containing the errors with the checked tag.
+     *          'LETTER' is contained in the error string if the tag does not contain any letters.
+     *          'LENGTH' is contained if the length of the tag is too long (i.e. greater than 256)
+     */
+    public String checkTagFormat(String tag) {
+        String error = "";
+
+        String tagRegex = "^.*[\\p{L}].*$";
+        Pattern pattern = Pattern.compile(tagRegex);
+        Matcher matcher = pattern.matcher(tag);
+        if (!matcher.matches()) {
+            error += "LETTER";
+        }
+        if (tag.length() > 15) {
+            error += "LENGTH";
+        }
+        return error;
+    }
+
+    /**
+     * Checks to see if a record has less than 5 tags currently.
+     * Used to check if another tag can be added to a renovation record.
+     * @param record the renovation record to check tags.
+     * @return true if the record has less than 5 tags, false otherwise.
+     */
+    public Boolean checkTagsLessThanFive(RenovationRecord record) {
+        return (record.getTags().size() < 5);
+    }
+
+    /**
+     * Checks if a renovation record already contains a tag
+     * @param record the renovation to check
+     * @param tag the tag to check
+     * @return true if the renovation record contains the tag, false otherwise.
+     */
+    public Boolean checkRenovationContainsTag(RenovationRecord record, String tag) {
+        return (record.getTags().stream().map(Tag::getName).toList().contains(tag));
+    }
+
+    /**
+     * Checks a tag and gets all the errors associated with that tag.
+     * @param record (RenovationRecord) the renovation record the tag is being added to.
+     * @param tag (String) the tag being added
+     * @return a string containing the errors for the tag.
+     *          'LETTER' is contained in the error string if the tag does not contain any letters.
+     *          'LENGTH' is contained if the length of the tag is too long (i.e. greater than 256)
+     *          'TAG-NUM' is contained if the renovation record already has 5 tags.
+     *          'TAG_EXISTS' is contained if the renovation record already has the tag.
+     */
+    public String tagErrors(RenovationRecord record, String tag) {
+        String error = "";
+        error += checkTagFormat(tag);
+
+        if (!checkTagsLessThanFive(record)) {
+            error += " TAG-NUM";
+        }
+
+        if (checkRenovationContainsTag(record, tag)) {
+            error += " TAG-EXISTS";
+        }
+        return error;
+    }
+
 }

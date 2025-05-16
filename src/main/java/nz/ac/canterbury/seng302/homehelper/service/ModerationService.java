@@ -11,6 +11,8 @@ import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.io.*;
+import java.text.Normalizer;
+import java.util.regex.Pattern;
 
 @Service
 public class ModerationService {
@@ -22,8 +24,18 @@ public class ModerationService {
     private long lastQueryTime = 0;
     private static final long MIN_INTERVAL = 1000;
     private final double PROFANITY_THRESHOLD = 0.5;
+    private static final Pattern DIACRITICS_PATTERN = Pattern.compile("\\p{M}");
 
-
+    /**
+     * This chunk of code has been assisted using ChatGPT
+     * Normalizes the input by removing diacritical marks like macrons.
+     * @param text The tag entered by the user
+     * @return The normalized text without macron marks
+     */
+    public String normalizeText(String text){
+        String normalized = Normalizer.normalize(text, Normalizer.Form.NFD);
+        return DIACRITICS_PATTERN.matcher(normalized).replaceAll("");
+    }
 
     /**
      * Sends a request to the perspective api for the chance a string contains profanity. It has a lock at the start
@@ -48,6 +60,7 @@ public class ModerationService {
             lastQueryTime = System.currentTimeMillis();
         }
 
+        String cleanedText = normalizeText(text);
         String url = "https://commentanalyzer.googleapis.com/v1alpha1/comments:analyze?key=" + apiKey;
         String jsonInput = """
         {
@@ -56,7 +69,7 @@ public class ModerationService {
         "languages": ["en"],
         "doNotStore": true
         }
-        """.formatted(text);
+        """.formatted(cleanedText);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);

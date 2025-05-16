@@ -11,7 +11,7 @@
     <div th:replace="~{fragments/header :: header}"></div>
 
     <!-- Page Content -->
-    <div class="container mt-5">
+    <div th:if="${loggedIn == false}" class="rounded mt-5" style="max-width: 400px; max-height: 400px">
       <div class="d-flex justify-content-center">
         <div class="btn-group-vertical w-50">
           <a th:if="${loggedIn == false}" th:href="@{login}" class="btn btn-primary mb-2">Sign In</a>

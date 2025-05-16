@@ -32,6 +32,16 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
             "AND (upper(r.name) LIKE upper(concat('%', :searchString, '%')) " +
             "OR upper(r.description) LIKE upper(concat('%', :searchString, '%')) )")
     List<RenovationRecord> findMatchingRenovationRecordsBySearchString(@Param("searchString") String searchString, @Param("currentUser") String currentUser);
+
+    @Transactional
+    @Query(value = "SELECT DISTINCT r FROM RenovationRecord r " +
+            "WHERE (r.isPublic = TRUE OR r.userEmail = :currentUser) " +
+            "AND (upper(r.name) LIKE upper(concat('%', :searchString, '%')) " +
+            "OR upper(r.description) LIKE upper(concat('%', :searchString, '%')) )" +
+            "OR r.id IN (SELECT rr " +
+                        "FROM renovation_record_tag rt join Tag t on rt.tag_id == t.tag_id " +
+                        "Where t.name in :searchTags)")
+    List<RenovationRecord> findMatchingRecordsByStringAndTags(@Param("searchString") String searchString, @Param("searchTags") List<String> searchTags);
 }
 //SELECT *
 //FROM RENOVATION_RECORD

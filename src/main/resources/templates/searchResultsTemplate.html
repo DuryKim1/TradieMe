@@ -24,16 +24,14 @@
             border: none;
             outline: none;
             padding: 5px;
+            box-shadow: none;
         }
 
         #suggestions {
             position: absolute;
-            bottom: -35px;
             border: 1px solid #ccc;
             max-width: 250px;
             background: white;
-            z-index: 1;
-            margin: auto
         }
         .suggestion {
             padding: 5px;
@@ -52,7 +50,8 @@
         <div class="d-block" style="padding-top: 2%; padding-bottom: 2%; margin: auto; text-align: center">
             <form th:action="@{/search}" method="post">
                 <div class="d-flex justify-content-center align-items-end">
-                    <div class="tags-input d-flex flex-wrap gap-2">
+                    <div tabindex="0" class="tags-input d-flex flex-wrap gap-2"
+                         onclick="moveCursorToEnd()">
                         <div th:if="${searchTags != null && !searchTags.isEmpty()}">Tags:</div>
                         <div th:if="${searchTags != null && !searchTags.isEmpty()}" th:each="tag : ${searchTags.split(';')}"
                              class="badge rounded-pill bg-light text-dark fs-6 border-0">
@@ -70,9 +69,11 @@
                                placeholder="Search..." autocomplete="off" th:name="searchString" th:value="${searchString}"
                                style="border-radius: 4px">
                         <input hidden th:name="searchTags" th:value="${searchTags}">
-                        <div id="suggestions" class="text-break"></div>
+                        <div>
+                            <div id="suggestions" class="z-3 text-break"></div>
+                        </div>
                     </div>
-                    <button type="submit" class="btn btn-primary" style="border-radius: 4px">Search</button>
+                    <button type="submit" class="btn btn-primary" style="height: 50px;">Search</button>
                 </div>
             </form>
         </div>
@@ -138,6 +139,15 @@
             })
         }
 
+        // JavaScript code for putting cursor at the end of search bar was provided by GeeksForGeeks
+        // https://www.geeksforgeeks.org/how-to-place-cursor-position-at-end-of-text-in-text-input-field-using-javascript/
+        function moveCursorToEnd() {
+            const input = document.getElementById('searchString');
+            const length = input.value.length;
+            input.focus();
+            input.setSelectionRange(length, length);
+        }
+
         const input = document.getElementById('searchString');
         const suggestionsBox = document.getElementById('suggestions');
 
@@ -149,7 +159,7 @@
                 let suggestions = "[[${tagNames}]]";
                 suggestions = suggestions.slice(1, -1)
                 let suggestionList = [];
-                if (suggestions != "") {
+                if (suggestions !== "") {
                     suggestionList = suggestions.split('`').map(suggestion => suggestion.trim());
                 }
                 let suggestionMatch = false;

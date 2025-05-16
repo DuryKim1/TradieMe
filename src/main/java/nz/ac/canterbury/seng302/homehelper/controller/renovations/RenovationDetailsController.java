@@ -349,7 +349,7 @@ public class RenovationDetailsController {
             tagService.setTagErrorMessages(model, e.getMessage());
 
             if (Objects.equals(e.getMessage(), "Profanity error")) {
-                model.addAttribute("tagErrorMessage", "The tag must not contain any profanity.");
+                model.addAttribute("tagErrorMessage", "Tag is not following the system language standards.");
                 model.addAttribute("showAddTagField", true);
 
             }

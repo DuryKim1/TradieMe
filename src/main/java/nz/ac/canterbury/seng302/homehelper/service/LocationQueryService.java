@@ -24,7 +24,7 @@ public class LocationQueryService {
     private final double BOUNDING_BOX_OFFSET = 1;
 
     @Value("${location_iq.api.key}")
-    private String apiKey;
+    public String apiKey;
 
     /**
      * Puts a users query at the back of the queue

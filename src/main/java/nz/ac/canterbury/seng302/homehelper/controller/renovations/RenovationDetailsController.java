@@ -29,12 +29,12 @@ import java.util.Objects;
 @Controller
 public class RenovationDetailsController {
     public static final List<String> ICON_LIST = List.of(
-            "fa-solid fa-paint-roller",
-            "fa-solid fa-hammer",
-            "fa-solid fa-faucet",
-            "fa-solid fa-broom",
-            "fa-solid fa-bolt",
-            "fa-solid fa-house-damage"
+            "bolt-solid",
+            "broom-solid",
+            "faucet-solid",
+            "hammer-solid",
+            "house-chimney-crack-solid",
+            "paint-roller-solid"
     );
 
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);

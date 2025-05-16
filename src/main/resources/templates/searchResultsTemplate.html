@@ -74,7 +74,7 @@
                 </div>
             </form>
         </div>
-        <form th:action="@{'/search-add-tag'}" method="post" id="addTagForm">
+        <form th:action="@{'/search-add-tag?searchString=' + ${searchString}}" method="post" id="addTagForm">
             <input id="addTagInput" th:name="newTag" hidden>
         </form>
         <h3 th:if="${(searchString != null && !searchString.isEmpty()) && results.size() == 0}" class="text-center">

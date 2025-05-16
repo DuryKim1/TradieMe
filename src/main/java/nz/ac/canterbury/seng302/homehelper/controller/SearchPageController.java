@@ -29,8 +29,6 @@ public class SearchPageController {
     private final UserService userService;
     private final TagService tagService;
 
-    private List<String> searchTags = new ArrayList<>();
-
     @Autowired
     public SearchPageController(RenovationRecordService renovationRecordService, UserService userService,
                                 TagService tagService) {
@@ -70,7 +68,7 @@ public class SearchPageController {
 
         model.addAttribute("loggedIn", principal != null);
         model.addAttribute("searchString", searchString);
-        model.addAttribute("searchTags", searchTags);
+        model.addAttribute("searchTags", tagService.getSearchTags());
         model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
         model.addAttribute("results", paginatedResults);
         model.addAttribute("pages", pages);
@@ -95,14 +93,10 @@ public class SearchPageController {
     /**
      * Allows for the searching of renovations using the user inputs as the search queries.
      * @param searchString the user defined string to search by.
-     * @param searchTags the user defined tags to search by.
-     * @param model the data to display on the template.
      * @return redirect to the search results with user search queries as the parameters.
      */
     @PostMapping("/search")
-    public String postSearchPage(@RequestParam(name = "searchString", required = false) String searchString,
-                                 @RequestParam(name = "searchTags", required = false) List<String> searchTags,
-                                 Model model) {
+    public String postSearchPage(@RequestParam(name = "searchString", required = false) String searchString) {
         if (searchString == null) {
             searchString = "";
         }
@@ -166,9 +160,21 @@ public class SearchPageController {
         }
     }
 
+    /**
+     * Posts the name of a tag being added to the search bar and adds it to the list of search tags in SearchPageController
+     * @param searchString the user defined string to search by
+     * @param tagName name of tag being added
+     * @return redirect to the search page
+     */
     @PostMapping("/search-add-tag")
-    public String postSearchTag(@RequestParam(name = "newTag") String tagName) {
-        searchTags.add(tagName);
-        return "redirect:./search?searchString=";
+    public String postSearchTag(@RequestParam(name = "searchString", required = false) String searchString,
+                                @RequestParam(name = "newTag") String tagName) {
+        tagService.addSearchTag(tagName);
+
+        if (searchString == null) {
+            searchString = "";
+        }
+        String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
+        return "redirect:./search?searchString=" + searchEncode;
     }
 }

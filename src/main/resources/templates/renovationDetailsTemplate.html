@@ -205,7 +205,6 @@
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
-<div th:if="showAddTagField"
 
 <div class="container">
     <a th:if="${searched == 'true'}" class="button btn-primary mt-3" th:href="@{'/search?searchString='+${search} + '&results-page=' + ${searchPage}}">Back to results</a>

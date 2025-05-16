@@ -1,7 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.unit.repository;
 
+import jakarta.persistence.Column;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +24,8 @@ public class RenovationRecordRepositoryTest {
 
     @Autowired
     private RenovationRecordRepository renovationRecordRepository;
+    @Autowired
+    private TagRepository tagRepository;
 
     @Autowired
     private TestEntityManager entityManager;
@@ -29,18 +34,37 @@ public class RenovationRecordRepositoryTest {
     private RenovationRecord secondRecord;
     private RenovationRecord thirdRecord;
     private RenovationRecord fourthRecord;
+    private Tag firstTag;
+    private Tag secondTag;
+    private Tag thirdTag;
 
     @BeforeEach
     void setUp() {
+        firstTag = new Tag("firstTag");
+        secondTag = new Tag("secondTag");
+        thirdTag = new Tag("thirdTag");
+
         firstRecord = new RenovationRecord("Kitchen", "blue tiles and black oven", new ArrayList<>(), "user@email.com");
         secondRecord = new RenovationRecord("Bathroom", "white and blue tiles", new ArrayList<>(), "user@email.com");
         thirdRecord = new RenovationRecord("NotKitchen", "no tiles, Bathroom", new ArrayList<>(), "user@email.com");
         fourthRecord = new RenovationRecord("GARAGE", "THE GARAGE", new ArrayList<>(), "user@email.com");
 
+        firstTag.addRenovationRecord(firstRecord);
+        secondTag.addRenovationRecord(secondRecord);
+        thirdTag.addRenovationRecord(thirdRecord);
+        firstTag.addRenovationRecord(fourthRecord);
+        firstRecord.addTag(firstTag);
+        secondRecord.addTag(secondTag);
+        thirdRecord.addTag(thirdTag);
+        fourthRecord.addTag(firstTag);
+
         entityManager.persist(firstRecord);
         entityManager.persist(secondRecord);
         entityManager.persist(thirdRecord);
         entityManager.persist(fourthRecord);
+        entityManager.persist(firstTag);
+        entityManager.persist(secondTag);
+        entityManager.persist(thirdTag);
     }
 
     @Test
@@ -84,7 +108,13 @@ public class RenovationRecordRepositoryTest {
         Assertions.assertEquals(expectedRecords, retrievedRecord);
     }
 
-
+    @Test
+    public void returnRecordsMatchingStringAndTag_OnlyTags() {
+//        List<RenovationRecord> retrievedRecords = renovationRecordRepository.findMatchingRecordsByStringAndTags("","user@email.com", List.of("firstTag", "secondTag"));
+        List<RenovationRecord> retrievedRecords = renovationRecordRepository.findMatchingRecordsByStringAndTags("user@email.com", List.of("firstTag", "secondTag"));
+        List<RenovationRecord> expectedRecords = Arrays.asList(firstRecord, secondRecord, fourthRecord);
+        Assertions.assertEquals(expectedRecords, retrievedRecords);
+    }
 
 
 }

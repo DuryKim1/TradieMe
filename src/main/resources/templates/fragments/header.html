@@ -103,7 +103,8 @@
             if (document.getElementById("pageNumberErrorMessage").textContent !== "") {
                 document.getElementById("pageNumber").classList.add("is-invalid");
             }
-            if (document.getElementById("tagErrorMessage").textContent !== "") {
+            if (document.getElementById("tagErrorMessage") !== null &&
+                document.getElementById("tagErrorMessage").textContent !== "") {
                 document.getElementById("tagName").classList.add("is-invalid");
             }
         }
@@ -136,10 +137,8 @@
         function toggleNavbar() {
             let desktopNav = document.querySelector('.desktop-navbar');
             let mobileNav = document.querySelector('.mobile-navbar');
-            let bigTitle = document.getElementById("bigTitle");
             if (window.innerWidth <= 992 || isTouchDevice()) {
                 desktopNav.style.display = "none";
-                bigTitle.style.display = "none";
                 mobileNav.style.display = "block";
                 var navbar = document.querySelector('.navbar');
                 var navbarToggler = document.querySelector('.navbar-toggler');
@@ -150,7 +149,6 @@
                 navbarToggler.style.transform = 'translateY(-14%)';
             } else {
                 desktopNav.style.display = "block";
-                bigTitle.style.display = "block";
                 mobileNav.style.display = "none";
             }
         }

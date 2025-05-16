@@ -13,47 +13,17 @@
         https://www.geeksforgeeks.org/how-to-create-tags-input-box-in-html-css-and-javascript/
         */
         .tags-input {
-            display: inline-block;
             position: relative;
             border: 1px solid #ccc;
             border-radius: 4px;
             padding: 3px;
-            width: 50%;
-        }
-
-        .tags-input ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .tags-input li {
-            display: inline-block;
-            background-color: #f2f2f2;
-            color: #333;
-            border-radius: 20px;
-            padding: 5px 10px;
-            margin-right: 5px;
-            margin-bottom: 5px;
+            width: 60%;
         }
 
         .tags-input input[type="text"] {
             border: none;
             outline: none;
             padding: 5px;
-            font-size: 14px;
-        }
-
-        .tags-input input[type="text"]:focus {
-            outline: none;
-        }
-
-        .tags-input .delete-button {
-            background-color: transparent;
-            border: none;
-            color: #999;
-            cursor: pointer;
-            margin-left: 5px;
         }
 
         #suggestions {
@@ -83,16 +53,18 @@
             <form th:action="@{/search}" method="post">
                 <div class="d-flex justify-content-center align-items-end">
                     <div class="tags-input d-flex flex-wrap gap-2">
-                        <form th:each="tag : ${searchTags}" method="post"
-                              class="d-inline badge rounded-pill bg-light text-dark fs-6 border-0">
-                            <span th:text="${tag}"></span>
-                            <button type="submit"
-                                    class="rounded bg-light text-dark fs-6 border-0"
-                                    style="cursor: pointer;">
-                                <i class="fa fa-times ms-2 text-muted"
-                                   style="font-size: 0.8em;"></i>
-                            </button>
-                        </form>
+                        <div th:if="${!searchTags.isEmpty()}">Tags:</div>
+                        <div th:each="tag : ${searchTags}" class="badge rounded-pill bg-light text-dark fs-6 border-0">
+                            <form method="post">
+                                <span th:text="${tag}"></span>
+                                <button type="submit"
+                                        class="rounded bg-light text-dark fs-6 border-0"
+                                        style="cursor: pointer;">
+                                    <i class="fa fa-times ms-2 text-muted"
+                                       style="font-size: 0.8em;"></i>
+                                </button>
+                            </form>
+                        </div>
                         <input type="text" class="form-control search-input" id="searchString"
                                placeholder="Search..." autocomplete="off" th:name="searchString" th:value="${searchString}"
                                style="border-radius: 4px">
@@ -151,16 +123,17 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <script>
-        document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
-            const pageNumber = document.getElementById("pageNumber").value.trim();
-            if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
-                event.preventDefault();
-                document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
-                document.getElementById("pageNumber").classList.add("is-invalid");
-            }
-        })
+        if (document.getElementById("pageNumberBtn") !== null) {
+            document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
+                const pageNumber = document.getElementById("pageNumber").value.trim();
+                if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
+                    event.preventDefault();
+                    document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
+                    document.getElementById("pageNumber").classList.add("is-invalid");
+                }
+            })
+        }
 
-        const tags = document.getElementById('tags');
         const input = document.getElementById('searchString');
         const suggestionsBox = document.getElementById('suggestions');
 
@@ -184,20 +157,11 @@
                         div.textContent = suggestion;
 
                         div.addEventListener('click', () => {
-                            /* JavaScript code for putting tags in the search bar was provided by GeeksForGeeks:
-                            https://www.geeksforgeeks.org/how-to-create-tags-input-box-in-html-css-and-javascript/ */
                             document.getElementById("addTagInput").value = suggestion;
                             document.getElementById("addTagForm").submit();
                             suggestionsBox.innerHTML = '';
-                            const tag = document.createElement('li');
-                            const tagContent = suggestion;
-                            if (tagContent !== '') {
-                                tag.innerText = tagContent;
-                                tag.innerHTML += '<button class="delete-button">X</button>';
-                                tags.appendChild(tag);
-                                input.value = '';
-                            }
                         });
+
                         suggestionsBox.appendChild(div);
                     }
                 });
@@ -211,14 +175,6 @@
                 }
             }
         });
-
-        /* JavaScript code for deleting tags from the search bar was provided by GeeksForGeeks:
-        https://www.geeksforgeeks.org/how-to-create-tags-input-box-in-html-css-and-javascript/ */
-        // tags.addEventListener('click', function (event) {
-        //     if (event.target.classList.contains('delete-button')) {
-        //         event.target.parentNode.remove();
-        //     }
-        // });
     </script>
 </body>
 </html>

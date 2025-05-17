@@ -375,6 +375,17 @@
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>
     window.onload = function() {
+        setTimeout(function() {
+            toggleNavbar();
+        }, 1);
+
+        if (document.getElementById("pageNumberErrorMessage") !== null &&
+            document.getElementById("pageNumberErrorMessage").textContent !== "") {
+            document.getElementById("pageNumber").classList.add("is-invalid");
+        }
+        if (document.getElementById("tagErrorMessage").textContent !== "") {
+            document.getElementById("tagName").classList.add("is-invalid");
+        }
         if ("[[${showAddTagField}]]" === "true") {
             showAddTag()
         }

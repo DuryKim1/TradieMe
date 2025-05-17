@@ -305,6 +305,25 @@ public class RenovationDetailsControllerIntegrationTest {
         Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
     }
 
+    @Test
+    void testAddingTag_RecordNoTagsTagContainsProfanity_ThrowsError() throws Exception {
+        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
+        Mockito.when(principal.getName()).thenReturn("john@cena.com");
+        Mockito.when(taskRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
+        Mockito.when(userRepository.findByEmailContainingIgnoreCase("john@cena.com")).thenReturn(user);
+        Mockito.when(moderationService.isProfanity("fuck")).thenReturn(Boolean.TRUE);
+
+        mockMvc.perform(post("/my-renovations/details/add-tag")
+                        .param("id", "1")
+                        .param("newTag", "fuck")
+                        .param("task-page", "1")
+                        .param("search", "false-0-")
+                        .principal(principal))
+                .andExpect(model().attribute("tagErrorMessage", "Tag is not following the system language standards."));
+
+        ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
+        Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
+    }
 
     @Test
     void removeTag_UserIsNotOwner_TagIsNotRemoved() throws Exception {

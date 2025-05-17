@@ -213,7 +213,7 @@ public class RenovationDetailsControllerIntegrationTest {
                 .param("newTag", "Chic")
                 .param("task-page", "1")
                 .principal(principal));
-        Tag tag = renovationRecord.getTags().getFirst();
+        Tag tag = renovationRecord.getTags().get(0);
         Assertions.assertEquals("chic", tag.getName());
     }
 
@@ -229,7 +229,7 @@ public class RenovationDetailsControllerIntegrationTest {
                         .param("id", "1")
                         .param("newTag", "TagTagTagTagTagT")
                         .param("task-page", "1")
-                        .param("search", "false-0-")
+                        .param("search", "false-0--")
                         .principal(principal))
                 .andExpect(model().attribute("tagErrorMessage", "The tags must be less than 15 characters long."));
 
@@ -248,7 +248,7 @@ public class RenovationDetailsControllerIntegrationTest {
                         .param("id", "1")
                         .param("newTag", "12345")
                         .param("task-page", "1")
-                        .param("search", "false-0-")
+                        .param("search", "false-0--")
                         .principal(principal))
                 .andExpect(model().attribute("tagErrorMessage", "The tag must contain at least one letter."));
 
@@ -272,7 +272,7 @@ public class RenovationDetailsControllerIntegrationTest {
                         .param("id", "1")
                         .param("newTag", "tag")
                         .param("task-page", "1")
-                        .param("search", "false-0-")
+                        .param("search", "false-0--")
                         .principal(principal))
                 .andExpect(model().attribute("tagErrorMessage", "There is already five tags for this renovation record."));
 
@@ -292,7 +292,7 @@ public class RenovationDetailsControllerIntegrationTest {
                         .param("id", "1")
                         .param("newTag", "a")
                         .param("task-page", "1")
-                        .param("search", "false-0-")
+                        .param("search", "false-0--")
                         .principal(principal))
                 .andExpect(model().attribute("tagErrorMessage", "There is already a tag with that name."));
 

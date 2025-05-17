@@ -3,13 +3,18 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.SearchPageController;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,12 +30,20 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(SearchPageController.class)
+@SpringBootTest
 public class SearchPageControllerIntegrationTest {
-    @MockBean
+    @SpyBean
     private RenovationRecordService renovationRecordService;
     @MockBean
+    private RenovationRecordRepository renovationRecordRepository;
+    @SpyBean
     private UserService userService;
+    @MockBean
+    private UserRepository userRepository;
+    @SpyBean
+    private TagService tagService;
+    @MockBean
+    private TagRepository tagRepository;
     @Autowired
     private SearchPageController searchPageController;
 
@@ -40,7 +53,6 @@ public class SearchPageControllerIntegrationTest {
 
     @PostConstruct
     public void setup() {
-
         mockMvc = MockMvcBuilders.standaloneSetup(searchPageController).build();
         User testUser = new User("Jane", "Doe", "jane@example.com", passwordEncoder.encode("P4$$word"),
                 null, userService.generateValidationCode());
@@ -70,28 +82,31 @@ public class SearchPageControllerIntegrationTest {
     @Test
     public void postSearch() throws Exception {
         mockMvc.perform(post("/search")
-                .param("searchString", "test"))
+                        .param("searchString", "test")
+                        .param("searchTags", ""))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:./search?searchString=test"));
+                .andExpect(view().name("redirect:./search?searchString=test&searchTags="));
     }
 
     @Test
     public void userInputtedPage_ValidInput() throws Exception {
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(List.of(1, 2, 3, 4));
         mockMvc.perform(post("/search-page-number")
-                    .param("pageNumber", "3")
-                    .param("searchString", "")
+                        .param("pageNumber", "3")
+                        .param("searchString", "")
+                        .param("searchTags", "")
                         .principal(authentication))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:./search?searchString=&results-page=3"));
+                .andExpect(view().name("redirect:./search?searchString=&searchTags=&results-page=3"));
     }
 
     @Test
     public void userInputtedPage_InvalidInput() throws Exception {
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(List.of(1, 2, 3, 4));
         mockMvc.perform(post("/search-page-number")
-                .param("pageNumber", "5")
-                .param("searchString", "test")
+                        .param("pageNumber", "5")
+                        .param("searchString", "test")
+                        .param("searchTags", "")
                         .principal(authentication))
                 .andExpect(status().isOk())
                 .andExpect(view().name("searchResultsTemplate"))
@@ -99,5 +114,17 @@ public class SearchPageControllerIntegrationTest {
                 .andExpect(model().attribute("pageNumberErrorMessage", "The page number is outside the range of available pages."))
                 .andExpect(model().attribute("pageNumber", "5"));
 
+    }
+
+    @Test
+    public void postSearchTag_TagNameProvided_TagNameAddedToSearchTags() throws Exception {
+        mockMvc.perform(post("/search-add-tag")
+                        .param("searchString", "test")
+                        .param("searchTags", "")
+                        .param("results-page", "")
+                        .param("newTag", "Tag 1")
+                        .principal(authentication))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:./search?searchString=test&searchTags=Tag 1&results-page=1"));
     }
 }

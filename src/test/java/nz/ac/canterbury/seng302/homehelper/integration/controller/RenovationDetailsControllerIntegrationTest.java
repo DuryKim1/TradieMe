@@ -317,7 +317,7 @@ public class RenovationDetailsControllerIntegrationTest {
                         .param("id", "1")
                         .param("newTag", "fuck")
                         .param("task-page", "1")
-                        .param("search", "false-0-")
+                        .param("search", "false-0--")
                         .principal(principal))
                 .andExpect(model().attribute("tagErrorMessage", "Tag is not following the system language standards."));
 

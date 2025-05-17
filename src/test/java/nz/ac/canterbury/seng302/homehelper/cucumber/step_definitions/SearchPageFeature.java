@@ -10,6 +10,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.LocationQueryService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.Mockito;
@@ -37,16 +38,18 @@ public class SearchPageFeature {
     private static SearchPageController searchPageController;
     private static HomePageController homePageController;
     private static RenovationRecordService renovationRecordService;
+    private static TagService tagService;
     private static LocationQueryService locationQueryService;
 
     @BeforeAll
     public static void beforeAll() {
         userService = Mockito.mock(UserService.class);
         renovationRecordService = Mockito.mock(RenovationRecordService.class);
+        tagService = Mockito.mock(TagService.class);
         locationQueryService = Mockito.mock(LocationQueryService.class);
         User user = new User("first", "last", "john@example.com", "P4$$word",
                 null, null);
-        searchPageController = new SearchPageController(renovationRecordService, userService);
+        searchPageController = new SearchPageController(renovationRecordService, userService, tagService);
         homePageController = new HomePageController(renovationRecordService, userService);
         UsernamePasswordAuthenticationToken authenticationToken = Mockito.mock(UsernamePasswordAuthenticationToken.class);
         SecurityContext context = Mockito.mock(SecurityContext.class);

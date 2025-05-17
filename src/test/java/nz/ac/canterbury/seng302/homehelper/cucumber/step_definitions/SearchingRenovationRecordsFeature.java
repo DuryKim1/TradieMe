@@ -7,10 +7,7 @@ import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.SearchPageController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.LocationService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.scheduling.TaskScheduler;
@@ -52,7 +49,8 @@ public class SearchingRenovationRecordsFeature {
         TaskScheduler taskScheduler = Mockito.mock(TaskScheduler.class);
         LocationService locationService = new LocationService(validationService);
         UserService userService = new UserService(userRepository, validationService, taskScheduler, locationService);
-        SearchPageController searchPageController = new SearchPageController(renovationRecordService, userService);
+        TagService tagService = Mockito.mock(TagService.class);
+        SearchPageController searchPageController = new SearchPageController(renovationRecordService, userService, tagService);
 
         principal = Mockito.mock(Principal.class);
         mockMvc = MockMvcBuilders.standaloneSetup(searchPageController).build();
@@ -68,15 +66,18 @@ public class SearchingRenovationRecordsFeature {
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("searchString"));
     }
+
     @When("I enter a search string {string} and search for it")
     public void i_enter_a_search_string_and_search_for_it(String searchString) throws Exception {
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(List.of(1, 2, 3));
 
         mockMvc.perform(post("/search")
                         .param("searchString", searchString)
+                        .param("searchTags", "")
+                        .param("results-page", "1")
                         .principal(principal))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:./search?searchString=" + searchString));
+                .andExpect(view().name("redirect:./search?searchString="+searchString+"&searchTags="));
     }
 
     @Then("I am only shown my renovation records whose name or description include my search value")

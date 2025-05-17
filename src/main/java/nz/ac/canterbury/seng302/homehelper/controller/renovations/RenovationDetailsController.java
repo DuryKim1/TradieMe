@@ -71,7 +71,7 @@ public class RenovationDetailsController {
             @RequestParam(name = "name") String renoName,
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "task-page", defaultValue = "1") Integer taskPage,
-            @RequestParam(name = "search", defaultValue = "false-0-") String search,
+            @RequestParam(name = "search", defaultValue = "false-0--") String search,
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage);
@@ -93,9 +93,10 @@ public class RenovationDetailsController {
             }
 
             model.addAttribute("publicUser", publicUser);
-            model.addAttribute("searched", search.split("-", 3)[0]);
-            model.addAttribute("searchPage", search.split("-", 3)[1]);
-            model.addAttribute("search", ((Objects.equals(search.split("-", 3)[2], "null"))) ? "" : search.split("-", 3)[2]);
+            model.addAttribute("searched", search.split("-", 4)[0]);
+            model.addAttribute("searchPage", search.split("-", 4)[1]);
+            model.addAttribute("search", ((Objects.equals(search.split("-", 4)[2], "null"))) ? "" : search.split("-", 4)[2]);
+            model.addAttribute("searchTags", search.split("-", 4)[3]);
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());
@@ -111,7 +112,6 @@ public class RenovationDetailsController {
             model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
             model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
             model.addAttribute("showAddTagField", false);
-
 
             String email = principal.getName();
             User user = userService.getUser(email);
@@ -144,7 +144,7 @@ public class RenovationDetailsController {
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "task-page", defaultValue = "1") Integer taskPage,
             @RequestParam(name = "pageNumber") String pageNumber,
-            @RequestParam(name = "search", defaultValue = "false-0-") String search,
+            @RequestParam(name = "search", defaultValue = "false-0--") String search,
             Principal principal,
             Model model) {
         logger.info("POST /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage);
@@ -175,9 +175,10 @@ public class RenovationDetailsController {
                     +"&task-page="+pageNumber + "&search="+search;
         } catch (IllegalArgumentException | URISyntaxException e) {
             model.addAttribute("publicUser", publicUser);
-            model.addAttribute("searched", search.split("-", 3)[0]);
-            model.addAttribute("searchPage", search.split("-", 3)[1]);
-            model.addAttribute("search", ((Objects.equals(search.split("-", 3)[2], "null"))) ? "" : search.split("-", 3)[2]);
+            model.addAttribute("searched", search.split("-", 4)[0]);
+            model.addAttribute("searchPage", search.split("-", 4)[1]);
+            model.addAttribute("search", ((Objects.equals(search.split("-", 4)[2], "null"))) ? "" : search.split("-", 4)[2]);
+            model.addAttribute("searchTags", search.split("-", 4)[3]);
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());
@@ -304,7 +305,6 @@ public class RenovationDetailsController {
         logger.info("POST /my-renovations/details/add-tag");
         boolean showAddTagField = false;
         try {
-            showAddTagField = false;
             RenovationRecord record = renovationRecordService.getRecordById(id);
             String tagsErrors = validationService.tagErrors(record, tagName.toLowerCase());
 
@@ -368,13 +368,12 @@ public class RenovationDetailsController {
             model.addAttribute("tags", record.getTags());
             model.addAttribute("tagName", tagName);
             model.addAttribute("showAddTagField", showAddTagField);
-            model.addAttribute("searched", search.split("-", 3)[0]);
-            model.addAttribute("searchPage", search.split("-", 3)[1]);
-            model.addAttribute("search", ((Objects.equals(search.split("-", 3)[2], "null"))) ? "" : search.split("-", 3)[2]);
+            model.addAttribute("searched", search.split("-", 4)[0]);
+            model.addAttribute("searchPage", search.split("-", 4)[1]);
+            model.addAttribute("search", ((Objects.equals(search.split("-", 4)[2], "null"))) ? "" : search.split("-", 4)[2]);
+            model.addAttribute("searchTags", search.split("-", 4)[3]);
             model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
             model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
-
-
 
             String email = principal.getName();
             model.addAttribute("publicUser", !Objects.equals(record.getUserEmail(), email));

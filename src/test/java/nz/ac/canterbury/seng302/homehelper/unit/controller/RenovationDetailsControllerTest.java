@@ -78,7 +78,7 @@ public class RenovationDetailsControllerTest {
         Mockito.when(userService.getUser(testUser.getEmail())).thenReturn(testUser);
 
         String viewName = renovationDetailsController.getRenovationDetails(testRecord.getName(), testRecord.getId(),
-                1,"false-0-", principal, model);
+                1,"false-0--", principal, model);
 
         Assertions.assertEquals("renovationDetailsTemplate", viewName);
         Mockito.verify(model).addAttribute("renoName", testRecord.getName());
@@ -141,7 +141,7 @@ public class RenovationDetailsControllerTest {
         Mockito.when(userService.getUser(testUser.getEmail())).thenReturn(testUser);
 
         String viewName = renovationDetailsController.postTaskPageNumber(testRecord.getName(), testRecord.getId(),
-                1, "2", "false-0-", principal, model);
+                1, "2", "false-0--", principal, model);
 
         Assertions.assertEquals("renovationDetailsTemplate", viewName);
         Mockito.verify(model).addAttribute("renoName", testRecord.getName());

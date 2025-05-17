@@ -1,0 +1,206 @@
+<div th:fragment="privacyToggleScript">
+  <script>
+    /*! bootstrap-switch-button 2020-02-16 */
+    /*
+     found here https://www.geeksforgeeks.org/how-to-change-the-checked-background-color-of-toggle-switch-in-bootstrap-4/
+     not made by me
+     */
+    "use strict";
+    !function () {
+      class SwitchButton {
+        constructor(element, options) {
+          const defaultOnLabel = "Public",
+                  defaultOnStyle = "primary",
+                  defaultOffLabel = "Private",
+                  defaultOffStyle = "light",
+                  defaultSize = "",
+                  defaultStyle = "",
+                  defaultWidth = null,
+                  defaultHeight = null;
+
+          options = options || {};
+
+          this.element = element;
+          this.options = {
+            onlabel: element.getAttribute("data-onlabel") || options.onlabel || defaultOnLabel,
+            onstyle: element.getAttribute("data-onstyle") || options.onstyle || defaultOnStyle,
+            offlabel: element.getAttribute("data-offlabel") || options.offlabel || defaultOffLabel,
+            offstyle: element.getAttribute("data-offstyle") || options.offstyle || defaultOffStyle,
+            size: element.getAttribute("data-size") || options.size || defaultSize,
+            style: element.getAttribute("data-style") || options.style || defaultStyle,
+            width: element.getAttribute("data-width") || options.width || defaultWidth,
+            height: element.getAttribute("data-height") || options.height || defaultHeight
+          };
+
+          this.render();
+        }
+
+        render() {
+          function getInnerHeight(el) {
+            const style = window.getComputedStyle(el),
+                    height = el.offsetHeight,
+                    borderTop = parseFloat(style.borderTopWidth),
+                    borderBottom = parseFloat(style.borderBottomWidth),
+                    paddingTop = parseFloat(style.paddingTop),
+                    paddingBottom = parseFloat(style.paddingBottom);
+
+            return height - borderTop - borderBottom - paddingTop - paddingBottom;
+          }
+
+          const onLabel = document.createElement("label");
+          onLabel.setAttribute("class", "btn btn-" + this.options.onstyle + " btn-" + this.options.size);
+          onLabel.setAttribute("for", this.element.id);
+          onLabel.innerHTML = this.options.onlabel;
+
+          const offLabel = document.createElement("label");
+          offLabel.setAttribute("class", "btn btn-" + this.options.offstyle + " btn-" + this.options.size);
+          offLabel.setAttribute("for", this.element.id);
+          offLabel.innerHTML = this.options.offlabel;
+
+          const handle = document.createElement("span");
+          handle.setAttribute("class", "switch-handle btn btn-light btn-" + this.options.size);
+
+          const group = document.createElement("div");
+          group.setAttribute("class", "switch-group");
+          group.appendChild(onLabel);
+          group.appendChild(offLabel);
+          group.appendChild(handle);
+
+          const wrapper = document.createElement("div");
+          wrapper.setAttribute("class", "switch btn");
+          wrapper.classList.add(this.element.checked ? "btn-" + this.options.onstyle : "btn-" + this.options.offstyle);
+
+          if (this.options.size) {
+            wrapper.classList.add("btn-" + this.options.size);
+          }
+          if (this.options.style) {
+            wrapper.classList.add(this.options.style);
+          }
+
+          this.element.parentElement.insertBefore(wrapper, this.element);
+          wrapper.appendChild(this.element);
+          wrapper.appendChild(group);
+
+          const width = this.options.width || Math.max(
+                  onLabel.getBoundingClientRect().width,
+                  offLabel.getBoundingClientRect().width + handle.getBoundingClientRect().width / 2
+          );
+          const height = this.options.height || Math.max(
+                  onLabel.getBoundingClientRect().height,
+                  offLabel.getBoundingClientRect().height
+          );
+
+          wrapper.style.width = width + "px";
+          wrapper.style.height = height + "px";
+
+          onLabel.classList.add("switch-on");
+          offLabel.classList.add("switch-off");
+
+          if (this.options.height) {
+            onLabel.style.lineHeight = getInnerHeight(onLabel) + "px";
+            offLabel.style.lineHeight = getInnerHeight(offLabel) + "px";
+          }
+
+          wrapper.addEventListener("touchstart", this.toggle.bind(this));
+          wrapper.addEventListener("click", this.toggle.bind(this));
+
+          this.switch = wrapper;
+          this.element.switchBtn = this;
+          this.update(true);
+        }
+
+        toggle(event) {
+          this.element.checked ? this.off() : this.on();
+          if (event !== undefined) event.preventDefault();
+        }
+
+        on(silent) {
+          if (this.element.disabled) return false;
+          this.switch.classList.remove("btn-" + this.options.offstyle);
+          this.switch.classList.add("btn-" + this.options.onstyle);
+          this.switch.classList.remove("off");
+          this.element.checked = true;
+          if (!silent) this.trigger();
+        }
+
+        off(silent) {
+          if (this.element.disabled) return false;
+          this.switch.classList.remove("btn-" + this.options.onstyle);
+          this.switch.classList.add("btn-" + this.options.offstyle);
+          this.switch.classList.add("off");
+          this.element.checked = false;
+          if (!silent) this.trigger();
+        }
+
+        enable() {
+          this.switch.classList.remove("disabled");
+          this.switch.removeAttribute("disabled");
+          this.element.removeAttribute("disabled");
+        }
+
+        disable() {
+          this.switch.classList.add("disabled");
+          this.switch.setAttribute("disabled", "disabled");
+          this.element.setAttribute("disabled", "disabled");
+        }
+
+        update(silent) {
+          this.element.disabled ? this.disable() : this.enable();
+          this.element.checked ? this.on(silent) : this.off(silent);
+        }
+
+        trigger(customEvent) {
+          if (!customEvent) {
+            this.element.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        }
+
+        destroy() {
+          this.switch.parentNode.insertBefore(this.element, this.switch);
+          this.switch.parentNode.removeChild(this.switch);
+          delete this.element.switchBtn;
+          delete this.switch;
+        }
+      }
+
+      Element.prototype.switchButton = function (option, arg) {
+        const instance = this.switchBtn || new SwitchButton(this, option);
+        if (option && typeof option === "string") {
+          switch (option.toLowerCase()) {
+            case "toggle":
+              instance.toggle();
+              break;
+            case "on":
+              instance.on(arg);
+              break;
+            case "off":
+              instance.off(arg);
+              break;
+            case "enable":
+              instance.enable();
+              break;
+            case "disable":
+              instance.disable();
+              break;
+            case "destroy":
+              instance.destroy();
+              break;
+          }
+        }
+      };
+
+      if (typeof window !== "undefined") {
+        window.onload = function () {
+          document.querySelectorAll('input[type=checkbox][data-toggle="switchbutton"]').forEach(function (el) {
+            el.switchButton();
+          });
+        };
+      }
+
+      if (typeof module !== "undefined" && module.exports) {
+        module.exports = SwitchButton;
+      }
+    }();
+    //# sourceMappingURL=bootstrap-switch-button.min.js.map
+  </script>
+</div>

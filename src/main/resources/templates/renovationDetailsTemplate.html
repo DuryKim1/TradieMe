@@ -7,6 +7,13 @@
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap-switch-button@1.1.0/css/bootstrap-switch-button.min.css"
+          rel="stylesheet" />
+    <!--import Bootstrap 4 using cdn-->
+<!--    <link rel="stylesheet" type="text/css"-->
+<!--          href=-->
+<!--                  "https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />-->
+
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <style>
         /* chatgpt told me how to do this*/
@@ -214,6 +221,10 @@
     <div class="mt-xxl-3">
         <div class="header-container">
             <h1 class="text-break" th:text="${renoName}"></h1>
+            <input type="checkbox"
+                   data-toggle="switchbutton"
+                   checked data-width="100"
+                   data-onstyle="primary" />
             <a th:href="@{/my-renovations/edit-renovation(name=${renoName},id=${renoId},search=${searched} + '-'
             + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-secondary ms-4" th:if="${publicUser == false}">
                 <i class="bi bi-x-circle"></i>Edit &#10000
@@ -372,14 +383,42 @@
     </div>
     </div>
 </div>
+
+<div th:replace="~{fragments/renovationRecordPrivacyToggle :: privacyToggleScript}"></div>
+
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>
+
+    window.onload = function () {
+        setTimeout(function() {
+            toggleNavbar();
+        }, 1);
+
+        if (document.getElementById("pageNumberErrorMessage") !== null &&
+            document.getElementById("pageNumberErrorMessage").textContent !== "") {
+            document.getElementById("pageNumber").classList.add("is-invalid");
+        }
+        if (document.getElementById("tagErrorMessage") !== null &&
+            document.getElementById("tagErrorMessage").textContent !== "") {
+            document.getElementById("tagName").classList.add("is-invalid");
+        }
+        document.querySelectorAll('input[type=checkbox][data-toggle="switchbutton"]').forEach(function (el) {
+            el.switchButton();
+        });
+    };
+
+
     function showAddTag() {
         var x = document.getElementById("hiddenTagCreator");
         var y = document.getElementById("showTagInput")
         x.hidden = false;
         y.hidden = true;
     }
+
+    const toggle = document.getElementById("toggleExample");
+    toggle.addEventListener("change", () => {
+        console.log("Toggled:", toggle.checked ? "On" : "Off");
+    });
 
     if (document.getElementById("pageNumberBtn") !== null) {
         document.getElementById("pageNumberBtn").addEventListener("click", function(event) {

@@ -41,7 +41,10 @@ public class SearchPageController {
     /**
      * Handles the get request for the search page.
      * @param searchString the user search.
+     * @param searchTags the string of search tags in the search bar
+     * @param resultsPage the current page number of the search results page
      * @param model the data for the template to display
+     * @param principal the currently authenticated user.
      * @return the search results template.
      */
     @GetMapping("/search")
@@ -96,6 +99,7 @@ public class SearchPageController {
     /**
      * Allows for the searching of renovations using the user inputs as the search queries.
      * @param searchString the user defined string to search by.
+     * @param searchTags the user defined tags to search by
      * @return redirect to the search results with user search queries as the parameters.
      */
     @PostMapping("/search")
@@ -170,9 +174,13 @@ public class SearchPageController {
     }
 
     /**
-     * Posts the name of a tag being added to the search bar and adds it to the list of search tags in SearchPageController
+     * Posts the name of a tag being added to the search bar and adds it to the list of search tags
      * @param searchString the user defined string to search by
+     * @param searchTags the string of search tags in the search bar
+     * @param resultsPage the current page number of the search results page
      * @param tagName name of tag being added
+     * @param model the data for the template to display
+     * @param principal the currently authenticated user.
      * @return redirect to the search page
      */
     @PostMapping("/search-add-tag")
@@ -243,6 +251,14 @@ public class SearchPageController {
         }
     }
 
+    /**
+     * Posts the name of a tag wanting to be deleted from the search bar and removes it from the list of search tags
+     * @param searchString the user defined string to search by
+     * @param searchTags the string of search tags in the search bar
+     * @param resultsPage the current page number of the search results page
+     * @param tagName name of tag being removed
+     * @return redirect to the search page
+     */
     @PostMapping("/search-remove-tag")
     public String postRemoveSearchTag(@RequestParam(name = "searchString", required = false) String searchString,
                                       @RequestParam(name = "searchTags") String searchTags,

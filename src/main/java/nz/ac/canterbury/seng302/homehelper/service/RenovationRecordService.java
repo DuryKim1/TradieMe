@@ -3,13 +3,11 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -22,6 +20,9 @@ import java.util.stream.Stream;
  */
 @Service
 public class RenovationRecordService {
+
+    Logger logger = LoggerFactory.getLogger(RenovationRecordService.class);
+
     private final RenovationRecordRepository renovationRecordRepository;
     private final RoomRepository roomRepository;
     private final ValidationService validationService;
@@ -289,12 +290,14 @@ public class RenovationRecordService {
      * @return a list of the records that contain the search string in the name or description.
      */
     public List<RenovationRecord> getMatchingRenovationRecords(String searchString, String currentUser, List<String> searchTags) {
+        if (searchString == null) {
+            searchString = "";
+        }
         if (searchString.isEmpty() && !searchTags.isEmpty()) {
             return renovationRecordRepository.findMatchingRecordsByEmptyStringAndTags(currentUser, searchTags);
         } else {
             return renovationRecordRepository.findMatchingRecordsByStringAndTags(searchString, currentUser, searchTags);
         }
-//        return renovationRecordRepository.findMatchingRenovationRecordsBySearchString(searchString, currentUser);
     }
 
 

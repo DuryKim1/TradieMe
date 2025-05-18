@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.unit.repository;
 
-import jakarta.persistence.Column;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
@@ -127,6 +126,13 @@ public class RenovationRecordRepositoryTest {
         List<RenovationRecord> retrievedRecords = renovationRecordRepository.findMatchingRecordsByStringAndTags("NotKitchen","user@email.com", List.of("firstTag", "secondTag"));
         List<RenovationRecord> expectedRecords = Arrays.asList(firstRecord, secondRecord, thirdRecord, fourthRecord);
         Assertions.assertEquals(expectedRecords, retrievedRecords);
+    }
+
+    @Test
+    public void returnRecordsMatching_EmptyString() {
+        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRecordsByStringAndTags("", "user@email.com", Collections.emptyList());
+        List<RenovationRecord> expectedRecords = Arrays.asList(firstRecord, secondRecord, thirdRecord, fourthRecord);
+        Assertions.assertEquals(expectedRecords, retrievedRecord);
     }
 
 

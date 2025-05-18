@@ -288,9 +288,15 @@ public class RenovationRecordService {
      * @param searchString the user search string to check the record against
      * @return a list of the records that contain the search string in the name or description.
      */
-    public List<RenovationRecord> getMatchingRenovationRecords(String searchString, String currentUser) {
-        return renovationRecordRepository.findMatchingRenovationRecordsBySearchString(searchString, currentUser);
+    public List<RenovationRecord> getMatchingRenovationRecords(String searchString, String currentUser, List<String> searchTags) {
+        if (searchString.isEmpty() && !searchTags.isEmpty()) {
+            return renovationRecordRepository.findMatchingRecordsByEmptyStringAndTags(currentUser, searchTags);
+        } else {
+            return renovationRecordRepository.findMatchingRecordsByStringAndTags(searchString, currentUser, searchTags);
+        }
+//        return renovationRecordRepository.findMatchingRenovationRecordsBySearchString(searchString, currentUser);
     }
+
 
     /**
      * Gets the total number of pages of records when paginating

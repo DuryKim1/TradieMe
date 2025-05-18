@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -108,7 +109,7 @@ public class SearchingRenovationRecordsFeature {
     public void i_see_pagination_buttons_set_up_for_more_than_pages() throws Exception {
         List<RenovationRecord> renovationRecords = makeRenovationRecordList(70);
         List<Integer> paginationNumbers = Arrays.asList(1, 2, 3, 4, 5);
-        Mockito.when(renovationRecordService.getMatchingRenovationRecords("e", principal.getName())).thenReturn(renovationRecords);
+        Mockito.when(renovationRecordService.getMatchingRenovationRecords("e", principal.getName(), Collections.emptyList())).thenReturn(renovationRecords);
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(paginationNumbers);
 
         mockMvc.perform(get("/search")

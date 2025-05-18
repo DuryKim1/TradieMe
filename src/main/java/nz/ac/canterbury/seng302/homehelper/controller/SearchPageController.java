@@ -49,12 +49,12 @@ public class SearchPageController {
 
         List<RenovationRecord> results = new ArrayList<>();
         if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName()).stream()
+            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), searchTags).stream()
                     .sorted(Comparator.comparing(RenovationRecord::getIsPublic))
                     .toList();
         }
         if (searchString == null || searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName()).stream()
+            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName(), searchTags).stream()
                     .filter(RenovationRecord::getIsPublic)
                     .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
                     .toList();
@@ -123,12 +123,12 @@ public class SearchPageController {
             Model model) {
         List<RenovationRecord> results = new ArrayList<>();
         if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName()).stream()
+            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), searchTags).stream()
                     .sorted(Comparator.comparing(RenovationRecord::getIsPublic))
                     .toList();
         }
         if (searchString == null || searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName()).stream()
+            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName(), searchTags).stream()
                     .filter(RenovationRecord::getIsPublic)
                     .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
                     .toList();

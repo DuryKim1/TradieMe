@@ -221,10 +221,19 @@
     <div class="mt-xxl-3">
         <div class="header-container">
             <h1 class="text-break" th:text="${renoName}"></h1>
-            <input type="checkbox"
-                   data-toggle="switchbutton"
-                   checked data-width="100"
-                   data-onstyle="primary" />
+
+            <div class="fs-5 form-check" th:if="${publicUser == false}">
+                <form th:action="@{/my-renovations/details/update-public-status(id=${renoId}, public=${!isPublic})}" method="post">
+                    <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                        <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" th:checked="${!isPublic}" onchange="this.form.submit()">
+                        <label class="btn btn-outline-primary" for="btnradio1">Private</label>
+
+                        <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off" th:checked="${isPublic}" onchange="this.form.submit()">
+                        <label class="btn btn-outline-primary" for="btnradio2">Public</label>
+                    </div>
+                </form>
+            </div>
+
             <a th:href="@{/my-renovations/edit-renovation(name=${renoName},id=${renoId},search=${searched} + '-'
             + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-secondary ms-4" th:if="${publicUser == false}">
                 <i class="bi bi-x-circle"></i>Edit &#10000
@@ -232,16 +241,6 @@
         </div>
     </div>
     <div class="container mb-4 text-break" th:text="${renoDescription}"></div>
-
-    <div th:if="${publicUser == false}" class="d-flex justify-content-start mb-3">
-        <h3 class="me-3">Make my renovation record public:</h3>
-        <div class="fs-5 form-check" th:if="${publicUser == false}">
-            <form th:action="@{/my-renovations/details/update-public-status(id=${renoId}, public=${!isPublic})}" method="post">
-                <input class="form-check-input" type="checkbox" id="publicCheckbox" th:checked="${isPublic}"
-                       onchange="this.form.submit()" style="width: 25px; height: 25px; outline: 1px solid black">
-            </form>
-        </div>
-    </div>
 
     <div class="d-flex justify-content-start mb-3">
         <h3 class="me-4">Tags</h3>
@@ -384,8 +383,6 @@
     </div>
 </div>
 
-<div th:replace="~{fragments/renovationRecordPrivacyToggle :: privacyToggleScript}"></div>
-
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>
 
@@ -402,9 +399,6 @@
             document.getElementById("tagErrorMessage").textContent !== "") {
             document.getElementById("tagName").classList.add("is-invalid");
         }
-        document.querySelectorAll('input[type=checkbox][data-toggle="switchbutton"]').forEach(function (el) {
-            el.switchButton();
-        });
     };
 
 

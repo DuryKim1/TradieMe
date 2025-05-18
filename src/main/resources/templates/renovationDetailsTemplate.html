@@ -1,7 +1,5 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-
-
 <head>
     <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,10 +7,8 @@
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <style>
-
         /* chatgpt told me how to do this*/
         .header-container {
             display: flex;
@@ -33,291 +29,285 @@
         }
 
         img {
-        border: 5px solid #c7c7c7;
-        border-radius: 15px;
-        width: 100%;
-        height: auto;
+            border: 5px solid #c7c7c7;
+            border-radius: 15px;
+            width: 100%;
+            height: auto;
         }
 
         .row{
-        align-items: stretch;
-        display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        overflow-x: scroll;
-        overflow-y: hidden;
+            align-items: stretch;
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            overflow-x: scroll;
+            overflow-y: hidden;
         }
 
         .card {
-        border-radius: 10px;
-        max-width: 30%;
-        padding: .75rem;
-        margin-bottom: -1rem;
-        border: 0;
-        flex-basis: 33.333%;
-        flex-grow: 0;
-        flex-shrink: 0;
+            border-radius: 10px;
+            max-width: 30%;
+            padding: .75rem;
+            margin-bottom: -1rem;
+            border: 0;
+            flex-basis: 33.333%;
+            flex-grow: 0;
+            flex-shrink: 0;
         }
 
-/* Use grid layout for the icons */
-.icon-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Adjusts the number of columns */
-    gap: 10px; /* Space between items */
-    width: 100%; /* Ensures it takes the full width of the dropdown */
-}
+        /* Use grid layout for the icons */
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Adjusts the number of columns */
+            gap: 10px; /* Space between items */
+            width: 100%; /* Ensures it takes the full width of the dropdown */
+        }
 
-/* Circular and larger button */
-.icon-picker-btn {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    font-size: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.3s, color 0.3s;
-    border: none;
-}
+        /* Circular and larger button */
+        .icon-picker-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s, color 0.3s;
+            border: none;
+        }
 
-/* Remove Bootstrap's dropdown arrow */
-.icon-picker-btn::after {
-    display: none !important;
-}
+        /* Remove Bootstrap's dropdown arrow */
+        .icon-picker-btn::after {
+            display: none !important;
+        }
 
-/* Default grey plus when no icon is selected */
-.icon-picker-btn.no-icon {
-    background: #f0f0f0;
-    color: #888;
-}
+        /* Default grey plus when no icon is selected */
+        .icon-picker-btn.no-icon {
+            background: #f0f0f0;
+            color: #888;
+        }
 
-/* Darker grey plus on hover */
-.icon-picker-btn.no-icon:hover {
-    background: #ddd;
-    color: #555;
-}
+        /* Darker grey plus on hover */
+        .icon-picker-btn.no-icon:hover {
+            background: #ddd;
+            color: #555;
+        }
 
-/* Icon selection styling */
-.icon-option {
-    font-size: 24px;
-    padding: 10px;
-    cursor: pointer;
-}
+        /* Icon selection styling */
+        .icon-option {
+            font-size: 24px;
+            padding: 10px;
+            cursor: pointer;
+        }
 
-.icon-option:hover {
-    color: #007bff;
-}
+        .icon-option:hover {
+            color: #007bff;
+        }
 
-/* Styling for the remove (X) option */
-.icon-remove {
-    font-size: 24px;
-    padding: 10px;
-    cursor: pointer;
-    color: red;
-}
+        /* Styling for the remove (X) option */
+        .icon-remove {
+            font-size: 24px;
+            padding: 10px;
+            cursor: pointer;
+            color: red;
+        }
 
-.icon-remove:hover {
-    color: darkred;
-}
+        .icon-remove:hover {
+            color: darkred;
+        }
 
-/* Dropdown visibility */
-.dropdown-menu-icons {
-    display: none;
-    position: absolute;
-}
+        /* Dropdown visibility */
+        .dropdown-menu-icons {
+            display: none;
+            position: absolute;
+        }
 
-.dropdown-menu-icons.show {
-    display: block;
-}
+        .dropdown-menu-icons.show {
+            display: block;
+        }
 
-/* Style all buttons in the dropdown */
-.icon-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem 1rem; /* Adjust padding to fit icons properly */
-    font-size: 1.25rem; /* Adjust the font size to match the icon size */
-    min-width: 3rem; /* Ensure all buttons have a consistent width */
-    height: 3rem; /* Make sure all buttons are the same height */
-    border: none; /* Optional: remove border */
-    background-color: transparent; /* Optional: make background transparent */
-}
+        /* Style all buttons in the dropdown */
+        .icon-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem; /* Adjust padding to fit icons properly */
+            font-size: 1.25rem; /* Adjust the font size to match the icon size */
+            min-width: 3rem; /* Ensure all buttons have a consistent width */
+            height: 3rem; /* Make sure all buttons are the same height */
+            border: none; /* Optional: remove border */
+            background-color: transparent; /* Optional: make background transparent */
+        }
 
-.icon-btn i {
-    font-size: 1.25rem; /* Make sure the icon size is consistent */
-}
-/* Dropdown visibility */
-.dropdown-menu-icons {
-    display: none; /* Hidden by default */
-<!--    position: fixed; /* Use fixed positioning for centering */-->
-    top: 50%; /* Position the dropdown vertically in the center of the screen */
-<!--    left: 50%; /* Position the dropdown horizontally in the center of the screen */-->
-    transform: translate(-50%, -50%); /* Adjust to truly center the element */
-    width: auto; /* Adjust width based on content */
-    max-width: 500px; /* Optional: Set a max width if you want to limit the dropdown size */
-    padding: 20px; /* Optional: Add some padding for spacing */
-    background-color: white; /* Add a background for visibility */
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Add shadow for better appearance */
-    border-radius: 8px; /* Optional: Rounded corners */
-    z-index: 9999; /* Ensure it's above other content */
-}
+        .icon-btn i {
+            font-size: 1.25rem; /* Make sure the icon size is consistent */
+        }
+        /* Dropdown visibility */
+        .dropdown-menu-icons {
+            display: none; /* Hidden by default */
+        <!--    position: fixed; /* Use fixed positioning for centering */-->
+            top: 50%; /* Position the dropdown vertically in the center of the screen */
+        <!--    left: 50%; /* Position the dropdown horizontally in the center of the screen */-->
+            transform: translate(-50%, -50%); /* Adjust to truly center the element */
+            width: auto; /* Adjust width based on content */
+            max-width: 500px; /* Optional: Set a max width if you want to limit the dropdown size */
+            padding: 20px; /* Optional: Add some padding for spacing */
+            background-color: white; /* Add a background for visibility */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Add shadow for better appearance */
+            border-radius: 8px; /* Optional: Rounded corners */
+            z-index: 9999; /* Ensure it's above other content */
+        }
 
-/* When the dropdown is visible, apply flexible horizontal grid layout */
-.dropdown-menu-icons.show {
-    display: grid; /* Use grid for layout */
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Flexible number of columns */
-    gap: 10px; /* Space between items */
-    justify-items: center; /* Center the icons horizontally */
-}
+        /* When the dropdown is visible, apply flexible horizontal grid layout */
+        .dropdown-menu-icons.show {
+            display: grid; /* Use grid for layout */
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Flexible number of columns */
+            gap: 10px; /* Space between items */
+            justify-items: center; /* Center the icons horizontally */
+        }
 
-/* Optional: Styling for the dropdown items */
-.dropdown-item-icons {
-    padding: 10px;
-    cursor: pointer;
-    text-align: center;
-}
+        /* Optional: Styling for the dropdown items */
+        .dropdown-item-icons {
+            padding: 10px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        button.badge {
+            cursor: pointer;
+            background-color: #e0e0e0;
+            color: #333;
+        }
+
+        button.badge:hover {
+            background-color: #d0d0d0;
+        }
+
+        button.badge i {
+            font-size: 0.8em;
+        }
+
+        #suggestions {
+            border: 1px solid #ccc;
+            max-width: 250px;
+            position: absolute;
+            background: white;
+            z-index: 1;
+        }
+        .suggestion {
+            padding: 5px;
+            cursor: pointer;
+        }
+        .suggestion:hover {
+            background-color: #f0f0f0;
+        }
     </style>
 </head>
 <body>
-<div class="container mt-5">
-    <!--    Desktop Navbar -->
-    <div class="jumbotron text-center" id="bigTitle" style="display: none;">
-        <h1 class="display-1" >My Renovations</h1>
-    </div>
-    <nav class="navbar navbar-expand-lg bg-light desktop-navbar" style="display: none;">
-        <div class="container-fluid">
-            <div class="collapse navbar-collapse">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="navbar-nav">
-                        <a th:href="@{/home}" class="nav-link active">Home</a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a th:href="@{/my-renovations}" class="nav-link dropdown-toggle">My Renovations</a>
-                        <div class="dropdown-menu">
-                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
-                            <div class="list-group" th:each="record : ${renovationRecords}">
-                                <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
-                            </div>
-                        </div>
-                    </li>
-                </ul>
-                <ul class="navbar-nav me-auto ms-auto mb-2 mb-lg-0">
-                    <li class="navbar-nav">
-                        <form th:action="@{/search}" method="post">
-                            <div class="d-flex justify-content-center">
-                                <input type="text" class="form-control search-input w-75 d-inline-block" id="searchBar"
-                                       th:name="searchString" placeholder="Search...">
-                                <button type="submit" class="btn btn-primary d-inline-block" style="border-radius: 5em">Search</button>
-                            </div>
-                        </form>
-                    </li>
-                </ul>
-                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img th:src="${profileImage ?: '/images/DefaultProfileImage.png'}" class="avatar" alt="" loading="lazy" style="border: 0px solid #c7c7c7" >
-                        </a>
-                        <ul class="dropdown-menu" id="myProfileDropdown" aria-labelledby="navbarDropdown">
-                            <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <form th:action="@{/logout}" method="post">
-                                    <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
-                                </form>
-                            </li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+<div th:replace="~{fragments/header :: header}"></div>
 
-    <!-- Mobile Navbar -->
-    <nav class="navbar navbar-light bg-light mobile-navbar" style="display: none;">
-        <a class="navbar-brand ps-2" th:href="@{/home}"> Home Helper > My Renovations</a>
-        <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="mobileNav">
-            <ul class="navbar-nav">
-                <li class="nav-item ps-3"><a th:href="@{/home}" class="nav-link">Home</a></li>
-                <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:href="@{/my-renovations}" class="nav-link active">My Renovations</a>
-                    <div>
-                        <button class="btn dropdown-toggle" type="button" onclick="toggleDropdown()"
-                                aria-expanded="false" id="dropdownMenuButton">
-                            <span class="visually-hidden">Toggle Dropdown</span>
-                        </button>
-                        <div class="dropdown-menu position-absolute custom-dropdown" id="myRenosDropdown">
-                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
-                            <div class="list-group" th:each="record : ${renovationRecords}">
-                                <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="dropdown-item" th:text="${record.getName()}"></a>
-                            </div>
-                        </div>
-                    </div>
-                </li>
-                <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:href="@{profile}" class="nav-link">My Profile</a>
-                </li>
-                <li class="nav-item ps-3 dropdown d-flex align-items-center">
-                    <a th:href="@{search}" class="nav-link">Search</a>
-                </li>
-            </ul>
-        </div>
-    </nav>
-
+<div class="container">
+    <a th:if="${searched == 'true'}" class="button btn-primary mt-3" th:href="@{/search(searchString=${search},
+        searchTags=${searchTags},results-page=${searchPage})}">
+        Back to results
+    </a>
     <div class="mt-xxl-3">
         <div class="header-container">
             <h1 class="text-break" th:text="${renoName}"></h1>
-            <a th:href="@{'/my-renovations/edit-renovation?name=' + ${renoName} + '&id=' + ${renoId}}" class="btn btn-secondary ms-4">
+            <a th:href="@{/my-renovations/edit-renovation(name=${renoName},id=${renoId},search=${searched} + '-'
+            + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-secondary ms-4" th:if="${publicUser == false}">
                 <i class="bi bi-x-circle"></i>Edit &#10000
             </a>
         </div>
     </div>
+    <div class="container mb-4 text-break" th:text="${renoDescription}"></div>
 
-    <div class="container mb-4">
-        <p class="text-break" th:text="${renoDescription}"></p>
-        <div class="fs-5 form-check">
+    <div th:if="${publicUser == false}" class="d-flex justify-content-start mb-3">
+        <h3 class="me-3">Make my renovation record public:</h3>
+        <div class="fs-5 form-check" th:if="${publicUser == false}">
             <form th:action="@{/my-renovations/details/update-public-status(id=${renoId}, public=${!isPublic})}" method="post">
                 <input class="form-check-input" type="checkbox" id="publicCheckbox" th:checked="${isPublic}"
-                       onchange="this.form.submit()">
-                <label class="form-check-label" for="publicCheckbox">
-                    Make my renovation record public
-                </label>
+                       onchange="this.form.submit()" style="width: 25px; height: 25px; outline: 1px solid black">
             </form>
         </div>
     </div>
 
+    <div class="d-flex justify-content-start mb-3">
+        <h3 class="me-4">Tags</h3>
+        <div th:if="${publicUser == false}">
+            <button class="btn btn-primary" onclick="showAddTag()" id="showTagInput">Add new tag</button>
+            <form id="tagNameForm" th:action="@{/my-renovations/details/add-tag(id=${renoId},
+            search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" method="post">
+                <div class="input-group" id="hiddenTagCreator" hidden>
+                    <input type="text" class="form-control" placeholder="Enter Tag" id="tagName" autocomplete="off"
+                           th:name="newTag" th:value="${tagName}">
+                    <button type="submit" class="btn btn-primary">Add</button>
+                </div>
+                <div id="suggestions" class="position-absolute text-break"></div>
+                <div id="tagErrorMessage" th:text="${tagErrorMessage}" class="invalid-feedback d-block"></div>
+            </form>
+        </div>
+    </div>
+    <div class="container mb-3">
+        <div th:if="${!tags.isEmpty()}" class="my-3">
+            <div class="d-flex flex-wrap gap-2">
+                <form th:each="tag : ${tags}"
+                      th:action="@{/my-renovations/details/remove-tag(id=${renoId}, tagNameRemove=${tag.getName()})}"
+                      method="post"
+                      class="d-inline badge rounded-pill bg-light text-dark fs-6 border-0">
+                    <span th:text="${tag.getName()}">Tag</span>
+                    <button th:if="${userIsOwner}"
+                            type="submit"
+                            class="rounded bg-light text-dark fs-6 border-0"
+                            style="cursor: pointer;">
+                        <i class="fa fa-times ms-2 text-muted"
+                           style="font-size: 0.8em;"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div th:if="${tags.isEmpty}">
+            <h5>No Tags</h5>
+        </div>
+    </div>
+
     <h3>Rooms</h3>
-    <div class="container mb-4">
+    <div class="container mb-3">
         <div th:if="${!rooms.isEmpty()}" class="row">
             <div class="card" th:each="room : ${rooms}">
-                <img src="https://picsum.photos/300/200" loading="lazy">
+                <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy">
                 <h5 class="text-break" th:text="${room.getName()}"></h5>
             </div>
+        </div>
+        <div th:if="${rooms.isEmpty}">
+            <h5>No Rooms</h5>
         </div>
     </div>
 
     <div class="header-container mb-3">
         <h3 class="me-4">Tasks</h3>
-        <a th:href="@{'/my-renovations/create-task?name=' + ${renoName} + '&id=' + ${renoId}}" class="btn btn-primary">
+        <a th:href="@{/my-renovations/create-task(name=${renoName},id=${renoId},search=${searched} + '-' + ${searchPage}
+            + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-primary" th:if="${publicUser == false}">
             Add new task
         </a>
     </div>
     <div class="container mb-4 d-flex flex-column">
         <div th:each="task : ${tasks}" class="d-flex align-items-start mb-2">
-
-            <form th:action="@{/my-renovations/details/update-icon(id=${renoId}, taskId=${task.id}, selectedIcon=${icon})}" method="post">
-                <a class="btn icon-picker-btn no-icon task-icon-btn" th:data-task-id="${task.getId()}">
-                    <i class="task-icon" th:class="${task.getIcon() != null ? task.getIcon() : 'fa-solid fa-plus'}" th:data-task-id="${task.getId()}"></i>
+            <form th:action="@{/my-renovations/details/update-icon(id=${renoId}, taskId=${task.id}, selectedIcon=${icon})}" method="post" >
+                <a class="btn icon-picker-btn no-icon task-icon-btn" th:data-task-id="${task.getId()}" th:classappend="${publicUser} ? disabled ">
+                    <img class="task-icon"
+                         th:src="@{'/icons/' + (${task.getIcon()} != null ? ${task.getIcon()} : 'plus-solid') + '.svg'}"
+                         alt="icon"
+                         th:data-task-id="${task.getId()}"
+                         th:style="${task.getIcon() != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'" />
                 </a>
                 <div class="dropdown">
                     <ul class="dropdown-menu-icons p-2 task-dropdown" th:data-task-id="${task.getId()}">
                         <button type="submit" name="selectedIcon" th:value="${''}" class="dropdown-item-icons icon-btn">
-                            <i class="fa-solid fa-xmark icon-remove m-2" th:data-task-id="${task.getId()}"></i>
+                            <img th:src="@{'/icons/xmark-solid.svg'}" class="icon-btn icon-remove m-2" alt="icon" th:data-task-id="${task.getId()}"/>
                         </button>
                         <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item-icons icon-btn" th:each="icon : ${icons}">
-                            <i th:class="${icon}" class="icon-option m-2" th:data-task-id="${task.getId()}"></i>
+                            <img th:src="@{'/icons/' + ${icon} + '.svg'}" class="task-icon icon-btn m-2" th:data-task-id="${task.getId()}" s/>
                         </button>
                     </ul>
                 </div>
@@ -328,132 +318,120 @@
                 <p class=" text-break mb-2" th:text="${task.getDescription()}" ></p>
                 <p th:if="${task.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${task.getDueDate()}"></p>
             </div>
-            <div class="ms-3 w-25">
-                <a th:href="@{'/my-renovations/edit-task?name=' + ${renoName} + '&id=' + ${renoId} + '&taskName=' + ${task.getName()} + '&taskId=' + ${task.getId()}}" class="btn btn-secondary">
+            <div class="ms-3 w-25" th:if="${publicUser == false}">
+                <a th:href="@{/my-renovations/edit-task(name=${renoName},id=${renoId},taskName=${task.getName()},
+                taskId=${task.getId()},search=${searched} + '-' + ${searchPage} + '-'+ ${search} + '-' + ${searchTags})}" class="btn btn-secondary">
                     <i class="bi bi-x-circle"></i>Edit &#10000
                 </a>
             </div>
         </div>
+        <div th:if="${tasks.isEmpty()}">
+            <h5>No Tasks</h5>
+        </div>
     </div>
+    </div>
+    <div class="container mb-3 d-flex">
     <div class="d-flex align-items-start">
         <div th:if="${pages.size() > 1}">
             <ul class="pagination">
                 <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == taskPage} ? 'active'" th:switch="${page}">
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="1" th:text="'First: 1'"></a>
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="${lastPage}" th:text="'Last: '+${page}"></a>
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${page}}" th:case="*" th:text="${page}"></a>
+                    <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},task-page=${page},
+                       search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}"
+                       th:case="1" th:text="'First: 1'"/>
+                    <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},task-page=${page},
+                       search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}"
+                       th:case="${lastPage}" th:text="'Last: '+${page}"/>
+                    <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},task-page=${page},
+                       search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}"
+                       th:case="*" th:text="${page}"/>
                 </li>
                 <li th:class="page-item" th:classappend="${taskPage == 1} ? 'disabled'">
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage - 1}}" th:text="'Prev'"></a>
+                    <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},
+                       task-page=${taskPage - 1},search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}"
+                       th:text="'Prev'"/>
                 </li>
                 <li th:class="page-item" th:classappend="${taskPage == lastPage} ? 'disabled'">
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage + 1}}" th:text="'Next'"></a>
+                    <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},
+                       task-page=${taskPage + 1},search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}"
+                       th:text="'Next'"/>
                 </li>
             </ul>
         </div>
         <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3">
-            <form th:action="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page=' + ${taskPage}}" method="post">
+            <form th:action="@{/my-renovations/details(name=${renoName},id=${renoId},
+                  task-page=${taskPage},search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}"
+                  method="post">
                 <div class="input-group">
                     <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber"
                            th:name="pageNumber" th:value="${pageNumber}">
-                    <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go to page number</button>
+                    <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
                 </div>
                 <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
             </form>
         </div>
     </div>
+    </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>
-    window.onload = function() {
-        setTimeout(function() {
-            toggleNavbar();
-        }, 1);
-
-        if (document.getElementById("pageNumberErrorMessage").textContent !== "") {
-            document.getElementById("pageNumber").classList.add("is-invalid");
-        }
+    function showAddTag() {
+        var x = document.getElementById("hiddenTagCreator");
+        var y = document.getElementById("showTagInput")
+        x.hidden = false;
+        y.hidden = true;
     }
 
-    window.onresize = toggleNavbar;
-
-    document.addEventListener('DOMContentLoaded', function () {
-        const iconPickerBtns = document.querySelectorAll('.icon-picker-btn');
-        iconPickerBtns.forEach(function (btn) {
-            btn.addEventListener('click', function (event) {
-                const taskId = event.target.getAttribute('data-task-id');
-                const dropdown = document.querySelector(`.task-dropdown[data-task-id='${taskId}']`);
-                if (dropdown) {
-                    dropdown.classList.toggle('show');
-                }
+    if (document.getElementById("pageNumberBtn") !== null) {
+        document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
+            const pageNumber = document.getElementById("pageNumber").value.trim();
+            if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
                 event.preventDefault();
-            });
-        });
-
-        document.addEventListener('click', function (event) {
-            const isClickInside = event.target.closest('.dropdown, .icon-picker-btn');
-            if (!isClickInside) {
-                document.querySelectorAll('.task-dropdown.show').forEach(function (dropdown) {
-                    dropdown.classList.remove('show');
-                });
+                document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
+                document.getElementById("pageNumber").classList.add("is-invalid");
             }
-        });
+        })
+    }
+
+    const input = document.getElementById('tagName');
+    const suggestionsBox = document.getElementById('suggestions');
+
+    input.addEventListener('input', () => {
+        const inputValue = input.value.toLowerCase().trim();
+        suggestionsBox.innerHTML = '';
+
+        if (inputValue.length > 0) {
+            let suggestions = "[[${tagNames}]]";
+            suggestions = suggestions.slice(1, -1)
+            let suggestionList = [];
+            if (suggestions != "") {
+                suggestionList = suggestions.split('`').map(suggestion => suggestion.trim());
+            }
+            let suggestionMatch = false;
+            suggestionList.forEach(suggestion => {
+                if (suggestion.startsWith(inputValue)) {
+                    suggestionMatch = true;
+                    const div = document.createElement('div');
+                    div.className = 'suggestion';
+                    div.textContent = suggestion;
+
+                    div.addEventListener('click', () => {
+                        input.value = suggestion;
+                        document.getElementById("tagNameForm").submit();
+                    });
+
+                    suggestionsBox.appendChild(div);
+                }
+            });
+
+            if (!suggestionMatch) {
+                const div = document.createElement('div');
+                div.className = 'suggestion text-muted';
+                div.textContent = 'No matching tags';
+                suggestionsBox.appendChild(div);
+                return;
+            }
+        }
     });
-
-    function toggleNavbar() {
-        let desktopNav = document.querySelector('.desktop-navbar');
-        let mobileNav = document.querySelector('.mobile-navbar');
-        let bigTitle = document.getElementById("bigTitle");
-        if (window.innerWidth <= 992 || isTouchDevice()) {
-            desktopNav.style.display = "none";
-            bigTitle.style.display = "none";
-            mobileNav.style.display = "block";
-            var navbar = document.querySelector('.navbar');
-            var navbarToggler = document.querySelector('.navbar-toggler');
-            var navbarRect = navbar.getBoundingClientRect();
-            var rightEndPosition = navbarRect.right;
-            navbarToggler.style.position = 'absolute';
-            navbarToggler.style.right = '0px';
-            navbarToggler.style.transform = 'translateY(-14%)';
-        } else {
-            desktopNav.style.display = "block";
-            bigTitle.style.display = "block";
-            mobileNav.style.display = "none";
-        }
-    }
-
-    function toggleDropdown() {
-        var dropdown = document.getElementById("myRenosDropdown");
-        if (dropdown.style.display === "block") {
-            dropdown.style.display = "none";
-        } else {
-            dropdown.style.display = "block";
-        }
-    }
-
-    function toggleProfileDropdown() {
-        var dropdown = document.getElementById("myProfileDropdown");
-        if (dropdown.style.display === "block") {
-            dropdown.style.display = "none";
-        } else {
-            dropdown.style.display = "block";
-        }
-    }
-
-    function isTouchDevice() {
-        return (('ontouchstart' in window) ||
-            (navigator.maxTouchPoints > 0) ||
-            (navigator.msMaxTouchPoints > 0));
-    }
-
-    document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
-        const pageNumber = document.getElementById("pageNumber").value.trim();
-        if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
-            event.preventDefault();
-            document.getElementById("pageNumberErrorMessage").textContent = "Please enter a number";
-            document.getElementById("pageNumber").classList.add("is-invalid");
-        }
-    })
 </script>
 </body>
 </html>

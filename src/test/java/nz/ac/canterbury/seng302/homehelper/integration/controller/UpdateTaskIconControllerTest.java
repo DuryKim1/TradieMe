@@ -6,10 +6,12 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -34,15 +36,21 @@ public class UpdateTaskIconControllerTest {
     private TaskRepository taskRepository;
     private MockMvc mockMvc;
     private LocationService locationService;
+    @Autowired
+    private TagService tagService;
+    @Autowired
+    private TagRepository tagRepository;
 
     @PostConstruct
     public void setup() {
         taskRepository = Mockito.mock(TaskRepository.class);
+        tagRepository = Mockito.mock(TagRepository.class);
         renovationRecordRepository = Mockito.mock(RenovationRecordRepository.class);
         renovationRecordService = new RenovationRecordService(renovationRecordRepository, Mockito.mock(RoomRepository.class), locationService);
         validationService = new ValidationService();
         taskService = new TaskService(taskRepository, Mockito.mock(RoomRepository.class), validationService);
-        renovationDetailsController = new RenovationDetailsController(renovationRecordService, Mockito.mock(UserService.class), taskService);
+        tagService = new TagService(tagRepository, validationService);
+        renovationDetailsController = new RenovationDetailsController(renovationRecordService, Mockito.mock(UserService.class), taskService, tagService, validationService);
         mockMvc = MockMvcBuilders.standaloneSetup(renovationDetailsController).build();
     }
 

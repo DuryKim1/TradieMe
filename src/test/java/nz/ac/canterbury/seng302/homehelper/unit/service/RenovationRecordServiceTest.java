@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,6 +32,17 @@ public class RenovationRecordServiceTest {
     @InjectMocks
     public RenovationRecordService renovationRecordService;
 
+    public List<RenovationRecord> makeRenovationRecordList(int value) {
+        List<RenovationRecord> renovationRecords = new ArrayList<>();
+        int i = 0;
+        while (i < value) {
+            renovationRecords.add(new RenovationRecord(("example" + i), "text", null, null));
+            i++;
+        }
+        return renovationRecords;
+    }
+
+
     @Test
     public void setEmptyLocationsToNull_LocationInfoProvided_EmptyInfoSetToNull() {
         List<String> locationInfo = List.of("", "Suburb", "", "Postcode", "Country");
@@ -44,7 +56,8 @@ public class RenovationRecordServiceTest {
 
     @Test
     public void setRenovationRecordLocation_NonEmptyLocationInfo_LocationInformationSaved() {
-        RenovationRecord testRecord = new RenovationRecord("Name", "Description");
+        RenovationRecord testRecord = new RenovationRecord("Name", "Description",
+                null, null);
         List<String> locationInfo = List.of("Street Address", "Suburb", "City", "Postcode", "Country");
         renovationRecordService.setRenovationRecordLocation(testRecord, locationInfo);
         Assertions.assertEquals("Street Address", testRecord.getStreetAddress());
@@ -56,9 +69,9 @@ public class RenovationRecordServiceTest {
 
     @Test
     public void editRenovationRecord_AllDetailsDifferent_RenovationRecordEdited() {
-        RenovationRecord testRecord = new RenovationRecord("Record Name", "Record Description");
         List<Room> roomList = new ArrayList(List.of(new Room("Room 1"), new Room("Room 2")));
-        testRecord.setRooms(roomList);
+        RenovationRecord testRecord = new RenovationRecord("Record Name", "Record Description",
+                roomList, null);
 
         List<Room> newRoomList = new ArrayList(List.of(new Room("Room 3"), new Room("Room 4")));
         renovationRecordService.editRenovationRecord(testRecord, "New Record Name",
@@ -75,7 +88,8 @@ public class RenovationRecordServiceTest {
 
     @Test
     public void editRenovationRecordPublicStatus_StatusGiven_PublicStatusChanged() {
-        RenovationRecord renovationRecord = new RenovationRecord("Record Name", "Record Description");
+        RenovationRecord renovationRecord = new RenovationRecord("Record Name", "Record Description",
+                null, null);
         Assertions.assertFalse(renovationRecord.getIsPublic());
         renovationRecordService.editRenovationRecordPublicStatus(renovationRecord, true);
 
@@ -131,14 +145,88 @@ public class RenovationRecordServiceTest {
     @Test
     public void checkIsUnique_UniqueNameGiven_ReturnsTrue() {
         Mockito.when(renovationRecordRepository.findAll()).thenReturn(
-                List.of(new RenovationRecord("Record 1", "Record Description")));
+                List.of(new RenovationRecord("Record 1", "Record Description",
+                        null, null)));
         Assertions.assertTrue(renovationRecordService.checkIsUnique("Record 2"));
     }
 
     @Test
     public void checkIsUnique_NotUniqueNameGiven_ReturnsFalse() {
         Mockito.when(renovationRecordRepository.findAll()).thenReturn(
-                List.of(new RenovationRecord("Record 1", "Record Description")));
+                List.of(new RenovationRecord("Record 1", "Record Description",
+                        null, null)));
         Assertions.assertFalse(renovationRecordService.checkIsUnique("Record 1"));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_FinalPage() {
+        int currentPage = 11;
+        List<Integer> expectedPages = Arrays.asList(1, 9, 10, 11);
+
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(65)));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_FirstPage() {
+        int currentPage = 1;
+        List<Integer> expectedPages = Arrays.asList(1, 2, 3, 11);
+
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(65)));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_TwoFromFirstPage() {
+        int currentPage = 3;
+        List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 11);
+
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(65)));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_TwoFromFinalPage() {
+        int currentPage = 9;
+        List<Integer> expectedPages = Arrays.asList(1, 7, 8, 9, 10, 11);
+
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(65)));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_MiddlePage() {
+        int currentPage = 6;
+        List<Integer> expectedPages = Arrays.asList(1, 4, 5, 6, 7, 8, 11);
+
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(65)));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_10Pages() {
+        int currentPage = 9;
+        List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(60)));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_LessThan10Pages() {
+        int currentPage = 2;
+        List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 6);
+
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(35)));
+    }
+
+    @Test
+    public void getFirstPageResults_MoreThanOnePage() {
+        int currentPage = 1;
+        List<RenovationRecord> recordList = makeRenovationRecordList(46);
+
+        Assertions.assertEquals(recordList.subList(0, 6), renovationRecordService.getRenovationRecordPages(currentPage, recordList));
+    }
+
+    @Test
+    public void getLastPageResults_NotFullPage() {
+        int currentPage = 7;
+        List<RenovationRecord> recordsList = makeRenovationRecordList(38);
+
+        Assertions.assertEquals(recordsList.subList(36, 38), renovationRecordService.getRenovationRecordPages(currentPage, recordsList));
     }
 }

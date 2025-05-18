@@ -1,11 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.LocationQuery;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.ImageService;
-import nz.ac.canterbury.seng302.homehelper.service.LocationService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,16 +33,19 @@ public class EditProfileController {
     private final RenovationRecordService renovationRecordService;
     private final ImageService imageService;
     private final LocationService locationService;
+    private final LocationQueryService locationQueryService;
 
     @Autowired
     public EditProfileController(UserService userService,
                                  RenovationRecordService renovationRecordService,
                                  ImageService imageService,
-                                 LocationService locationService) {
+                                 LocationService locationService,
+                                 LocationQueryService locationQueryService) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
         this.imageService = imageService;
         this.locationService = locationService;
+        this.locationQueryService = locationQueryService;
     }
 
     /**
@@ -53,10 +56,18 @@ public class EditProfileController {
      * @return the editProfileTemplate to display to the user.
      */
     @GetMapping("/edit-profile")
-    public String editProfile(Model model, Principal principal){
+    public String editProfile(Model model, Principal principal, HttpServletRequest request, HttpSession session){
         if (principal == null) {
             return "redirect:/login";
         }
+        String ipAddress = request.getHeader("X-Forwarded-For");
+        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
+            ipAddress = request.getRemoteAddr();
+        } else {
+            ipAddress = ipAddress.split(",")[0];
+        }
+        LocationQuery query = new LocationQuery("", locationQueryService.getBoundingBoxFromIp(ipAddress), null);
+        session.setAttribute("locationQuery", query);
 
         String email = principal.getName();
         User user = userService.getUser(email);

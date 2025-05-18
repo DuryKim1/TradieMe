@@ -37,7 +37,6 @@ public class HomePageController {
         return "redirect:./home";
     }
 
-
     /**
      * Gets the thymeleaf page representing the /demo page (a basic welcome screen with some links)
      * @param name url query parameter of user's name

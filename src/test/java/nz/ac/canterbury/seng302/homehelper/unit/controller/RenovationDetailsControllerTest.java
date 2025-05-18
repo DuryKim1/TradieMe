@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
@@ -34,6 +35,8 @@ public class RenovationDetailsControllerTest {
     private TaskService taskService;
     @Mock
     private UserService userService;
+    @Mock
+    private TagService tagService;
     @InjectMocks
     private RenovationDetailsController renovationDetailsController;
 
@@ -75,7 +78,7 @@ public class RenovationDetailsControllerTest {
         Mockito.when(userService.getUser(testUser.getEmail())).thenReturn(testUser);
 
         String viewName = renovationDetailsController.getRenovationDetails(testRecord.getName(), testRecord.getId(),
-                1, principal, model);
+                1,"false-0--", principal, model);
 
         Assertions.assertEquals("renovationDetailsTemplate", viewName);
         Mockito.verify(model).addAttribute("renoName", testRecord.getName());
@@ -91,7 +94,7 @@ public class RenovationDetailsControllerTest {
         Mockito.when(renovationRecordService.getRecordById(2L)).thenReturn(null);
 
         String viewName = renovationDetailsController.getRenovationDetails(testRecord.getName(), 2L,
-                1, principal, model);
+                1, "", principal, model);
 
         Assertions.assertEquals("error", viewName);
     }
@@ -112,12 +115,13 @@ public class RenovationDetailsControllerTest {
         Mockito.when(taskService.getPageList(1, testRecord)).thenReturn(List.of(1));
 
         String viewName = renovationDetailsController.postTaskPageNumber(testRecord.getName(), testRecord.getId(),
-                1, "1", principal, model);
+                1, "1", "false-0-", principal, model);
 
         Assertions.assertEquals("redirect:/my-renovations/details?name="
                 +testRecord.getName()
                 +"&id="+testRecord.getId()
-                +"&task-page=1", viewName);
+                +"&task-page=1"
+                +"&search=false-0-", viewName);
     }
 
     @Test
@@ -137,7 +141,7 @@ public class RenovationDetailsControllerTest {
         Mockito.when(userService.getUser(testUser.getEmail())).thenReturn(testUser);
 
         String viewName = renovationDetailsController.postTaskPageNumber(testRecord.getName(), testRecord.getId(),
-                1, "2", principal, model);
+                1, "2", "false-0--", principal, model);
 
         Assertions.assertEquals("renovationDetailsTemplate", viewName);
         Mockito.verify(model).addAttribute("renoName", testRecord.getName());
@@ -153,7 +157,7 @@ public class RenovationDetailsControllerTest {
         Mockito.when(renovationRecordService.getRecordById(2L)).thenReturn(null);
 
         String viewName = renovationDetailsController.postTaskPageNumber(testRecord.getName(), 2L,
-                1, "1", principal, model);
+                1, "1", "false-0-", principal, model);
 
         Assertions.assertEquals("error", viewName);
     }

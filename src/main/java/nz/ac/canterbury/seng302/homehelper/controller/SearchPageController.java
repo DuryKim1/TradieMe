@@ -19,6 +19,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.security.Principal;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
@@ -70,7 +71,8 @@ public class SearchPageController {
         model.addAttribute("loggedIn", principal != null);
         model.addAttribute("searchString", searchString);
         model.addAttribute("searchTags", searchTags);
-        model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
+        model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags()
+                .stream().map(Tag::getName).toList())+"]");
         model.addAttribute("results", paginatedResults);
         model.addAttribute("pages", pages);
         model.addAttribute("searchPage", resultsPage);
@@ -177,18 +179,81 @@ public class SearchPageController {
     public String postSearchTag(@RequestParam(name = "searchString", required = false) String searchString,
                                 @RequestParam(name = "searchTags") String searchTags,
                                 @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
-                                @RequestParam(name = "newTag") String tagName) {
+                                @RequestParam(name = "newTag") String tagName,
+                                Model model,
+                                Principal principal) {
         logger.info("POST /search-add-tag");
 
-        if (searchTags == null || searchTags.isEmpty()) {
-            searchTags = tagName;
-        } else {
-            searchTags += ";" + tagName;
-        }
+        try {
+            if (searchTags == null || searchTags.isEmpty()) {
+                searchTags = tagName;
+            } else if (searchTags.contains(tagName)) {
+                throw new IllegalArgumentException();
+            } else {
+                searchTags += ";" + tagName;
+            }
 
-        if (searchString == null) {
-            searchString = "";
+            if (searchString == null) {
+                searchString = "";
+            }
+            String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
+            return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage;
+        } catch (IllegalArgumentException e) {
+            List<RenovationRecord> results = new ArrayList<>();
+            if (searchString != null && !searchString.isEmpty()) {
+                results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName()).stream()
+                        .sorted(Comparator.comparing(RenovationRecord::getIsPublic))
+                        .toList();
+            }
+            if (searchString == null || searchString.isEmpty()) {
+                results = renovationRecordService.getMatchingRenovationRecords("", principal.getName()).stream()
+                        .filter(RenovationRecord::getIsPublic)
+                        .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
+                        .toList();
+            }
+
+            List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
+            List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
+
+            model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("searchString", searchString);
+            model.addAttribute("searchTags", searchTags);
+            model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags()
+                    .stream().map(Tag::getName).toList())+"]");
+            model.addAttribute("results", paginatedResults);
+            model.addAttribute("pages", pages);
+            model.addAttribute("searchPage", resultsPage);
+            model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
+            model.addAttribute("onSearchPage", true);
+            model.addAttribute("tagErrorMessage", "There is already a tag with that name.");
+
+            if (principal != null) {
+                User user = userService.getUser(principal.getName());
+                if (user != null && user.getVerificationCode() != null) {
+                    return "redirect:/registration-code";
+                }
+
+                model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+                if (user != null && user.getProfilePicture() != null) {
+                    model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+                }
+            }
+
+            return "searchResultsTemplate";
         }
+    }
+
+    @PostMapping("/search-remove-tag")
+    public String postRemoveSearchTag(@RequestParam(name = "searchString", required = false) String searchString,
+                                      @RequestParam(name = "searchTags") String searchTags,
+                                      @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
+                                      @RequestParam(name = "tag") String tagName) {
+        logger.info("POST /search-remove-tag");
+
+        List<String> searchTagsSplit = new ArrayList<>(Arrays.asList(searchTags.split(";")));
+        searchTagsSplit.remove(tagName);
+        searchTags = String.join(";", searchTagsSplit);
+
         String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
         return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage;
     }

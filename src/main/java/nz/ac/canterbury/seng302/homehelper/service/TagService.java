@@ -58,12 +58,20 @@ public class TagService {
     public void setTagErrorMessages(Model model, String errorMessage) {
         if (errorMessage.contains("TAG-NUM")) {
             model.addAttribute("tagErrorMessage", "There is already five tags for this renovation record.");
+            model.addAttribute("showAddTagField", true);
+
         } else if (errorMessage.contains("TAG-EXISTS")) {
             model.addAttribute("tagErrorMessage", "There is already a tag with that name.");
+            model.addAttribute("showAddTagField", true);
+
         } else if (errorMessage.contains("LENGTH")) {
             model.addAttribute("tagErrorMessage", "The tags must be less than 15 characters long.");
+            model.addAttribute("showAddTagField", true);
+
         } else if (errorMessage.contains("LETTER")) {
             model.addAttribute("tagErrorMessage", "The tag must contain at least one letter.");
+            model.addAttribute("showAddTagField", true);
+
         }
     }
 

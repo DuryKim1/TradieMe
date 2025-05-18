@@ -235,9 +235,9 @@
     <div class="d-flex justify-content-start mb-3">
         <h3 class="me-4">Tags</h3>
         <div th:if="${publicUser == false}">
-            <button class="btn btn-primary" onclick="showAddTag()" id="showTagInput">Add new tag</button>
+            <button class="btn btn-primary" th:if="${tags.size() < 5}" onclick="showAddTag()" id="showTagInput">Add new tag</button>
             <form id="tagNameForm" th:action="@{/my-renovations/details/add-tag(id=${renoId},
-            search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" method="post">
+             search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" method="post">
                 <div class="input-group" id="hiddenTagCreator" hidden>
                     <input type="text" class="form-control" placeholder="Enter Tag" id="tagName" autocomplete="off"
                            th:name="newTag" th:value="${tagName}">
@@ -374,6 +374,23 @@
 </div>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>
+    window.onload = function() {
+        setTimeout(function() {
+            toggleNavbar();
+        }, 1);
+
+        if (document.getElementById("pageNumberErrorMessage") !== null &&
+            document.getElementById("pageNumberErrorMessage").textContent !== "") {
+            document.getElementById("pageNumber").classList.add("is-invalid");
+        }
+        if (document.getElementById("tagErrorMessage").textContent !== "") {
+            document.getElementById("tagName").classList.add("is-invalid");
+        }
+        if ("[[${showAddTagField}]]" === "true") {
+            showAddTag()
+        }
+    }
+
     function showAddTag() {
         var x = document.getElementById("hiddenTagCreator");
         var y = document.getElementById("showTagInput")
@@ -432,6 +449,8 @@
             }
         }
     });
+
+
 </script>
 </body>
 </html>

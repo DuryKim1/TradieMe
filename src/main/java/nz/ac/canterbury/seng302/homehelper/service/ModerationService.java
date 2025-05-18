@@ -23,7 +23,7 @@ public class ModerationService {
     private final Object lock = new Object();
     private long lastQueryTime = 0;
     private static final long MIN_INTERVAL = 1000;
-    private final double PROFANITY_THRESHOLD = 0.5;
+    private final double PROFANITY_THRESHOLD = 0.3;
     private static final Pattern DIACRITICS_PATTERN = Pattern.compile("\\p{M}");
 
     /**

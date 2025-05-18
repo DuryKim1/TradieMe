@@ -207,11 +207,15 @@
 <div th:replace="~{fragments/header :: header}"></div>
 
 <div class="container">
-    <a th:if="${searched == 'true'}" class="button btn-primary mt-3" th:href="@{'/search?searchString='+${search} + '&results-page=' + ${searchPage}}">Back to results</a>
+    <a th:if="${searched == 'true'}" class="button btn-primary mt-3" th:href="@{/search(searchString=${search},
+        searchTags=${searchTags},results-page=${searchPage})}">
+        Back to results
+    </a>
     <div class="mt-xxl-3">
         <div class="header-container">
             <h1 class="text-break" th:text="${renoName}"></h1>
-            <a th:href="@{'/my-renovations/edit-renovation?name=' + ${renoName} + '&id=' + ${renoId} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}" class="btn btn-secondary ms-4" th:if="${publicUser == false}">
+            <a th:href="@{/my-renovations/edit-renovation(name=${renoName},id=${renoId},search=${searched} + '-'
+            + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-secondary ms-4" th:if="${publicUser == false}">
                 <i class="bi bi-x-circle"></i>Edit &#10000
             </a>
         </div>
@@ -231,8 +235,9 @@
     <div class="d-flex justify-content-start mb-3">
         <h3 class="me-4">Tags</h3>
         <div th:if="${publicUser == false}">
-            <button class="btn btn-primary" onclick="showAddTag()" id="showTagInput">Add new tag</button>
-            <form id="tagNameForm" th:action="@{/my-renovations/details/add-tag(id=${renoId}, search=${searched} + '-'+${searchPage}+'-'+${search})}" method="post">
+            <button class="btn btn-primary" th:if="${tags.size() < 5}" onclick="showAddTag()" id="showTagInput">Add new tag</button>
+            <form id="tagNameForm" th:action="@{/my-renovations/details/add-tag(id=${renoId},
+             search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" method="post">
                 <div class="input-group" id="hiddenTagCreator" hidden>
                     <input type="text" class="form-control" placeholder="Enter Tag" id="tagName" autocomplete="off"
                            th:name="newTag" th:value="${tagName}">
@@ -270,7 +275,7 @@
     <div class="container mb-3">
         <div th:if="${!rooms.isEmpty()}" class="row">
             <div class="card" th:each="room : ${rooms}">
-                <img src="https://picsum.photos/300/200" loading="lazy">
+                <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy">
                 <h5 class="text-break" th:text="${room.getName()}"></h5>
             </div>
         </div>
@@ -281,77 +286,81 @@
 
     <div class="header-container mb-3">
         <h3 class="me-4">Tasks</h3>
-        <a th:href="@{'/my-renovations/create-task?name=' + ${renoName} + '&id=' + ${renoId} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}" class="btn btn-primary" th:if="${publicUser == false}">
+        <a th:href="@{/my-renovations/create-task(name=${renoName},id=${renoId},search=${searched} + '-' + ${searchPage}
+            + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-primary" th:if="${publicUser == false}">
             Add new task
         </a>
     </div>
     <div class="container mb-4 d-flex flex-column">
-        <div th:if="${!tasks.isEmpty()}">
-            <div th:each="task : ${tasks}" class="d-flex align-items-start mb-2">
-
-                <form th:action="@{/my-renovations/details/update-icon(id=${renoId}, taskId=${task.id}, selectedIcon=${icon})}" method="post" >
-                    <a class="btn icon-picker-btn no-icon task-icon-btn" th:data-task-id="${task.getId()}" th:classappend="${publicUser} ? disabled ">
-                        <i class="task-icon" th:class="${task.getIcon() != null ? task.getIcon() : 'fa-solid fa-plus'}" th:data-task-id="${task.getId()}"></i>
-                    </a>
-                    <div class="dropdown">
-                        <ul class="dropdown-menu-icons p-2 task-dropdown" th:data-task-id="${task.getId()}">
-                            <button type="submit" name="selectedIcon" th:value="${''}" class="dropdown-item-icons icon-btn">
-                                <i class="fa-solid fa-xmark icon-remove m-2" th:data-task-id="${task.getId()}"></i>
-                            </button>
-                            <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item-icons icon-btn" th:each="icon : ${icons}">
-                                <i th:class="${icon}" class="icon-option m-2" th:data-task-id="${task.getId()}"></i>
-                            </button>
-                        </ul>
-                    </div>
-                </form>
-
-                <div class="ms-3">
-                    <h5 class="text-break" th:text="${task.getName()}"></h5>
-                    <p class=" text-break mb-2" th:text="${task.getDescription()}" ></p>
-                    <p th:if="${task.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${task.getDueDate()}"></p>
+        <div th:each="task : ${tasks}" class="d-flex align-items-start mb-2">
+            <form th:action="@{/my-renovations/details/update-icon(id=${renoId}, taskId=${task.id}, selectedIcon=${icon})}" method="post" >
+                <a class="btn icon-picker-btn no-icon task-icon-btn" th:data-task-id="${task.getId()}" th:classappend="${publicUser} ? disabled ">
+                    <img class="task-icon"
+                         th:src="@{'/icons/' + (${task.getIcon()} != null ? ${task.getIcon()} : 'plus-solid') + '.svg'}"
+                         alt="icon"
+                         th:data-task-id="${task.getId()}"
+                         th:style="${task.getIcon() != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'" />
+                </a>
+                <div class="dropdown">
+                    <ul class="dropdown-menu-icons p-2 task-dropdown" th:data-task-id="${task.getId()}">
+                        <button type="submit" name="selectedIcon" th:value="${''}" class="dropdown-item-icons icon-btn">
+                            <img th:src="@{'/icons/xmark-solid.svg'}" class="icon-btn icon-remove m-2" alt="icon" th:data-task-id="${task.getId()}"/>
+                        </button>
+                        <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item-icons icon-btn" th:each="icon : ${icons}">
+                            <img th:src="@{'/icons/' + ${icon} + '.svg'}" class="task-icon icon-btn m-2" th:data-task-id="${task.getId()}" s/>
+                        </button>
+                    </ul>
                 </div>
-                <div class="ms-3 w-25" th:if="${publicUser == false}">
-                    <a th:href="@{'/my-renovations/edit-task?name=' + ${renoName} + '&id=' + ${renoId} + '&taskName='
-                + ${task.getName()} + '&taskId=' + ${task.getId()} + '&search=' + ${searched} + '-' + ${searchPage} + '-'
-                + ${search}}" class="btn btn-secondary">
-                        <i class="bi bi-x-circle"></i>Edit &#10000
-                    </a>
-                </div>
+            </form>
+
+            <div class="ms-3">
+                <h5 class="text-break" th:text="${task.getName()}"></h5>
+                <p class=" text-break mb-2" th:text="${task.getDescription()}" ></p>
+                <p th:if="${task.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${task.getDueDate()}"></p>
+            </div>
+            <div class="ms-3 w-25" th:if="${publicUser == false}">
+                <a th:href="@{/my-renovations/edit-task(name=${renoName},id=${renoId},taskName=${task.getName()},
+                taskId=${task.getId()},search=${searched} + '-' + ${searchPage} + '-'+ ${search} + '-' + ${searchTags})}" class="btn btn-secondary">
+                    <i class="bi bi-x-circle"></i>Edit &#10000
+                </a>
             </div>
         </div>
         <div th:if="${tasks.isEmpty()}">
             <h5>No Tasks</h5>
         </div>
     </div>
+    </div>
+    <div class="container mb-3 d-flex">
     <div class="d-flex align-items-start">
         <div th:if="${pages.size() > 1}">
             <ul class="pagination">
                 <li th:each="page : ${pages}" th:class="page-item" th:classappend="${page == taskPage} ? 'active'" th:switch="${page}">
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId}
-                        + '&task-page=' + ${page} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}"
+                    <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},task-page=${page},
+                       search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}"
                        th:case="1" th:text="'First: 1'"/>
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId}
-                        + '&task-page=' + ${page} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}"
+                    <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},task-page=${page},
+                       search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}"
                        th:case="${lastPage}" th:text="'Last: '+${page}"/>
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId}
-                        + '&task-page=' + ${page} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}"
+                    <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},task-page=${page},
+                       search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}"
                        th:case="*" th:text="${page}"/>
                 </li>
                 <li th:class="page-item" th:classappend="${taskPage == 1} ? 'disabled'">
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId}
-                        + '&task-page=' + ${taskPage - 1} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}"
+                    <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},
+                       task-page=${taskPage - 1},search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}"
                        th:text="'Prev'"/>
                 </li>
                 <li th:class="page-item" th:classappend="${taskPage == lastPage} ? 'disabled'">
-                    <a class="page-link" th:href="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId}
-                        + '&task-page=' + ${taskPage + 1} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}"
+                    <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},
+                       task-page=${taskPage + 1},search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}"
                        th:text="'Next'"/>
                 </li>
             </ul>
         </div>
         <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3">
-            <form th:action="@{'/my-renovations/details?name=' + ${renoName} + '&id=' + ${renoId} + '&task-page='
-                + ${taskPage} + '&search=' + ${searched} + '-' + ${searchPage} + '-' + ${search}}" method="post">
+            <form th:action="@{/my-renovations/details(name=${renoName},id=${renoId},
+                  task-page=${taskPage},search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}"
+                  method="post">
                 <div class="input-group">
                     <input type="text" class="form-control" placeholder="Enter page number" id="pageNumber"
                            th:name="pageNumber" th:value="${pageNumber}">
@@ -360,6 +369,7 @@
                 <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
             </form>
         </div>
+    </div>
     </div>
 </div>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
@@ -376,77 +386,9 @@
         if (document.getElementById("tagErrorMessage").textContent !== "") {
             document.getElementById("tagName").classList.add("is-invalid");
         }
-    }
-
-    window.onresize = toggleNavbar;
-
-    document.addEventListener('DOMContentLoaded', function () {
-        const iconPickerBtns = document.querySelectorAll('.icon-picker-btn');
-        iconPickerBtns.forEach(function (btn) {
-            btn.addEventListener('click', function (event) {
-                const taskId = event.target.getAttribute('data-task-id');
-                const dropdown = document.querySelector(`.task-dropdown[data-task-id='${taskId}']`);
-                if (dropdown) {
-                    dropdown.classList.toggle('show');
-                }
-                event.preventDefault();
-            });
-        });
-
-        document.addEventListener('click', function (event) {
-            const isClickInside = event.target.closest('.dropdown, .icon-picker-btn');
-            if (!isClickInside) {
-                document.querySelectorAll('.task-dropdown.show').forEach(function (dropdown) {
-                    dropdown.classList.remove('show');
-                });
-            }
-        });
-    });
-
-    function toggleNavbar() {
-        let desktopNav = document.querySelector('.desktop-navbar');
-        let mobileNav = document.querySelector('.mobile-navbar');
-        let bigTitle = document.getElementById("bigTitle");
-        if (window.innerWidth <= 992 || isTouchDevice()) {
-            desktopNav.style.display = "none";
-            bigTitle.style.display = "none";
-            mobileNav.style.display = "block";
-            var navbar = document.querySelector('.navbar');
-            var navbarToggler = document.querySelector('.navbar-toggler');
-            var navbarRect = navbar.getBoundingClientRect();
-            var rightEndPosition = navbarRect.right;
-            navbarToggler.style.position = 'absolute';
-            navbarToggler.style.right = '0px';
-            navbarToggler.style.transform = 'translateY(-14%)';
-        } else {
-            desktopNav.style.display = "block";
-            bigTitle.style.display = "block";
-            mobileNav.style.display = "none";
+        if ("[[${showAddTagField}]]" === "true") {
+            showAddTag()
         }
-    }
-
-    function toggleDropdown() {
-        var dropdown = document.getElementById("myRenosDropdown");
-        if (dropdown.style.display === "block") {
-            dropdown.style.display = "none";
-        } else {
-            dropdown.style.display = "block";
-        }
-    }
-
-    function toggleProfileDropdown() {
-        var dropdown = document.getElementById("myProfileDropdown");
-        if (dropdown.style.display === "block") {
-            dropdown.style.display = "none";
-        } else {
-            dropdown.style.display = "block";
-        }
-    }
-
-    function isTouchDevice() {
-        return (('ontouchstart' in window) ||
-            (navigator.maxTouchPoints > 0) ||
-            (navigator.msMaxTouchPoints > 0));
     }
 
     function showAddTag() {
@@ -454,7 +396,6 @@
         var y = document.getElementById("showTagInput")
         x.hidden = false;
         y.hidden = true;
-
     }
 
     if (document.getElementById("pageNumberBtn") !== null) {
@@ -508,6 +449,8 @@
             }
         }
     });
+
+
 </script>
 </body>
 </html>

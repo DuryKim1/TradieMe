@@ -1,0 +1,107 @@
+package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
+
+import io.cucumber.java.BeforeAll;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import nz.ac.canterbury.seng302.homehelper.controller.SearchPageController;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import org.junit.jupiter.api.Assertions;
+import org.mockito.Mockito;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+public class SearchByTagsFeature {
+    private static MockMvc mockMvc;
+    private static Principal principal;
+    private static TagRepository tagRepository;
+    private static ValidationService validationService;
+    private static RenovationRecordService renovationRecordService;
+    private static TagService tagService;
+    private static UserService userService;
+    private static SearchPageController searchPageController;
+    private static String searchString;
+
+    @BeforeAll
+    public static void beforeAll() {
+        principal = Mockito.mock(Principal.class);
+        validationService = new ValidationService();
+        renovationRecordService = Mockito.mock(RenovationRecordService.class);
+        userService = Mockito.mock(UserService.class);
+        tagRepository = Mockito.mock(TagRepository.class);
+        tagService = new TagService(tagRepository, validationService);
+        searchPageController = new SearchPageController(renovationRecordService, userService, tagService);
+        mockMvc = MockMvcBuilders.standaloneSetup(searchPageController).build();
+    }
+
+    // AC1
+    @Given("I enter a search string in the search renovation bar")
+    public void i_enter_a_search_string_in_the_search_renovation_bar() throws Exception {
+        searchString = "Tag";
+        mockMvc.perform(get("/search")
+                        .param("searchString", searchString)
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("searchResultsTemplate"))
+                .andExpect(model().attribute("searchString", searchString));
+    }
+
+    // AC2
+    @Given("I see a list of matching tags for my search query")
+    public void i_see_a_list_of_matching_tags_for_my_search_query() {
+        List<String> matchingTags = new ArrayList<>();
+        for (Tag tag : tagService.getAllTags()) {
+            if (tag.getName().startsWith(searchString)) {
+                matchingTags.add(tag.getName());
+            }
+        }
+        Assertions.assertEquals(matchingTags, tagService.getAllTags().stream().map(Tag::getName).toList());
+    }
+
+    // AC1
+    @When("The search string partially matches a tag known by the system")
+    public void the_search_string_partially_matches_a_tag_known_by_the_system() {
+        Mockito.when(tagRepository.findAll()).thenReturn(List.of(new Tag("Tag 1"), new Tag("Tag 2"), new Tag("Tag 3")));
+        Assertions.assertTrue(tagService.getAllTags().get(0).getName().startsWith(searchString));
+    }
+
+    // AC2
+    @When("I select a tag from the list")
+    public void i_select_a_tag_from_the_list() throws Exception {
+        mockMvc.perform(post("/search-add-tag")
+                        .param("searchString", "")
+                        .param("newTag", "Tag 1"))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    // AC1
+    @Then("I can see the list of matching tags")
+    public void i_can_see_the_list_of_matching_tags() {
+        List<String> matchingTags = new ArrayList<>();
+        for (Tag tag : tagService.getAllTags()) {
+            if (tag.getName().startsWith(searchString)) {
+                matchingTags.add(tag.getName());
+            }
+        }
+        Assertions.assertEquals(matchingTags, tagService.getAllTags().stream().map(Tag::getName).toList());
+    }
+
+    // AC2
+    @Then("The tag is added to the content of the search bar")
+    public void the_tag_is_added_to_the_content_of_the_search_bar() {
+        Assertions.assertTrue(tagService.getSearchTags().contains("Tag 1"));
+    }
+}

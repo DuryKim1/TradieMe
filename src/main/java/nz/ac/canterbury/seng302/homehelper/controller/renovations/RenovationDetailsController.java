@@ -409,7 +409,11 @@ public class RenovationDetailsController {
             if (tag != null) {
                 tag.getRenovationRecords().remove(record);
                 record.getTags().remove(tag);
-                tagService.addTag(tag);
+                if (tag.getRenovationRecords().isEmpty()) {
+                    tagService.deleteTag(tag);
+                } else {
+                    tagService.addTag(tag);
+                }
                 renovationRecordService.addRenovationRecord(record);
             }
         }

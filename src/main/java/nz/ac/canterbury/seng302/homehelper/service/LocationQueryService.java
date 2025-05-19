@@ -23,8 +23,8 @@ public class LocationQueryService {
     private final double CHRISTCHURCH_LON = 172.6362;
     private final double BOUNDING_BOX_OFFSET = 1;
 
-    @Value("${location_iq.api.key}")
-    public String apiKey;
+    @Value("${location.iq.api.key}")
+    private String apiKey;
 
     /**
      * Puts a users query at the back of the queue

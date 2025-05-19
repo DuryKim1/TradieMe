@@ -51,10 +51,13 @@ public class SearchPageController {
     public String getSearchPage(@RequestParam(name = "searchString", required = false) String searchString,
                                 @RequestParam(name = "searchTags", required = false, defaultValue = "") String searchTags,
                                 @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
+                                @RequestParam(name = "clearSearch", required = false, defaultValue = "false") boolean clearSearch,
                                 Model model,
                                 Principal principal) {
         logger.info("GET /search?searchString={}&searchTags={}", searchString, searchTags);
-
+        if (clearSearch) {
+            searchString = "";
+        }
         List<RenovationRecord> results = new ArrayList<>();
         List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
         results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), tagList)
@@ -197,11 +200,12 @@ public class SearchPageController {
                 searchTags += ";" + tagName;
             }
 
-            if (searchString == null) {
+            if (searchString == null || searchString.isEmpty()) {
                 searchString = "";
             }
             String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
-            return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage;
+            logger.info("Redirecting with searchString='{}'", searchString);
+            return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage + "&clearSearch=true";
         } catch (IllegalArgumentException e) {
             List<RenovationRecord> results = new ArrayList<>();
             List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
@@ -263,6 +267,6 @@ public class SearchPageController {
         searchTags = String.join(";", searchTagsSplit);
 
         String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
-        return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage;
+        return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage + "&clearSearch=true";
     }
 }

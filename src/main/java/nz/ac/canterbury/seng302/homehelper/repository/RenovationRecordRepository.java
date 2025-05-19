@@ -29,6 +29,7 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
     @Transactional
     @Query(value = "SELECT r FROM RenovationRecord r " +
             "WHERE (r.isPublic = TRUE OR r.userEmail = :currentUser) " +
+//            "WHERE (r.userEmail = :currentUser) " +
             "AND (upper(r.name) LIKE upper(concat('%', :searchString, '%')) " +
             "OR upper(r.description) LIKE upper(concat('%', :searchString, '%')) )")
     List<RenovationRecord> findMatchingRenovationRecordsBySearchString(@Param("searchString") String searchString, @Param("currentUser") String currentUser);

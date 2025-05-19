@@ -40,7 +40,9 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
             "OR upper(RENOVATION_RECORD.DESCRIPTION) LIKE upper(concat('%', :searchString, '%')) )" +
             "AND RENOVATION_RECORD.RENOVATION_RECORD_ID IN (SELECT RENOVATION_RECORD_ID " +
             "FROM RENOVATION_RECORD_TAG join TAG on RENOVATION_RECORD_TAG.TAG_ID = TAG.TAG_ID " +
-            "Where TAG.NAME in :searchTags))", nativeQuery = true)
+            "Where TAG.NAME in :searchTags " +
+            "group by RENOVATION_RECORD_ID " +
+            "having count(renovation_record_id) = :#{#searchTags.size()} ))", nativeQuery = true)
     List<RenovationRecord> findMatchingRecordsByStringAndTags(@Param("searchString") String searchString, @Param("currentUser") String currentUser, @Param("searchTags") List<String> searchTags);
 
     @Transactional
@@ -50,6 +52,8 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
             "OR upper(RENOVATION_RECORD.DESCRIPTION) LIKE null) " +
             "OR RENOVATION_RECORD.RENOVATION_RECORD_ID IN (SELECT RENOVATION_RECORD_ID " +
             "FROM RENOVATION_RECORD_TAG join TAG on RENOVATION_RECORD_TAG.TAG_ID = TAG.TAG_ID " +
-            "Where TAG.NAME in :searchTags))", nativeQuery = true)
+            "Where TAG.NAME in :searchTags " +
+            "group by RENOVATION_RECORD_ID " +
+            "having count(renovation_record_id) = :#{#searchTags.size()} ))", nativeQuery = true)
     List<RenovationRecord> findMatchingRecordsByEmptyStringAndTags(@Param("currentUser") String currentUser, @Param("searchTags") List<String> searchTags);
 }

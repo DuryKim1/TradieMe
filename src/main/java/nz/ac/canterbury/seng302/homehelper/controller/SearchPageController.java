@@ -19,6 +19,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.security.Principal;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
@@ -40,7 +41,10 @@ public class SearchPageController {
     /**
      * Handles the get request for the search page.
      * @param searchString the user search.
+     * @param searchTags the string of search tags in the search bar
+     * @param resultsPage the current page number of the search results page
      * @param model the data for the template to display
+     * @param principal the currently authenticated user.
      * @return the search results template.
      */
     @GetMapping("/search")
@@ -49,20 +53,15 @@ public class SearchPageController {
                                 @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
                                 Model model,
                                 Principal principal) {
-        logger.info("GET /search?searchString={}", searchString);
+        logger.info("GET /search?searchString={}&searchTags={}", searchString, searchTags);
 
         List<RenovationRecord> results = new ArrayList<>();
-        if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName()).stream()
-                    .sorted(Comparator.comparing(RenovationRecord::getIsPublic))
-                    .toList();
-        }
-        if (searchString == null || searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName()).stream()
-                    .filter(RenovationRecord::getIsPublic)
-                    .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
-                    .toList();
-        }
+        List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
+        results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), tagList)
+                .stream()
+                .filter(RenovationRecord::getIsPublic)
+                .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
+                .toList();
 
         List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
         List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
@@ -70,7 +69,8 @@ public class SearchPageController {
         model.addAttribute("loggedIn", principal != null);
         model.addAttribute("searchString", searchString);
         model.addAttribute("searchTags", searchTags);
-        model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
+        model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags()
+                .stream().map(Tag::getName).toList())+"]");
         model.addAttribute("results", paginatedResults);
         model.addAttribute("pages", pages);
         model.addAttribute("searchPage", resultsPage);
@@ -94,6 +94,7 @@ public class SearchPageController {
     /**
      * Allows for the searching of renovations using the user inputs as the search queries.
      * @param searchString the user defined string to search by.
+     * @param searchTags the user defined tags to search by
      * @return redirect to the search results with user search queries as the parameters.
      */
     @PostMapping("/search")
@@ -104,8 +105,10 @@ public class SearchPageController {
         if (searchString == null) {
             searchString = "";
         }
+
         String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
-        return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags;
+        String tagsEncode = URLEncoder.encode(searchTags, StandardCharsets.UTF_8);
+        return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + tagsEncode;
     }
 
     /**
@@ -128,18 +131,13 @@ public class SearchPageController {
             Model model) {
         logger.info("POST /search-page-number");
 
-        List<RenovationRecord> results = new ArrayList<>();
-        if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName()).stream()
-                    .sorted(Comparator.comparing(RenovationRecord::getIsPublic))
-                    .toList();
-        }
-        if (searchString == null || searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName()).stream()
-                    .filter(RenovationRecord::getIsPublic)
-                    .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
-                    .toList();
-        }
+        List<RenovationRecord> results;
+        List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
+        results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), tagList)
+                .stream()
+                .filter(RenovationRecord::getIsPublic)
+                .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
+                .toList();
 
         List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
         List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
@@ -168,27 +166,102 @@ public class SearchPageController {
     }
 
     /**
-     * Posts the name of a tag being added to the search bar and adds it to the list of search tags in SearchPageController
+     * Posts the name of a tag being added to the search bar and adds it to the list of search tags
      * @param searchString the user defined string to search by
+     * @param searchTags the string of search tags in the search bar
+     * @param resultsPage the current page number of the search results page
      * @param tagName name of tag being added
+     * @param model the data for the template to display
+     * @param principal the currently authenticated user.
      * @return redirect to the search page
      */
     @PostMapping("/search-add-tag")
     public String postSearchTag(@RequestParam(name = "searchString", required = false) String searchString,
                                 @RequestParam(name = "searchTags") String searchTags,
                                 @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
-                                @RequestParam(name = "newTag") String tagName) {
+                                @RequestParam(name = "newTag") String tagName,
+                                Model model,
+                                Principal principal) {
         logger.info("POST /search-add-tag");
 
-        if (searchTags == null || searchTags.isEmpty()) {
-            searchTags = tagName;
-        } else {
-            searchTags += ";" + tagName;
-        }
+        try {
+            if (searchTags == null || searchTags.isEmpty()) {
+                searchTags = tagName;
+            } else if (searchTags.contains(tagName)) {
+                throw new IllegalArgumentException("There is already a tag with that name.");
+            } else {
+                List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
+                if (tagList.size() == 5) {
+                    throw new IllegalArgumentException("Cannot search for more than 5 tags at once.");
+                }
+                searchTags += ";" + tagName;
+            }
 
-        if (searchString == null) {
-            searchString = "";
+            if (searchString == null) {
+                searchString = "";
+            }
+            String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
+            return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage;
+        } catch (IllegalArgumentException e) {
+            List<RenovationRecord> results = new ArrayList<>();
+            List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
+            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), tagList)
+                    .stream()
+                    .filter(RenovationRecord::getIsPublic)
+                    .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
+                    .toList();
+
+
+            List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
+            List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
+
+            model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("searchString", searchString);
+            model.addAttribute("searchTags", searchTags);
+            model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags()
+                    .stream().map(Tag::getName).toList())+"]");
+            model.addAttribute("results", paginatedResults);
+            model.addAttribute("pages", pages);
+            model.addAttribute("searchPage", resultsPage);
+            model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
+            model.addAttribute("onSearchPage", true);
+            model.addAttribute("tagErrorMessage", e.getMessage());
+
+            if (principal != null) {
+                User user = userService.getUser(principal.getName());
+                if (user != null && user.getVerificationCode() != null) {
+                    return "redirect:/registration-code";
+                }
+
+                model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+                if (user != null && user.getProfilePicture() != null) {
+                    model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+                }
+            }
+
+            return "searchResultsTemplate";
         }
+    }
+
+    /**
+     * Posts the name of a tag wanting to be deleted from the search bar and removes it from the list of search tags
+     * @param searchString the user defined string to search by
+     * @param searchTags the string of search tags in the search bar
+     * @param resultsPage the current page number of the search results page
+     * @param tagName name of tag being removed
+     * @return redirect to the search page
+     */
+    @PostMapping("/search-remove-tag")
+    public String postRemoveSearchTag(@RequestParam(name = "searchString", required = false) String searchString,
+                                      @RequestParam(name = "searchTags") String searchTags,
+                                      @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
+                                      @RequestParam(name = "tag") String tagName) {
+        logger.info("POST /search-remove-tag");
+
+        List<String> searchTagsSplit = new ArrayList<>(Arrays.asList(searchTags.split(";")));
+        searchTagsSplit.remove(tagName);
+        searchTags = String.join(";", searchTagsSplit);
+
         String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
         return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage;
     }

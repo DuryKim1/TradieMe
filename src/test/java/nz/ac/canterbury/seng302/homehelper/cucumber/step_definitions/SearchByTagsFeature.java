@@ -34,6 +34,7 @@ public class SearchByTagsFeature {
     private static UserService userService;
     private static SearchPageController searchPageController;
     private static String searchString;
+    private static String searchTags;
 
     @BeforeAll
     public static void beforeAll() {
@@ -71,6 +72,20 @@ public class SearchByTagsFeature {
         Assertions.assertEquals(matchingTags, tagService.getAllTags().stream().map(Tag::getName).toList());
     }
 
+    // AC3
+    @Given("I see the tags {string}, {string}, and {string} in the search bar")
+    public void i_see_the_tags_and_in_the_search_bar(String tag1, String tag2, String tag3) throws Exception {
+        searchTags = tag1+";"+tag2+";"+tag3;
+        mockMvc.perform(get("/search")
+                        .param("searchString", searchString)
+                        .param("searchTags", searchTags)
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("searchResultsTemplate"))
+                .andExpect(model().attribute("searchString", searchString))
+                .andExpect(model().attribute("searchTags", searchTags));
+    }
+
     // AC1
     @When("The search string partially matches a tag known by the system")
     public void the_search_string_partially_matches_a_tag_known_by_the_system() {
@@ -83,7 +98,21 @@ public class SearchByTagsFeature {
     public void i_select_a_tag_from_the_list() throws Exception {
         mockMvc.perform(post("/search-add-tag")
                         .param("searchString", "")
-                        .param("newTag", "Tag 1"))
+                        .param("searchTags", "")
+                        .param("newTag", "Tag 1")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    // AC3
+    @When("I click the X next to {string}")
+    public void i_click_the_x_next_to(String tag2) throws Exception {
+        searchString = "Tag";
+        mockMvc.perform(post("/search-remove-tag")
+                        .param("searchString", searchString)
+                        .param("searchTags", searchTags)
+                        .param("tag", tag2)
+                        .principal(principal))
                 .andExpect(status().is3xxRedirection());
     }
 
@@ -101,7 +130,24 @@ public class SearchByTagsFeature {
 
     // AC2
     @Then("The tag is added to the content of the search bar")
-    public void the_tag_is_added_to_the_content_of_the_search_bar() {
-        Assertions.assertTrue(tagService.getSearchTags().contains("Tag 1"));
+    public void the_tag_is_added_to_the_content_of_the_search_bar() throws Exception {
+        mockMvc.perform(post("/search-add-tag")
+                        .param("searchString", "")
+                        .param("searchTags", "")
+                        .param("newTag", "Tag 1")
+                        .principal(principal))
+                .andExpect(view().name("redirect:./search?searchString=&searchTags=Tag 1&results-page=1"));
+    }
+
+    // AC3
+    @Then("{string} is removed from the search content and {string} and {string} are left")
+    public void is_removed_from_the_search_content(String tag2, String tag1, String tag3) throws Exception {
+        mockMvc.perform(post("/search-remove-tag")
+                        .param("searchString", searchString)
+                        .param("searchTags", searchTags)
+                        .param("tag", tag2)
+                        .principal(principal))
+                .andExpect(view().name("redirect:./search?searchString=" + searchString + "&searchTags=" +
+                        tag1+";"+tag3 + "&results-page=1"));
     }
 }

@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.SearchPageController;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
@@ -9,7 +10,9 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -117,7 +120,7 @@ public class SearchPageControllerIntegrationTest {
     }
 
     @Test
-    public void postSearchTag_TagNameProvided_TagNameAddedToSearchTags() throws Exception {
+    public void postSearchTag_NewTagNameProvided_TagNameAddedToSearchTags() throws Exception {
         mockMvc.perform(post("/search-add-tag")
                         .param("searchString", "test")
                         .param("searchTags", "")
@@ -126,5 +129,75 @@ public class SearchPageControllerIntegrationTest {
                         .principal(authentication))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:./search?searchString=test&searchTags=Tag 1&results-page=1"));
+    }
+
+    @Test
+    public void postSearchTag_NewDifferentTagNameProvided_TagNameAddedToSearchTags() throws Exception {
+        mockMvc.perform(post("/search-add-tag")
+                        .param("searchString", "test")
+                        .param("searchTags", "Tag 1")
+                        .param("results-page", "")
+                        .param("newTag", "Tag 2")
+                        .principal(authentication))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:./search?searchString=test&searchTags=Tag 1;Tag 2&results-page=1"));
+    }
+
+    @Test
+    public void postSearchTag_DuplicateTagNameAndNoSearchStringProvided_TagErrorMessageAppears() throws Exception {
+        mockMvc.perform(post("/search-add-tag")
+                        .param("searchString", "")
+                        .param("searchTags", "Tag 1")
+                        .param("results-page", "")
+                        .param("newTag", "Tag 1")
+                        .principal(authentication))
+                .andExpect(status().isOk())
+                .andExpect(view().name("searchResultsTemplate"))
+                .andExpect(model().attribute("searchString", ""))
+                .andExpect(model().attribute("searchTags", "Tag 1"))
+                .andExpect(model().attribute("searchPage", 1))
+                .andExpect(model().attribute("tagErrorMessage", "There is already a tag with that name."));
+    }
+
+    @Test
+    public void postSearchTag_DuplicateTagNameAndSearchStringProvided_TagErrorMessageAppears() throws Exception {
+        mockMvc.perform(post("/search-add-tag")
+                        .param("searchString", "test")
+                        .param("searchTags", "Tag 1")
+                        .param("results-page", "")
+                        .param("newTag", "Tag 1")
+                        .principal(authentication))
+                .andExpect(status().isOk())
+                .andExpect(view().name("searchResultsTemplate"))
+                .andExpect(model().attribute("searchString", "test"))
+                .andExpect(model().attribute("searchTags", "Tag 1"))
+                .andExpect(model().attribute("searchPage", 1))
+                .andExpect(model().attribute("tagErrorMessage", "There is already a tag with that name."));
+    }
+
+    @Test
+    public void postRemoveSearchTag_TagNameProvided_TagNameRemovedFromSearchTags() throws Exception {
+        mockMvc.perform(post("/search-remove-tag")
+                        .param("searchString", "test")
+                        .param("searchTags", "Tag 1;Tag 2;Tag 3")
+                        .param("results-page", "")
+                        .param("tag", "Tag 2")
+                        .principal(authentication))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:./search?searchString=test&searchTags=Tag 1;Tag 3&results-page=1"));
+
+    }
+
+    @Test
+    public void postAddSearchTag_AlreadyFiveTags_ErrorMessageAppears() throws Exception {
+        mockMvc.perform(post("/search-add-tag")
+                .param("searchString", "test")
+                .param("searchTags", "Tag 1;Tag 2;Tag 3; Tag 4; Tag 5")
+                .param("results-page", "")
+                .param("newTag", "Tag 6")
+                .principal(authentication))
+                .andExpect(status().isOk())
+                .andExpect(view().name("searchResultsTemplate"))
+                .andExpect(model().attribute("tagErrorMessage", "Cannot search for more than 5 tags at once."));
     }
 }

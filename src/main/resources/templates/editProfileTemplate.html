@@ -32,11 +32,11 @@
     <img th:src="${profileImage ?: 'images/DefaultProfileImage.png'}" alt="Profile Picture" class="mb-3">
     <div class="d-flex justify-content-center mb-2">
       <div class="btn-group-vertical w-100">
-        <button type="button" id="modalButton" class="btn btn-primary mb-2 w-100" data-bs-toggle="modal" data-bs-target="#uploadImageModal">
-          Edit Profile Picture
+        <button type="button" id="modalButton" class="btn btn-secondary mb-2 w-100" data-bs-toggle="modal" data-bs-target="#uploadImageModal">
+          <i class="bi bi-x-circle"></i>Edit Profile Picture &#10000
         </button>
-        <a th:href="@{update-password}" class="btn btn-primary w-100">
-          Change Password
+        <a th:href="@{update-password}" class="btn btn-secondary w-100">
+          Change Password &#10000
         </a>
       </div>
     </div>
@@ -102,7 +102,7 @@
     </form>
     <div class="d-flex justify-content-center">
       <div class="btn-group-vertical w-75" role="group">
-        <a class="btn btn-primary" th:href="@{profile}" role="button">Cancel</a>
+        <a class="btn btn-secondary" th:href="@{profile}" role="button">Cancel</a>
       </div>
   </div>
 </div>

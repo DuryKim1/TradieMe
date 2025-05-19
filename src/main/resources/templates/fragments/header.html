@@ -7,7 +7,7 @@
                     <li class="navbar-nav">
                         <a th:href="@{/home}" class="nav-link active">Home</a>
                     </li>
-                    <li class="nav-item dropdown">
+                    <li class="nav-item dropdown" th:if="${loggedIn == true}">
                         <a th:href="@{/my-renovations}" class="nav-link dropdown-toggle">My Renovations</a>
                         <div class="dropdown-menu">
                             <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
@@ -16,12 +16,12 @@
                             </div>
                         </div>
                     </li>
-                    <li class="navbar-nav">
+                    <li class="navbar-nav" th:if="${loggedIn == true}">
                         <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
                     </li>
                 </ul>
                 <ul class="navbar-nav me-auto ms-auto mb-2 mb-lg-0" th:if="${onSearchPage != true}">
-                    <li class="navbar-nav">
+                    <li class="navbar-nav" th:if="${loggedIn == true}">
                         <form th:action="@{/search}" method="post">
                             <div class="d-flex justify-content-center">
                                 <input type="text" class="form-control search-input w-75 d-inline-block" id="searchBar"
@@ -32,7 +32,7 @@
                     </li>
                 </ul>
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-                    <li class="nav-item dropdown">
+                    <li class="nav-item dropdown" th:if="${loggedIn == true}">
                         <button class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <img th:src="@{${profileImage ?: '/images/DefaultProfileImage.png'}}" class="avatar" alt="" loading="lazy" style="border: 0px solid #c7c7c7" >
                         </button>

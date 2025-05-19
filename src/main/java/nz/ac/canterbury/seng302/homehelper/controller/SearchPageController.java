@@ -59,7 +59,7 @@ public class SearchPageController {
         List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
         results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), tagList)
                 .stream()
-                .filter(RenovationRecord::getIsPublic)
+//                .filter(RenovationRecord::getIsPublic)
                 .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
                 .toList();
 
@@ -207,7 +207,7 @@ public class SearchPageController {
             List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
             results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), tagList)
                     .stream()
-                    .filter(RenovationRecord::getIsPublic)
+//                    .filter(RenovationRecord::getIsPublic)
                     .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
                     .toList();
 

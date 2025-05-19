@@ -86,7 +86,7 @@
             No renovations match your search
         </h3>
         <h3 th:if="${searchString == null || searchString.isEmpty()}" class="text-center">
-            Browse public renovations
+            Browse renovations
         </h3>
         <div class="list-group" th:each="record : ${results}">
             <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between">

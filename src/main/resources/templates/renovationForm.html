@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="${mode == 'edit' ? 'Edit Renovation' : 'Add Renovation'}"></title>
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-  <link th:href="@{/css/styles.css}" rel="stylesheet">
   <style>
     #suggestions {
       border: 1px solid #ccc;
@@ -44,36 +43,40 @@
         <div id="descriptionHelpBlock" class="form-text mb-3" th:text="${descLen}">
           0/512
         </div>
-        <div class="mb-3 position-relative">
-          <label for="streetAddress" class="form-label">Street Address</label>
-          <input type="text" class="form-control" id="streetAddress" autocomplete="off"
-                 th:name="streetAddress" th:value="*{streetAddress}">
-          <div id="suggestions" class="position-absolute"></div>
-          <div id="streetAddressErrorMessage" th:text="${addressErrorMessage}" class="invalid-feedback"></div>
+        <div class="row">
+          <div class="mb-3 position-relative col-md-6">
+            <label for="streetAddress" class="form-label">Street Address</label>
+            <input type="text" class="form-control" id="streetAddress" placeholder="Street Address" autocomplete="off"
+                   th:name="streetAddress" th:value="*{streetAddress}">
+            <div id="suggestions" class="position-absolute"></div>
+            <div id="streetAddressErrorMessage" th:text="${addressErrorMessage}" class="invalid-feedback"></div>
+          </div>
+          <div class="mb-3 col-md-6">
+            <label for="suburb" class="form-label">Suburb</label>
+            <input type="text" class="form-control" id="suburb" placeholder="Suburb"
+                   th:name="suburb" th:value="${suburb}">
+            <div id="suburbErrorMessage" th:text="${suburbErrorMessage}" class="invalid-feedback"></div>
+          </div>
         </div>
-        <div class="mb-3">
-          <label for="suburb" class="form-label">Suburb</label>
-          <input type="text" class="form-control " id="suburb"
-                 th:name="suburb" th:value="${suburb}">
-          <div id="suburbErrorMessage" th:text="${suburbErrorMessage}" class="invalid-feedback"></div>
-        </div>
-        <div class="mb-3">
-          <label for="city" class="form-label">City</label>
-          <input type="text" class="form-control " id="city"
-                 th:name="city" th:value="${city}">
-          <div id="cityErrorMessage" th:text="${cityErrorMessage}" class="invalid-feedback"></div>
-        </div>
-        <div class="mb-3">
-          <label for="postcode" class="form-label">Postcode</label>
-          <input type="text" class="form-control " id="postcode"
-                 th:name="postcode" th:value="${postcode}">
-          <div id="postcodeErrorMessage" th:text="${postcodeErrorMessage}" class="invalid-feedback"></div>
-        </div>
-        <div class="mb-3">
-          <label for="country" class="form-label">Country</label>
-          <input type="text" class="form-control " id="country"
-                 th:name="country" th:value="${country}">
-          <div id="countryErrorMessage" th:text="${countryErrorMessage}" class="invalid-feedback"></div>
+        <div class="row">
+          <div class="mb-3 col-md-4">
+            <label for="city" class="form-label">City</label>
+            <input type="text" class="form-control" id="city" placeholder="City"
+                   th:name="city" th:value="${city}">
+            <div id="cityErrorMessage" th:text="${cityErrorMessage}" class="invalid-feedback"></div>
+          </div>
+          <div class="mb-3 col-md-4">
+            <label for="postcode" class="form-label">Postcode</label>
+            <input type="text" class="form-control" id="postcode" placeholder="Postcode"
+                   th:name="postcode" th:value="${postcode}">
+            <div id="postcodeErrorMessage" th:text="${postcodeErrorMessage}" class="invalid-feedback"></div>
+          </div>
+          <div class="mb-3 col-md-4">
+            <label for="country" class="form-label">Country</label>
+            <input type="text" class="form-control" id="country" placeholder="Country"
+                   th:name="country" th:value="${country}">
+            <div id="countryErrorMessage" th:text="${countryErrorMessage}" class="invalid-feedback"></div>
+          </div>
         </div>
         <div class="text-center">
           <h4 class="display-4">Rooms</h4>

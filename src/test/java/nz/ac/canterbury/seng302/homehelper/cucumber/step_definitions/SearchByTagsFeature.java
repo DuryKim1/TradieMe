@@ -136,7 +136,7 @@ public class SearchByTagsFeature {
                         .param("searchTags", "")
                         .param("newTag", "Tag 1")
                         .principal(principal))
-                .andExpect(view().name("redirect:./search?searchString=&searchTags=Tag 1&results-page=1"));
+                .andExpect(view().name("redirect:./search?searchString=&searchTags=Tag 1&results-page=1&clearSearch=true"));
     }
 
     // AC3
@@ -148,6 +148,6 @@ public class SearchByTagsFeature {
                         .param("tag", tag2)
                         .principal(principal))
                 .andExpect(view().name("redirect:./search?searchString=" + searchString + "&searchTags=" +
-                        tag1+";"+tag3 + "&results-page=1"));
+                        tag1+";"+tag3 + "&results-page=1&clearSearch=true"));
     }
 }

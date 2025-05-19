@@ -74,20 +74,4 @@ public class TagService {
 
         }
     }
-
-    /**
-     * Gets all tag names that are in the search bar of the search page
-     * @return all tag names in the search bar
-     */
-    public List<String> getSearchTags() {
-        return searchTags;
-    }
-
-    /**
-     * Adds a new tag name to the list of search tags in the search bar of the search page
-     * @param tagName new tag name being added
-     */
-    public void addSearchTag(String tagName) {
-        searchTags.add(tagName);
-    }
 }

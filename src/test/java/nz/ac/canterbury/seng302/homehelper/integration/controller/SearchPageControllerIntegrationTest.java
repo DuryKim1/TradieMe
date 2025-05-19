@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.SearchPageController;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
@@ -9,7 +10,9 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -183,5 +186,18 @@ public class SearchPageControllerIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:./search?searchString=test&searchTags=Tag 1;Tag 3&results-page=1"));
 
+    }
+
+    @Test
+    public void postAddSearchTag_AlreadyFiveTags_ErrorMessageAppears() throws Exception {
+        mockMvc.perform(post("/search-add-tag")
+                .param("searchString", "test")
+                .param("searchTags", "Tag 1;Tag 2;Tag 3; Tag 4; Tag 5")
+                .param("results-page", "")
+                .param("newTag", "Tag 6")
+                .principal(authentication))
+                .andExpect(status().isOk())
+                .andExpect(view().name("searchResultsTemplate"))
+                .andExpect(model().attribute("tagErrorMessage", "Cannot search for more than 5 tags at once."));
     }
 }

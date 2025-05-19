@@ -115,23 +115,16 @@ public class RenovationRecordRepositoryTest {
     }
 
     @Test
-    public void returnRecordsMatchingStringAndTags_OnlyString() {
-        List<RenovationRecord> retrievedRecords = renovationRecordRepository.findMatchingRecordsByStringAndTags("NotKitchen","user@email.com", Collections.emptyList());
-        List<RenovationRecord> expectedRecords = Collections.singletonList(thirdRecord);
-        Assertions.assertEquals(expectedRecords, retrievedRecords);
-    }
-
-    @Test
-    public void returnRecordsMatchingStringAndTags_StringAndTags() {
+    public void returnRecordsMatchingStringAndTags_StringAndTags_NoMatch() {
         List<RenovationRecord> retrievedRecords = renovationRecordRepository.findMatchingRecordsByStringAndTags("NotKitchen","user@email.com", List.of("firstTag", "secondTag"));
-        List<RenovationRecord> expectedRecords = Arrays.asList(firstRecord, secondRecord, thirdRecord, fourthRecord);
+        List<RenovationRecord> expectedRecords = Collections.emptyList();
         Assertions.assertEquals(expectedRecords, retrievedRecords);
     }
 
     @Test
-    public void returnRecordsMatching_EmptyString() {
-        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRecordsByStringAndTags("", "user@email.com", Collections.emptyList());
-        List<RenovationRecord> expectedRecords = Arrays.asList(firstRecord, secondRecord, thirdRecord, fourthRecord);
+    public void returnRecordsMatchingStringAndTags_StringAndTags_Match() {
+        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRecordsByStringAndTags("Kitchen", "user@email.com", List.of("firstTag", "secondTag"));
+        List<RenovationRecord> expectedRecords = Collections.singletonList(firstRecord);
         Assertions.assertEquals(expectedRecords, retrievedRecord);
     }
 

@@ -293,12 +293,15 @@ public class RenovationRecordService {
         if (searchString == null) {
             searchString = "";
         }
-        if (!searchString.isEmpty() && searchTags.isEmpty()) {
+        if (searchTags.isEmpty()) {
+            logger.info("Not empty, empty");
             return renovationRecordRepository.findMatchingRenovationRecordsBySearchString(searchString, currentUser);
         }
         else if (searchString.isEmpty() && !searchTags.isEmpty()) {
+            logger.info("empty, Not empty");
             return renovationRecordRepository.findMatchingRecordsByEmptyStringAndTags(currentUser, searchTags);
         } else {
+            logger.info("Not empty, not empty - empty, empty");
             return renovationRecordRepository.findMatchingRecordsByStringAndTags(searchString, currentUser, searchTags);
         }
     }

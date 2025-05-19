@@ -52,19 +52,35 @@ public class DataLoader implements CommandLineRunner {
 
             List<Room> jERooms = List.of(new Room("031"), new Room("101"), new Room("110"), new Room("201"));
             RenovationRecord jERenovationRecord = new RenovationRecord("Jack Erskine", "Renovations for bathroom plumbing adding new hand towels. Upgrading heat in some tutorial rooms. Renovations for bathroom plumbing adding new hand towels. Upgrading heat in some tutorial rooms. Renovations for bathroom plumbing adding new hand towels. Upgrading heat in some tutorial rooms.", jERooms, "john@example.com" );
+            List<Room> erRooms = List.of(new Room("031"), new Room("101"), new Room("110"), new Room("201"));
+            RenovationRecord erRenovationRecord = new RenovationRecord("Ernest Rutherford", "we needed another building", erRooms, "john@example.com" );
             Tag plumbingTag = new Tag("plumbing");
             Tag heatingTag = new Tag("heating");
             Tag computerTag = new Tag("computer");
+            Tag flooringTag = new Tag("flooring");
+            Tag roofingTag = new Tag("roofing");
+            Tag electricityTag = new Tag("electricity");
+            erRenovationRecord.setIsPublic(true);
             jERenovationRecord.setIsPublic(true);
             jERenovationRecord.addTag(plumbingTag);
             jERenovationRecord.addTag(heatingTag);
             jERenovationRecord.addTag(computerTag);
+            jERenovationRecord.addTag(flooringTag);
+            jERenovationRecord.addTag(roofingTag);
+            erRenovationRecord.addTag(electricityTag);
             plumbingTag.addRenovationRecord(jERenovationRecord);
             heatingTag.addRenovationRecord(jERenovationRecord);
             computerTag.addRenovationRecord(jERenovationRecord);
+            flooringTag.addRenovationRecord(jERenovationRecord);
+            roofingTag.addRenovationRecord(jERenovationRecord);
+            electricityTag.addRenovationRecord(erRenovationRecord);
             tagService.addTag(plumbingTag);
             tagService.addTag(heatingTag);
             tagService.addTag(computerTag);
+            tagService.addTag(flooringTag);
+            tagService.addTag(roofingTag);
+            tagService.addTag(electricityTag);
+            renovationRecordService.addRenovationRecord(erRenovationRecord);
             renovationRecordService.addRenovationRecord(jERenovationRecord);
 
             for (int i = 1; i <= 60; i++) {

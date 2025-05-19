@@ -36,12 +36,14 @@ public class RenovationRecordRepositoryTest {
     private Tag firstTag;
     private Tag secondTag;
     private Tag thirdTag;
+    private Tag fourthTag;
 
     @BeforeEach
     void setUp() {
         firstTag = new Tag("firstTag");
         secondTag = new Tag("secondTag");
         thirdTag = new Tag("thirdTag");
+        fourthTag = new Tag("fourthTag");
 
         firstRecord = new RenovationRecord("Kitchen", "blue tiles and black oven", new ArrayList<>(), "user@email.com");
         secondRecord = new RenovationRecord("Bathroom", "white and blue tiles", new ArrayList<>(), "user@email.com");
@@ -52,10 +54,15 @@ public class RenovationRecordRepositoryTest {
         secondTag.addRenovationRecord(secondRecord);
         thirdTag.addRenovationRecord(thirdRecord);
         firstTag.addRenovationRecord(fourthRecord);
+        fourthTag.addRenovationRecord(firstRecord);
+        fourthTag.addRenovationRecord(fourthRecord);
         firstRecord.addTag(firstTag);
+        firstRecord.addTag(fourthTag);
         secondRecord.addTag(secondTag);
         thirdRecord.addTag(thirdTag);
         fourthRecord.addTag(firstTag);
+        fourthRecord.addTag(fourthTag);
+
 
         entityManager.persist(firstRecord);
         entityManager.persist(secondRecord);
@@ -64,6 +71,7 @@ public class RenovationRecordRepositoryTest {
         entityManager.persist(firstTag);
         entityManager.persist(secondTag);
         entityManager.persist(thirdTag);
+        entityManager.persist(fourthTag);
     }
 
     @Test
@@ -109,8 +117,8 @@ public class RenovationRecordRepositoryTest {
 
     @Test
     public void returnRecordsMatchingStringAndTag_OnlyTags() {
-        List<RenovationRecord> retrievedRecords = renovationRecordRepository.findMatchingRecordsByEmptyStringAndTags("user@email.com", List.of("firstTag", "secondTag"));
-        List<RenovationRecord> expectedRecords = Arrays.asList(firstRecord, secondRecord, fourthRecord);
+        List<RenovationRecord> retrievedRecords = renovationRecordRepository.findMatchingRecordsByEmptyStringAndTags("user@email.com", List.of("firstTag", "fourthTag"));
+        List<RenovationRecord> expectedRecords = Arrays.asList(firstRecord, fourthRecord);
         Assertions.assertEquals(expectedRecords, retrievedRecords);
     }
 
@@ -123,10 +131,17 @@ public class RenovationRecordRepositoryTest {
 
     @Test
     public void returnRecordsMatchingStringAndTags_StringAndTags_Match() {
-        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRecordsByStringAndTags("Kitchen", "user@email.com", List.of("firstTag", "secondTag"));
+        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRecordsByStringAndTags("Kitchen", "user@email.com", List.of("firstTag", "fourthTag"));
         List<RenovationRecord> expectedRecords = Collections.singletonList(firstRecord);
         Assertions.assertEquals(expectedRecords, retrievedRecord);
     }
+
+//    @Test
+//    public void returnRecordsMatchingStringAndTags_EmptyEmpty() {
+//        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRecordsByStringAndTags("", "user@email.com", Collections.emptyList());
+//        List<RenovationRecord> expectedRecords = List.of(firstRecord, secondRecord, thirdRecord, fourthRecord);
+//        Assertions.assertEquals(expectedRecords, retrievedRecord);
+//    }
 
 
 }

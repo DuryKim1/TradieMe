@@ -188,8 +188,12 @@ public class SearchPageController {
             if (searchTags == null || searchTags.isEmpty()) {
                 searchTags = tagName;
             } else if (searchTags.contains(tagName)) {
-                throw new IllegalArgumentException();
+                throw new IllegalArgumentException("There is already a tag with that name.");
             } else {
+                List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
+                if (tagList.size() == 5) {
+                    throw new IllegalArgumentException("Cannot search for more than 5 tags at once.");
+                }
                 searchTags += ";" + tagName;
             }
 
@@ -221,7 +225,7 @@ public class SearchPageController {
             model.addAttribute("searchPage", resultsPage);
             model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
             model.addAttribute("onSearchPage", true);
-            model.addAttribute("tagErrorMessage", "There is already a tag with that name.");
+            model.addAttribute("tagErrorMessage", e.getMessage());
 
             if (principal != null) {
                 User user = userService.getUser(principal.getName());

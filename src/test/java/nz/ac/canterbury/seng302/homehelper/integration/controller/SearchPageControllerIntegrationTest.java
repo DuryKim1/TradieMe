@@ -126,9 +126,10 @@ public class SearchPageControllerIntegrationTest {
                         .param("searchTags", "")
                         .param("results-page", "")
                         .param("newTag", "Tag 1")
+                        .param("clearSearch", "")
                         .principal(authentication))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:./search?searchString=test&searchTags=Tag 1&results-page=1"));
+                .andExpect(view().name("redirect:./search?searchString=test&searchTags=Tag 1&results-page=1&clearSearch=true"));
     }
 
     @Test
@@ -138,9 +139,10 @@ public class SearchPageControllerIntegrationTest {
                         .param("searchTags", "Tag 1")
                         .param("results-page", "")
                         .param("newTag", "Tag 2")
+                        .param("clearSearch", "")
                         .principal(authentication))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:./search?searchString=test&searchTags=Tag 1;Tag 2&results-page=1"));
+                .andExpect(view().name("redirect:./search?searchString=test&searchTags=Tag 1;Tag 2&results-page=1&clearSearch=true"));
     }
 
     @Test
@@ -150,6 +152,7 @@ public class SearchPageControllerIntegrationTest {
                         .param("searchTags", "Tag 1")
                         .param("results-page", "")
                         .param("newTag", "Tag 1")
+                        .param("clearSearch", "")
                         .principal(authentication))
                 .andExpect(status().isOk())
                 .andExpect(view().name("searchResultsTemplate"))
@@ -166,6 +169,7 @@ public class SearchPageControllerIntegrationTest {
                         .param("searchTags", "Tag 1")
                         .param("results-page", "")
                         .param("newTag", "Tag 1")
+                        .param("clearSearch", "")
                         .principal(authentication))
                 .andExpect(status().isOk())
                 .andExpect(view().name("searchResultsTemplate"))
@@ -182,9 +186,10 @@ public class SearchPageControllerIntegrationTest {
                         .param("searchTags", "Tag 1;Tag 2;Tag 3")
                         .param("results-page", "")
                         .param("tag", "Tag 2")
+                        .param("clearSearch", "")
                         .principal(authentication))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:./search?searchString=test&searchTags=Tag 1;Tag 3&results-page=1"));
+                .andExpect(view().name("redirect:./search?searchString=test&searchTags=Tag 1;Tag 3&results-page=1&clearSearch=true"));
 
     }
 
@@ -195,6 +200,7 @@ public class SearchPageControllerIntegrationTest {
                 .param("searchTags", "Tag 1;Tag 2;Tag 3; Tag 4; Tag 5")
                 .param("results-page", "")
                 .param("newTag", "Tag 6")
+                        .param("clearSearch", "")
                 .principal(authentication))
                 .andExpect(status().isOk())
                 .andExpect(view().name("searchResultsTemplate"))

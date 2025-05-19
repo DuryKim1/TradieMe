@@ -38,7 +38,7 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
             "WHERE (RENOVATION_RECORD.IS_PUBLIC = TRUE OR RENOVATION_RECORD.USER_EMAIL = :currentUser) " +
             "AND ((upper(RENOVATION_RECORD.NAME) LIKE upper(concat('%', :searchString, '%')) " +
             "OR upper(RENOVATION_RECORD.DESCRIPTION) LIKE upper(concat('%', :searchString, '%')) )" +
-            "OR RENOVATION_RECORD.RENOVATION_RECORD_ID IN (SELECT RENOVATION_RECORD_ID " +
+            "AND RENOVATION_RECORD.RENOVATION_RECORD_ID IN (SELECT RENOVATION_RECORD_ID " +
             "FROM RENOVATION_RECORD_TAG join TAG on RENOVATION_RECORD_TAG.TAG_ID = TAG.TAG_ID " +
             "Where TAG.NAME in :searchTags))", nativeQuery = true)
     List<RenovationRecord> findMatchingRecordsByStringAndTags(@Param("searchString") String searchString, @Param("currentUser") String currentUser, @Param("searchTags") List<String> searchTags);

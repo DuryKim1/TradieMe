@@ -200,17 +200,13 @@ public class SearchPageController {
             return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage;
         } catch (IllegalArgumentException e) {
             List<RenovationRecord> results = new ArrayList<>();
-            if (searchString != null && !searchString.isEmpty()) {
-                results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName()).stream()
-                        .sorted(Comparator.comparing(RenovationRecord::getIsPublic))
-                        .toList();
-            }
-            if (searchString == null || searchString.isEmpty()) {
-                results = renovationRecordService.getMatchingRenovationRecords("", principal.getName()).stream()
-                        .filter(RenovationRecord::getIsPublic)
-                        .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
-                        .toList();
-            }
+            List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
+            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), tagList)
+                    .stream()
+                    .filter(RenovationRecord::getIsPublic)
+                    .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
+                    .toList();
+
 
             List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
             List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);

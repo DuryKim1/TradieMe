@@ -293,7 +293,10 @@ public class RenovationRecordService {
         if (searchString == null) {
             searchString = "";
         }
-        if (searchString.isEmpty() && !searchTags.isEmpty()) {
+        if (!searchString.isEmpty() && searchTags.isEmpty()) {
+            return renovationRecordRepository.findMatchingRenovationRecordsBySearchString(searchString, currentUser);
+        }
+        else if (searchString.isEmpty() && !searchTags.isEmpty()) {
             return renovationRecordRepository.findMatchingRecordsByEmptyStringAndTags(currentUser, searchTags);
         } else {
             return renovationRecordRepository.findMatchingRecordsByStringAndTags(searchString, currentUser, searchTags);

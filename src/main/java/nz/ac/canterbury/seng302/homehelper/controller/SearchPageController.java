@@ -53,20 +53,15 @@ public class SearchPageController {
                                 @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
                                 Model model,
                                 Principal principal) {
-        logger.info("GET /search?searchString={}", searchString);
+        logger.info("GET /search?searchString={}&searchTags={}", searchString, searchTags);
 
         List<RenovationRecord> results = new ArrayList<>();
-        if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName()).stream()
-                    .sorted(Comparator.comparing(RenovationRecord::getIsPublic))
-                    .toList();
-        }
-        if (searchString == null || searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName()).stream()
-                    .filter(RenovationRecord::getIsPublic)
-                    .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
-                    .toList();
-        }
+        List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
+        results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), tagList)
+                .stream()
+                .filter(RenovationRecord::getIsPublic)
+                .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
+                .toList();
 
         List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
         List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
@@ -110,8 +105,10 @@ public class SearchPageController {
         if (searchString == null) {
             searchString = "";
         }
+
         String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
-        return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags;
+        String tagsEncode = URLEncoder.encode(searchTags, StandardCharsets.UTF_8);
+        return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + tagsEncode;
     }
 
     /**
@@ -134,18 +131,13 @@ public class SearchPageController {
             Model model) {
         logger.info("POST /search-page-number");
 
-        List<RenovationRecord> results = new ArrayList<>();
-        if (searchString != null && !searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName()).stream()
-                    .sorted(Comparator.comparing(RenovationRecord::getIsPublic))
-                    .toList();
-        }
-        if (searchString == null || searchString.isEmpty()) {
-            results = renovationRecordService.getMatchingRenovationRecords("", principal.getName()).stream()
-                    .filter(RenovationRecord::getIsPublic)
-                    .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
-                    .toList();
-        }
+        List<RenovationRecord> results;
+        List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
+        results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), tagList)
+                .stream()
+                .filter(RenovationRecord::getIsPublic)
+                .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
+                .toList();
 
         List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
         List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);

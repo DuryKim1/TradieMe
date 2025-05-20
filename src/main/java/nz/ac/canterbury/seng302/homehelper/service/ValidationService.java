@@ -294,7 +294,7 @@ public class ValidationService {
     public String checkTagFormat(String tag) {
         String error = "";
 
-        String tagRegex = "^(?!.*[&;]).*[\\p{L}].*$";
+        String tagRegex = "^.*[\\p{L}].*$";
         Pattern pattern = Pattern.compile(tagRegex);
         Matcher matcher = pattern.matcher(tag);
         if (!matcher.matches()) {
@@ -302,6 +302,9 @@ public class ValidationService {
         }
         if (tag.length() > 15) {
             error += "LENGTH";
+        }
+        if (tag.contains("&") || tag.contains(";")) {
+            error += "BAD-CHARACTERS";
         }
         return error;
     }

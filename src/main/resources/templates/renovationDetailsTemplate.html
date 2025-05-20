@@ -401,11 +401,6 @@
         y.hidden = true;
     }
 
-    const toggle = document.getElementById("toggleExample");
-    toggle.addEventListener("change", () => {
-        console.log("Toggled:", toggle.checked ? "On" : "Off");
-    });
-
     if (document.getElementById("pageNumberBtn") !== null) {
         document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
             const pageNumber = document.getElementById("pageNumber").value.trim();

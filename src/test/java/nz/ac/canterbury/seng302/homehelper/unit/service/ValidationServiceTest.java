@@ -112,7 +112,7 @@ public class ValidationServiceTest {
 
     @Test
     void validateImage_ValidTypeSvg_ReturnsTrue() {
-        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.svg", "image/svg", "test".getBytes());
+        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.svg", "image/svg+xml", "test".getBytes());
         Assertions.assertTrue(validationService.checkImageType(file));
     }
 

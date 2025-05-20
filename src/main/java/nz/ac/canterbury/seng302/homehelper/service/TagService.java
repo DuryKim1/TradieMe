@@ -74,4 +74,12 @@ public class TagService {
 
         }
     }
+
+    /**
+     * Deletes a tag from the repository
+     * @param tag A tag object which is no longer linked to any records
+     */
+    public void deleteTag(Tag tag) {
+        tagRepository.delete(tag);
+    }
 }

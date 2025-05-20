@@ -6,7 +6,6 @@
     <title>Search</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         /*
         CSS for putting tags into the search bar was provided by GeeksForGeeks:
@@ -59,8 +58,7 @@
                             <button type="button" class="rounded bg-light text-dark fs-6 border-0 remove-tag-btn"
                                     th:data-tag="${tag}"
                                     style="cursor: pointer;">
-                                <i class="fa fa-times ms-2 text-muted"
-                                   style="font-size: 0.8em;"></i>
+                                <span>x</span>
                             </button>
                         </div>
                         <input type="text" class="form-control search-input" id="searchString"

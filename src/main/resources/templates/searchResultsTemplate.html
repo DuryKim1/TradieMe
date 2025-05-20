@@ -65,7 +65,7 @@
                         </div>
                         <input type="text" class="form-control search-input" id="searchString"
                                placeholder="Search..." autocomplete="off" th:name="searchString" th:value="${searchString}"
-                               style="border-radius: 4px">
+                               style="border-radius: 4px" onchange="getSearchString()">
                         <input hidden th:name="searchTags" th:value="${searchTags}">
                         <div>
                             <div id="suggestions" class="z-3 text-break"></div>
@@ -79,8 +79,9 @@
         <form th:action="@{/search-add-tag(searchString=${searchString},searchTags=${searchTags},results-page=${searchPage})}" method="post" id="addTagForm">
             <input id="addTagInput" th:name="newTag" hidden>
         </form>
-        <form th:action="@{/search-remove-tag(searchString=${searchString},searchTags=${searchTags},results-page=${searchPage})}" method="post" id="removeTagForm">
+        <form th:action="@{/search-remove-tag(searchTags=${searchTags},results-page=${searchPage})}" method="post" id="removeTagForm">
             <input id="removeTagInput" th:name="tag" hidden>
+            <input id="currentSearchString" th:name="searchString" th:value="${searchString}" hidden>
         </form>
         <h3 th:if="${(searchString != null && !searchString.isEmpty()) && results.size() == 0}" class="text-center">
             No renovations match your search
@@ -165,6 +166,10 @@
             const length = input.value.length;
             input.focus();
             input.setSelectionRange(length, length);
+        }
+
+        function getSearchString() {
+            document.getElementById("currentSearchString").value = document.getElementById("searchString").value;
         }
 
         const input = document.getElementById('searchString');

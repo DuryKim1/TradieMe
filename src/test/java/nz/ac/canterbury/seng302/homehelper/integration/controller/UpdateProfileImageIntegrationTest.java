@@ -95,7 +95,7 @@ public class UpdateProfileImageIntegrationTest {
         user.setId((long) 1);
         when(userRepository.findUserById((long) 1)).thenReturn(user);
 
-        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.svg", "image/svg", "test".getBytes());
+        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.svg", "image/svg+xml", "test".getBytes());
 
         mockMvc.perform(multipart("/update-image")
                 .file(file)
@@ -111,7 +111,7 @@ public class UpdateProfileImageIntegrationTest {
         user.setId((long) 1);
         when(userRepository.findUserById((long) 1)).thenReturn(user);
 
-        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.svg", "image/svg", "test".getBytes());
+        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.svg", "image/svg+xml", "test".getBytes());
 
         mockMvc.perform(multipart("/update-image")
                 .file(file)

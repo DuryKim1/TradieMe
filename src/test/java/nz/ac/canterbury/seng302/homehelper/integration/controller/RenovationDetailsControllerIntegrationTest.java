@@ -352,7 +352,7 @@ public class RenovationDetailsControllerIntegrationTest {
     }
 
     @Test
-    void removeTag_UserIsOwnerAndTagExists_TagIsRemoved() throws Exception {
+    void removeTag_UserIsOwnerAndTagNoLongerExists_TagIsRemovedFromDatabase() throws Exception {
         RenovationRecord record = new RenovationRecord("name", "description", List.of(), "test@test.com");
         Tag tag = new Tag("choc");
 
@@ -375,6 +375,36 @@ public class RenovationDetailsControllerIntegrationTest {
 
         Assertions.assertTrue(renovationRecordService.getRecordById(1).getTags().isEmpty());
         Assertions.assertTrue(tagService.getTagByName("choc").getRenovationRecords().isEmpty());
+        Mockito.verify(tagRepository, Mockito.times(1)).delete(Mockito.any());
+    }
+
+    @Test
+    void removeTag_UserIsOwnerAndTagExists_TagIsNotRemovedFromDatabase() throws Exception {
+        RenovationRecord record = new RenovationRecord("name", "description", List.of(), "test@test.com");
+        RenovationRecord record2 = new RenovationRecord("Example", "description", List.of(), "test@test.com");
+        Tag tag = new Tag("choc");
+
+        record.addTag(tag);
+        tag.addRenovationRecord(record);
+        tag.addRenovationRecord(record2);
+
+        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(record));
+        Mockito.when(tagRepository.findByName("choc")).thenReturn(tag);
+
+        Principal principal = Mockito.mock(Principal.class);
+        Mockito.when(principal.getName()).thenReturn("test@test.com");
+
+        Assertions.assertTrue(!renovationRecordService.getRecordById(1).getTags().isEmpty());
+        Assertions.assertTrue(!tagService.getTagByName("choc").getRenovationRecords().isEmpty());
+
+        mockMvc.perform(post("/my-renovations/details/remove-tag")
+                .param("id", "1")
+                .param("tagNameRemove", "Choc")
+                .principal(principal));
+
+        Assertions.assertTrue(renovationRecordService.getRecordById(1).getTags().isEmpty());
+        Assertions.assertEquals(tagService.getTagByName("choc").getRenovationRecords(), List.of(record2));
+        Mockito.verify(tagRepository, Mockito.times(0)).delete(Mockito.any());
     }
 
     @Test

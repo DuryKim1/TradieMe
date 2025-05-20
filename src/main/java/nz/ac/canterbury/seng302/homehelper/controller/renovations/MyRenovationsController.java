@@ -49,6 +49,7 @@ public class MyRenovationsController {
         if (user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
+        model.addAttribute("loggedIn", principal != null);
         return "myRenovationsTemplate";
     }
 

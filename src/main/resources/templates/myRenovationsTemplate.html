@@ -42,5 +42,17 @@
   </div>
   <!--Scripts provided by ChatGPT-->
   <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    let confirmationPrompt = document.getElementById("confirmationPrompt");
+
+    confirmationPrompt.addEventListener("show.bs.modal", function (event) {
+      let button = event.relatedTarget;
+      let recordId = button.getAttribute("data-record-id");
+      document.getElementById("modalRecordId").value = recordId;
+    });
+  });
+
+  </script>
 </body>
 </html>

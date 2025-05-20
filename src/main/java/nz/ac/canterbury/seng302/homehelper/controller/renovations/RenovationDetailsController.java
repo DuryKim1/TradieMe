@@ -112,6 +112,7 @@ public class RenovationDetailsController {
             model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
             model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
             model.addAttribute("showAddTagField", false);
+            model.addAttribute("loggedIn", principal != null);
 
             String email = principal.getName();
             User user = userService.getUser(email);
@@ -409,7 +410,11 @@ public class RenovationDetailsController {
             if (tag != null) {
                 tag.getRenovationRecords().remove(record);
                 record.getTags().remove(tag);
-                tagService.addTag(tag);
+                if (tag.getRenovationRecords().isEmpty()) {
+                    tagService.deleteTag(tag);
+                } else {
+                    tagService.addTag(tag);
+                }
                 renovationRecordService.addRenovationRecord(record);
             }
         }

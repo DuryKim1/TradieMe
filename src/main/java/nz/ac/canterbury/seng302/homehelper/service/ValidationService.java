@@ -149,7 +149,7 @@ public class ValidationService {
         List<String> validTypes = new ArrayList<>();
         validTypes.add("image/jpeg");
         validTypes.add("image/png");
-        validTypes.add("image/svg");
+        validTypes.add("image/svg+xml");
         String fileType = file.getContentType();
         return validTypes.contains(fileType);
     }

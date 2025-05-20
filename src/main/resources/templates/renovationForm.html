@@ -22,8 +22,8 @@
   </style>
 </head>
 <body>
-  <div class="container mt-5">
-    <div class="container mt-5 p-5 card">
+<div class="container mt-3">
+  <div class="card p-5">
       <div class="jumbotron text-center">
         <h3 class="display-3" th:text="${mode == 'edit' ? 'Edit Renovation' : 'Add Renovation'}"></h3>
       </div>
@@ -100,7 +100,7 @@
         <input type="hidden" th:name="search" th:value="${searched} + '-' + ${search}">
       </form>
     </div>
-  </div>
+</div>
 </body>
 
 <script>

@@ -6,14 +6,15 @@ import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
-import org.springframework.context.annotation.Import;
+import org.mockito.*;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Arrays;
 import java.util.List;
@@ -22,21 +23,27 @@ import java.util.stream.Stream;
 
 import static org.mockito.Mockito.*;
 
-@Import(TaskService.class)
+@ExtendWith(MockitoExtension.class)
 public class TaskServiceTest {
-
+    @Mock
+    public TaskRepository taskRepository;
+    @Mock
+    public RoomRepository roomRepository;
+    @Mock
+    public ValidationService validationService;
+    @InjectMocks
+    public TaskService taskService;
 
     @Test
     public void addTaskTest_WithDueDate() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(taskRepositorySpy).save(Mockito.any(Task.class));
+        Mockito.doAnswer(invocation -> invocation.getArgument(0))
+                .when(taskRepository)
+                .save(Mockito.any(Task.class));
 
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         taskService.addTask(new Task("Task 1", "First task", "01/01/3025"));
 
         ArgumentCaptor<Task> formResultCaptor = ArgumentCaptor.forClass(Task.class);
-        Mockito.verify(taskRepositorySpy).save(formResultCaptor.capture());
+        Mockito.verify(taskRepository).save(formResultCaptor.capture());
 
         Task capturedTask = formResultCaptor.getValue();
         Assertions.assertNotNull(capturedTask);
@@ -47,15 +54,14 @@ public class TaskServiceTest {
 
     @Test
     public void addTaskTest_WithoutDueDate() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(taskRepositorySpy).save(Mockito.any(Task.class));
+        Mockito.doAnswer(invocation -> invocation.getArgument(0))
+                .when(taskRepository)
+                .save(Mockito.any(Task.class));
 
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         taskService.addTask(new Task("Task 2", "Second task", null));
 
         ArgumentCaptor<Task> formResultCaptor = ArgumentCaptor.forClass(Task.class);
-        Mockito.verify(taskRepositorySpy).save(formResultCaptor.capture());
+        Mockito.verify(taskRepository).save(formResultCaptor.capture());
 
         Task capturedTask = formResultCaptor.getValue();
         Assertions.assertNotNull(capturedTask);
@@ -64,28 +70,51 @@ public class TaskServiceTest {
         Assertions.assertNull(capturedTask.getDueDate());
     }
 
-    static Stream<Arguments> invalidFormInputs() {
+    static Stream<Arguments> expectedErrorMessages() {
         return Stream.of(
-                Arguments.of("", "First task", "01/01/3025"),
-                Arguments.of(null, "First task", "01/01/3025"),
-                Arguments.of("Task !", "First task", "01/01/3025"),
-                Arguments.of("Task 1", "", "01/01/3025"),
-                Arguments.of("Task 1", "First task".repeat(1000), "01/01/3025"),
-                Arguments.of("Task 1", null, "01/01/3025"),
-                Arguments.of("Task 1", "First task", "01/01/2025")
+                Arguments.of(TaskService.TASK_NAME_EMPTY_OR_INVALID,
+                        TaskService.TASK_NAME_EMPTY_OR_INVALID, "", ""),
+                Arguments.of(TaskService.TASK_NAME_EMPTY_OR_INVALID +
+                                TaskService.TASK_NAME_OVER_255_CHARS,
+                        TaskService.TASK_NAME_OVER_255_CHARS, "", ""),
+                Arguments.of(TaskService.TASK_NAME_OVER_255_CHARS +
+                                TaskService.TASK_DESCRIPTION_EMPTY,
+                        TaskService.TASK_NAME_OVER_255_CHARS, TaskService.TASK_DESCRIPTION_EMPTY, ""),
+                Arguments.of(TaskService.TASK_NAME_OVER_255_CHARS +
+                                TaskService.TASK_DESCRIPTION_EMPTY +
+                                TaskService.TASK_DESCRIPTION_OVER_512_CHARS,
+                        TaskService.TASK_NAME_OVER_255_CHARS, TaskService.TASK_DESCRIPTION_OVER_512_CHARS, ""),
+                Arguments.of(TaskService.TASK_NAME_OVER_255_CHARS +
+                                TaskService.TASK_DESCRIPTION_OVER_512_CHARS +
+                                TaskService.TASK_DUE_DATE_INVALID_FORMAT,
+                        TaskService.TASK_NAME_OVER_255_CHARS, TaskService.TASK_DESCRIPTION_OVER_512_CHARS,
+                        TaskService.TASK_DUE_DATE_INVALID_FORMAT),
+                Arguments.of(TaskService.TASK_NAME_OVER_255_CHARS +
+                                TaskService.TASK_DESCRIPTION_OVER_512_CHARS +
+                                TaskService.TASK_DUE_DATE_INVALID_FORMAT +
+                                TaskService.TASK_DUE_DATE_NOT_IN_FUTURE,
+                        TaskService.TASK_NAME_OVER_255_CHARS, TaskService.TASK_DESCRIPTION_OVER_512_CHARS,
+                        TaskService.TASK_DUE_DATE_NOT_IN_FUTURE),
+                Arguments.of(TaskService.TASK_NAME_OVER_255_CHARS +
+                                TaskService.TASK_DESCRIPTION_OVER_512_CHARS +
+                                TaskService.TASK_DUE_DATE_INVALID_FORMAT +
+                                TaskService.TASK_DUE_DATE_NOT_IN_FUTURE +
+                                TaskService.TASK_DUE_DATE_INVALID_DATE,
+                        TaskService.TASK_NAME_OVER_255_CHARS, TaskService.TASK_DESCRIPTION_OVER_512_CHARS,
+                        TaskService.TASK_DUE_DATE_INVALID_DATE)
         );
     }
     @ParameterizedTest
-    @MethodSource("invalidFormInputs")
-    public void addTaskTest_invalidInputs(String name, String description, String dueDate) {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
+    @MethodSource("expectedErrorMessages")
+    public void getErrorMessages_AllErrorMessagesStringProvided_CorrectSeparateErrorMessagesReturned
+            (String allErrorMessages, String taskNameErrorMessage, String taskDescriptionErrorMessage,
+             String taskDueDateErrorMessage) {
 
-        Assertions.assertThrows(IllegalArgumentException.class, () ->
-                taskService.validateTask(new Task(name , description , dueDate)));
+        List<String> errorMessages = taskService.getErrorMessages(allErrorMessages);
 
-        Mockito.verify(taskRepositorySpy, never()).findAll();
+        Assertions.assertEquals(taskNameErrorMessage, errorMessages.get(0));
+        Assertions.assertEquals(taskDescriptionErrorMessage, errorMessages.get(1));
+        Assertions.assertEquals(taskDueDateErrorMessage, errorMessages.get(2));
     }
 
     private RenovationRecord establishRenovationRecord() {
@@ -100,9 +129,6 @@ public class TaskServiceTest {
     }
     @Test
     public void getNumberOfTaskPages_DefaultTaskAmount_LessTasksThanFullPage() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecord();
 
         Assertions.assertEquals(1, taskService.getNumPages(renovationRecord));
@@ -110,9 +136,6 @@ public class TaskServiceTest {
 
     @Test
     public void getNumberOfTaskPages_OneTaskPerPage_MoreTasksThanFullPage() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         taskService.setNumberOfTasks(1);
         RenovationRecord renovationRecord = establishRenovationRecord();
 
@@ -121,16 +144,12 @@ public class TaskServiceTest {
 
     @Test
     public void getNumberOfTaskPages_NoTasks() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
 
         Assertions.assertEquals(0, taskService.getNumPages(renovationRecord));
     }
 
     private RenovationRecord establishRenovationRecordMoreThanTenTasks() {
-
         RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
         Task task = new Task("Test", "Test", "05/10/2049");
         Task task2 = new Task("secondTest", "Test", "05/10/2049");
@@ -165,27 +184,18 @@ public class TaskServiceTest {
         return renovationRecord;
     }
 
-
     @Test
     public void getVisiblePaginationPages_GreaterThan10_FinalPage() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenTasks();
         taskService.setNumberOfTasks(1);
         int currentPage = 11;
         List<Integer> expectedPages = Arrays.asList(1, 9, 10, 11);
 
         Assertions.assertEquals(expectedPages, taskService.getPageList(currentPage, renovationRecord));
-
-
     }
 
     @Test
     public void getVisiblePaginationPages_GreaterThan10_FirstPage() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenTasks();
         taskService.setNumberOfTasks(1);
         int currentPage = 1;
@@ -196,9 +206,6 @@ public class TaskServiceTest {
 
     @Test
     public void getVisiblePaginationPages_GreaterThan10_TwoFromFirstPage() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenTasks();
         taskService.setNumberOfTasks(1);
         int currentPage = 3;
@@ -209,9 +216,6 @@ public class TaskServiceTest {
 
     @Test
     public void getVisiblePaginationPages_GreaterThan10_TwoFromFinalPage() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenTasks();
         taskService.setNumberOfTasks(1);
         int currentPage = 9;
@@ -222,9 +226,6 @@ public class TaskServiceTest {
 
     @Test
     public void getVisiblePaginationPages_GreaterThan10_MiddlePage() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenTasks();
         taskService.setNumberOfTasks(1);
         int currentPage = 6;
@@ -235,9 +236,6 @@ public class TaskServiceTest {
 
     @Test
     public void getVisiblePaginationPages_10Pages() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecordTenTasks();
         taskService.setNumberOfTasks(1);
         int currentPage = 9;
@@ -248,9 +246,6 @@ public class TaskServiceTest {
 
     @Test
     public void getVisiblePaginationPages_LessThan10Pages() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
         RenovationRecord renovationRecord = establishRenovationRecord();
         taskService.setNumberOfTasks(1);
         int currentPage = 2;
@@ -261,194 +256,138 @@ public class TaskServiceTest {
 
     @Test
     public void editIcon_null_IsAddedToRepository() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
-
         Task task = Mockito.mock(Task.class);
-        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+        when(taskRepository.findById(any())).thenReturn(Optional.of(task));
 
         taskService.addTask(task);
 
-        verify(taskRepositorySpy, times(1)).save(task); // task has added
+        verify(taskRepository, times(1)).save(task); // task has added
 
         taskService.editIcon(task.getId(), null);
 
-        verify(taskRepositorySpy, times(2)).save(task); // task has been updated
-
+        verify(taskRepository, times(2)).save(task); // task has been updated
     }
 
     @Test
     public void editIcon_ValidPaintRoller_IsAddedToRepository() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
-
         Task task = Mockito.mock(Task.class);
-        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+        when(taskRepository.findById(any())).thenReturn(Optional.of(task));
 
         taskService.addTask(task);
 
-        verify(taskRepositorySpy, times(1)).save(task); // task has added
+        verify(taskRepository, times(1)).save(task); // task has added
 
-        taskService.editIcon(task.getId(), "fa-solid fa-paint-roller");
+        taskService.editIcon(task.getId(), "paint-roller-solid");
 
-        verify(taskRepositorySpy, times(2)).save(task); // task has been updated
-
+        verify(taskRepository, times(2)).save(task); // task has been updated
     }
 
     @Test
     public void editIcon_ValidHammer_IsAddedToRepository() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
-
         Task task = Mockito.mock(Task.class);
-        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+        when(taskRepository.findById(any())).thenReturn(Optional.of(task));
 
         taskService.addTask(task);
 
-        verify(taskRepositorySpy, times(1)).save(task); // task has added
+        verify(taskRepository, times(1)).save(task); // task has added
 
-        taskService.editIcon(task.getId(), "fa-solid fa-hammer");
+        taskService.editIcon(task.getId(), "hammer-solid");
 
-        verify(taskRepositorySpy, times(2)).save(task); // task has been updated
-
+        verify(taskRepository, times(2)).save(task); // task has been updated
     }
 
     @Test
     public void editIcon_ValidFaucet_IsAddedToRepository() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
-
         Task task = Mockito.mock(Task.class);
-        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+        when(taskRepository.findById(any())).thenReturn(Optional.of(task));
 
         taskService.addTask(task);
 
-        verify(taskRepositorySpy, times(1)).save(task); // task has added
+        verify(taskRepository, times(1)).save(task); // task has added
 
-        taskService.editIcon(task.getId(), "fa-solid fa-faucet");
+        taskService.editIcon(task.getId(), "faucet-solid");
 
-        verify(taskRepositorySpy, times(2)).save(task); // task has been updated
-
+        verify(taskRepository, times(2)).save(task); // task has been updated
     }
 
     @Test
     public void editIcon_ValidBroom_IsAddedToRepository() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
-
         Task task = Mockito.mock(Task.class);
-        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+        when(taskRepository.findById(any())).thenReturn(Optional.of(task));
 
         taskService.addTask(task);
 
-        verify(taskRepositorySpy, times(1)).save(task); // task has added
+        verify(taskRepository, times(1)).save(task); // task has added
 
-        taskService.editIcon(task.getId(), "fa-solid fa-broom");
+        taskService.editIcon(task.getId(), "broom-solid");
 
-        verify(taskRepositorySpy, times(2)).save(task); // task has been updated
-
+        verify(taskRepository, times(2)).save(task); // task has been updated
     }
 
     @Test
     public void editIcon_ValidBolt_IsAddedToRepository() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
-
         Task task = Mockito.mock(Task.class);
-        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+        when(taskRepository.findById(any())).thenReturn(Optional.of(task));
 
         taskService.addTask(task);
 
-        verify(taskRepositorySpy, times(1)).save(task); // task has added
+        verify(taskRepository, times(1)).save(task); // task has added
 
-        taskService.editIcon(task.getId(), "fa-solid fa-bolt");
+        taskService.editIcon(task.getId(), "bolt-solid");
 
-        verify(taskRepositorySpy, times(2)).save(task); // task has been updated
-
+        verify(taskRepository, times(2)).save(task); // task has been updated
     }
 
     @Test
     public void editIcon_ValidHouseDamage_IsAddedToRepository() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
-
         Task task = Mockito.mock(Task.class);
-        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
+        when(taskRepository.findById(any())).thenReturn(Optional.of(task));
 
         taskService.addTask(task);
 
-        verify(taskRepositorySpy, times(1)).save(task); // task has added
+        verify(taskRepository, times(1)).save(task); // task has added
 
-        taskService.editIcon(task.getId(), "fa-solid fa-house-damage");
+        taskService.editIcon(task.getId(), "house-chimney-crack-solid");
 
-        verify(taskRepositorySpy, times(2)).save(task); // task has been updated
-
+        verify(taskRepository, times(2)).save(task); // task has been updated
     }
 
     @Test
     public void editIcon_InvalidImage_NotAddedToRepository() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
-
         Task task = Mockito.mock(Task.class);
-        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
 
         taskService.addTask(task);
 
-        verify(taskRepositorySpy, times(1)).save(task); // task has added
+        verify(taskRepository, times(1)).save(task);
 
         taskService.editIcon(task.getId(), "images/DefaultProfileImage.png");
 
-        verify(taskRepositorySpy, times(1)).save(task); // task has been updated
-
+        verify(taskRepository, times(1)).save(task);
     }
 
     @Test
     public void editIcon_InvalidEmptyString_NotAddedToRepository() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
-
         Task task = Mockito.mock(Task.class);
-        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
 
         taskService.addTask(task);
 
-        verify(taskRepositorySpy, times(1)).save(task); // task has added
+        verify(taskRepository, times(1)).save(task);
 
         taskService.editIcon(task.getId(), "");
 
-        verify(taskRepositorySpy, times(1)).save(task); // task has been updated
-
+        verify(taskRepository, times(1)).save(task);
     }
 
     @Test
     public void editIcon_InvalidHammerAndExtra_NotAddedToRepository() {
-        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-        TaskService taskService = new TaskService(taskRepositorySpy, roomRepositorySpy);
-
         Task task = Mockito.mock(Task.class);
-        when(taskRepositorySpy.findById(any())).thenReturn(Optional.of(task));
 
         taskService.addTask(task);
 
-        verify(taskRepositorySpy, times(1)).save(task); // task has added
+        verify(taskRepository, times(1)).save(task);
 
         taskService.editIcon(task.getId(), "fa-solid fa-hammerfa-solid fa-hammer");
 
-        verify(taskRepositorySpy, times(1)).save(task); // task has been updated
-
+        verify(taskRepository, times(1)).save(task);
     }
-
-
-
 }

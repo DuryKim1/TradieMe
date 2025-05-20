@@ -13,6 +13,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import java.util.Objects;
 
 /**
  * Custom Authentication Provider class, to allow for handling authentication in any way we see fit.
@@ -20,14 +21,14 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class CustomAuthenticationProvider implements AuthenticationProvider {
+    Logger logger = LoggerFactory.getLogger(CustomAuthenticationProvider.class);
     /**
      * Autowired user service for custom authentication using our own user objects
      */
     @Autowired
     private UserService userService;
-    private ValidationService validationService = new ValidationService();
+    private final ValidationService validationService = new ValidationService();
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-    Logger Logger = LoggerFactory.getLogger(CustomAuthenticationProvider.class);
 
     public CustomAuthenticationProvider() {
         super();
@@ -43,20 +44,23 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
     public Authentication authenticate(Authentication authentication) {
         String email = String.valueOf(authentication.getName());
         String password = String.valueOf(authentication.getCredentials());
-        if (email == null || email.isEmpty() || password == null) {
-            throw new BadCredentialsException("Email address must be in the form ‘jane@doe.nz‘");
+        String errors = "";
+        logger.info("email: " + email);
+        if (email == null || email.isEmpty() || email.equals("") || password == null || !validationService.checkEmailForm(email)) {
+            errors += "Email-form ";
         }
+
         User u = userService.getUser(email);
-        if (!validationService.checkEmailForm(email)) {
-           throw new BadCredentialsException("Email address must be in the form ‘jane@doe.nz‘");
+        if (u == null ||!passwordEncoder.matches(password, u.getPassword()) || Objects.requireNonNull(password).isEmpty()) {
+            errors += "Email-unknown";
         }
-        if (u == null) {
-            throw new BadCredentialsException("The email address is unknown, or the password is invalid");
+        if (errors.isEmpty()) {
+            return new UsernamePasswordAuthenticationToken(u.getEmail(), null, u.getAuthorities());
+        } else {
+            errors += "|" + email;
+            logger.error(errors);
+            throw new BadCredentialsException(errors);
         }
-        if (!passwordEncoder.matches(password, u.getPassword()) || password.isEmpty()) {
-            throw new BadCredentialsException("The email address is unknown, or the password is invalid");
-        }
-        return new UsernamePasswordAuthenticationToken(u.getEmail(), null, u.getAuthorities());
     }
 
 

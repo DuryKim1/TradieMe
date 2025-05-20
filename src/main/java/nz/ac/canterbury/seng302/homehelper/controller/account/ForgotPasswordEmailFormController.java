@@ -48,7 +48,7 @@ public class ForgotPasswordEmailFormController {
      */
     @GetMapping("/forgot-password")
     public String getTemplate(Model model) {
-        logger.info("GET /forgotPassword");
+        logger.info("GET /forgot-password");
         return "forgotPasswordEmailTemplate";
     }
 
@@ -62,10 +62,12 @@ public class ForgotPasswordEmailFormController {
     public String createAndEmailToken(
             @RequestParam(name = "email") String email,
             Model model) {
-        logger.info("POST /forgotPassword");
+        logger.info("POST /forgot-password");
+
         if (!validationService.checkEmailForm(email)) {
             model.addAttribute("email", email);
-            model.addAttribute("errorMessage", "Email address must be in the form 'jane@doe.nz'");
+            model.addAttribute("emailErrorMessage",
+                    "Email address must be in the form 'jane@doe.nz'");
             return "forgotPasswordEmailTemplate";
         } else {
             if (userService.getUser(email) != null) {
@@ -79,7 +81,8 @@ public class ForgotPasswordEmailFormController {
                 );
             }
         }
-        model.addAttribute("confirmationMessage", "An email was sent to the address if it was recognised");
+        model.addAttribute("confirmationMessage",
+                "An email was sent to the address if it was recognised");
         return "forgotPasswordEmailTemplate";
     }
 

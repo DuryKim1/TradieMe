@@ -48,16 +48,15 @@ public class ResetPasswordControllerIntegrationTest {
     void resetPassword_invalidPassword_ShowErrorMessage() throws Exception {
         Mockito.when(resetPasswordTokenRepository.findByToken(anyString())).thenReturn(Optional.of(new ResetPasswordToken("123@123.123", "token")));
         Mockito.when(userService.getUser("123@123.123")).thenReturn(testUser);
+
         mockMvc.perform(post("/reset-password")
-                        .param("password", "password")
-                        .param("confirmPassword", "password")
+                        .param("newPassword", "password")
+                        .param("retypePassword", "password")
                         .param("token", "token"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("password", "password"))
-                .andExpect(model().attribute("confirmPassword", "password"))
-                .andExpect(model().attribute("errorMessage", "Your password must be at least 8 characters " +
+                .andExpect(model().attribute("newPasswordErrorMessage", "Your password must be at least 8 characters " +
                         "long and include at least one uppercase letter, one lowercase letter, one number, and one " +
-                        "special character."));
+                        "special character"));
     }
 
     @Test
@@ -66,13 +65,11 @@ public class ResetPasswordControllerIntegrationTest {
         Mockito.when(userService.getUser("123@123.123")).thenReturn(testUser);
 
         mockMvc.perform(post("/reset-password")
-                        .param("password", "P4$$word")
-                        .param("confirmPassword", "P4$$word1")
+                        .param("newPassword", "P4$$word")
+                        .param("retypePassword", "P4$$word1")
                         .param("token", "token"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("password", "P4$$word"))
-                .andExpect(model().attribute("confirmPassword", "P4$$word1"))
-                .andExpect(model().attribute("errorMessage", "The passwords do not match"));
+                .andExpect(model().attribute("retypePasswordErrorMessage", "The passwords do not match"));
     }
 
     @Test
@@ -80,10 +77,9 @@ public class ResetPasswordControllerIntegrationTest {
         Mockito.when(resetPasswordTokenRepository.findByToken(anyString())).thenReturn(Optional.of(new ResetPasswordToken("123@123.123", "token")));
         Mockito.when(userService.getUser("123@123.123")).thenReturn(new User("Alex", "Cheals", "123@123.123", "password", null, null));
         mockMvc.perform(post("/reset-password")
-                        .param("password", "P4$$word")
-                        .param("confirmPassword", "P4$$word")
+                        .param("newPassword", "P4$$word")
+                        .param("retypePassword", "P4$$word")
                         .param("token", "token"));
         Mockito.verify(userRepository).updatePasswordWithUserEmail(eq("123@123.123"), anyString());
     }
-
 }

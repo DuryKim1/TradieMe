@@ -54,8 +54,7 @@ public class UpdateProfileImageIntegrationTest {
                     .file(file)
                     .param("userId", "1"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("errorMessage", "Image must be of type png, jpg or svg"));
-
+                .andExpect(model().attribute("fileErrorMessage", "Image must be of type png, jpg or svg"));
     }
 
     @Test
@@ -96,7 +95,7 @@ public class UpdateProfileImageIntegrationTest {
         user.setId((long) 1);
         when(userRepository.findUserById((long) 1)).thenReturn(user);
 
-        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.svg", "image/svg", "test".getBytes());
+        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.svg", "image/svg+xml", "test".getBytes());
 
         mockMvc.perform(multipart("/update-image")
                 .file(file)
@@ -112,7 +111,7 @@ public class UpdateProfileImageIntegrationTest {
         user.setId((long) 1);
         when(userRepository.findUserById((long) 1)).thenReturn(user);
 
-        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.svg", "image/svg", "test".getBytes());
+        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.svg", "image/svg+xml", "test".getBytes());
 
         mockMvc.perform(multipart("/update-image")
                 .file(file)

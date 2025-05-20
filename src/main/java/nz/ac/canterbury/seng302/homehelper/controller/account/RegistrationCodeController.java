@@ -65,6 +65,7 @@ public class RegistrationCodeController {
             Principal principal,
             Model model) {
         logger.info("POST /registration-code");
+
         try {
             User currentUser = userService.getUser(principal.getName());
             if (!verificationCode.equals(currentUser.getVerificationCode())) {
@@ -75,10 +76,10 @@ public class RegistrationCodeController {
         } catch (Exception e) {
             String errorMessage = "Signup code invalid";
             if (userService.getUser(principal.getName()) == null) {
-                errorMessage = "Signup code invalid. your account has expired, please logout";
+                errorMessage = "Signup code invalid. Your account has expired. Please logout";
             }
             model.addAttribute("verificationCode", verificationCode.trim());
-            model.addAttribute("errorMessage", errorMessage);
+            model.addAttribute("verificationCodeErrorMessage", errorMessage);
             return "registrationCode";
         }
     }

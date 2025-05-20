@@ -62,7 +62,7 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     public void testGetEditProfile_DefaultValues() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
 
         mockMvc.perform(get("/edit-profile")
                         .sessionAttr(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, authentication)
@@ -76,14 +76,19 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     public void testEditProfileForm_WithValidValues() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
                         .param("firstName", updatedUser.getFirstName())
                         .param("lastName", updatedUser.getLastName())
                         .param("email", updatedUser.getEmail())
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", "")
                         .principal(authentication))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:./profile"));
@@ -93,34 +98,44 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     void testEditProfileForm_WithBlankFirstName() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
                         .param("email", updatedUser.getEmail())
                         .param("firstName", "")
-                        .param("lastName", updatedUser.getLastName()))
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", ""))
                 .andExpect(status().isOk())
                 .andExpect(view().name("editProfileTemplate"))
                 .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", ""))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
-                .andExpect(model().attribute("errorMessage", "First name cannot be empty"));
+                .andExpect(model().attribute("firstNameErrorMessage", "First name cannot be empty"));
 
         verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), "", updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
 
     @Test
     void testEditProfileForm_WithBlankLastName() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
                         .param("email", updatedUser.getEmail())
                         .param("firstName", updatedUser.getFirstName())
-                        .param("lastName", ""))
+                        .param("lastName", "")
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", ""))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name("redirect:./profile"));
 
@@ -129,20 +144,25 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     void testEditProfileForm_InvalidCharacterFirstName() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
                         .param("email", updatedUser.getEmail())
                         .param("firstName", "John!")
-                        .param("lastName", updatedUser.getLastName()))
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", ""))
                 .andExpect(status().isOk())
                 .andExpect(view().name("editProfileTemplate"))
                 .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", "John!"))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
-                .andExpect(model().attribute("errorMessage", "First name must only include letters, spaces, hyphens or apostrophes"));
+                .andExpect(model().attribute("firstNameErrorMessage", "First name must only include letters, spaces, hyphens or apostrophes"));
 
 
         verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), "John!", updatedUser.getLastName(), updatedUser.getProfilePicture());
@@ -150,21 +170,26 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     void testEditProfileForm_InvalidCharacterLastName() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
                         .param("email", updatedUser.getEmail())
                         .param("firstName", updatedUser.getFirstName())
-                        .param("lastName", "Cena$"))
+                        .param("lastName", "Cena$")
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", ""))
                 .andExpect(status().isOk())
                 .andExpect(view().name("editProfileTemplate"))
                 .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", "Cena$"))
-                .andExpect(model().attribute("errorMessage", "Last name must only include letters, spaces, hyphens or apostrophes"));
+                .andExpect(model().attribute("lastNameErrorMessage", "Last name must only include letters, spaces, hyphens or apostrophes"));
 
 
         verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "Cena$", updatedUser.getProfilePicture());
@@ -172,59 +197,74 @@ public class EditProfileControllerIntegrationTest {
 
     @Test
     void testEditProfileForm_FirstNameTooLong() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
                         .param("email", updatedUser.getEmail())
                         .param("firstName", "A" .repeat(100))
-                        .param("lastName", updatedUser.getLastName()))
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", ""))
                 .andExpect(status().isOk())
                 .andExpect(view().name("editProfileTemplate"))
                 .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", "A" .repeat(100)))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
-                .andExpect(model().attribute("errorMessage", "First name must be 64 characters long or less"));
+                .andExpect(model().attribute("firstNameErrorMessage", "First name must be 64 characters long or less"));
 
         verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), "A" .repeat(100), updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
 
     @Test
     void testEditProfileForm_LastNameTooLong() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
                         .param("email", updatedUser.getEmail())
                         .param("firstName", updatedUser.getFirstName())
-                        .param("lastName", "B" .repeat(100)))
+                        .param("lastName", "B" .repeat(100))
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", ""))
                 .andExpect(status().isOk())
                 .andExpect(view().name("editProfileTemplate"))
                 .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", "B" .repeat(100)))
-                .andExpect(model().attribute("errorMessage", "Last name must be 64 characters long or less"));
+                .andExpect(model().attribute("lastNameErrorMessage", "Last name must be 64 characters long or less"));
 
         verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
     }
 
     @Test
     void testEditProfileForm_InvalidEmail() throws Exception {
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUserById(testUser.getId())).thenReturn(updatedUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
                         .param("email", "testemailtest.com")
                         .param("firstName", updatedUser.getFirstName())
-                        .param("lastName", updatedUser.getLastName()))
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", ""))
                 .andExpect(view().name("editProfileTemplate"))
                 .andExpect(model().attribute("email", "testemailtest.com"))
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
-                .andExpect(model().attribute("errorMessage", "Email address must be in the form 'jane@doe.nz'"));
+                .andExpect(model().attribute("emailErrorMessage", "Email address must be in the form 'jane@doe.nz'"));
 
         verify(userRepository, never()).updateDetails(testUser.getId(), "testemailtest.com", updatedUser.getFirstName(), updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
@@ -235,23 +275,196 @@ public class EditProfileControllerIntegrationTest {
         User secondUser = new User("Not", "Unique", "email@email.com", "P4$$word", null, null);
         secondUser.setId(8888L);
 
-        when(userService.getUser(authentication.getName())).thenReturn(testUser);
-        when(userService.getUser("email@email.com")).thenReturn(secondUser);
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
         when(userRepository.findByEmailContainingIgnoreCase("email@email.com")).thenReturn(secondUser);
 
         mockMvc.perform(post("/edit-profile")
                         .param("userId", testUser.getId().toString())
                         .param("email", "email@email.com")
                         .param("firstName", updatedUser.getFirstName())
-                        .param("lastName", updatedUser.getLastName()))
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", ""))
                 .andExpect(status().isOk())
                 .andExpect(view().name("editProfileTemplate"))
                 .andExpect(model().attribute("email", "email@email.com"))
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
-                .andExpect(model().attribute("errorMessage", "Email address already in use"));
+                .andExpect(model().attribute("emailErrorMessage", "This email address is already in use"));
 
         verify(userRepository, never()).updateDetails(testUser.getId(), "email@email.com", updatedUser.getFirstName(), updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
 
+    @Test
+    void testEditProfileForm_InvalidLocation_NoStreetAddress() throws Exception {
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
+                        .param("firstName", updatedUser.getFirstName())
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "")
+                        .param("suburb","suburb")
+                        .param("city", "city")
+                        .param("postcode", "postcode")
+                        .param("country", "country"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
+                .andExpect(model().attribute("addressErrorMessage", "Location must contain a street address."));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
+    }
+
+    @Test
+    void testEditProfileForm_InvalidLocation_InvalidStreetAddress() throws Exception {
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
+                        .param("firstName", updatedUser.getFirstName())
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "###")
+                        .param("suburb","suburb")
+                        .param("city", "city")
+                        .param("postcode", "postcode")
+                        .param("country", "country"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
+                .andExpect(model().attribute("addressErrorMessage", "Street address contains invalid characters."))
+                .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
+    }
+
+    @Test
+    void testEditProfileForm_InvalidLocation_InvalidSuburb() throws Exception {
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
+                        .param("firstName", updatedUser.getFirstName())
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "street")
+                        .param("suburb","###")
+                        .param("city", "city")
+                        .param("postcode", "postcode")
+                        .param("country", "country"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
+                .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
+                .andExpect(model().attribute("suburbErrorMessage", "Suburb contains invalid characters."))
+                .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
+    }
+
+    @Test
+    void testEditProfileForm_InvalidLocation_InvalidCity() throws Exception {
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
+                        .param("firstName", updatedUser.getFirstName())
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "street")
+                        .param("suburb","suburb")
+                        .param("city", "###")
+                        .param("postcode", "postcode")
+                        .param("country", "country"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
+                .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
+                .andExpect(model().attribute("cityErrorMessage", "City contains invalid characters."))
+                .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
+    }
+
+    @Test
+    void testEditProfileForm_InvalidLocation_InvalidPostcode() throws Exception {
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
+                        .param("firstName", updatedUser.getFirstName())
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "street")
+                        .param("suburb","suburb")
+                        .param("city", "city")
+                        .param("postcode", "###")
+                        .param("country", "country"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
+                .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
+                .andExpect(model().attribute("postcodeErrorMessage", "Postcode contains invalid characters."))
+                .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
+    }
+
+    @Test
+    void testEditProfileForm_InvalidLocation_InvalidCountry() throws Exception {
+        when(userRepository.findByEmailContainingIgnoreCase(authentication.getName())).thenReturn(testUser);
+        when(userRepository.findUserById(testUser.getId())).thenReturn(updatedUser);
+
+        mockMvc.perform(post("/edit-profile")
+                        .param("userId", testUser.getId().toString())
+                        .param("email", updatedUser.getEmail())
+                        .param("firstName", updatedUser.getFirstName())
+                        .param("lastName", updatedUser.getLastName())
+                        .param("streetAddress", "street")
+                        .param("suburb","suburb")
+                        .param("city", "city")
+                        .param("postcode", "postcode")
+                        .param("country", "###"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("editProfileTemplate"))
+                .andExpect(model().attribute("email", updatedUser.getEmail()))
+                .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
+                .andExpect(model().attribute("lastName", updatedUser.getLastName()))
+                .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
+                .andExpect(model().attribute("countryErrorMessage", "Country contains invalid characters."));
+
+        verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
+    }
 }

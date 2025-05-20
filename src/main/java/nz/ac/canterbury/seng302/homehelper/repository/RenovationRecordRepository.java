@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -23,4 +24,37 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
 
     @Query("SELECT record FROM RenovationRecord record WHERE record.userEmail = :email")
     List<RenovationRecord> findRenovationRecordsByEmail(@Param("email") String email);
+
+
+    @Transactional
+    @Query(value = "SELECT r FROM RenovationRecord r " +
+            "WHERE (r.isPublic = TRUE OR r.userEmail = :currentUser) " +
+//            "WHERE (r.userEmail = :currentUser) " +
+            "AND (upper(r.name) LIKE upper(concat('%', :searchString, '%')) " +
+            "OR upper(r.description) LIKE upper(concat('%', :searchString, '%')) )")
+    List<RenovationRecord> findMatchingRenovationRecordsBySearchString(@Param("searchString") String searchString, @Param("currentUser") String currentUser);
+
+    @Transactional
+    @Query(value = "SELECT DISTINCT * FROM renovation_record " +
+            "WHERE (renovation_record.IS_PUBLIC = TRUE OR renovation_record.USER_EMAIL = :currentUser) " +
+            "AND ((upper(renovation_record.NAME) LIKE upper(concat('%', :searchString, '%')) " +
+            "OR upper(renovation_record.DESCRIPTION) LIKE upper(concat('%', :searchString, '%')) )" +
+            "AND renovation_record.RENOVATION_RECORD_ID IN (SELECT RENOVATION_RECORD_ID " +
+            "FROM renovation_record_tag join tag on renovation_record_tag.TAG_ID = tag.TAG_ID " +
+            "Where tag.NAME in :searchTags " +
+            "group by RENOVATION_RECORD_ID " +
+            "having count(renovation_record_id) = :#{#searchTags.size()} ))", nativeQuery = true)
+    List<RenovationRecord> findMatchingRecordsByStringAndTags(@Param("searchString") String searchString, @Param("currentUser") String currentUser, @Param("searchTags") List<String> searchTags);
+
+    @Transactional
+    @Query(value = "SELECT DISTINCT * FROM renovation_record " +
+            "WHERE (renovation_record.IS_PUBLIC = TRUE OR renovation_record.USER_EMAIL = :currentUser) " +
+            "AND ((upper(renovation_record.NAME) LIKE null " +
+            "OR upper(renovation_record.DESCRIPTION) LIKE null) " +
+            "OR renovation_record.RENOVATION_RECORD_ID IN (SELECT RENOVATION_RECORD_ID " +
+            "FROM renovation_record_tag join tag on renovation_record_tag.TAG_ID = tag.TAG_ID " +
+            "Where tag.NAME in :searchTags " +
+            "group by RENOVATION_RECORD_ID " +
+            "having count(renovation_record_id) = :#{#searchTags.size()} ))", nativeQuery = true)
+    List<RenovationRecord> findMatchingRecordsByEmptyStringAndTags(@Param("currentUser") String currentUser, @Param("searchTags") List<String> searchTags);
 }

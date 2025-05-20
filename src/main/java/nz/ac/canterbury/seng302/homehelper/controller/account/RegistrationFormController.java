@@ -1,10 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.LocationQuery;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.EmailService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.Instant;
-
+import java.util.List;
 
 /**
  * Controller for the registration form
@@ -31,53 +31,55 @@ import java.time.Instant;
 public class RegistrationFormController {
     Logger logger = LoggerFactory.getLogger(RegistrationFormController.class);
 
-    ValidationService validationService;
-    UserService userService;
-    EmailService emailService;
-    private final TaskScheduler taskScheduler;
-
-    @Autowired
+    private UserService userService;
+    private EmailService emailService;
+    private TaskScheduler taskScheduler;
+    private LocationService locationService;
     private PasswordEncoder passwordEncoder;
-
-    @Autowired
     private AuthenticationManager authenticationManager;
+    private LocationQueryService locationQueryService;
 
     @Autowired
-    public RegistrationFormController(ValidationService validationService, UserService userService, EmailService emailService, TaskScheduler taskScheduler) {
-        this.validationService = validationService;
+    public RegistrationFormController(UserService userService, EmailService emailService, TaskScheduler taskScheduler,
+                                      LocationService locationService, PasswordEncoder passwordEncoder,
+                                      AuthenticationManager authenticationManager, LocationQueryService locationQueryService) {
         this.userService = userService;
         this.emailService = emailService;
         this.taskScheduler = taskScheduler;
+        this.locationService = locationService;
+        this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
+        this.locationQueryService = locationQueryService;
     }
 
     /**
      * displays the registration form it accepts and displays the results of the previous form if the user did not input
      * their details correctly
-     * @param firstName previous firstName entered into form to be displayed
-     * @param lastName previous lastName entered into form to be displayed
-     * @param email previous email entered into form to be displayed
-     * @param password previous password entered into form to be displayed
-     * @param secondPassword previous secondPassword entered into form to be displayed
-     * @param errorMessage previous error message from the last submitted form
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf registrationForm
      */
     @GetMapping("/registration-form")
-    public String registration(@RequestParam(name = "firstName", required = false, defaultValue = "") String firstName,
-                               @RequestParam(name = "lastName", required = false, defaultValue = "") String lastName,
-                               @RequestParam(name = "email", required = false, defaultValue = "") String email,
-                               @RequestParam(name = "password", required = false, defaultValue = "") String password,
-                               @RequestParam(name = "secondPassword", required = false, defaultValue = "") String secondPassword,
-                               @RequestParam(name="errorMessages", required = false) String errorMessage,
-                               Model model) {
-        logger.info("GET /registration");
-        model.addAttribute("firstName", firstName.trim());
-        model.addAttribute("lastName", lastName.trim());
-        model.addAttribute("email", email.trim());
-        model.addAttribute("password", password.trim());
-        model.addAttribute("secondPassword", secondPassword.trim());
-        model.addAttribute("errorMessage", errorMessage);
+    public String registration(Model model, HttpServletRequest request, HttpSession session) {
+        String ipAddress = request.getHeader("X-Forwarded-For");
+        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
+            ipAddress = request.getRemoteAddr();
+        } else {
+            ipAddress = ipAddress.split(",")[0];
+        }
+        LocationQuery query = new LocationQuery("", locationQueryService.getBoundingBoxFromIp(ipAddress), null);
+        session.setAttribute("locationQuery", query);
 
+        logger.info("GET /registration-form");
+        model.addAttribute("firstName", "");
+        model.addAttribute("lastName", "");
+        model.addAttribute("email", "");
+        model.addAttribute("password", "");
+        model.addAttribute("secondPassword", "");
+        model.addAttribute("streetAddress", "");
+        model.addAttribute("suburb", "");
+        model.addAttribute("city", "");
+        model.addAttribute("postcode", "");
+        model.addAttribute("country", "");
         return "registrationForm";
     }
 
@@ -100,21 +102,27 @@ public class RegistrationFormController {
                                      @RequestParam(name = "email") String email,
                                      @RequestParam(name = "password") String password,
                                      @RequestParam(name = "secondPassword") String secondPassword,
+                                     @RequestParam(name = "streetAddress", required = false) String streetAddress,
+                                     @RequestParam(name = "suburb", required = false) String suburb,
+                                     @RequestParam(name = "city", required = false) String city,
+                                     @RequestParam(name = "postcode", required = false) String postcode,
+                                     @RequestParam(name = "country", required = false) String country,
                                      Model model, HttpServletRequest request) {
-        logger.info("POST /registration");
+        logger.info("POST /registration-form");
 
         try {
-
-            userService.validateUser(email, firstName, lastName);
-            User checkerUser = new User(firstName, lastName, email, password, null, null);
-            userService.validatePassword(password, secondPassword, checkerUser);
-            userService.checkEmailNotUsed(null, email);
+            List<String> locationInfo = userService.setEmptyLocationsToNull(List.of(streetAddress, suburb, city, postcode, country));
+            userService.validateUserWithPasswordAndEmailUnique(firstName, lastName, email, password, secondPassword,
+                    locationInfo, null, true);
 
             String verificationCode = userService.generateValidationCode();
             String hashedPassword = passwordEncoder.encode(password);
+
             User newUser = new User(firstName, lastName, email, hashedPassword, null, verificationCode);
+            userService.setUserLocation(newUser, locationInfo);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
+
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email, password, newUser.getAuthorities());
             Authentication auth = authenticationManager.authenticate(token);
             if (auth.isAuthenticated()) {
@@ -136,7 +144,21 @@ public class RegistrationFormController {
             model.addAttribute("email", email.trim());
             model.addAttribute("password", password.trim());
             model.addAttribute("secondPassword", secondPassword.trim());
-            model.addAttribute("errorMessage", e.getMessage());
+            model.addAttribute("streetAddress", streetAddress.trim());
+            model.addAttribute("suburb", suburb.trim());
+            model.addAttribute("city", city.trim());
+            model.addAttribute("postcode", postcode.trim());
+            model.addAttribute("country", country.trim());
+
+            List<String> errorMessages = userService.getErrorMessages(e.getMessage());
+            model.addAttribute("firstNameErrorMessage", errorMessages.get(0));
+            model.addAttribute("lastNameErrorMessage", errorMessages.get(1));
+            model.addAttribute("emailErrorMessage", errorMessages.get(2));
+            model.addAttribute("passwordErrorMessage", errorMessages.get(3));
+            model.addAttribute("secondPasswordErrorMessage", errorMessages.get(4));
+
+            locationService.setLocationErrorMessages(e.getMessage(), model);
+
             return "registrationForm";
         }
     }

@@ -45,7 +45,7 @@ public class ForgotPassWordEmailFormTest {
                         .param("email", "invalid"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("email", "invalid"))
-                .andExpect(model().attribute("errorMessage", "Email address must be in the form 'jane@doe.nz'"));
+                .andExpect(model().attribute("emailErrorMessage", "Email address must be in the form 'jane@doe.nz'"));
     }
 
     @Test

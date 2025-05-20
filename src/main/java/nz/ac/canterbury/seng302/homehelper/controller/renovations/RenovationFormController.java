@@ -1,8 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.entity.LocationQuery;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.service.LocationQueryService;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
@@ -20,6 +24,7 @@ import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.security.Principal;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /***
@@ -31,10 +36,15 @@ public class RenovationFormController {
     Logger logger = LoggerFactory.getLogger(RenovationFormController.class);
 
     private final RenovationRecordService renovationRecordService;
+    private final LocationService locationService;
+    private final LocationQueryService locationQueryService;
 
     @Autowired
-    public RenovationFormController(RenovationRecordService renovationRecordService) {
+    public RenovationFormController(RenovationRecordService renovationRecordService, LocationService locationService,
+                                    LocationQueryService locationQueryService) {
         this.renovationRecordService = renovationRecordService;
+        this.locationService = locationService;
+        this.locationQueryService = locationQueryService;
     }
 
     /**
@@ -46,10 +56,27 @@ public class RenovationFormController {
      */
     @GetMapping("/my-renovations/create-renovation")
     public String getCreateRenovationRecordForm(
-            @RequestParam(name = "displayRooms", required = false, defaultValue = "") String displayRooms,
+            @RequestParam(name = "displayRooms", defaultValue = "") String displayRooms,
             Model model,
-            HttpServletRequest request) {
+            HttpServletRequest request, HttpSession session) {
         logger.info("GET /my-renovations/create-renovation");
+
+        String ipAddress = request.getHeader("X-Forwarded-For");
+        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
+            ipAddress = request.getRemoteAddr();
+        } else {
+            ipAddress = ipAddress.split(",")[0];
+        }
+        LocationQuery query = new LocationQuery("", locationQueryService.getBoundingBoxFromIp(ipAddress), null);
+        session.setAttribute("locationQuery", query);
+
+        model.addAttribute("renoName", "");
+        model.addAttribute("renoDescription", "");
+        model.addAttribute("streetAddress", "");
+        model.addAttribute("suburb", "");
+        model.addAttribute("city", "");
+        model.addAttribute("postcode", "");
+        model.addAttribute("country", "");
         model.addAttribute("displayRooms", displayRooms.trim());
         model.addAttribute("descLen", "0/512");
         model.addAttribute("prevPage", request.getHeader("Referer"));
@@ -71,6 +98,11 @@ public class RenovationFormController {
             @RequestParam(name = "title") String title,
             @RequestParam(name = "description") String description,
             @RequestParam(name = "rooms") String rooms,
+            @RequestParam(name = "streetAddress") String streetAddress,
+            @RequestParam(name = "suburb") String suburb,
+            @RequestParam(name = "city") String city,
+            @RequestParam(name = "postcode") String postcode,
+            @RequestParam(name = "country") String country,
             @RequestParam(name = "prevPage") String prevPage,
             Principal principal,
             Model model) {
@@ -82,18 +114,40 @@ public class RenovationFormController {
                     .filter(room -> !room.isBlank())
                     .toList();
         List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
+
         try {
-            RenovationRecord record = new RenovationRecord(title, description.trim(), roomsList, String.valueOf(principal.getName()));
+            RenovationRecord record = new RenovationRecord(title, description, roomsList, principal.getName());
+            List<String> locationInfo = renovationRecordService.setEmptyLocationsToNull(
+                    List.of(streetAddress, suburb, city, postcode, country));
+            renovationRecordService.validateRenovationRecord(record, title, description, roomsList, locationInfo,
+                    principal.getName(), false);
+
+            renovationRecordService.setRenovationRecordLocation(record, locationInfo);
             renovationRecordService.addRenovationRecord(record);
-            return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
+
+            return "redirect:/my-renovations/details?name="
+                    +new URI(null, null, record.getName(), null).toASCIIString()
+                    +"&id="+record.getId();
         } catch (IllegalArgumentException | URISyntaxException e) {
             logger.error("Form submission error {}", e.getMessage());
             model.addAttribute("renoName", title);
             model.addAttribute("renoDescription", description);
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+            model.addAttribute("streetAddress", streetAddress);
+            model.addAttribute("suburb", suburb);
+            model.addAttribute("city", city);
+            model.addAttribute("postcode", postcode);
+            model.addAttribute("country", country);
             model.addAttribute("renoRooms", "[" + String.join("`", roomNamesList) + "]");
             model.addAttribute("descLen", description.length() + "/512");
             model.addAttribute("prevPage", prevPage);
+
+            List<String> errorMessages = renovationRecordService.getErrorMessages(e.getMessage());
+            model.addAttribute("renovationTitleErrorMessage", errorMessages.get(0));
+            model.addAttribute("renovationDescriptionErrorMessage", errorMessages.get(1));
+            model.addAttribute("renovationRoomErrorMessage", errorMessages.get(2));
+
+            locationService.setLocationErrorMessages(e.getMessage(), model);
+
             return "renovationForm";
         }
     }
@@ -107,31 +161,52 @@ public class RenovationFormController {
      * @param request HttpServletRequest used to get previous page
      * @return thymeleaf renovationForm
      */
-    @GetMapping("/my-renovations/edit")
+    @GetMapping("/my-renovations/edit-renovation")
     public String getEditRenovationRecordForm(
-            @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "name", required = false) String renoName,
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "search", required = false) String search,
             Principal principal,
             Model model,
-            HttpServletRequest request) {
-        logger.info("GET /my-renovations/edit?name={}&id={}", renoName, renoId);
+            HttpServletRequest request,
+            HttpSession session) {
+        logger.info("GET /my-renovations/edit-renovation?name={}&id={}", renoName, renoId);
 
-        RenovationRecord record = renovationRecordService.getRecordById(renoId);
-        record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
-        if (record == null) {
-            logger.warn("Page is null for user error;");
+        String ipAddress = request.getHeader("X-Forwarded-For");
+        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
+            ipAddress = request.getRemoteAddr();
+        } else {
+            ipAddress = ipAddress.split(",")[0];
+        }
+        LocationQuery query = new LocationQuery("", locationQueryService.getBoundingBoxFromIp(ipAddress), null);
+        session.setAttribute("locationQuery", query);
+
+        try {
+            RenovationRecord record = renovationRecordService.getRecordById(renoId);
+            record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
+
+            model.addAttribute("searched", search.split("-", 2)[0]);
+            model.addAttribute("search", ((Objects.equals(search.split("-", 2)[1], "null"))) ? "" : search.split("-", 2)[1]);
+            model.addAttribute("renoName", renoName);
+            model.addAttribute("oldName", renoName);
+            model.addAttribute("renoId", renoId);
+            model.addAttribute("renoDescription", record.getDescription());
+            model.addAttribute("streetAddress", record.getStreetAddress());
+            model.addAttribute("suburb", record.getSuburb());
+            model.addAttribute("city", record.getCity());
+            model.addAttribute("postcode", record.getPostcode());
+            model.addAttribute("country", record.getCountry());
+            model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
+            model.addAttribute("mode", "edit");
+            model.addAttribute("prevPage", request.getHeader("Referer"));
+            model.addAttribute("descLen", record.getDescription().length()+"/512");
+
+            return "renovationForm";
+        } catch (NullPointerException e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
-
-        model.addAttribute("renoName", renoName);
-        model.addAttribute("oldName", renoName);
-        model.addAttribute("renoId", renoId);
-        model.addAttribute("renoDescription", record.getDescription());
-        model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
-        model.addAttribute("mode", "edit");
-        model.addAttribute("prevPage", request.getHeader("Referer"));
-        model.addAttribute("descLen", record.getDescription().length()+"/512");
-        return "renovationForm";
     }
 
     /**
@@ -147,47 +222,76 @@ public class RenovationFormController {
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf renovation form
      */
-    @PostMapping("/my-renovations/edit")
+    @PostMapping("/my-renovations/edit-renovation")
     public String attemptEditRenovationRecord(
             @RequestParam(name = "title") String title,
             @RequestParam(name = "description") String description,
+            @RequestParam(name = "streetAddress") String streetAddress,
+            @RequestParam(name = "suburb") String suburb,
+            @RequestParam(name = "city") String city,
+            @RequestParam(name = "postcode") String postcode,
+            @RequestParam(name = "country") String country,
             @RequestParam(name = "rooms") String rooms,
             @RequestParam(name = "oldName") String oldTitle,
             @RequestParam(name = "prevPage") String prevPage,
-            @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "name", required = false) String renoName,
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "search") String search,
             Principal principal,
             Model model) {
-        logger.info("POST /my-renovations/edit?name={}&id={}", oldTitle, renoId);
+        logger.info("POST /my-renovations/edit-renovation?name={}&id={}", oldTitle, renoId);
 
-        RenovationRecord record = renovationRecordService.getRecordById(renoId);
-        record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
-        if (record == null) {
-            logger.warn("Page is null for user error");
-            return "error";
-        }
-        String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
-        String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
-        List<String> roomNamesList = Arrays.stream(roomsString.split("`"))
-                .filter(room -> !room.isBlank())
-                .collect(Collectors.toList());
-        List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
+        List<String> roomNamesList = null;
         try {
+            RenovationRecord record = renovationRecordService.getRecordById(renoId);
+            record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
+
+            String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
+            String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
+            roomNamesList = Arrays.stream(roomsString.split("`"))
+                    .filter(room -> !room.isBlank())
+                    .collect(Collectors.toList());
+            List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
+
+            List<String> locationInfo = renovationRecordService.setEmptyLocationsToNull(
+                    List.of(streetAddress, suburb, city, postcode, country));
+            renovationRecordService.validateRenovationRecord(record, title, description, roomsList, locationInfo,
+                    principal.getName(), true);
+            renovationRecordService.setRenovationRecordLocation(record, locationInfo);
             renovationRecordService.editRenovationRecord(record, title, description, roomsList);
 
-            return "redirect:/my-renovations/details?name="+new URI(null, null, record.getName(), null).toASCIIString()+"&id="+record.getId();
+            return "redirect:/my-renovations/details?name="
+                    +new URI(null, null, record.getName(), null).toASCIIString()
+                    +"&id="+record.getId() + "&search=" + search;
         } catch (IllegalArgumentException | URISyntaxException e) {
             logger.error("Edit form submission error {}", e.getMessage());
+
+            model.addAttribute("search", search);
             model.addAttribute("renoName", title);
             model.addAttribute("oldName", oldTitle);
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoDescription", description);
+            model.addAttribute("streetAddress", streetAddress);
+            model.addAttribute("suburb", suburb);
+            model.addAttribute("city", city);
+            model.addAttribute("postcode", postcode);
+            model.addAttribute("country", country);
             model.addAttribute("renoRooms", "["+String.join("`", roomNamesList)+"]");
             model.addAttribute("mode", "edit");
             model.addAttribute("descLen", description.length()+"/512");
             model.addAttribute("prevPage", prevPage);
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+
+            List<String> errorMessages = renovationRecordService.getErrorMessages(e.getMessage());
+            model.addAttribute("renovationTitleErrorMessage", errorMessages.get(0));
+            model.addAttribute("renovationDescriptionErrorMessage", errorMessages.get(1));
+            model.addAttribute("renovationRoomErrorMessage", errorMessages.get(2));
+
+            locationService.setLocationErrorMessages(e.getMessage(), model);
             return "renovationForm";
+        } catch (NullPointerException e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            return "error";
         }
     }
 }

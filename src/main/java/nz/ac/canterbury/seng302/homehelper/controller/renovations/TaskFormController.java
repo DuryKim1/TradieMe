@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
@@ -19,7 +20,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.security.Principal;
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.*;
 
 /**
@@ -49,10 +49,12 @@ public class TaskFormController {
      */
     @GetMapping("/my-renovations/create-task")
     public String getCreateTaskForm(
-            @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "name", required = false) String renoName,
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "search", required = false) String search,
             Principal principal,
-            Model model) {
+            Model model,
+            HttpServletRequest request) {
         logger.info("GET /my-renovations/create-task?name={}&id={}", renoName, renoId);
 
         try {
@@ -62,9 +64,12 @@ public class TaskFormController {
             model.addAttribute("renoName", renoName);
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("descriptionLength", "0/512");
+            model.addAttribute("prevPage", request.getHeader("Referer"));
+            model.addAttribute("search", search);
             return "taskFormTemplate";
-        } catch (Exception e) {
-            logger.warn("Page is null for user error;");
+        } catch (NullPointerException e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
     }
@@ -88,32 +93,20 @@ public class TaskFormController {
             @RequestParam(name = "taskDescription") String taskDescription,
             @RequestParam(name = "taskDueDate") String taskDueDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
-            @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "name", required = false) String renoName,
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "prevPage", required = false) String prevPage,
+            @RequestParam(name = "search", required = false) String search,
             Principal principal,
             Model model) {
         logger.info("POST /my-renovations/create-task?name={}&id={}", renoName, renoId);
 
-        RenovationRecord record = renovationRecordService.getRecordById(renoId);
+        RenovationRecord record = null;
         try {
+            record = renovationRecordService.getRecordById(renoId);
             record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
-        } catch (Exception e) {
-            logger.warn("Page is null for user error;");
-            return "error";
-        }
 
-        try {
-            Task task;
-            if (taskDueDate.isEmpty()) {
-                task = new Task(taskName, taskDescription, null);
-            } else {
-                // Date format conversion from Stack Overflow: https://stackoverflow.com/questions/3469507/how-can-i-change-the-date-format-in-java
-                SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-                Date date = dateFormat.parse(taskDueDate);
-                dateFormat.applyPattern("dd/MM/yyyy");
-                task = new Task(taskName, taskDescription, dateFormat.format(date));
-            }
-
+            Task task = new Task(taskName, taskDescription, taskDueDate);
             taskService.validateTask(task);
 
             if (selectedRooms != null && !selectedRooms.isEmpty()) {
@@ -135,8 +128,11 @@ public class TaskFormController {
             task.setRenovationRecord(record);
             taskService.addTask(task);
 
-            return "redirect:/my-renovations/details?name=" + new URI(null, null, record.getName(), null).toASCIIString() + "&id=" + record.getId();
+            return "redirect:/my-renovations/details?name="
+                    +new URI(null, null, record.getName(), null).toASCIIString()
+                    +"&id="+record.getId() + "&search="+search;
         } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
+
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
@@ -145,8 +141,19 @@ public class TaskFormController {
             model.addAttribute("descriptionLength", taskDescription.length() + "/512");
             model.addAttribute("taskDueDate", taskDueDate);
             model.addAttribute("taskRooms", selectedRooms);
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+
+            List<String> errorMessages = taskService.getErrorMessages(e.getMessage());
+            model.addAttribute("newTaskNameErrorMessage", errorMessages.get(0));
+            model.addAttribute("taskDescriptionErrorMessage", errorMessages.get(1));
+            model.addAttribute("taskDueDateErrorMessage", errorMessages.get(2));
+            model.addAttribute("prevPage", prevPage);
+            model.addAttribute("search", search);
+
             return "taskFormTemplate";
+        } catch (NullPointerException e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            return "error";
         }
     }
 
@@ -162,51 +169,50 @@ public class TaskFormController {
      */
     @GetMapping("/my-renovations/edit-task")
     public String getEditTaskForm(
-            @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "name", required = false) String renoName,
-            @RequestParam(name = "taskId", required = false) long taskId,
-            @RequestParam(name = "taskName", required = false) String taskName,
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "taskId") long taskId,
+            @RequestParam(name = "taskName") String taskName,
+            @RequestParam(name = "search", required = false) String search,
+            HttpServletRequest request,
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations/edit-task?name={}&id={}&taskName={}&taskId={}", renoName, renoId, taskName, taskId);
 
-        RenovationRecord record = renovationRecordService.getRecordById(renoId);
-        record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
-        Task task = taskService.getTasks()
-                .stream()
-                .filter(t -> (t.getName().equals(taskName)) && (t.getId().equals(taskId)))
-                .findFirst()
-                .orElse(null);
+        try {
+            RenovationRecord record = renovationRecordService.getRecordById(renoId);
+            record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
+            Task task = taskService.getTasks()
+                    .stream()
+                    .filter(t -> (t.getName().equals(taskName)) && (t.getId().equals(taskId)))
+                    .findFirst()
+                    .orElse(null);
 
-        if (record == null || task == null) {
-            logger.warn("Page is null for user error;");
+            if (task == null) {
+                throw new NullPointerException("No task found with id " + taskId);
+            }
+
+            model.addAttribute("renoId", renoId);
+            model.addAttribute("renoName", renoName);
+            model.addAttribute("taskId", taskId);
+            model.addAttribute("taskName", taskName);
+            model.addAttribute("taskIcon", task.getIcon());
+            model.addAttribute("newTaskName", taskName);
+            model.addAttribute("taskDescription", task.getDescription());
+            model.addAttribute("descriptionLength", task.getDescription().length() + "/512");
+            model.addAttribute("taskDueDate", task.getDueDate());
+            model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
+            model.addAttribute("taskRooms", task.getRooms().stream().map(Room::getName).toList());
+            model.addAttribute("mode", "edit");
+            model.addAttribute("prevPage", request.getHeader("Referer"));
+            model.addAttribute("search", search);
+
+            return "taskFormTemplate";
+        } catch (NullPointerException e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
-
-        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
-        String taskDueDate = null;
-        if (task.getDueDate() != null) {
-            try {
-                Date date = dateFormat.parse(task.getDueDate());
-                dateFormat.applyPattern("yyyy-MM-dd");
-                taskDueDate = dateFormat.format(date);
-            } catch (ParseException e) {
-                return "error";
-            }
-        }
-
-        model.addAttribute("renoId", renoId);
-        model.addAttribute("renoName", renoName);
-        model.addAttribute("taskId", taskId);
-        model.addAttribute("taskName", taskName);
-        model.addAttribute("newTaskName", taskName);
-        model.addAttribute("taskDescription", task.getDescription());
-        model.addAttribute("descriptionLength", task.getDescription().length() + "/512");
-        model.addAttribute("taskDueDate", taskDueDate);
-        model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
-        model.addAttribute("taskRooms", task.getRooms().stream().map(Room::getName).toList());
-        model.addAttribute("mode", "edit");
-        return "taskFormTemplate";
     }
 
     /**
@@ -226,43 +232,36 @@ public class TaskFormController {
      */
     @PostMapping("/my-renovations/edit-task")
     public String postEditTask(
-            @RequestParam(name = "id", required = false) long renoId,
-            @RequestParam(name = "name", required = false) String renoName,
-            @RequestParam(name = "taskId", required = false) long taskId,
-            @RequestParam(name = "taskName", required = false) String oldTaskName,
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "taskId") long taskId,
+            @RequestParam(name = "taskName") String oldTaskName,
             @RequestParam(name = "newTaskName") String taskName,
             @RequestParam(name = "taskDescription") String taskDescription,
             @RequestParam(name = "taskDueDate") String taskDueDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
+            @RequestParam(name = "prevPage", required = false) String prevPage,
+            @RequestParam(name = "search", required = false) String search,
             Principal principal,
             Model model) {
         logger.info("POST /my-renovations/edit-task?name={}&id={}&taskName={}&taskId={}", renoName, renoId, oldTaskName, taskId);
 
-        RenovationRecord record = renovationRecordService.getRecordById(renoId);
-        record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
-        Task task = taskService.getTasks()
-                .stream()
-                .filter(t -> (t.getId().equals(taskId)))
-                .findFirst()
-                .orElse(null);
-
-        if (record == null || task == null) {
-            logger.warn("Page is null for user error;");
-            return "error";
-        }
-
+        RenovationRecord record = null;
+        Task task = null;
         try {
-            String newTaskDueDate;
-            if (taskDueDate.isEmpty()) {
-                newTaskDueDate = null;
-            } else {
-                SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-                Date date = dateFormat.parse(taskDueDate);
-                dateFormat.applyPattern("dd/MM/yyyy");
-                newTaskDueDate = dateFormat.format(date);
+            record = renovationRecordService.getRecordById(renoId);
+            record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
+            task = taskService.getTasks()
+                    .stream()
+                    .filter(t -> (t.getId().equals(taskId)))
+                    .findFirst()
+                    .orElse(null);
+
+            if (task == null) {
+                throw new NullPointerException("No task found with id " + taskId);
             }
 
-            taskService.editTask(task, taskName, taskDescription, newTaskDueDate);
+            taskService.editTask(task, taskName, taskDescription, taskDueDate);
 
             if (selectedRooms != null && !selectedRooms.isEmpty()) {
                 String roomsDecoded = StringEscapeUtils.unescapeHtml4(selectedRooms); //ChatGpt code
@@ -274,12 +273,15 @@ public class TaskFormController {
                 taskService.editTaskRooms(record, task, taskRoomNamesList);
             }
 
-            return "redirect:/my-renovations/details?name=" + new URI(null, null, record.getName(), null).toASCIIString() + "&id=" + record.getId();
+            return "redirect:/my-renovations/details?name="
+                    +new URI(null, null, record.getName(), null).toASCIIString()
+                    +"&id="+record.getId() + "&search="+search;
         } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
             model.addAttribute("taskId", taskId);
             model.addAttribute("taskName", task.getName());
+            model.addAttribute("taskIcon", task.getIcon());
             model.addAttribute("newTaskName", taskName);
             model.addAttribute("taskDescription", taskDescription);
             model.addAttribute("descriptionLength", taskDescription.length() + "/512");
@@ -287,8 +289,19 @@ public class TaskFormController {
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("taskRooms", selectedRooms);
             model.addAttribute("mode", "edit");
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+            model.addAttribute("prevPage", prevPage);
+            model.addAttribute("search", search);
+
+            List<String> errorMessages = taskService.getErrorMessages(e.getMessage());
+            model.addAttribute("newTaskNameErrorMessage", errorMessages.get(0));
+            model.addAttribute("taskDescriptionErrorMessage", errorMessages.get(1));
+            model.addAttribute("taskDueDateErrorMessage", errorMessages.get(2));
+
             return "taskFormTemplate";
+        } catch (NullPointerException e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            return "error";
         }
     }
 }

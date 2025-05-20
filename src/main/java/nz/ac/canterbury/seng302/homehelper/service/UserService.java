@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -22,17 +21,33 @@ import java.util.*;
 @Service
 public class UserService {
     private static final long TEN_MINUTES = 600000; // in milliseconds
+
+    // Error messages for invalid user details
+    public static final String FIRST_NAME_EMPTY = "First name cannot be empty";
+    public static final String FIRST_NAME_INVALID_CHARS = "First name must only include letters, spaces, hyphens or apostrophes";
+    public static final String FIRST_NAME_OVER_64_CHARS = "First name must be 64 characters long or less";
+    public static final String LAST_NAME_INVALID_CHARS = "Last name must only include letters, spaces, hyphens or apostrophes";
+    public static final String LAST_NAME_OVER_64_CHARS = "Last name must be 64 characters long or less";
+    public static final String EMAIL_INVALID = "Email address must be in the form 'jane@doe.nz'";
+    public static final String EMAIL_EXISTS = "This email address is already in use";
+    public static final String PASSWORD_INVALID = "Your password must be at least 8 " +
+            "characters long and include at least one uppercase letter, one lowercase letter, one number" +
+            ", and one special character";
+    public static final String PASSWORDS_DONT_MATCH = "Passwords do not match";
+
     private final UserRepository userRepository;
     private final ValidationService validationService;
     private final PasswordEncoder passwordEncoder;
     private final TaskScheduler taskScheduler;
+    private final LocationService locationService;
 
     @Autowired
-    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler) {
+    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler, LocationService locationService) {
         this.userRepository = userRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
         this.validationService = validationService;
         this.taskScheduler = taskScheduler;
+        this.locationService = locationService;
     }
 
     /**
@@ -44,8 +59,44 @@ public class UserService {
         return userRepository.findByEmailContainingIgnoreCase(email);
     }
 
+    /**
+     * Gets a user by its ID from persistence
+     * @param id ID to search for the user
+     * @return User currently saved in persistence
+     */
     public User getUserById(Long id) {
         return userRepository.findUserById(id);
+    }
+
+    /**
+     * Sets empty location information strings to null
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     * @return New list of location information
+     */
+    public List<String> setEmptyLocationsToNull(List<String> locationInfo) {
+        locationInfo = locationInfo.stream()
+                .map((location) -> {
+                    if (location.isEmpty()) {
+                        return null;
+                    } else {
+                        return location;
+                    }
+                }).toList();
+
+        return locationInfo;
+    }
+
+    /**
+     * Sets the location attributes of a user
+     * @param user User that location attributes are set to
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     */
+    public void setUserLocation(User user, List<String> locationInfo) {
+        user.setStreetAddress(locationInfo.get(0));
+        user.setSuburb(locationInfo.get(1));
+        user.setCity(locationInfo.get(2));
+        user.setPostcode(locationInfo.get(3));
+        user.setCountry(locationInfo.get(4));
     }
 
     /**
@@ -76,31 +127,82 @@ public class UserService {
     }
 
     /**
+     * When a new user has inputs details into the registration form,
+     * these details including the first name, last name, email, and passwords are checked
+     * to see if they meet validation criteria
+     * @param firstName The user first name to check
+     * @param lastName The user last name to check
+     * @param email The user email to check
+     * @param firstPassword The first password input
+     * @param secondPassword The second password input
+     * @param locationInfo The user location input
+     * @throws IllegalArgumentException throws if any of the inputs are invalid.
+     */
+    public void validateUserWithPasswordAndEmailUnique(String firstName, String lastName, String email, String firstPassword,
+                                                       String secondPassword, List<String> locationInfo, Long userId, boolean checkPassword)
+            throws IllegalArgumentException {
+        String errors = "";
+
+        try {
+            validateUser(email, firstName, lastName, userId);
+        } catch (IllegalArgumentException e) {
+            errors = errors.concat(" " + e.getMessage());
+        }
+
+        User checkerUser = new User(firstName, lastName, email, firstPassword, null, null);
+
+        if (checkPassword) {
+            try {
+                validatePassword(firstPassword, secondPassword, checkerUser);
+            } catch (IllegalArgumentException e) {
+                errors = errors.concat(" " + e.getMessage());
+            }
+        }
+
+        if (!locationService.locationErrors(locationInfo).isEmpty()) {
+            errors = errors.concat(" " + locationService.locationErrors(locationInfo));
+        }
+
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(errors);
+        }
+    }
+
+    /**
      * Checks the user details to ensure that they meet the validation criteria.
      * @param email The user email to check
      * @param firstName The user first name to check
      * @param lastName The user last name to check
      * @throws IllegalArgumentException throws if any of the inputs are invalid.
      */
-    public void validateUser(String email, String firstName, String lastName) throws IllegalArgumentException {
+    public void validateUser(String email, String firstName, String lastName, Long userId) throws IllegalArgumentException {
+        List<String> errors = new ArrayList<>();
 
-        if (validationService.checkStringEmpty(firstName)) {
-            throw new IllegalArgumentException("First name cannot be empty");
+        if (validationService.stringEmpty(firstName)) {
+            errors.add(FIRST_NAME_EMPTY);
         }
-        else if (!validationService.checkName(firstName)) {
-            throw new IllegalArgumentException("First name must only include letters, spaces, hyphens or apostrophes");
+        if (!validationService.checkName(firstName)) {
+            errors.add(FIRST_NAME_INVALID_CHARS);
         }
-        else if (!validationService.checkNameLength(firstName)) {
-            throw new IllegalArgumentException("First name must be 64 characters long or less");
+        if (!validationService.correctNameLength(firstName)) {
+            errors.add(FIRST_NAME_OVER_64_CHARS);
         }
-        else if (!validationService.checkName(lastName)) {
-            throw new IllegalArgumentException("Last name must only include letters, spaces, hyphens or apostrophes");
+        if (!validationService.checkName(lastName)) {
+            errors.add(LAST_NAME_INVALID_CHARS);
         }
-        else if (!validationService.checkNameLength(lastName)) {
-            throw new IllegalArgumentException("Last name must be 64 characters long or less");
+        if (!validationService.correctNameLength(lastName)) {
+            errors.add(LAST_NAME_OVER_64_CHARS);
         }
-        else if (!validationService.checkEmailForm(email)) {
-            throw new IllegalArgumentException("Email address must be in the form 'jane@doe.nz'");
+        if (!validationService.checkEmailForm(email)) {
+            errors.add(EMAIL_INVALID);
+        }
+        try {
+            checkEmailNotUsed(userId, email);
+        } catch (IllegalArgumentException e) {
+            errors.add(e.getMessage());
+        }
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join(" ", errors));
         }
     }
 
@@ -111,12 +213,16 @@ public class UserService {
      * @throws IllegalArgumentException Throws if the password inputs do not meet the validation checks.
      */
     public void validatePassword(String firstPassword, String secondPassword, User user) throws IllegalArgumentException {
+        List<String> errors = new ArrayList<>();
+
         if (!validationService.checkPassword(firstPassword, user)) {
-            throw new IllegalArgumentException("Your password must be at least 8 " +
-                    "characters long and include at least one uppercase letter, one lowercase letter, one number" +
-                    ", and one special character.");
-        } else if (!validationService.passwordMatch(firstPassword, secondPassword)) {
-            throw new IllegalArgumentException("Passwords do not match");
+            errors.add(PASSWORD_INVALID);
+        }
+        if (!validationService.passwordMatch(firstPassword, secondPassword)) {
+            errors.add(PASSWORDS_DONT_MATCH);
+        }
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join(" ", errors));
         }
     }
 
@@ -131,9 +237,69 @@ public class UserService {
         if (!checkEmailIsUnique(email)) {
             User checkUser = getUser(email);
             if (!Objects.equals(checkUser.getId(), userId)) {
-                throw new IllegalArgumentException("Email address already in use");
+                throw new IllegalArgumentException(EMAIL_EXISTS);
             }
         }
+    }
+
+    /**
+     * Checks that the location information provided is valid
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     * @throws IllegalArgumentException throws if the location is not valid.
+     */
+    public void validateLocation(List<String> locationInfo) throws IllegalArgumentException {
+        if (!validationService.correctLocationInfo(locationInfo)) {
+            throw new IllegalArgumentException("Location must have at least a street address");
+        }
+    }
+
+    /**
+     * Goes through a string of all detected errors from a user details form
+     * and assigns an error message from the string to be displayed for each
+     * field of the form
+     * @param allErrorMessages String of all errors detected from a user details form
+     * @return List of error messages (one for each input field of the form) that will
+     * be displayed on the form
+     */
+    public List<String> getErrorMessages(String allErrorMessages) {
+        String firstNameErrorMessage = "";
+        if (allErrorMessages.contains(FIRST_NAME_EMPTY)) {
+            firstNameErrorMessage = FIRST_NAME_EMPTY;
+        }
+        if (allErrorMessages.contains(FIRST_NAME_INVALID_CHARS)) {
+            firstNameErrorMessage = FIRST_NAME_INVALID_CHARS;
+        }
+        if (allErrorMessages.contains(FIRST_NAME_OVER_64_CHARS)) {
+            firstNameErrorMessage = FIRST_NAME_OVER_64_CHARS;
+        }
+
+        String lastNameErrorMessage = "";
+        if (allErrorMessages.contains(LAST_NAME_INVALID_CHARS)) {
+            lastNameErrorMessage = LAST_NAME_INVALID_CHARS;
+        }
+        if (allErrorMessages.contains(LAST_NAME_OVER_64_CHARS)) {
+            lastNameErrorMessage = LAST_NAME_OVER_64_CHARS;
+        }
+
+        String emailErrorMessage = "";
+        if (allErrorMessages.contains(EMAIL_INVALID)) {
+            emailErrorMessage = EMAIL_INVALID;
+        }
+        if (allErrorMessages.contains(EMAIL_EXISTS)) {
+            emailErrorMessage = EMAIL_EXISTS;
+        }
+
+        String passwordErrorMessage = "";
+        if (allErrorMessages.contains(PASSWORD_INVALID)) {
+            passwordErrorMessage = PASSWORD_INVALID;
+        }
+
+        String secondPasswordErrorMessage = "";
+        if (allErrorMessages.contains(PASSWORDS_DONT_MATCH)) {
+            secondPasswordErrorMessage = PASSWORDS_DONT_MATCH;
+        }
+
+        return List.of(firstNameErrorMessage, lastNameErrorMessage, emailErrorMessage, passwordErrorMessage, secondPasswordErrorMessage);
     }
 
     /**
@@ -164,7 +330,6 @@ public class UserService {
      * @param user to be verified
      */
     public void updateUserToBeVerified(User user) {
-        user.grantAuthority("ROLE_USER");
         user.setUserVerifyCodeNull(); // If an account is verified its code is null
         userRepository.save(user);
     }
@@ -186,8 +351,24 @@ public class UserService {
      * @param newLastName user's updated last name
      */
     @Transactional
-    public void updateProfile(Long userId, String newEmail, String newFirstName, String newLastName, String newProfileImage) throws IllegalArgumentException {
+    public void updateDetails(Long userId, String newEmail, String newFirstName, String newLastName,
+                              String newProfileImage) throws IllegalArgumentException {
         userRepository.updateDetails(userId, newEmail, newFirstName, newLastName, newProfileImage);
     }
 
+    /**
+     * User nw location details to update existing user location details
+     * @param userId User's ID
+     * @param locationInfo List of location information, containing street address, suburb, city, postcode and country
+     */
+    @Transactional
+    public void updateLocation(Long userId, List<String> locationInfo) {
+        String streetAddress = locationInfo.get(0);
+        String suburb = locationInfo.get(1);
+        String city = locationInfo.get(2);
+        String postcode = locationInfo.get(3);
+        String country = locationInfo.get(4);
+
+        userRepository.updateLocation(userId, streetAddress, suburb, city, postcode, country);
+    }
 }

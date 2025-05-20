@@ -7,7 +7,7 @@
 </head>
 <body>
 <div class="container mt-5">
-    <div class="card p-4 shadow-sm">
+    <div class="card p-4 shadow-sm mx-auto" style="width: 500px;">
         <h4 class="card-title mb-4">Please Verify</h4>
         <div th:if="${errorMessage}" class="alert alert-danger">
             <span th:text="${errorMessage}"></span>
@@ -17,11 +17,19 @@
                 <label for="verificationCode">Registration Code:</label>
                 <input type="text" class="form-control" id="verificationCode" placeholder="Code"
                        th:name="verificationCode" th:value="*{verificationCode}">
+                <div id="verificationCodeErrorMessage" th:text="${verificationCodeErrorMessage}" class="invalid-feedback"></div>
             </div>
             <button class="btn btn-primary mt-3" type="submit">Confirm</button>
+            <a class="btn btn-secondary mt-3" th:href="@{/login}" role="button">Cancel</a>
         </form>
     </div>
-    <a class="btn btn-primary mt-3" th:href="@{home}" role="button">Cancel</a>
 </div>
+<script>
+    window.onload = function() {
+        if (document.getElementById("verificationCodeErrorMessage").textContent !== "") {
+            document.getElementById("verificationCode").classList.add("is-invalid");
+        }
+    };
+</script>
 </body>
 </html>

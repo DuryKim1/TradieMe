@@ -29,13 +29,24 @@ import java.util.stream.Stream;
 public class TaskService {
     private final TaskRepository taskRepository;
     private final RoomRepository roomRepository;
+    private final ValidationService validationService;
+
     private Integer numberOfTasks = 5;
-    private final Integer userInputDifference = 1;
+
+    public static final String TASK_NAME_EMPTY_OR_INVALID = "Task name cannot be empty and must only include " +
+            "letters, numbers, spaces, dots, hyphens or apostrophes";
+    public static final String TASK_NAME_OVER_255_CHARS = "Task name must be 255 characters or less";
+    public static final String TASK_DESCRIPTION_EMPTY = "Task description cannot be empty";
+    public static final String TASK_DESCRIPTION_OVER_512_CHARS = "Task description must be 512 characters or less";
+    public static final String TASK_DUE_DATE_INVALID_FORMAT = "Date is not in valid format, DD/MM/YYYY";
+    public static final String TASK_DUE_DATE_NOT_IN_FUTURE = "Due date must be in the future";
+    public static final String TASK_DUE_DATE_INVALID_DATE = "Due date is not a valid date";
 
     @Autowired
-    public TaskService(TaskRepository taskRepository, RoomRepository roomRepository) {
+    public TaskService(TaskRepository taskRepository, RoomRepository roomRepository, ValidationService validationService) {
         this.taskRepository = taskRepository;
         this.roomRepository = roomRepository;
+        this.validationService = validationService;
     }
 
     /**
@@ -48,11 +59,14 @@ public class TaskService {
 
     /**
      * Validates task name and description before being stored
+     *
      * @param task task being validated and stored
-     * @return the saved Task
      */
-    public Task addTask(Task task) throws IllegalArgumentException {
-        return taskRepository.save(task);
+    public void addTask(Task task) throws IllegalArgumentException {
+        if (validationService.stringEmpty(task.getDueDate())) {
+            task.setDueDate(null);
+        }
+        taskRepository.save(task);
     }
 
     /**
@@ -66,9 +80,14 @@ public class TaskService {
      */
     public void editTask(Task task, String newName, String newDescription, String newDueDate) throws IllegalArgumentException, ParseException {
         validateTask(new Task(newName, newDescription, newDueDate));
+
         task.setName(newName);
         task.setDescription(newDescription);
-        task.setDueDate(newDueDate);
+        if (validationService.stringEmpty(newDueDate)) {
+            task.setDueDate(null);
+        } else {
+            task.setDueDate(newDueDate);
+        }
         taskRepository.save(task);
     }
 
@@ -122,39 +141,83 @@ public class TaskService {
      * @param task the task being validated
      */
     public void validateTask(Task task) throws IllegalArgumentException, ParseException {
+        List<String> errors = new ArrayList<>();
+
         int maxTaskNameLength = 255;
-        if (task.getName() == null || task.getName().isEmpty() || containsNonAlphaNumeric(task.getName())) {
-            throw new IllegalArgumentException("Task name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes");
+        if (validationService.stringEmpty(task.getName()) ||
+                validationService.containsNonAlphaNumeric(task.getName())) {
+            errors.add(TASK_NAME_EMPTY_OR_INVALID);
         } else if (task.getName().length() > maxTaskNameLength) {
-            throw new IllegalArgumentException("Task name must be 255 characters or less");
+            errors.add(TASK_NAME_OVER_255_CHARS);
         }
 
-        int maxTaskDescriptionLength = 512;
-        if (task.getDescription() == null || task.getDescription().isEmpty()) {
-            throw new IllegalArgumentException("Task description cannot be empty");
-        } else if (task.getDescription().length() > maxTaskDescriptionLength) {
-            throw new IllegalArgumentException("Task description must be 512 characters or less");
+        if (validationService.stringEmpty(task.getDescription())) {
+            errors.add(TASK_DESCRIPTION_EMPTY);
+        } else if (!validationService.correctDescriptionLength(task.getDescription())) {
+            errors.add(TASK_DESCRIPTION_OVER_512_CHARS);
         }
 
-        if (task.getDueDate() != null){
-            SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
-            Date taskDate = dateFormat.parse(task.getDueDate());
-            String todayDateString = dateFormat.format(new Date());
-            Date todayDate = dateFormat.parse(todayDateString);
-            if (taskDate.before(todayDate)) {
-                throw new IllegalArgumentException("Due date must be in the future");
+        if (!validationService.stringEmpty(task.getDueDate())) {
+            if (!Pattern.matches("[0-9]{2}/[0-9]{2}/[0-9]{4}", task.getDueDate())) {
+                errors.add(TASK_DUE_DATE_INVALID_FORMAT);
+            } else {
+                try {
+                    SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+                    dateFormat.setLenient(false);
+                    Date taskDate = dateFormat.parse(task.getDueDate());
+                    String todayDateString = dateFormat.format(new Date());
+                    Date todayDate = dateFormat.parse(todayDateString);
+                    if (taskDate.before(todayDate)) {
+                        errors.add(TASK_DUE_DATE_NOT_IN_FUTURE);
+                    }
+                } catch (ParseException e) {
+                    errors.add(TASK_DUE_DATE_INVALID_DATE);
+                }
             }
+        }
+
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join(" ", errors));
         }
     }
 
     /**
-     * Checks if a name contains non-alphanumeric characters excluding spaces, dots, hyphens and apostrophes
-     * @param name string being checked
-     * @return boolean indicating if name has non-alphanumeric characters
+     * Goes through a string of all detected errors from the add task or edit task form
+     * and assigns an error message from the string to be displayed for each
+     * field of the form
+     * @param allErrorMessages String of all errors detected from the add task or edit task form
+     * @return List of error messages (one for each input field of the form) that will
+     * be displayed on the form
      */
-    public boolean containsNonAlphaNumeric(String name) {
-        Pattern p = Pattern.compile("[^\\p{L}\\p{N} .,'-]"); //ChatGPT used to find how to make regular expression
-        return p.matcher(name).find();
+    public List<String> getErrorMessages(String allErrorMessages) {
+        String newTaskNameErrorMessage = "";
+        if (allErrorMessages.contains(TASK_NAME_EMPTY_OR_INVALID)) {
+            newTaskNameErrorMessage = TASK_NAME_EMPTY_OR_INVALID;
+        }
+        if (allErrorMessages.contains(TASK_NAME_OVER_255_CHARS)) {
+            newTaskNameErrorMessage = TASK_NAME_OVER_255_CHARS;
+        }
+
+        String taskDescriptionErrorMessage = "";
+        if (allErrorMessages.contains(TASK_DESCRIPTION_EMPTY)) {
+            taskDescriptionErrorMessage = TASK_DESCRIPTION_EMPTY;
+        }
+        if (allErrorMessages.contains(TASK_DESCRIPTION_OVER_512_CHARS)) {
+            taskDescriptionErrorMessage = TASK_DESCRIPTION_OVER_512_CHARS;
+        }
+
+        String taskDueDateErrorMessage = "";
+        if (allErrorMessages.contains(TASK_DUE_DATE_INVALID_FORMAT)) {
+            taskDueDateErrorMessage = TASK_DUE_DATE_INVALID_FORMAT;
+        }
+        if (allErrorMessages.contains(TASK_DUE_DATE_NOT_IN_FUTURE)) {
+            taskDueDateErrorMessage = TASK_DUE_DATE_NOT_IN_FUTURE;
+        }
+        if (allErrorMessages.contains(TASK_DUE_DATE_INVALID_DATE)) {
+            taskDueDateErrorMessage = TASK_DUE_DATE_INVALID_DATE;
+        }
+
+        return List.of(newTaskNameErrorMessage, taskDescriptionErrorMessage, taskDueDateErrorMessage);
     }
 
     /**
@@ -176,7 +239,6 @@ public class TaskService {
      * @return The total number of pages to be displayed.
      */
     public int getNumPages(RenovationRecord record) {
-//        long numRecordTasks = taskRepository.countTasksForRenovation(record);
         if (numberOfTasks == 0 || record.getTasks() == null || record.getTasks().isEmpty()) {
             return 0;
         }
@@ -190,7 +252,8 @@ public class TaskService {
      * @param renovationRecord The RenovationRecord for the tasks to be selected.
      * @return The Slice object containing the batch of tasks.
      */
-    public Slice<Task> getTaskPages (Integer page, RenovationRecord renovationRecord) {
+    public Slice<Task> getTaskPages(Integer page, RenovationRecord renovationRecord) {
+        Integer userInputDifference = 1;
         Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfTasks);
         return taskRepository.findAllFromRenovationRecord(renovationRecord, pageRequest);
     }
@@ -215,6 +278,4 @@ public class TaskService {
             return IntStream.range(1, (numPages+1)).boxed().toList();
         }
     }
-
-
 }

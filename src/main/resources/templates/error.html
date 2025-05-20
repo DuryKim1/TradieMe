@@ -1,48 +1,25 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="http://www.thymeleaf.org">
-<head>
-  <style>
-    table td{
-      vertical-align:top;
-      border:solid 1px #888;
-      padding:10px;
-    }
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
+  <head>
+    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Page Not Found</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
+  </head>
+  <body>
 
-  </style>
-</head>
-<body>
-<h1>Basic Thymeleaf Error Page (You may want to make something better)</h1>
-<table>
-  <tr>
-    <td>Date</td>
-    <td th:text="${timestamp}"/>
-  </tr>
-  <tr>
-    <td>Path</td>
-    <td th:text="${path}"/>
-  </tr>
-  <tr>
-    <td>Error</td>
-    <td th:text="${error}"/>
-  </tr>
-  <tr>
-    <td>Status</td>
-    <td th:text="${status}"/>
-  </tr>
-  <tr>
-    <td>Message</td>
-    <td th:text="${message}"/>
-  </tr>
-  <tr>
-    <td>Exception</td>
-    <td th:text="${exception}"/>
-  </tr>
-  <tr>
-    <td>Trace</td>
-    <td>
-      <pre th:text="${trace}"/>
-    </td>
-  </tr>
-</table>
-</body>
+  <div th:replace="~{fragments/header :: header}"></div>
+
+  <div class="container">
+
+    <div class="mt-xxl-3 header-container d-flex justify-content-center">
+      <h1 class="display-3">Page Not Found</h1>
+    </div>
+    <p class="d-flex justify-content-center">Sorry, this page either does not exist or has since been removed</p>
+  </div>
+  <!--Script tag provided by ChatGPT-->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+  </body>
+</html>

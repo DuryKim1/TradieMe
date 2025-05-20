@@ -1,32 +1,20 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import jakarta.servlet.Filter;
-import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.controller.account.UpdatePasswordController;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Bean;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.ui.Model;
-import org.springframework.web.context.WebApplicationContext;
 
 import java.security.Principal;
 import java.util.ArrayList;
@@ -34,7 +22,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -44,17 +31,28 @@ public class UpdateTaskIconControllerTest {
     private RenovationDetailsController renovationDetailsController;
     private TaskService taskService;
     private RenovationRecordService renovationRecordService;
+    private ValidationService validationService;
     private RenovationRecordRepository renovationRecordRepository;
     private TaskRepository taskRepository;
     private MockMvc mockMvc;
+    private LocationService locationService;
+    private ModerationService moderationService;
+    @Autowired
+    private TagService tagService;
+    @Autowired
+    private TagRepository tagRepository;
 
     @PostConstruct
     public void setup() {
         taskRepository = Mockito.mock(TaskRepository.class);
+        tagRepository = Mockito.mock(TagRepository.class);
         renovationRecordRepository = Mockito.mock(RenovationRecordRepository.class);
-        renovationRecordService = new RenovationRecordService(renovationRecordRepository, Mockito.mock(RoomRepository.class));
-        taskService = new TaskService(taskRepository, Mockito.mock(RoomRepository.class));
-        renovationDetailsController = new RenovationDetailsController(renovationRecordService, Mockito.mock(UserService.class), taskService);
+        renovationRecordService = new RenovationRecordService(renovationRecordRepository, Mockito.mock(RoomRepository.class), locationService);
+        validationService = new ValidationService();
+        taskService = new TaskService(taskRepository, Mockito.mock(RoomRepository.class), validationService);
+        tagService = new TagService(tagRepository, validationService);
+        moderationService = Mockito.mock(ModerationService.class);
+        renovationDetailsController = new RenovationDetailsController(renovationRecordService, Mockito.mock(UserService.class), taskService, tagService, validationService, moderationService);
         mockMvc = MockMvcBuilders.standaloneSetup(renovationDetailsController).build();
     }
 
@@ -139,5 +137,4 @@ public class UpdateTaskIconControllerTest {
                 .principal(principal));
         verify(taskRepository, times(1)).save(any());
     }
-
 }

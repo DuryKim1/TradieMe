@@ -81,7 +81,7 @@
         </form>
         <form th:action="@{/search-remove-tag(searchTags=${searchTags},results-page=${searchPage})}" method="post" id="removeTagForm">
             <input id="removeTagInput" th:name="tag" hidden>
-            <input id="currentSearchString" th:name="searchString" hidden>
+            <input id="currentSearchString" th:name="searchString" th:value="${searchString}" hidden>
         </form>
         <h3 th:if="${(searchString != null && !searchString.isEmpty()) && results.size() == 0}" class="text-center">
             No renovations match your search

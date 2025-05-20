@@ -107,7 +107,7 @@ public class SearchPageControllerIntegrationTest {
     public void userInputtedPage_InvalidInput() throws Exception {
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(List.of(1, 2, 3, 4));
         mockMvc.perform(post("/search-page-number")
-                        .param("pageNumber", "5")
+                        .param("pageNumber", "6")
                         .param("searchString", "test")
                         .param("searchTags", "")
                         .principal(authentication))
@@ -115,7 +115,7 @@ public class SearchPageControllerIntegrationTest {
                 .andExpect(view().name("searchResultsTemplate"))
                 .andExpect(model().attribute("searchString", "test"))
                 .andExpect(model().attribute("pageNumberErrorMessage", "The page number is outside the range of available pages."))
-                .andExpect(model().attribute("pageNumber", "5"));
+                .andExpect(model().attribute("pageNumber", "6"));
 
     }
 

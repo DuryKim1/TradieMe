@@ -18,6 +18,9 @@
     height: 50px;
     border-radius: 50%;
 }
+.page-link {
+    font-size: 80%;
+}
 
 /* chatgpt told me how to do this*/
 .header-container {

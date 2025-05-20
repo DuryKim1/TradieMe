@@ -60,6 +60,7 @@ public class SearchPageController {
         }
         List<RenovationRecord> results = new ArrayList<>();
         List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
+
         results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), tagList)
                 .stream()
 //                .filter(RenovationRecord::getIsPublic)

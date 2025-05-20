@@ -119,7 +119,8 @@ public class RenovationFormController {
             RenovationRecord record = new RenovationRecord(title, description, roomsList, principal.getName());
             List<String> locationInfo = renovationRecordService.setEmptyLocationsToNull(
                     List.of(streetAddress, suburb, city, postcode, country));
-            renovationRecordService.validateRenovationRecord(record, title, description, roomsList, locationInfo, false);
+            renovationRecordService.validateRenovationRecord(record, title, description, roomsList, locationInfo,
+                    principal.getName(), false);
 
             renovationRecordService.setRenovationRecordLocation(record, locationInfo);
             renovationRecordService.addRenovationRecord(record);
@@ -254,7 +255,8 @@ public class RenovationFormController {
 
             List<String> locationInfo = renovationRecordService.setEmptyLocationsToNull(
                     List.of(streetAddress, suburb, city, postcode, country));
-            renovationRecordService.validateRenovationRecord(record, title, description, roomsList, locationInfo, true);
+            renovationRecordService.validateRenovationRecord(record, title, description, roomsList, locationInfo,
+                    principal.getName(), true);
             renovationRecordService.setRenovationRecordLocation(record, locationInfo);
             renovationRecordService.editRenovationRecord(record, title, description, roomsList);
 

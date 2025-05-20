@@ -231,7 +231,7 @@ public class RenovationFormControllerIntegrationTest {
 
         RenovationRecord existingRenovation = new RenovationRecord("Test", "Existing Description",
                 new ArrayList<>(), "john@example.com");
-        when(renovationRecordRepository.findByName("Test")).thenReturn(Optional.of(existingRenovation));
+        when(renovationRecordRepository.findRenovationRecordsByEmail("john@example.com")).thenReturn(List.of(existingRenovation));
 
         mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
@@ -248,7 +248,6 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
                 .andExpect(model().attribute("renoRooms", "[]"))
                 .andExpect(model().attribute("renovationTitleErrorMessage", "Record name is not unique"));
-
     }
 
     @Test
@@ -275,7 +274,6 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
-
     }
 
     @Test
@@ -302,7 +300,6 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
-
     }
 
     @Test
@@ -329,7 +326,6 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
-
     }
 
     @Test
@@ -356,7 +352,6 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("cityErrorMessage", "City contains invalid characters."))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
-
     }
 
     @Test
@@ -383,7 +378,6 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
                 .andExpect(model().attribute("postcodeErrorMessage", "Postcode contains invalid characters."))
                 .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
-
     }
 
     @Test
@@ -410,6 +404,5 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
                 .andExpect(model().attribute("countryErrorMessage", "Country contains invalid characters."));
-
     }
 }

@@ -144,18 +144,18 @@ public class RenovationRecordServiceTest {
 
     @Test
     public void checkIsUnique_UniqueNameGiven_ReturnsTrue() {
-        Mockito.when(renovationRecordRepository.findAll()).thenReturn(
+        Mockito.when(renovationRecordRepository.findRenovationRecordsByEmail(Mockito.anyString())).thenReturn(
                 List.of(new RenovationRecord("Record 1", "Record Description",
                         null, null)));
-        Assertions.assertTrue(renovationRecordService.checkIsUnique("Record 2"));
+        Assertions.assertTrue(renovationRecordService.recordNameUnique("Record 2", "john@example.com"));
     }
 
     @Test
     public void checkIsUnique_NotUniqueNameGiven_ReturnsFalse() {
-        Mockito.when(renovationRecordRepository.findAll()).thenReturn(
+        Mockito.when(renovationRecordRepository.findRenovationRecordsByEmail(Mockito.anyString())).thenReturn(
                 List.of(new RenovationRecord("Record 1", "Record Description",
                         null, null)));
-        Assertions.assertFalse(renovationRecordService.checkIsUnique("Record 1"));
+        Assertions.assertFalse(renovationRecordService.recordNameUnique("Record 1", "john@example.com"));
     }
 
     @Test

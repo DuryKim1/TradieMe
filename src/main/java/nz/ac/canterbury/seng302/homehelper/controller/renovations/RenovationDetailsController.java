@@ -197,6 +197,7 @@ public class RenovationDetailsController {
             model.addAttribute("pageNumberErrorMessage",
                     "The page number is outside the range of available pages.");
             model.addAttribute("search", search);
+            model.addAttribute("loggedIn", principal != null);
 
             String email = principal.getName();
             User user = userService.getUser(email);

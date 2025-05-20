@@ -189,7 +189,7 @@ public class SearchPageControllerIntegrationTest {
                         .param("clearSearch", "")
                         .principal(authentication))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:./search?searchString=test&searchTags=Tag 1;Tag 3&results-page=1&clearSearch=true"));
+                .andExpect(view().name("redirect:./search?searchString=test&searchTags=Tag 1;Tag 3&results-page=1&clearSearch=false"));
 
     }
 

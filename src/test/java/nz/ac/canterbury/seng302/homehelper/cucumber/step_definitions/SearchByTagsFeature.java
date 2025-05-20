@@ -148,6 +148,6 @@ public class SearchByTagsFeature {
                         .param("tag", tag2)
                         .principal(principal))
                 .andExpect(view().name("redirect:./search?searchString=" + searchString + "&searchTags=" +
-                        tag1+";"+tag3 + "&results-page=1&clearSearch=true"));
+                        tag1+";"+tag3 + "&results-page=1&clearSearch=false"));
     }
 }

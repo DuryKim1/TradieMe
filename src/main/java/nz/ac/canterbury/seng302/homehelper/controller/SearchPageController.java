@@ -267,6 +267,6 @@ public class SearchPageController {
         searchTags = String.join(";", searchTagsSplit);
 
         String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
-        return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage + "&clearSearch=true";
+        return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage + "&clearSearch=false";
     }
 }

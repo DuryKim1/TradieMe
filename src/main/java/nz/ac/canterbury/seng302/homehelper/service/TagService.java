@@ -72,6 +72,9 @@ public class TagService {
             model.addAttribute("tagErrorMessage", "The tag must contain at least one letter.");
             model.addAttribute("showAddTagField", true);
 
+        } else if (errorMessage.contains("BAD-CHARACTERS")) {
+            model.addAttribute("tagErrorMessage", "The tag must not contain any & or ; characters.");
+            model.addAttribute("showAddTagField", true);
         }
     }
 

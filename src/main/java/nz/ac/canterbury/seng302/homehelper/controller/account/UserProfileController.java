@@ -45,6 +45,8 @@ public class UserProfileController {
         model.addAttribute("postcode", user.getPostcode());
         model.addAttribute("country", user.getCountry());
         model.addAttribute("creationDate", user.getCreatedTimestamp());
+        model.addAttribute("loggedIn", principal != null);
+
         if (user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }

@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,10 +19,12 @@ public class UserProfileController {
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
 
     private final UserService userService;
+    private final RenovationRecordService renovationRecordService;
 
     @Autowired
-    public UserProfileController(UserService userService) {
+    public UserProfileController(UserService userService, RenovationRecordService renovationRecordService) {
         this.userService = userService;
+        this.renovationRecordService = renovationRecordService;
     }
 
     /**
@@ -46,6 +49,10 @@ public class UserProfileController {
         model.addAttribute("country", user.getCountry());
         model.addAttribute("creationDate", user.getCreatedTimestamp());
         model.addAttribute("loggedIn", principal != null);
+        if (principal != null) {
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+        }
+
 
         if (user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());

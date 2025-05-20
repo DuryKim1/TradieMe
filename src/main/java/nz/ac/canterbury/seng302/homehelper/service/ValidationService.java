@@ -304,7 +304,7 @@ public class ValidationService {
             error += "LENGTH";
         }
         if (tag.contains("&") || tag.contains(";")) {
-            error += "BAD-CHARACTERS";
+            error += " BAD-CHARACTERS";
         }
         return error;
     }

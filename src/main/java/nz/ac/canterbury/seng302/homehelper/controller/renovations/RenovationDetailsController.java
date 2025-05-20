@@ -376,6 +376,8 @@ public class RenovationDetailsController {
             model.addAttribute("searchTags", search.split("-", 4)[3]);
             model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
             model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
+            model.addAttribute("loggedIn", principal != null);
+
 
             String email = principal.getName();
             model.addAttribute("publicUser", !Objects.equals(record.getUserEmail(), email));

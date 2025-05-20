@@ -147,7 +147,7 @@ public class SearchPageController {
 
         try {
             int searchPageNumber = Integer.parseInt(pageNumber);
-            if (!(pages.get(0) <= searchPageNumber) || !(searchPageNumber <= pages.get(pages.size() - 1))) {
+            if (!(pages.get(0) <= searchPageNumber) || !(searchPageNumber-1 <= pages.get(pages.size() - 1))) {
                 throw new IllegalArgumentException();
             }
 

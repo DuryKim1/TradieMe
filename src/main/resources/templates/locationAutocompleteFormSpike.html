@@ -41,7 +41,7 @@
             return;
         }
 
-        const response = await fetch(`/suggest?q=${encodeURIComponent(query)}`);
+        const response = await fetch(`./suggest?q=${encodeURIComponent(query)}`);
         const suggestions = await response.json();
 
         // Only update if suggestions changed

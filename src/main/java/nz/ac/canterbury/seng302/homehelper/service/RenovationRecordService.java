@@ -183,7 +183,7 @@ public class RenovationRecordService {
      * @throws IllegalArgumentException when the inputs arent valid/dont meet to ACs
      */
     public void validateRenovationRecord(RenovationRecord record, String name, String description, List<Room> rooms,
-                                         List<String> locationInfo, boolean editMode) throws IllegalArgumentException {
+                                         List<String> locationInfo, String userEmail, boolean editMode) throws IllegalArgumentException {
         List<String> errors = new ArrayList<>();
         int maxTitleLength = 60;
 
@@ -196,10 +196,10 @@ public class RenovationRecordService {
             errors.add(RENO_TITLE_INCORRECT_CHARACTER);
         }
         if (editMode) {
-            if (!Objects.equals(record.getName(), name) && !checkIsUnique(name)) {
+            if (!Objects.equals(record.getName(), name) && !recordNameUnique(name, userEmail)) {
                 errors.add(RENO_TITLE_NOT_UNIQUE);
             }
-        } else if (renovationRecordRepository.findByName(name).isPresent()) {
+        } else if (!recordNameUnique(name, userEmail)) {
             errors.add(RENO_TITLE_NOT_UNIQUE);
         }
         if (validationService.stringEmpty(description)) {
@@ -274,8 +274,8 @@ public class RenovationRecordService {
      * @param name Name of the renovation record
      * @return Boolean showing if the record name is unique
      */
-    public boolean checkIsUnique(String name) {
-        List<RenovationRecord> records = getRenovationRecords();
+    public boolean recordNameUnique(String name, String userEmail) {
+        List<RenovationRecord> records = getRenovationRecordsByOwner(userEmail);
         for (RenovationRecord record: records)  {
             if (Objects.equals(record.getName(), name)) {
                 return false;

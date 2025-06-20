@@ -46,7 +46,7 @@ public class RenovationFormControllerIntegrationTest {
     public void setup() {mockMvc = MockMvcBuilders.standaloneSetup(renovationFormController).build(); }
 
     @Test
-    void testPostFormWithValidValues_NoRooms() throws Exception {
+    void testAddRenovationFormWithValidValues_NoRooms() throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -70,7 +70,7 @@ public class RenovationFormControllerIntegrationTest {
     }
 
     @Test
-    void testPostFormWithValidValues_WithRooms() throws Exception {
+    void testAddRenovationFormWithValidValues_WithRooms() throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -99,7 +99,7 @@ public class RenovationFormControllerIntegrationTest {
     }
 
     @Test
-    void testPostFormWithBlankTitle () throws Exception {
+    void testAddRenovationFormWithBlankTitle() throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -117,11 +117,11 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoName", ""))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
                 .andExpect(model().attribute("renoRooms", "[]"))
-                .andExpect(model().attribute("renovationTitleErrorMessage", "Renovation record name cannot be empty"));
+                .andExpect(model().attribute("renovationTitleErrorMessage", RenovationRecordService.RENO_TITLE_EMPTY));
     }
 
     @Test
-    void testPostFormWithInvalidTitle () throws Exception {
+    void testAddRenovationFormWithInvalidTitle () throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -139,12 +139,11 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoName", "title?"))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
                 .andExpect(model().attribute("renoRooms", "[]"))
-                .andExpect(model().attribute("renovationTitleErrorMessage", "Renovation record name must only include letters, numbers, " +
-                        "spaces, dots, commas, hyphens or apostrophes"));
+                .andExpect(model().attribute("renovationTitleErrorMessage", RenovationRecordService.RENO_TITLE_INCORRECT_CHARACTER));
     }
 
     @Test
-    void testPostFormWithEmptyDescription () throws Exception {
+    void testAddRenovationFormWithEmptyDescription () throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -162,24 +161,18 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", ""))
                 .andExpect(model().attribute("renoRooms", "[]"))
-                .andExpect(model().attribute("renovationDescriptionErrorMessage", "Renovation record description cannot be empty"));
+                .andExpect(model().attribute("renovationDescriptionErrorMessage",
+                        RenovationRecordService.RENO_DESCRIPTION_EMPTY));
     }
 
     @Test
-    void testPostFormWithTooLongDescription () throws Exception {
+    void testAddRenovationFormWithTooLongDescription () throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
         mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
-                        .param("description", "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
-                                "WordsWordsWordsWordsWordsWordsWords" +
-                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
-                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
-                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
-                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
-                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
-                "WordsWordsW")
+                        .param("description", "A".repeat(513))
                         .param("rooms", "")
                         .param("prevPage", "")
                         .param("streetAddress", "")
@@ -189,20 +182,14 @@ public class RenovationFormControllerIntegrationTest {
                         .param("country", "").principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("renoName", "Test"))
-                .andExpect(model().attribute("renoDescription", "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
-                        "WordsWordsWordsWordsWordsWordsWords" +
-                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
-                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
-                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
-                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
-                                "WordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWordsWords" +
-                                "WordsWordsW"))
+                .andExpect(model().attribute("renoDescription", "A".repeat(513)))
                 .andExpect(model().attribute("renoRooms", "[]"))
-                .andExpect(model().attribute("renovationDescriptionErrorMessage", "Renovation record description must be 512 characters or less"));
+                .andExpect(model().attribute("renovationDescriptionErrorMessage",
+                        RenovationRecordService.RENO_DESCRIPTION_TOO_LONG));
     }
 
     @Test
-    void testPostWithInvalidRoomName () throws Exception {
+    void testAddRenovationWithInvalidRoomName () throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -220,12 +207,12 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
                 .andExpect(model().attribute("renoRooms", "[Kitchen?]"))
-                .andExpect(model().attribute("renovationRoomErrorMessage","Renovation record room names must only include " +
-                        "letters, numbers, spaces, dots, commas, hyphens or apostrophes"));
+                .andExpect(model().attribute("renovationRoomErrorMessage",
+                        RenovationRecordService.RENO_ROOM_NAME_INVALID));
     }
 
     @Test
-    void testPostWithDuplicateRenovationTitle () throws Exception {
+    void testAddRenovationWithDuplicateRenovationTitle () throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -247,11 +234,12 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
                 .andExpect(model().attribute("renoRooms", "[]"))
-                .andExpect(model().attribute("renovationTitleErrorMessage", "Record name is not unique"));
+                .andExpect(model().attribute("renovationTitleErrorMessage",
+                        RenovationRecordService.RENO_TITLE_NOT_UNIQUE));
     }
 
     @Test
-    void testPostWithInvalidLocation_EmptyStreetAddress () throws Exception {
+    void testAddRenovationWithInvalidLocation_EmptyStreetAddress () throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -277,7 +265,7 @@ public class RenovationFormControllerIntegrationTest {
     }
 
     @Test
-    void testPostWithInvalidLocation_InvalidStreetAddress () throws Exception {
+    void testAddRenovationWithInvalidLocation_InvalidStreetAddress () throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -303,7 +291,7 @@ public class RenovationFormControllerIntegrationTest {
     }
 
     @Test
-    void testPostWithInvalidLocation_InvalidSuburb () throws Exception {
+    void testAddRenovationWithInvalidLocation_InvalidSuburb () throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -329,7 +317,7 @@ public class RenovationFormControllerIntegrationTest {
     }
 
     @Test
-    void testPostWithInvalidLocation_InvalidCity () throws Exception {
+    void ttestAddRenovationWithInvalidLocation_InvalidCity () throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -355,7 +343,7 @@ public class RenovationFormControllerIntegrationTest {
     }
 
     @Test
-    void testPostWithInvalidLocation_InvalidPostCode () throws Exception {
+    void testAddRenovationWithInvalidLocation_InvalidPostCode () throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -381,7 +369,7 @@ public class RenovationFormControllerIntegrationTest {
     }
 
     @Test
-    void testPostWithInvalidLocation_InvalidCountry () throws Exception {
+    void testAddRenovationWithInvalidLocation_InvalidCountry () throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -404,5 +392,74 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
                 .andExpect(model().attribute("countryErrorMessage", "Country contains invalid characters."));
+    }
+
+    @Test
+    void testEditRenovationFormWithValidValues_NoRooms() throws Exception {
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+        RenovationRecord record = new RenovationRecord(
+                "Record Name", "Record Description", List.of(), "john@example.com");
+        record.setId(1L);
+        Mockito.when(renovationRecordRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(record));
+
+        mockMvc.perform(post("/my-renovations/edit-renovation")
+                        .param("title", "New Record Name")
+                        .param("oldName", record.getName())
+                        .param("description", "New Record Description")
+                        .param("rooms", "")
+                        .param("prevPage", "")
+                        .param("streetAddress", "")
+                        .param("suburb","")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", "")
+                        .param("id", record.getId().toString())
+                        .param("name", record.getName())
+                        .param("search", "")
+                .principal(mockPrincipal));
+
+        ArgumentCaptor<RenovationRecord> argument = ArgumentCaptor.forClass(RenovationRecord.class);
+        Mockito.verify(renovationRecordRepository).save(argument.capture());
+        RenovationRecord renovationRecord = argument.getValue();
+        Assertions.assertEquals("New Record Name", renovationRecord.getName());
+        Assertions.assertEquals("New Record Description", renovationRecord.getDescription());
+        Assertions.assertEquals(0, renovationRecord.getRooms().size());
+    }
+
+    @Test
+    void testEditRenovationFormWithValidLocationInfo() throws Exception {
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+        RenovationRecord record = new RenovationRecord(
+                "Record Name", "Record Description", List.of(), "john@example.com");
+        record.setId(1L);
+        renovationRecordService.setRenovationRecordLocation(record, List.of("123 ABC Street", "ABC", "ABC", "123", "ABC"));
+        Mockito.when(renovationRecordRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(record));
+
+        mockMvc.perform(post("/my-renovations/edit-renovation")
+                .param("title", record.getName())
+                .param("oldName", record.getName())
+                .param("description", record.getDescription())
+                .param("rooms", "")
+                .param("prevPage", "")
+                .param("streetAddress", "456 XYZ Street")
+                .param("suburb","XYZ")
+                .param("city", "XYZ")
+                .param("postcode", "456")
+                .param("country", "XYZ")
+                .param("id", record.getId().toString())
+                .param("name", record.getName())
+                .param("search", "")
+                .principal(mockPrincipal));
+
+        ArgumentCaptor<RenovationRecord> argument = ArgumentCaptor.forClass(RenovationRecord.class);
+        Mockito.verify(renovationRecordRepository).save(argument.capture());
+        RenovationRecord renovationRecord = argument.getValue();
+        Assertions.assertEquals("456 XYZ Street", renovationRecord.getStreetAddress());
+        Assertions.assertEquals("XYZ", renovationRecord.getSuburb());
+        Assertions.assertEquals("XYZ", renovationRecord.getCity());
+        Assertions.assertEquals("456", renovationRecord.getPostcode());
+        Assertions.assertEquals("XYZ", renovationRecord.getCountry());
     }
 }

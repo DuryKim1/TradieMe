@@ -28,8 +28,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /***
- * Controller for the renovation form
- * This class links automatically with @link{RenovationRecordService}
+ * Controller for the add/edit renovation form
  */
 @Controller
 public class RenovationFormController {
@@ -89,6 +88,12 @@ public class RenovationFormController {
      * @param title Title entered in the form
      * @param description Description entered in the form
      * @param rooms List of rooms entered in the form
+     * @param streetAddress Street address entered in the form
+     * @param suburb Suburb entered in the form
+     * @param city City entered in the form
+     * @param postcode Postcode entered in the form
+     * @param country Country entered in the form
+     * @param prevPage Page that the user was on before trying to add a record
      * @param principal the currently authenticated user.
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf renovationForm
@@ -141,12 +146,7 @@ public class RenovationFormController {
             model.addAttribute("descLen", description.length() + "/512");
             model.addAttribute("prevPage", prevPage);
 
-            List<String> errorMessages = renovationRecordService.getErrorMessages(e.getMessage());
-            model.addAttribute("renovationTitleErrorMessage", errorMessages.get(0));
-            model.addAttribute("renovationDescriptionErrorMessage", errorMessages.get(1));
-            model.addAttribute("renovationRoomErrorMessage", errorMessages.get(2));
-
-            locationService.setLocationErrorMessages(e.getMessage(), model);
+            setErrorMessages(model, e.getMessage());
 
             return "renovationForm";
         }
@@ -170,7 +170,7 @@ public class RenovationFormController {
             Model model,
             HttpServletRequest request,
             HttpSession session) {
-        logger.info("GET /my-renovations/edit-renovation?name={}&id={}", renoName, renoId);
+        logger.info("GET /my-renovations/edit-renovation");
 
         String ipAddress = request.getHeader("X-Forwarded-For");
         if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
@@ -213,14 +213,20 @@ public class RenovationFormController {
      * Attempts to edit the record and redirect to the record details page.
      * @param title new title to be validated
      * @param description new description to be validated
+     * @param streetAddress Street address entered in the form
+     * @param suburb Suburb entered in the form
+     * @param city City entered in the form
+     * @param postcode Postcode entered in the form
+     * @param country Country entered in the form
      * @param rooms new rooms list to be validated
      * @param oldTitle old title of record so we can find the record
      * @param prevPage page that the user was on before trying to edit
      * @param renoId id of the record so we can find the record
      * @param renoName link name request
+     * @param search search information
      * @param principal current authenticated user
      * @param model (map-like) representation of data to be used in thymeleaf display
-     * @return thymeleaf renovation form
+     * @return thymeleaf renovationForm
      */
     @PostMapping("/my-renovations/edit-renovation")
     public String attemptEditRenovationRecord(
@@ -239,7 +245,7 @@ public class RenovationFormController {
             @RequestParam(name = "search") String search,
             Principal principal,
             Model model) {
-        logger.info("POST /my-renovations/edit-renovation?name={}&id={}", oldTitle, renoId);
+        logger.info("POST /my-renovations/edit-renovation");
 
         List<String> roomNamesList = null;
         try {
@@ -257,6 +263,7 @@ public class RenovationFormController {
                     List.of(streetAddress, suburb, city, postcode, country));
             renovationRecordService.validateRenovationRecord(record, title, description, roomsList, locationInfo,
                     principal.getName(), true);
+
             renovationRecordService.setRenovationRecordLocation(record, locationInfo);
             renovationRecordService.editRenovationRecord(record, title, description, roomsList);
 
@@ -281,17 +288,22 @@ public class RenovationFormController {
             model.addAttribute("descLen", description.length()+"/512");
             model.addAttribute("prevPage", prevPage);
 
-            List<String> errorMessages = renovationRecordService.getErrorMessages(e.getMessage());
-            model.addAttribute("renovationTitleErrorMessage", errorMessages.get(0));
-            model.addAttribute("renovationDescriptionErrorMessage", errorMessages.get(1));
-            model.addAttribute("renovationRoomErrorMessage", errorMessages.get(2));
+            setErrorMessages(model, e.getMessage());
 
-            locationService.setLocationErrorMessages(e.getMessage(), model);
             return "renovationForm";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
+    }
+
+    private void setErrorMessages(Model model, String allErrorMessages) {
+        List<String> errorMessages = renovationRecordService.getErrorMessages(allErrorMessages);
+        model.addAttribute("renovationTitleErrorMessage", errorMessages.get(0));
+        model.addAttribute("renovationDescriptionErrorMessage", errorMessages.get(1));
+        model.addAttribute("renovationRoomErrorMessage", errorMessages.get(2));
+
+        locationService.setLocationErrorMessages(allErrorMessages, model);
     }
 }

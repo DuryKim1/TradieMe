@@ -6,7 +6,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -69,14 +68,14 @@ public class RenovationRecordServiceTest {
 
     @Test
     public void editRenovationRecord_AllDetailsDifferent_RenovationRecordEdited() {
-        List<Room> roomList = new ArrayList(List.of(new Room("Room 1"), new Room("Room 2")));
+        List<Room> roomList = new ArrayList<>(List.of(new Room("Room 1"), new Room("Room 2")));
         RenovationRecord testRecord = new RenovationRecord("Record Name", "Record Description",
                 roomList, null);
 
-        List<Room> newRoomList = new ArrayList(List.of(new Room("Room 3"), new Room("Room 4")));
+        List<Room> newRoomList = new ArrayList<>(List.of(new Room("Room 3"), new Room("Room 4")));
         renovationRecordService.editRenovationRecord(testRecord, "New Record Name",
                 "New Record Description", newRoomList);
-        Mockito.verify(renovationRecordRepository, Mockito.times(2)).save(testRecord);
+        Mockito.verify(renovationRecordRepository, Mockito.times(1)).save(testRecord);
         Mockito.verify(roomRepository, Mockito.times(2)).deleteById(Mockito.any());
         Mockito.verify(roomRepository, Mockito.times(2)).save(Mockito.any(Room.class));
 

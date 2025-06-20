@@ -102,6 +102,7 @@ public class RenovationRecordService {
         renovationRecord.setCity(locationInfo.get(2));
         renovationRecord.setPostcode(locationInfo.get(3));
         renovationRecord.setCountry(locationInfo.get(4));
+        renovationRecordRepository.save(renovationRecord);
     }
 
     /**

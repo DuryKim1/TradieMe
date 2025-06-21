@@ -5,9 +5,14 @@ import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationForm
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +26,7 @@ import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -42,14 +48,21 @@ public class RenovationFormControllerIntegrationTest {
     @MockBean
     private RenovationRecordRepository renovationRecordRepository;
 
+    private Principal mockPrincipal;
+
     @PostConstruct
-    public void setup() {mockMvc = MockMvcBuilders.standaloneSetup(renovationFormController).build(); }
+    public void setup() {
+        mockMvc = MockMvcBuilders.standaloneSetup(renovationFormController).build();
+    }
+
+    @BeforeEach
+    public void before() {
+        mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+    }
 
     @Test
     void testAddRenovationFormWithValidValues_NoRooms() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
-
         mockMvc.perform(post("/my-renovations/create-renovation")
                 .param("title", "Test")
                 .param("description", "Valid Description")
@@ -71,9 +84,6 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testAddRenovationFormWithValidValues_WithRooms() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
-
         mockMvc.perform(post("/my-renovations/create-renovation")
                 .param("title", "Test")
                 .param("description", "Valid Description")
@@ -100,9 +110,6 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testAddRenovationFormWithBlankTitle() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
-
         mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "")
                         .param("description", "Valid Description")
@@ -122,9 +129,6 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testAddRenovationFormWithInvalidTitle () throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
-
         mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "title?")
                         .param("description", "Valid Description")
@@ -144,9 +148,6 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testAddRenovationFormWithEmptyDescription () throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
-
         mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "")
@@ -167,9 +168,6 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testAddRenovationFormWithTooLongDescription () throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
-
         mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "A".repeat(513))
@@ -190,9 +188,6 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testAddRenovationWithInvalidRoomName () throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
-
         mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "Valid Description")
@@ -213,9 +208,6 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testAddRenovationWithDuplicateRenovationTitle () throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
-
         RenovationRecord existingRenovation = new RenovationRecord("Test", "Existing Description",
                 new ArrayList<>(), "john@example.com");
         when(renovationRecordRepository.findRenovationRecordsByEmail("john@example.com")).thenReturn(List.of(existingRenovation));
@@ -240,9 +232,6 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testAddRenovationWithInvalidLocation_EmptyStreetAddress () throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
-
         mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "Valid Description")
@@ -257,7 +246,7 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
                 .andExpect(model().attribute("renoRooms", "[]"))
-                .andExpect(model().attribute("addressErrorMessage", "Location must contain a street address."))
+                .andExpect(model().attribute("addressErrorMessage", LocationService.STREET_ADDRESS_EMPTY))
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
@@ -266,9 +255,6 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testAddRenovationWithInvalidLocation_InvalidStreetAddress () throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
-
         mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "Valid Description")
@@ -283,7 +269,7 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoName", "Test"))
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
                 .andExpect(model().attribute("renoRooms", "[]"))
-                .andExpect(model().attribute("addressErrorMessage", "Street address contains invalid characters."))
+                .andExpect(model().attribute("addressErrorMessage", LocationService.STREET_ADDRESS_INVALID))
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
@@ -292,9 +278,6 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testAddRenovationWithInvalidLocation_InvalidSuburb () throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
-
         mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "Valid Description")
@@ -310,17 +293,14 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoDescription", "Valid Description"))
                 .andExpect(model().attribute("renoRooms", "[]"))
                 .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
-                .andExpect(model().attribute("suburbErrorMessage", "Suburb contains invalid characters."))
+                .andExpect(model().attribute("suburbErrorMessage", LocationService.SUBURB_INVALID))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
     }
 
     @Test
-    void ttestAddRenovationWithInvalidLocation_InvalidCity () throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
-
+    void testAddRenovationWithInvalidLocation_InvalidCity () throws Exception {
         mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "Valid Description")
@@ -337,16 +317,13 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attribute("renoRooms", "[]"))
                 .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
-                .andExpect(model().attribute("cityErrorMessage", "City contains invalid characters."))
+                .andExpect(model().attribute("cityErrorMessage", LocationService.CITY_INVALID))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
     }
 
     @Test
     void testAddRenovationWithInvalidLocation_InvalidPostCode () throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
-
         mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "Valid Description")
@@ -364,15 +341,12 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
-                .andExpect(model().attribute("postcodeErrorMessage", "Postcode contains invalid characters."))
+                .andExpect(model().attribute("postcodeErrorMessage", LocationService.POSTCODE_INVALID))
                 .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
     }
 
     @Test
     void testAddRenovationWithInvalidLocation_InvalidCountry () throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
-
         mockMvc.perform(post("/my-renovations/create-renovation")
                         .param("title", "Test")
                         .param("description", "Valid Description")
@@ -391,13 +365,11 @@ public class RenovationFormControllerIntegrationTest {
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
-                .andExpect(model().attribute("countryErrorMessage", "Country contains invalid characters."));
+                .andExpect(model().attribute("countryErrorMessage", LocationService.COUNTRY_INVALID));
     }
 
     @Test
     void testEditRenovationFormWithValidValues_NoRooms() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
         RenovationRecord record = new RenovationRecord(
                 "Record Name", "Record Description", List.of(), "john@example.com");
         record.setId(1L);
@@ -429,8 +401,6 @@ public class RenovationFormControllerIntegrationTest {
 
     @Test
     void testEditRenovationFormWithValidLocationInfo() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
         RenovationRecord record = new RenovationRecord(
                 "Record Name", "Record Description", List.of(), "john@example.com");
         record.setId(1L);
@@ -461,5 +431,226 @@ public class RenovationFormControllerIntegrationTest {
         Assertions.assertEquals("XYZ", renovationRecord.getCity());
         Assertions.assertEquals("456", renovationRecord.getPostcode());
         Assertions.assertEquals("XYZ", renovationRecord.getCountry());
+    }
+
+    static Stream<Arguments> invalidStreetAddresses() {
+        return Stream.of(
+                Arguments.of("", LocationService.STREET_ADDRESS_EMPTY),
+                Arguments.of("street#address", LocationService.STREET_ADDRESS_INVALID),
+                Arguments.of("❤️", LocationService.STREET_ADDRESS_INVALID)
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidStreetAddresses")
+    void testEditRenovationWithInvalidLocation_InvalidStreetAddress(String invalidStreetAddress, String expectedErrorMessage)
+            throws Exception {
+        RenovationRecord record = new RenovationRecord(
+                "Record Name", "Record Description", List.of(), "john@example.com");
+        record.setId(1L);
+        renovationRecordService.setRenovationRecordLocation(record, List.of("123 ABC Street", "ABC", "ABC", "123", "ABC"));
+        Mockito.when(renovationRecordRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(record));
+
+        mockMvc.perform(post("/my-renovations/edit-renovation")
+                        .param("title", record.getName())
+                        .param("oldName", record.getName())
+                        .param("description", record.getDescription())
+                        .param("rooms", "")
+                        .param("prevPage", "")
+                        .param("streetAddress", invalidStreetAddress)
+                        .param("suburb", invalidStreetAddress.isEmpty() ? "XYZ" : "")
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", "")
+                        .param("id", record.getId().toString())
+                        .param("name", record.getName())
+                        .param("search", "")
+                        .principal(mockPrincipal))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renoName", record.getName()))
+                .andExpect(model().attribute("renoDescription", record.getDescription()))
+                .andExpect(model().attribute("renoRooms", "[]"))
+                .andExpect(model().attribute("addressErrorMessage", expectedErrorMessage))
+                .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
+    }
+
+    static Stream<Arguments> invalidSuburbs() {
+        return Stream.of(
+                Arguments.of("suburb#"),
+                Arguments.of("suburb."),
+                Arguments.of("❤️")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidSuburbs")
+    void testEditRenovationWithInvalidLocation_InvalidSuburb(String invalidSuburb)
+            throws Exception {
+        RenovationRecord record = new RenovationRecord(
+                "Record Name", "Record Description", List.of(), "john@example.com");
+        record.setId(1L);
+        renovationRecordService.setRenovationRecordLocation(record, List.of("123 ABC Street", "ABC", "ABC", "123", "ABC"));
+        Mockito.when(renovationRecordRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(record));
+
+        mockMvc.perform(post("/my-renovations/edit-renovation")
+                        .param("title", record.getName())
+                        .param("oldName", record.getName())
+                        .param("description", record.getDescription())
+                        .param("rooms", "")
+                        .param("prevPage", "")
+                        .param("streetAddress", "456 XYZ Street")
+                        .param("suburb", invalidSuburb)
+                        .param("city", "")
+                        .param("postcode", "")
+                        .param("country", "")
+                        .param("id", record.getId().toString())
+                        .param("name", record.getName())
+                        .param("search", "")
+                        .principal(mockPrincipal))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renoName", record.getName()))
+                .andExpect(model().attribute("renoDescription", record.getDescription()))
+                .andExpect(model().attribute("renoRooms", "[]"))
+                .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
+                .andExpect(model().attribute("suburbErrorMessage", LocationService.SUBURB_INVALID))
+                .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
+    }
+
+    static Stream<Arguments> invalidCities() {
+        return Stream.of(
+                Arguments.of("city#"),
+                Arguments.of("city."),
+                Arguments.of("city123"),
+                Arguments.of("❤️")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidCities")
+    void testEditRenovationWithInvalidLocation_InvalidCity(String invalidCity)
+            throws Exception {
+        RenovationRecord record = new RenovationRecord(
+                "Record Name", "Record Description", List.of(), "john@example.com");
+        record.setId(1L);
+        renovationRecordService.setRenovationRecordLocation(record, List.of("123 ABC Street", "ABC", "ABC", "123", "ABC"));
+        Mockito.when(renovationRecordRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(record));
+
+        mockMvc.perform(post("/my-renovations/edit-renovation")
+                        .param("title", record.getName())
+                        .param("oldName", record.getName())
+                        .param("description", record.getDescription())
+                        .param("rooms", "")
+                        .param("prevPage", "")
+                        .param("streetAddress", "456 XYZ Street")
+                        .param("suburb", "XYZ")
+                        .param("city", invalidCity)
+                        .param("postcode", "")
+                        .param("country", "")
+                        .param("id", record.getId().toString())
+                        .param("name", record.getName())
+                        .param("search", "")
+                        .principal(mockPrincipal))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renoName", record.getName()))
+                .andExpect(model().attribute("renoDescription", record.getDescription()))
+                .andExpect(model().attribute("renoRooms", "[]"))
+                .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
+                .andExpect(model().attribute("cityErrorMessage", LocationService.CITY_INVALID))
+                .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
+    }
+
+    static Stream<Arguments> invalidPostcodes() {
+        return Stream.of(
+                Arguments.of("post#code"),
+                Arguments.of("post.code"),
+                Arguments.of("post-code"),
+                Arguments.of("post'code"),
+                Arguments.of("p o s t c o d e"),
+                Arguments.of("❤️")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidPostcodes")
+    void testEditRenovationWithInvalidLocation_InvalidPostcode(String invalidPostcode)
+            throws Exception {
+        RenovationRecord record = new RenovationRecord(
+                "Record Name", "Record Description", List.of(), "john@example.com");
+        record.setId(1L);
+        renovationRecordService.setRenovationRecordLocation(record, List.of("123 ABC Street", "ABC", "ABC", "123", "ABC"));
+        Mockito.when(renovationRecordRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(record));
+
+        mockMvc.perform(post("/my-renovations/edit-renovation")
+                        .param("title", record.getName())
+                        .param("oldName", record.getName())
+                        .param("description", record.getDescription())
+                        .param("rooms", "")
+                        .param("prevPage", "")
+                        .param("streetAddress", "456 XYZ Street")
+                        .param("suburb", "XYZ")
+                        .param("city", "XYZ")
+                        .param("postcode", invalidPostcode)
+                        .param("country", "")
+                        .param("id", record.getId().toString())
+                        .param("name", record.getName())
+                        .param("search", "")
+                        .principal(mockPrincipal))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renoName", record.getName()))
+                .andExpect(model().attribute("renoDescription", record.getDescription()))
+                .andExpect(model().attribute("renoRooms", "[]"))
+                .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
+                .andExpect(model().attribute("postcodeErrorMessage", LocationService.POSTCODE_INVALID))
+                .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
+    }
+
+    static Stream<Arguments> invalidCountries() {
+        return Stream.of(
+                Arguments.of("country#"),
+                Arguments.of("country."),
+                Arguments.of("c o u n t r y"),
+                Arguments.of("country123"),
+                Arguments.of("❤️")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidCountries")
+    void testEditRenovationWithInvalidLocation_InvalidCountry(String invalidCountry)
+            throws Exception {
+        RenovationRecord record = new RenovationRecord(
+                "Record Name", "Record Description", List.of(), "john@example.com");
+        record.setId(1L);
+        renovationRecordService.setRenovationRecordLocation(record, List.of("123 ABC Street", "ABC", "ABC", "123", "ABC"));
+        Mockito.when(renovationRecordRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(record));
+
+        mockMvc.perform(post("/my-renovations/edit-renovation")
+                        .param("title", record.getName())
+                        .param("oldName", record.getName())
+                        .param("description", record.getDescription())
+                        .param("rooms", "")
+                        .param("prevPage", "")
+                        .param("streetAddress", "456 XYZ Street")
+                        .param("suburb", "XYZ")
+                        .param("city", "XYZ")
+                        .param("postcode", "456")
+                        .param("country", invalidCountry)
+                        .param("id", record.getId().toString())
+                        .param("name", record.getName())
+                        .param("search", "")
+                        .principal(mockPrincipal))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("renoName", record.getName()))
+                .andExpect(model().attribute("renoDescription", record.getDescription()))
+                .andExpect(model().attribute("renoRooms", "[]"))
+                .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
+                .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
+                .andExpect(model().attribute("countryErrorMessage", LocationService.COUNTRY_INVALID));
     }
 }

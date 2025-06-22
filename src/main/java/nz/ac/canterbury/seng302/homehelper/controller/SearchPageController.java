@@ -58,12 +58,12 @@ public class SearchPageController {
         if (clearSearch) {
             searchString = "";
         }
-        List<RenovationRecord> results = new ArrayList<>();
-        List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
+
+        List<RenovationRecord> results;
+        List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<>() : Arrays.asList(searchTags.split(";"));
 
         results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), tagList)
                 .stream()
-//                .filter(RenovationRecord::getIsPublic)
                 .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
                 .toList();
 
@@ -86,7 +86,6 @@ public class SearchPageController {
             if (user != null && user.getVerificationCode() != null) {
                 return "redirect:/registration-code";
             }
-
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
@@ -119,11 +118,8 @@ public class SearchPageController {
      * Swaps the page around based on user input from a button or a text box
      * @param searchString the user defined string to search by
      * @param searchTags the user defined tags to search by
-     * @param resultsPage the current page the user is on
      * @param pageNumber the page number of the page the user wants to go to
-     * @param principal the currently authenticated user
-     * @param model the data for the template to display
-     * @return
+     * @return redirect to the entered page number of the search page
      */
     @PostMapping("/search-page-number")
     public String postSearchPageNumber(
@@ -136,10 +132,9 @@ public class SearchPageController {
         logger.info("POST /search-page-number");
 
         List<RenovationRecord> results;
-        List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
+        List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<>() : Arrays.asList(searchTags.split(";"));
         results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), tagList)
                 .stream()
-                .filter(RenovationRecord::getIsPublic)
                 .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
                 .toList();
 
@@ -208,42 +203,8 @@ public class SearchPageController {
             logger.info("Redirecting with searchString='{}'", searchString);
             return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage + "&clearSearch=true";
         } catch (IllegalArgumentException e) {
-            List<RenovationRecord> results = new ArrayList<>();
-            List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
-            results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), tagList)
-                    .stream()
-//                    .filter(RenovationRecord::getIsPublic)
-                    .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
-                    .toList();
-
-
-            List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
-            List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
-
-            model.addAttribute("loggedIn", principal != null);
-            model.addAttribute("searchString", searchString);
-            model.addAttribute("searchTags", searchTags);
-            model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags()
-                    .stream().map(Tag::getName).toList())+"]");
-            model.addAttribute("results", paginatedResults);
-            model.addAttribute("pages", pages);
-            model.addAttribute("searchPage", resultsPage);
-            model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
-            model.addAttribute("onSearchPage", true);
             model.addAttribute("tagErrorMessage", e.getMessage());
-
-            if (principal != null) {
-                User user = userService.getUser(principal.getName());
-                if (user != null && user.getVerificationCode() != null) {
-                    return "redirect:/registration-code";
-                }
-
-                model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-                if (user != null && user.getProfilePicture() != null) {
-                    model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
-                }
-            }
-
+            getSearchPage(searchString, searchTags, resultsPage, false, model, principal);
             return "searchResultsTemplate";
         }
     }

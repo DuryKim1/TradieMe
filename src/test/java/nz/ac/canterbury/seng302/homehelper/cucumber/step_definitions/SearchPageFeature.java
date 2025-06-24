@@ -48,6 +48,7 @@ public class SearchPageFeature {
     private static RenovationRecordRepository renovationRecordRepository;
     private static RoomRepository roomRepository;
     private static RenovationRecord renovationRecord;
+    private static List<RenovationRecord> records;
 
     @BeforeAll
     public static void beforeAll() {
@@ -75,6 +76,7 @@ public class SearchPageFeature {
         Mockito.when(userService.getUser("john@example.com")).thenReturn(user);
     }
 
+    // AC1, 2
     @Given("I have created a renovation record with public status set to {string}")
     public void i_have_created_a_renovation_record_with_public_status_set_to(String publicStatus) {
         renovationRecord = new RenovationRecord("Record Name", "Record Description", List.of(), "john@example.com");
@@ -149,6 +151,66 @@ public class SearchPageFeature {
 
 
         Assertions.assertEquals(expected, createdDates);
-
     }
+
+    @Given("I see the list of public renovation records")
+    public void i_see_the_list_of_public_renovation_records() throws Exception {
+        records = new ArrayList<>();
+        for (int i = 0; i < 100; i++) {
+            RenovationRecord record = new RenovationRecord("Record "+i, "Record "+i, List.of(), "john@example.com");
+            record.setIsPublic(true);
+            records.add(record);
+        }
+        records = records.stream()
+                .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
+                .toList();
+
+        Mockito.when(renovationRecordRepository.findMatchingRenovationRecordsBySearchString(Mockito.anyString(), Mockito.anyString()))
+                .thenReturn(records);
+        Mockito.when(renovationRecordRepository.findMatchingRecordsByEmptyStringAndTags(Mockito.anyString(), Mockito.anyList()))
+                .thenReturn(records);
+        Mockito.when(renovationRecordRepository.findMatchingRecordsByStringAndTags(Mockito.anyString(), Mockito.anyString(), Mockito.anyList()))
+                .thenReturn(records);
+
+        mockMvc = MockMvcBuilders.standaloneSetup(searchPageController).build();
+        mockMvc.perform(get("/search")
+                        .param("results-page", "1")
+                        .principal(() -> "john@example.com"))
+                .andExpect(model().attribute("results", renovationRecordService.getRenovationRecordPages(1, records)));
+    }
+
+    @Given("there are more than ten pages")
+    public void there_are_more_than_ten_pages() throws Exception {
+        Assertions.assertTrue(renovationRecordService.getNumPages(records) >= 10);
+
+        mockMvc.perform(get("/search")
+                        .principal(() -> "john@example.com"))
+                .andExpect(model().attribute("pages", renovationRecordService.getPageList(1, records)))
+                .andExpect(model().attribute("lastPage", renovationRecordService.getNumPages(records)));
+    }
+
+    @When("I input page number {int} that is within the range of available pages")
+    public void i_input_page_number_that_is_within_the_range_of_available_pages(Integer pageNumber) {
+        Assertions.assertTrue(0 < pageNumber && pageNumber <= renovationRecordService.getNumPages(records));
+    }
+
+    @When("I confirm that I want to go to page {int}")
+    public void i_confirm_that_i_want_to_go_to_page(Integer pageNumber) throws Exception {
+        mockMvc.perform(post("/search-page-number")
+                .param("pageNumber", pageNumber.toString())
+                .principal(() -> "john@example.com"));
+    }
+
+    @Then("I go to the list of renovation records corresponding to page {int}")
+    public void i_go_to_the_list_of_renovation_records_corresponding_to_page(Integer pageNumber) throws Exception {
+        mockMvc.perform(post("/search-page-number")
+                        .param("searchString", "")
+                        .param("searchTags", "")
+                        .param("results-page", "1")
+                        .param("pageNumber", pageNumber.toString())
+                        .principal(() -> "john@example.com"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:./search?searchString=&searchTags=&results-page=" + pageNumber));
+    }
+
 }

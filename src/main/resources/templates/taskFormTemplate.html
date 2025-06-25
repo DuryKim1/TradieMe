@@ -57,7 +57,6 @@
         </form>
     </div>
 </div>
-</body>
 <script>
     window.onload = function() {
         const inputFields = ["newTaskName", "taskDescription", "taskDueDate"];
@@ -72,17 +71,15 @@
 
     function prepopulateDisplayRoomsList() {
         let rooms = "[[${renoRooms}]]";
-        rooms = rooms.slice(1, -1)
-        if (rooms != "") {
-            const roomArray = rooms.split('`').map(room => room.trim());
-            for (let room of roomArray) {
-                addDisplayRoom(""+room);
+        if (rooms !== "[]") {
+            rooms = rooms.slice(1, -1).split('`')
+            for (let room of rooms) {
+                addDisplayRoom(room);
             }
         }
     }
 
     function addDisplayRoom(roomName) {
-        let mode = "[[${mode}]]";
         let taskRooms = "[[${taskRooms}]]"
         const roomList = document.getElementById("displayRoomList");
         const roomItem = document.createElement("li");
@@ -92,15 +89,16 @@
         roomItem.className = "list-group-item d-flex justify-content-between align-item-center";
         selectedRoomItem.textContent = roomName;
         const selectButton = document.createElement("button");
-        if (mode === "edit" && taskRooms.includes(roomName)) {
+        selectButton.type = "button";
+        if (taskRooms.includes(roomName)) {
             selectedRoomList.appendChild(selectedRoomItem);
+            updateHiddenSelectedRoomList();
             selectButton.textContent = "Remove";
             selectButton.className = "btn btn-danger btn-sm ";
         } else {
             selectButton.textContent = "Select";
             selectButton.className = "btn btn-primary btn-sm ";
         }
-        selectButton.type = "button"
         selectButton.addEventListener("click", function () {
             if (selectButton.textContent === "Select") {
                 selectedRoomList.appendChild(selectedRoomItem);
@@ -119,7 +117,7 @@
         updateHiddenRoomList();
     }
 
-    //The following code for getting the list of rooms entered into the form was created with the help of ChatGPT
+    // The following code for getting the list of rooms entered into the form was created with the help of ChatGPT
     function updateHiddenRoomList() {
         let listItems = Array.from(document.querySelectorAll("#displayRoomList li"))
             .map(li => li.textContent.slice(0, li.textContent.length - 6)).join("`");
@@ -140,4 +138,5 @@
         document.getElementById("descriptionHelpBlock").textContent = length + "/512";
     })
 </script>
+</body>
 </html>

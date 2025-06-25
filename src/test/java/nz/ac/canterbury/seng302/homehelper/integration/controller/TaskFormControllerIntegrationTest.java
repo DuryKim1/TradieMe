@@ -294,7 +294,7 @@ public class TaskFormControllerIntegrationTest {
         task.setId(1L);
         task.setRenovationRecord(record);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        Mockito.when(taskRepository.findAll()).thenReturn(List.of(task));
+        Mockito.when(taskRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(task));
 
         mockMvc.perform(get("/my-renovations/edit-task")
                         .param("name", record.getName())
@@ -378,7 +378,7 @@ public class TaskFormControllerIntegrationTest {
         task.setId(1L);
         task.setRenovationRecord(record);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        Mockito.when(taskRepository.findAll()).thenReturn(List.of(task));
+        Mockito.when(taskRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(task));
 
         mockMvc.perform(post("/my-renovations/edit-task")
                         .param("name", record.getName())
@@ -421,7 +421,7 @@ public class TaskFormControllerIntegrationTest {
         task.setId(1L);
         task.setRenovationRecord(record);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        Mockito.when(taskRepository.findAll()).thenReturn(List.of(task));
+        Mockito.when(taskRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(task));
 
         mockMvc.perform(post("/my-renovations/edit-task")
                         .param("name", record.getName())
@@ -461,7 +461,7 @@ public class TaskFormControllerIntegrationTest {
         task.setId(1L);
         task.setRenovationRecord(record);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        Mockito.when(taskRepository.findAll()).thenReturn(List.of(task));
+        Mockito.when(taskRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(task));
 
         mockMvc.perform(post("/my-renovations/edit-task")
                         .param("name", record.getName())
@@ -491,7 +491,7 @@ public class TaskFormControllerIntegrationTest {
         task.setId(1L);
         task.setRenovationRecord(record);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        Mockito.when(taskRepository.findAll()).thenReturn(List.of(task));
+        Mockito.when(taskRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(task));
 
         mockMvc.perform(post("/my-renovations/edit-task")
                         .param("name", record.getName())
@@ -521,7 +521,7 @@ public class TaskFormControllerIntegrationTest {
         task.setId(1L);
         task.setRenovationRecord(record);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        Mockito.when(taskRepository.findAll()).thenReturn(List.of(task));
+        Mockito.when(taskRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(task));
 
         mockMvc.perform(post("/my-renovations/edit-task")
                         .param("name", record.getName())

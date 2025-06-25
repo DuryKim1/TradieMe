@@ -25,8 +25,7 @@ public class Task {
     @Column
     private String dueDate;
 
-    @OneToMany(fetch = FetchType.EAGER)
-    @JoinColumn(name = "task_id")
+    @ManyToMany(mappedBy = "tasks", fetch = FetchType.EAGER)
     private List<Room> rooms;
 
     @ManyToOne(fetch = FetchType.EAGER)
@@ -77,6 +76,10 @@ public class Task {
     }
 
     public void setRooms(List<Room> rooms) {this.rooms = rooms;}
+
+    public void addRoom(Room room) {this.rooms.add(room);}
+
+    public void removeRoom(Room room) {this.rooms.remove(room);}
 
     public void setRenovationRecord(RenovationRecord renovationRecord) {this.renovationRecord = renovationRecord;}
 

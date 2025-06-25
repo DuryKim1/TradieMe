@@ -119,8 +119,8 @@ public class TaskFormController {
                 for (String roomName : taskRoomNamesList) {
                     for (Room room : record.getRooms()) {
                         if (room.getName().equals(roomName)) {
-                            room.setTask(task);
-                            task.getRooms().add(room);
+                            room.addTask(task);
+                            task.addRoom(room);
                         }
                     }
                 }
@@ -183,12 +183,7 @@ public class TaskFormController {
         try {
             RenovationRecord record = renovationRecordService.getRecordById(renoId);
             record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
-            Task task = taskService.getTasks()
-                    .stream()
-                    .filter(t -> (t.getName().equals(taskName)) && (t.getId().equals(taskId)))
-                    .findFirst()
-                    .orElse(null);
-
+            Task task = taskService.getTaskById(taskId);
             if (task == null) {
                 throw new NullPointerException("No task found with id " + taskId);
             }
@@ -252,12 +247,7 @@ public class TaskFormController {
         try {
             record = renovationRecordService.getRecordById(renoId);
             record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
-            task = taskService.getTasks()
-                    .stream()
-                    .filter(t -> (t.getId().equals(taskId)))
-                    .findFirst()
-                    .orElse(null);
-
+            task = taskService.getTaskById(taskId);
             if (task == null) {
                 throw new NullPointerException("No task found with id " + taskId);
             }

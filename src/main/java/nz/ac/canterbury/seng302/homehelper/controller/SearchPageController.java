@@ -174,7 +174,7 @@ public class SearchPageController {
      * @param searchString the user defined string to search by
      * @param searchTags the string of search tags in the search bar
      * @param resultsPage the current page number of the search results page
-     * @param tagName name of tag being added
+     * @param newTag name of tag being added
      * @param model the data for the template to display
      * @param principal the currently authenticated user.
      * @return redirect to the search page
@@ -183,23 +183,13 @@ public class SearchPageController {
     public String postSearchTag(@RequestParam(name = "searchString", required = false) String searchString,
                                 @RequestParam(name = "searchTags") String searchTags,
                                 @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
-                                @RequestParam(name = "newTag") String tagName,
+                                @RequestParam(name = "newTag") String newTag,
                                 Model model,
                                 Principal principal) {
         logger.info("POST /search-add-tag");
 
         try {
-            if (searchTags == null || searchTags.isEmpty()) {
-                searchTags = tagName;
-            } else if (searchTags.contains(tagName)) {
-                throw new IllegalArgumentException("There is already a tag with that name.");
-            } else {
-                List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
-                if (tagList.size() == 5) {
-                    throw new IllegalArgumentException("Cannot search for more than 5 tags at once.");
-                }
-                searchTags += ";" + tagName;
-            }
+            searchTags = tagService.addNewSearchTag(searchTags, newTag);
 
             if (searchString == null || searchString.isEmpty()) {
                 searchString = "";

@@ -105,10 +105,8 @@ public class RenovationRecordService {
     }
 
     /**
-     * Validates attribute values of a renovation record.
-     * If all values are correct, then record is added to storage.
-     * Otherwise, throws an exception and displays all failed validations
-     * @param renovationRecord Renovation record being validated and saved
+     * Adds a renovation record to database storage
+     * @param renovationRecord Renovation record being added
      */
     public RenovationRecord addRenovationRecord(RenovationRecord renovationRecord) {
         return renovationRecordRepository.save(renovationRecord);
@@ -124,15 +122,8 @@ public class RenovationRecordService {
      * @param rooms new rooms list to be either saved or rejected
      */
     public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<Room> rooms) {
-        if (!renovationRecord.getName().equals(name)) {
-            renovationRecord.setName(name);
-            renovationRecordRepository.save(renovationRecord);
-        }
-
-        if (!renovationRecord.getDescription().equals(description)) {
-            renovationRecord.setDescription(description);
-            renovationRecordRepository.save(renovationRecord);
-        }
+        renovationRecord.setName(name);
+        renovationRecord.setDescription(description);
 
         List<Room> roomsToDelete = new ArrayList<>();
         for (Room room : renovationRecord.getRooms()) {
@@ -150,6 +141,8 @@ public class RenovationRecordService {
                 roomRepository.save(room);
             }
         }
+
+        renovationRecordRepository.save(renovationRecord);
     }
 
     /**

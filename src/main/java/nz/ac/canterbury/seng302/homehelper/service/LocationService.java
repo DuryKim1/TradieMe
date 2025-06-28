@@ -9,8 +9,14 @@ import java.util.List;
 
 @Service
 public class LocationService {
-
     private final ValidationService validationService;
+
+    public static final String STREET_ADDRESS_EMPTY = "Location must contain a street address";
+    public static final String STREET_ADDRESS_INVALID = "Street address contains invalid characters";
+    public static final String SUBURB_INVALID = "Suburb contains invalid characters";
+    public static final String CITY_INVALID = "City contains invalid characters";
+    public static final String POSTCODE_INVALID = "Postcode contains invalid characters";
+    public static final String COUNTRY_INVALID = "Country contains invalid characters";
 
     @Autowired
     public LocationService(ValidationService validationService) {
@@ -45,21 +51,21 @@ public class LocationService {
      */
     public void setLocationErrorMessages(String errorMessages, Model model) {
         if (errorMessages.contains("INVALID-LOCATION")) {
-            model.addAttribute("addressErrorMessage", "Location must contain a street address.");
+            model.addAttribute("addressErrorMessage", STREET_ADDRESS_EMPTY);
         } else if (errorMessages.contains("ADDRESS")) {
-            model.addAttribute("addressErrorMessage", "Street address contains invalid characters.");
+            model.addAttribute("addressErrorMessage", STREET_ADDRESS_INVALID);
         }
         if (errorMessages.contains("SUBURB")) {
-            model.addAttribute("suburbErrorMessage", "Suburb contains invalid characters.");
+            model.addAttribute("suburbErrorMessage", SUBURB_INVALID);
         }
         if (errorMessages.contains("CITY")) {
-            model.addAttribute("cityErrorMessage", "City contains invalid characters.");
+            model.addAttribute("cityErrorMessage", CITY_INVALID);
         }
         if (errorMessages.contains("POSTCODE")) {
-            model.addAttribute("postcodeErrorMessage", "Postcode contains invalid characters.");
+            model.addAttribute("postcodeErrorMessage", POSTCODE_INVALID);
         }
         if (errorMessages.contains("COUNTRY")) {
-            model.addAttribute("countryErrorMessage", "Country contains invalid characters.");
+            model.addAttribute("countryErrorMessage", COUNTRY_INVALID);
         }
     }
 }

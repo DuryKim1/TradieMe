@@ -103,8 +103,8 @@
             <div class="d-block">
                 <div th:if="${pages.size() > 1}">
                     <div class="d-flex flex-column flex-md-row">
-                        <!-- First -->
                         <ul class="pagination mb-1 d-flex justify-content-center">
+                            <!-- First -->
                             <li class="page-item" th:classappend="${searchPage == 1} ? 'disabled'">
                                 <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=1'}">First</a>
                             </li>
@@ -129,18 +129,18 @@
                                 <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${lastPage}}">Last</a>
                             </li>
                         </ul>
-                    </ul>
-                </div>
-                <!-- Enter page field and go button -->
-                <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3">
-                    <form th:action="@{'/search-page-number?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${searchPage}}" method="post">
-                        <div class="input-group">
-                            <input type="text" class="form-control w-25" placeholder="Enter page number" id="pageNumber"
-                                   th:name="pageNumber" th:value="${pageNumber}">
-                            <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
-                        </div>
-                        <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
-                    </form>
+                    </div>
+                    <!-- Enter page field and go button -->
+                    <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3 d-flex justify-content-center">
+                        <form th:action="@{'/search-page-number?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${searchPage}}" method="post">
+                            <div class="input-group">
+                                <input type="text" class="form-control w-25" placeholder="Enter page number" id="pageNumber"
+                                       th:name="pageNumber" th:value="${pageNumber}">
+                                <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
+                            </div>
+                            <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -169,9 +169,16 @@
         if (document.getElementById("pageNumberBtn") !== null) {
             document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
                 const pageNumber = document.getElementById("pageNumber").value.trim();
+                let pages = "[[${pages}]]";
+                pages = pages.slice(1, -1).split(", ").map(Number);
                 if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
                     event.preventDefault();
                     document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
+                    document.getElementById("pageNumber").classList.add("is-invalid");
+                } else if (!(pages[0] <= pageNumber) || !(pageNumber <= pages[pages.length - 1])) {
+                    event.preventDefault();
+                    document.getElementById("pageNumberErrorMessage").textContent =
+                        "The page number is outside the range of available pages";
                     document.getElementById("pageNumber").classList.add("is-invalid");
                 }
             })

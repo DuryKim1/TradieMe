@@ -255,7 +255,7 @@ public class RenovationDetailsController {
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @param principal the users authentication
      * @param request link requester to find the prev link
-     * @return thymleaf template
+     * @return thymeleaf template
      */
     @PostMapping("/my-renovations/details/update-icon")
     public String updateTaskIcon(

@@ -50,6 +50,15 @@ public class TaskService {
     }
 
     /**
+     * Gets a task by its unique ID number
+     * @param id ID number of the task
+     * @return Task with the unique ID number
+     */
+    public Task getTaskById(long id) {
+        return taskRepository.findById(id).orElse(null);
+    }
+
+    /**
      * Gets all tasks in database storage
      * @return All tasks currently saved in storage
      */
@@ -122,15 +131,16 @@ public class TaskService {
             }
         }
         for (Room room : roomsToRemove) {
-            task.getRooms().remove(room);
+            task.removeRoom(room);
+            room.removeTask(task);
             roomRepository.save(room);
         }
         for (String roomName : roomNames) {
             for (Room room : renovationRecord.getRooms()) {
                 if (room.getName().equals(roomName)) {
-                    room.setTask(task);
+                    room.addTask(task);
+                    task.addRoom(room);
                     roomRepository.save(room);
-                    task.getRooms().add(room);
                 }
             }
         }

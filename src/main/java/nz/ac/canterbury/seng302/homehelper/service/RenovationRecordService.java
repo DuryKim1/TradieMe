@@ -20,7 +20,6 @@ import java.util.stream.Stream;
  */
 @Service
 public class RenovationRecordService {
-
     Logger logger = LoggerFactory.getLogger(RenovationRecordService.class);
 
     private final RenovationRecordRepository renovationRecordRepository;
@@ -105,10 +104,8 @@ public class RenovationRecordService {
     }
 
     /**
-     * Validates attribute values of a renovation record.
-     * If all values are correct, then record is added to storage.
-     * Otherwise, throws an exception and displays all failed validations
-     * @param renovationRecord Renovation record being validated and saved
+     * Adds a renovation record to database storage
+     * @param renovationRecord Renovation record being added
      */
     public RenovationRecord addRenovationRecord(RenovationRecord renovationRecord) {
         return renovationRecordRepository.save(renovationRecord);
@@ -124,15 +121,8 @@ public class RenovationRecordService {
      * @param rooms new rooms list to be either saved or rejected
      */
     public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<Room> rooms) {
-        if (!renovationRecord.getName().equals(name)) {
-            renovationRecord.setName(name);
-            renovationRecordRepository.save(renovationRecord);
-        }
-
-        if (!renovationRecord.getDescription().equals(description)) {
-            renovationRecord.setDescription(description);
-            renovationRecordRepository.save(renovationRecord);
-        }
+        renovationRecord.setName(name);
+        renovationRecord.setDescription(description);
 
         List<Room> roomsToDelete = new ArrayList<>();
         for (Room room : renovationRecord.getRooms()) {
@@ -150,6 +140,8 @@ public class RenovationRecordService {
                 roomRepository.save(room);
             }
         }
+
+        renovationRecordRepository.save(renovationRecord);
     }
 
     /**
@@ -306,7 +298,6 @@ public class RenovationRecordService {
         }
     }
 
-
     /**
      * Gets the total number of pages of records when paginating
      * Uses Math.ceil to round up the result so that the remaining tasks have a page.
@@ -322,7 +313,7 @@ public class RenovationRecordService {
 
     /**
      * Gets the sublist of records for the given page.
-     * Uses the set numberOfRecords to determine the number of records to be included in the sublist.
+     * Uses the numberOfRecords constant to determine the number of records to be included in the sublist.
      * @param page The page number to select.
      * @param records The list of renovation records from the search query.
      * @return The sublist of the list containing the records to show on the page.
@@ -330,6 +321,10 @@ public class RenovationRecordService {
     public List<RenovationRecord> getRenovationRecordPages(Integer page, List<RenovationRecord> records) {
         int pageIndex = page - 1;
         int startIndex = pageIndex * numberOfRecords;
+        if (records.size() <= numberOfRecords) {
+            startIndex = 0;
+        }
+
         int endIndex = (pageIndex + 1) * numberOfRecords;
         if (endIndex > records.size()) {
             endIndex = records.size();

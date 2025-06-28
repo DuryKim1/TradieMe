@@ -72,8 +72,8 @@ public class RenovationDetailsController {
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "task-page", defaultValue = "1") Integer taskPage,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
-            Principal principal,
-            Model model) {
+            Model model,
+            Principal principal) {
         logger.info("GET /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage);
 
         try {
@@ -255,7 +255,7 @@ public class RenovationDetailsController {
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @param principal the users authentication
      * @param request link requester to find the prev link
-     * @return thymleaf template
+     * @return thymeleaf template
      */
     @PostMapping("/my-renovations/details/update-icon")
     public String updateTaskIcon(
@@ -294,7 +294,7 @@ public class RenovationDetailsController {
      * @param principal the users authentication
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @param request link requester to find the prev link
-     * @return thymleaf template
+     * @return thymeleaf template
      */
     @PostMapping("/my-renovations/details/add-tag")
     public String addTag(@RequestParam(name = "id") long id,
@@ -340,44 +340,17 @@ public class RenovationDetailsController {
         } catch (IllegalArgumentException | URISyntaxException e) {
             RenovationRecord record = renovationRecordService.getRecordById(id);
             record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
-            Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
-            List<Integer> pages = taskService.getPageList(taskPage, record);
+            getRenovationDetails(record.getName(), record.getId(), taskPage, search, model, principal);
 
-            if ((pages.isEmpty() && taskPage > pages.size() + 1) ||
-                    (!pages.isEmpty() && taskPage > pages.get(pages.size() - 1))) {
-                throw new NullPointerException("Page number is above the range of available pages");
-            }
             logger.info("{}", e.getMessage());
             tagService.setTagErrorMessages(model, e.getMessage());
 
             if (Objects.equals(e.getMessage(), "Profanity error")) {
                 model.addAttribute("tagErrorMessage", "Tag is not following the system language standards.");
                 model.addAttribute("showAddTagField", true);
-
             }
-
-            model.addAttribute("renoName", record.getName());
-            model.addAttribute("renoId", record.getId());
-            model.addAttribute("renoDescription", record.getDescription());
-            model.addAttribute("isPublic", record.getIsPublic());
-            model.addAttribute("rooms", record.getRooms());
-            model.addAttribute("tasks", taskSlice.getContent());
-            model.addAttribute("pages", pages);
-            model.addAttribute("taskPage", taskPage);
-            model.addAttribute("lastPage", taskService.getNumPages(record));
-            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            model.addAttribute("icons", ICON_LIST);
-            model.addAttribute("tags", record.getTags());
             model.addAttribute("tagName", tagName);
             model.addAttribute("showAddTagField", showAddTagField);
-            model.addAttribute("searched", search.split("-", 4)[0]);
-            model.addAttribute("searchPage", search.split("-", 4)[1]);
-            model.addAttribute("search", ((Objects.equals(search.split("-", 4)[2], "null"))) ? "" : search.split("-", 4)[2]);
-            model.addAttribute("searchTags", search.split("-", 4)[3]);
-            model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
-            model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
-            model.addAttribute("loggedIn", principal != null);
-
 
             String email = principal.getName();
             model.addAttribute("publicUser", !Objects.equals(record.getUserEmail(), email));

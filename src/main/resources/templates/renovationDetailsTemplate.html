@@ -238,7 +238,7 @@
         <h3 class="me-4">Tags</h3>
         <div th:if="${publicUser == false}">
             <button class="btn btn-primary" th:if="${tags.size() < 5}" onclick="showAddTag()" id="showTagInput">Add new tag</button>
-            <form id="tagNameForm" th:action="@{/my-renovations/details/add-tag(id=${renoId},
+            <form id="tagNameForm" th:action="@{/my-renovations/details/add-tag(id=${renoId},task-page=${taskPage},
              search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" method="post">
                 <div class="input-group" id="hiddenTagCreator" hidden>
                     <input type="text" class="form-control" placeholder="Enter Tag" id="tagName" autocomplete="off"
@@ -426,7 +426,7 @@
             let suggestions = "[[${tagNames}]]";
             suggestions = suggestions.slice(1, -1)
             let suggestionList = [];
-            if (suggestions != "") {
+            if (suggestions !== "") {
                 suggestionList = suggestions.split('`').map(suggestion => suggestion.trim());
             }
             let suggestionMatch = false;
@@ -451,7 +451,6 @@
                 div.className = 'suggestion text-muted';
                 div.textContent = 'No matching tags';
                 suggestionsBox.appendChild(div);
-                return;
             }
         }
     });

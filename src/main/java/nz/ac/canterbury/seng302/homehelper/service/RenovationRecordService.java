@@ -20,7 +20,6 @@ import java.util.stream.Stream;
  */
 @Service
 public class RenovationRecordService {
-
     Logger logger = LoggerFactory.getLogger(RenovationRecordService.class);
 
     private final RenovationRecordRepository renovationRecordRepository;
@@ -299,7 +298,6 @@ public class RenovationRecordService {
         }
     }
 
-
     /**
      * Gets the total number of pages of records when paginating
      * Uses Math.ceil to round up the result so that the remaining tasks have a page.
@@ -315,7 +313,7 @@ public class RenovationRecordService {
 
     /**
      * Gets the sublist of records for the given page.
-     * Uses the set numberOfRecords to determine the number of records to be included in the sublist.
+     * Uses the numberOfRecords constant to determine the number of records to be included in the sublist.
      * @param page The page number to select.
      * @param records The list of renovation records from the search query.
      * @return The sublist of the list containing the records to show on the page.
@@ -323,6 +321,10 @@ public class RenovationRecordService {
     public List<RenovationRecord> getRenovationRecordPages(Integer page, List<RenovationRecord> records) {
         int pageIndex = page - 1;
         int startIndex = pageIndex * numberOfRecords;
+        if (records.size() <= numberOfRecords) {
+            startIndex = 0;
+        }
+
         int endIndex = (pageIndex + 1) * numberOfRecords;
         if (endIndex > records.size()) {
             endIndex = records.size();

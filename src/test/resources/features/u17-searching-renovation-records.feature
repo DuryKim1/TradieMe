@@ -1,4 +1,4 @@
-Feature: As Kaia, I want to be able to search within my renovation records so that I can find renovation records that
+Feature: U17 - As Kaia, I want to be able to search within my renovation records so that I can find renovation records that
   I have carried in one of my rentals that I can reuse for later.
 
   Scenario: AC2 - Given I enter a search string in the search bar, when I click a search button either labelled “search”

@@ -90,7 +90,7 @@
         <div class="list-group" th:each="record : ${results}">
             <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between">
                 <a th:href="@{/my-renovations/details?name={name}&id={id}&search=true-{searchPage}-{search}-{searchTags}
-                   (id=${record.getId()},name=${record.getName()},searchPage = ${searchPage},search=${searchString},
+                   (id=${record.getId()},name=${record.getName()},searchPage=${searchPage},search=${searchString},
                    searchTags=${searchTags})}"
                    class="list-group-item-action text-decoration-none text-black">
                     <div th:text="${record.getName()}"></div>
@@ -99,45 +99,50 @@
         </div>
 
         <!-- Pagination -->
-        <div class="d-flex container" style="justify-content: center;">
+        <div class="d-flex container justify-content-center">
             <div class="d-block">
                 <div th:if="${pages.size() > 1}">
-                    <ul class="pagination d-flex justify-content-center">
-                        <!-- First -->
-                        <li class="page-item" th:classappend="${searchPage == 1} ? 'disabled'">
-                            <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=1'}">First</a>
-                        </li>
-                        <!-- Prev -->
-                        <li class="page-item" th:classappend="${searchPage == 1} ? 'disabled'">
-                            <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${searchPage -1}}">Prev</a>
-                        </li>
-                        <!-- pages: -2,-1,+0,+1,+2 -->
-                        <li th:each="page : ${pages}" th:if="${searchPage -2 == page ||searchPage -1 == page || searchPage == page || searchPage +1 == page || searchPage +2 == page}" th:classappend="${page == searchPage} ? ' active'">
-                            <a class="page-link" th:text="${page}" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${page}}"></a>
-                        </li>
-                        <!-- Next -->
-                        <li class="page-item" th:classappend="${searchPage == lastPage} ? 'disabled'">
-                            <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${searchPage +1}}">Next</a>
-                        </li>
-                        <!-- Last -->
-                        <li class="page-item" th:classappend="${searchPage == lastPage} ? 'disabled'">
-                            <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${lastPage}}">Last</a>
-                        </li>
-                    </ul>
-                </div>
-                <!-- Enter page field and go button -->
-                <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3 d-flex justify-content-center">
-                    <form th:action="@{'/search-page-number?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${searchPage}}" method="post">
-                        <div class="input-group">
-                            <input type="text" class="form-control w-25" placeholder="Enter page number" id="pageNumber"
-                                   th:name="pageNumber" th:value="${pageNumber}">
-                            <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
-                        </div>
-                        <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
-                    </form>
+                    <div class="d-flex flex-column flex-md-row">
+                        <ul class="pagination mb-1 d-flex justify-content-center">
+                            <!-- First -->
+                            <li class="page-item" th:classappend="${searchPage == 1} ? 'disabled'">
+                                <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=1'}">First</a>
+                            </li>
+                            <!-- Prev -->
+                            <li class="page-item" th:classappend="${searchPage == 1} ? 'disabled'">
+                                <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${searchPage -1}}">Prev</a>
+                            </li>
+                        </ul>
+                        <ul class="pagination mb-1 d-flex justify-content-center">
+                            <!-- pages: -2,-1,+0,+1,+2 -->
+                            <li class="page-item" th:each="page : ${pages}" th:if="${searchPage -2 == page ||searchPage -1 == page || searchPage == page || searchPage +1 == page || searchPage +2 == page}" th:classappend="${page == searchPage} ? ' active'">
+                                <a class="page-link" th:text="${page}" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${page}}"></a>
+                            </li>
+                        </ul>
+                        <ul class="pagination d-flex justify-content-center">
+                            <!-- Next -->
+                            <li class="page-item" th:classappend="${searchPage == lastPage} ? 'disabled'">
+                                <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${searchPage +1}}">Next</a>
+                            </li>
+                            <!-- Last -->
+                            <li class="page-item" th:classappend="${searchPage == lastPage} ? 'disabled'">
+                                <a class="page-link" th:href="@{'/search?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${lastPage}}">Last</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <!-- Enter page field and go button -->
+                    <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3 d-flex justify-content-center">
+                        <form th:action="@{'/search-page-number?searchString=' + ${searchString} + '&searchTags=' + ${searchTags} + '&results-page=' + ${searchPage}}" method="post">
+                            <div class="input-group">
+                                <input type="text" class="form-control w-25" placeholder="Enter page number" id="pageNumber"
+                                       th:name="pageNumber" th:value="${pageNumber}">
+                                <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
+                            </div>
+                            <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
+                        </form>
+                    </div>
                 </div>
             </div>
-
         </div>
     </div>
     <!--Script tag provided by ChatGPT-->

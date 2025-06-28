@@ -80,7 +80,6 @@ public class ValidationService {
      * @param name the string to be checked.
      * @return true if the name meets the checks, false if the name contains any other characters.
      */
-    //TODO: regex??
     public boolean checkName(String name){
         char character;
         for (int i = 0; i < name.length(); i++) {
@@ -309,6 +308,21 @@ public class ValidationService {
         return error;
     }
 
+    public Boolean tagNameContainsLetters(String tagName) {
+        String tagRegex = "^.*[\\p{L}].*$";
+        Pattern pattern = Pattern.compile(tagRegex);
+        Matcher matcher = pattern.matcher(tagName);
+        return matcher.matches();
+    }
+
+    public Boolean correctTagNameLength(String tagName) {
+        return tagName.length() <= 15;
+    }
+
+    public Boolean tagNameContainsInvalidCharacters(String tagName) {
+        return tagName.contains("&") || tagName.contains(";");
+    }
+
     /**
      * Checks to see if a record has less than 5 tags currently.
      * Used to check if another tag can be added to a renovation record.
@@ -316,17 +330,17 @@ public class ValidationService {
      * @return true if the record has less than 5 tags, false otherwise.
      */
     public Boolean checkTagsLessThanFive(RenovationRecord record) {
-        return (record.getTags().size() < 5);
+        return record.getTags().size() < 5;
     }
 
     /**
      * Checks if a renovation record already contains a tag
      * @param record the renovation to check
-     * @param tag the tag to check
+     * @param tagName the tag name to check
      * @return true if the renovation record contains the tag, false otherwise.
      */
-    public Boolean checkRenovationContainsTag(RenovationRecord record, String tag) {
-        return (record.getTags().stream().map(Tag::getName).toList().contains(tag));
+    public Boolean checkRenovationContainsTag(RenovationRecord record, String tagName) {
+        return record.getTags().stream().map(Tag::getName).toList().contains(tagName);
     }
 
     /**

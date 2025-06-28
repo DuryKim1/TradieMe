@@ -6,10 +6,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.SearchPageController;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.Mockito;
@@ -29,6 +26,7 @@ public class SearchByTagsFeature {
     private static Principal principal;
     private static TagRepository tagRepository;
     private static ValidationService validationService;
+    private static ModerationService moderationService;
     private static RenovationRecordService renovationRecordService;
     private static TagService tagService;
     private static UserService userService;
@@ -40,10 +38,11 @@ public class SearchByTagsFeature {
     public static void beforeAll() {
         principal = Mockito.mock(Principal.class);
         validationService = new ValidationService();
+        moderationService = new ModerationService();
         renovationRecordService = Mockito.mock(RenovationRecordService.class);
         userService = Mockito.mock(UserService.class);
         tagRepository = Mockito.mock(TagRepository.class);
-        tagService = new TagService(tagRepository, validationService);
+        tagService = new TagService(tagRepository, validationService, moderationService);
         searchPageController = new SearchPageController(renovationRecordService, userService, tagService);
         mockMvc = MockMvcBuilders.standaloneSetup(searchPageController).build();
     }

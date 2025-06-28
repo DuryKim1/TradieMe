@@ -12,8 +12,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.security.Principal;
@@ -111,7 +111,6 @@ public class RenovationDetailsController {
             model.addAttribute("tags", record.getTags());
             model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
             model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
-            model.addAttribute("showAddTagField", false);
             model.addAttribute("loggedIn", principal != null);
 
             String email = principal.getName();
@@ -303,64 +302,43 @@ public class RenovationDetailsController {
                          @RequestParam(name = "search", required = false) String search,
                          Principal principal,
                          Model model,
-                         HttpServletRequest request) {
+                         HttpServletRequest request,
+                         RedirectAttributes redirectAttributes) {
         logger.info("POST /my-renovations/details/add-tag");
-        boolean showAddTagField = false;
+
         try {
+            tagName = tagName.toLowerCase();
             RenovationRecord record = renovationRecordService.getRecordById(id);
-            String tagsErrors = validationService.tagErrors(record, tagName.toLowerCase());
 
-            if (!tagsErrors.isEmpty()) {
-                showAddTagField = true;
-                throw new IllegalArgumentException(tagsErrors);
-            } else if (moderationService.isProfanity(tagName.toLowerCase())) {
-                showAddTagField = true;
-                throw new IllegalArgumentException("Profanity error");
-            }
-
-            if (!record.getUserEmail().equals(principal.getName())) {
-                return "redirect:" + request.getHeader("Referer");
-            }
-            Tag oldTag = tagService.getTagByName(tagName.toLowerCase());
-            if (oldTag != null) {
-                oldTag.addRenovationRecord(record);
-                tagService.addTag(oldTag);
-                renovationRecordService.editRenovationRecordTags(record, oldTag);
+            String tagError = tagService.validateTag(record, tagName);
+            if (!tagError.isEmpty()) {
+                redirectAttributes.addFlashAttribute("tagErrorMessage", tagError);
+                redirectAttributes.addFlashAttribute("tagName", tagName);
+                redirectAttributes.addFlashAttribute("showAddTagField", true);
             } else {
-                Tag tag = new Tag(tagName.toLowerCase());
-                record.addTag(tag);
-                tag.addRenovationRecord(record);
-                tagService.addTag(tag);
+                if (!record.getUserEmail().equals(principal.getName())) {
+                    return "redirect:" + request.getHeader("Referer");
+                }
+                Tag oldTag = tagService.getTagByName(tagName.toLowerCase());
+                if (oldTag != null) {
+                    oldTag.addRenovationRecord(record);
+                    tagService.addTag(oldTag);
+                    renovationRecordService.editRenovationRecordTags(record, oldTag);
+                } else {
+                    Tag tag = new Tag(tagName.toLowerCase());
+                    record.addTag(tag);
+                    tag.addRenovationRecord(record);
+                    tagService.addTag(tag);
+                }
             }
 
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
                     +"&id="+record.getId()
                     +"&task-page="+taskPage + "&search=" + search;
-        } catch (IllegalArgumentException | URISyntaxException e) {
-            RenovationRecord record = renovationRecordService.getRecordById(id);
-            record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
-            getRenovationDetails(record.getName(), record.getId(), taskPage, search, model, principal);
-
-            logger.info("{}", e.getMessage());
-            tagService.setTagErrorMessages(model, e.getMessage());
-
-            if (Objects.equals(e.getMessage(), "Profanity error")) {
-                model.addAttribute("tagErrorMessage", "Tag is not following the system language standards.");
-                model.addAttribute("showAddTagField", true);
-            }
-            model.addAttribute("tagName", tagName);
-            model.addAttribute("showAddTagField", showAddTagField);
-
-            String email = principal.getName();
-            model.addAttribute("publicUser", !Objects.equals(record.getUserEmail(), email));
-            User user = userService.getUser(email);
-            if (user.getProfilePicture() != null) {
-                model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
-            }
-
-            return "renovationDetailsTemplate";
-        } catch (IOException e) {
+        } catch (Exception e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
     }

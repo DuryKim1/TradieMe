@@ -15,14 +15,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
 
 /**
  * Controller for the renovation record details page
- * This class links automatically with @link{RenovationRecordService}
  */
 @Controller
 public class RenovationDetailsController {
@@ -69,7 +67,7 @@ public class RenovationDetailsController {
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
             Model model,
             Principal principal) {
-        logger.info("GET /my-renovations/details?name={}&id={}&task-page={}", renoName, renoId, taskPage);
+        logger.info("GET /my-renovations/details");
 
         try {
             boolean publicUser = false;
@@ -125,82 +123,37 @@ public class RenovationDetailsController {
     /**
      * Posts the task page number the user has inputted, validates the number
      * then redirects to the corresponding task page
-     * @param renoName Name of the renovation record
      * @param renoId ID of the renovation record
-     * @param taskPage Current task page the user is on
-     * @param pageNumber Task page number the user wants to go to
+     * @param currentPageNumber Current task page the user is on
+     * @param newPageNumber Task page number the user wants to go to
      * @param principal The currently authenticated user
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf renovationDetailsTemplate
      */
     @PostMapping("/my-renovations/details")
     public String postTaskPageNumber(
-            @RequestParam(name = "name") String renoName,
             @RequestParam(name = "id") long renoId,
-            @RequestParam(name = "task-page", defaultValue = "1") Integer taskPage,
-            @RequestParam(name = "pageNumber") String pageNumber,
+            @RequestParam(name = "task-page", defaultValue = "1") Integer currentPageNumber,
+            @RequestParam(name = "pageNumber") Integer newPageNumber,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
-            Principal principal,
-            Model model) {
+            Model model,
+            Principal principal) {
         logger.info("POST /my-renovations/details");
 
-        RenovationRecord record = null;
-        Slice<Task> taskSlice = null;
-        List<Integer> pages = null;
-        boolean publicUser = false;
-
         try {
-            record = renovationRecordService.getRecordById(renoId);
-            taskSlice = taskService.getTaskPages(taskPage, record);
-            pages = taskService.getPageList(taskPage, record);
+            RenovationRecord record = renovationRecordService.getRecordById(renoId);
+            List<Integer> pages = taskService.getPageList(currentPageNumber, record);
 
-            record = (Objects.equals(record.getUserEmail(), principal.getName()) || record.getIsPublic()) ? record : null;
-            if (record != null && record.getIsPublic() && !record.getUserEmail().equals(principal.getName())) {
-                publicUser = true;
-            }
-
-            int taskPageNumber = Integer.parseInt(pageNumber);
-            if (!(pages.get(0) <= taskPageNumber) || !(taskPageNumber <= pages.get(pages.size() - 1))) {
-                throw new IllegalArgumentException();
+            if ((pages.get(0) <= newPageNumber) && (newPageNumber <= pages.get(pages.size() - 1))) {
+                currentPageNumber = newPageNumber;
             }
 
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
                     +"&id="+record.getId()
-                    +"&task-page="+pageNumber + "&search="+search;
-        } catch (IllegalArgumentException | URISyntaxException e) {
-            model.addAttribute("publicUser", publicUser);
-            model.addAttribute("searched", search.split("-", 4)[0]);
-            model.addAttribute("searchPage", search.split("-", 4)[1]);
-            model.addAttribute("search", ((Objects.equals(search.split("-", 4)[2], "null"))) ? "" : search.split("-", 4)[2]);
-            model.addAttribute("searchTags", search.split("-", 4)[3]);
-            model.addAttribute("renoName", record.getName());
-            model.addAttribute("renoId", record.getId());
-            model.addAttribute("renoDescription", record.getDescription());
-            model.addAttribute("isPublic", record.getIsPublic());
-            model.addAttribute("rooms", record.getRooms());
-            model.addAttribute("tasks", taskSlice.getContent());
-            model.addAttribute("pages", pages);
-            model.addAttribute("taskPage", taskPage);
-            model.addAttribute("lastPage", taskService.getNumPages(record));
-            model.addAttribute("renovationRecords",
-                    renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            model.addAttribute("tags", record.getTags());
-            model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
-            model.addAttribute("pageNumber", pageNumber);
-            model.addAttribute("pageNumberErrorMessage",
-                    "The page number is outside the range of available pages.");
-            model.addAttribute("search", search);
-            model.addAttribute("loggedIn", principal != null);
-
-            String email = principal.getName();
-            User user = userService.getUser(email);
-            if (user.getProfilePicture() != null) {
-                model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
-            }
-
-            return "renovationDetailsTemplate";
-        } catch (NullPointerException e) {
+                    +"&task-page="+currentPageNumber
+                    +"&search="+search;
+        } catch (Exception e) {
             logger.warn(e.getMessage());
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";

@@ -23,6 +23,9 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Controller for the search / browse renovations page
+ */
 @Controller
 public class SearchPageController {
     Logger logger = LoggerFactory.getLogger(SearchPageController.class);

@@ -5,14 +5,12 @@ import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
 import java.util.List;
 
 /**
  * Service class for tags
- * This class links automatically with @link{TagRepository}
  */
 @Service
 public class TagService {
@@ -60,11 +58,12 @@ public class TagService {
     }
 
     /**
-     *
-     * @param record
-     * @param tagName
-     * @return
-     * @throws IOException
+     * Validates the name of a new tag.
+     * If invalid, the correct error message is returned. Otherwise, an empty string is returned
+     * @param record renovation record the tag will be added to
+     * @param tagName tag name being validated
+     * @return string containing any error messages
+     * @throws IOException exception thrown by moderation service when checking profanity
      */
     public String validateTag(RenovationRecord record, String tagName) throws IOException {
         String error = "";

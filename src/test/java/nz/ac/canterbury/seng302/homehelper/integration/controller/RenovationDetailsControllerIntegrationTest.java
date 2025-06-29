@@ -15,6 +15,9 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +34,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -222,9 +226,34 @@ public class RenovationDetailsControllerIntegrationTest {
         Assertions.assertEquals("chic", tag.getName());
     }
 
+    static Stream<Arguments> invalidTags() {
+        return Stream.of(
+                Arguments.of("Tag;Tag"),
+                Arguments.of("Tag&Tag")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidTags")
+    void testAddingTag_RecordNoTagsTagContainsInvalidCharacters_ThrowsError(String invalidTag) throws Exception {
+        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
+        Mockito.when(principal.getName()).thenReturn("john@cena.com");
+        Mockito.when(taskRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
+        Mockito.when(userRepository.findByEmailContainingIgnoreCase("john@cena.com")).thenReturn(user);
+
+        mockMvc.perform(post("/my-renovations/details/add-tag")
+                        .param("id", "1")
+                        .param("newTag", invalidTag)
+                        .param("task-page", "1")
+                        .param("search", "false-0--")
+                        .principal(principal))
+                .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_NAME_INVALID_CHARS));
+
+        ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
+        Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
+    }
+
     @Test
     void testAddingTag_RecordNoTagsTagNameLengthGreaterThan15_ThrowsError() throws Exception {
-
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
         Mockito.when(principal.getName()).thenReturn("john@cena.com");
         Mockito.when(taskRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));

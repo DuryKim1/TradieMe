@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
@@ -453,55 +452,55 @@ public class ValidationServiceTest {
     @Test
     void checkTagFormat_TagContainsOnlyLetters_ReturnsNoErrors() {
         String tag = "Tag";
-        Assertions.assertEquals("", validationService.checkTagFormat(tag));
+        Assertions.assertTrue(validationService.tagNameContainsLetters(tag));
     }
 
     @Test
     void checkTagFormat_TagContainsLettersAndNumbers_ReturnsNoErrors() {
         String tag = "Tag1";
-        Assertions.assertEquals("", validationService.checkTagFormat(tag));
+        Assertions.assertTrue(validationService.tagNameContainsLetters(tag));
     }
 
     @Test
     void checkTagFormat_TagContainsLettersAndSymbols_ReturnsNoErrors() {
         String tag = "Tag!";
-        Assertions.assertEquals("", validationService.checkTagFormat(tag));
+        Assertions.assertTrue(validationService.tagNameContainsLetters(tag));
     }
 
     @Test
     void checkTagFormat_TagContainsOnlyNumbers_ReturnsErrors() {
         String tag = "123";
-        Assertions.assertEquals("LETTER", validationService.checkTagFormat(tag).trim());
+        Assertions.assertFalse(validationService.tagNameContainsLetters(tag));
     }
 
     @Test
     void checkTagFormat_TagContainsOnlySymbols_ReturnsErrors() {
         String tag = "!$#";
-        Assertions.assertEquals("LETTER", validationService.checkTagFormat(tag).trim());
+        Assertions.assertFalse(validationService.tagNameContainsLetters(tag));
     }
 
     @Test
     void checkTagFormat_TagContainsNumbersAndSymbols_ReturnsErrors() {
         String tag = "!$#662";
-        Assertions.assertEquals("LETTER", validationService.checkTagFormat(tag).trim());
+        Assertions.assertFalse(validationService.tagNameContainsLetters(tag));
     }
 
     @Test
     void checkTagFormat_TagLength15_ReturnsNoErrors() {
         String tag = "TagTagTagTagTag";
-        Assertions.assertEquals("", validationService.checkTagFormat(tag));
+        Assertions.assertTrue(validationService.correctTagNameLength(tag));
     }
 
     @Test
     void checkTagFormat_TagLengthGreater15_ReturnsErrors() {
         String tag = "TagTagTagTagTagT";
-        Assertions.assertEquals("LENGTH", validationService.checkTagFormat(tag));
+        Assertions.assertFalse(validationService.correctTagNameLength(tag));
     }
 
     @Test
     void checkTagFormat_TagLengthZero_ReturnsErrors() {
         String tag = "";
-        Assertions.assertEquals("LETTER", validationService.checkTagFormat(tag).trim());
+        Assertions.assertFalse(validationService.tagNameContainsLetters(tag));
     }
 
     @Test
@@ -561,91 +560,4 @@ public class ValidationServiceTest {
         RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
         Assertions.assertFalse(validationService.checkRenovationContainsTag(record, "b"));
     }
-
-    @Test
-    void checkTagErrors_RecordNoTagsTagEmptyString_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        Assertions.assertEquals("LETTER", validationService.tagErrors(record, "").trim());
-    }
-
-    @Test
-    void checkTagErrors_RecordNoTagsTagNameLengthGreaterThan15_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        Assertions.assertEquals("LENGTH", validationService.tagErrors(record, "TAGTAGTAGTAGTAGT").trim());
-    }
-
-    @Test
-    void checkTagErrors_RecordNoTagsTagNameNoLetters_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        Assertions.assertEquals("LETTER", validationService.tagErrors(record, "123!@").trim());
-    }
-
-    @Test
-    void checkTagErrors_RecordNoTagsTagNameValid_ReturnsNoErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        Assertions.assertEquals("", validationService.tagErrors(record, "Tag123").trim());
-    }
-
-    @Test
-    void checkTagErrors_RecordFiveTagsTagNameValid_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        record.addTag(new Tag("a"));
-        record.addTag(new Tag("b"));
-        record.addTag(new Tag("c"));
-        record.addTag(new Tag("d"));
-        record.addTag(new Tag("e"));
-        Assertions.assertEquals("TAG-NUM", validationService.tagErrors(record, "Tag123").trim());
-    }
-
-    @Test
-    void checkTagErrors_RecordFiveTagsTagNameNoLetters_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        record.addTag(new Tag("a"));
-        record.addTag(new Tag("b"));
-        record.addTag(new Tag("c"));
-        record.addTag(new Tag("d"));
-        record.addTag(new Tag("e"));
-        Assertions.assertEquals("LETTER TAG-NUM", validationService.tagErrors(record, "123!@#").trim());
-    }
-
-    @Test
-    void checkTagErrors_RecordFiveTagsTagNameEmptyString_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        record.addTag(new Tag("a"));
-        record.addTag(new Tag("b"));
-        record.addTag(new Tag("c"));
-        record.addTag(new Tag("d"));
-        record.addTag(new Tag("e"));
-        Assertions.assertEquals("LETTER TAG-NUM", validationService.tagErrors(record, "").trim());
-    }
-
-    @Test
-    void checkTagErrors_RecordFiveTagsTagNameGreaterThan15_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        record.addTag(new Tag("a"));
-        record.addTag(new Tag("b"));
-        record.addTag(new Tag("c"));
-        record.addTag(new Tag("d"));
-        record.addTag(new Tag("e"));
-        Assertions.assertEquals("LENGTH TAG-NUM", validationService.tagErrors(record, "TAGTAGTAGTAGTAGT").trim());
-    }
-
-    @Test
-    void checkTagErrors_RecordOneTagTagAlreadyExists_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        record.addTag(new Tag("a"));
-        Assertions.assertEquals("TAG-EXISTS", validationService.tagErrors(record, "a").trim());
-    }
-
-    @Test
-    void checkTagErrors_RecordFiveTagsTagAlreadyExists_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        record.addTag(new Tag("a"));
-        record.addTag(new Tag("b"));
-        record.addTag(new Tag("c"));
-        record.addTag(new Tag("d"));
-        record.addTag(new Tag("e"));
-        Assertions.assertEquals("TAG-NUM TAG-EXISTS", validationService.tagErrors(record, "a").trim());
-    }
-
 }

@@ -284,30 +284,10 @@ public class ValidationService {
     }
 
     /**
-     * Checks that the tag string contains a letter and that it is of a valid length.
-     * @param tag the tag string to be checked.
-     * @return a string containing the errors with the checked tag.
-     *          'LETTER' is contained in the error string if the tag does not contain any letters.
-     *          'LENGTH' is contained if the length of the tag is too long (i.e. greater than 256)
+     * Checks if a tag name contains at least one letter
+     * @param tagName tag name being checked
+     * @return true if tag name contains at least one letter, false otherwise
      */
-    public String checkTagFormat(String tag) {
-        String error = "";
-
-        String tagRegex = "^.*[\\p{L}].*$";
-        Pattern pattern = Pattern.compile(tagRegex);
-        Matcher matcher = pattern.matcher(tag);
-        if (!matcher.matches()) {
-            error += "LETTER";
-        }
-        if (tag.length() > 15) {
-            error += "LENGTH";
-        }
-        if (tag.contains("&") || tag.contains(";")) {
-            error += " BAD-CHARACTERS";
-        }
-        return error;
-    }
-
     public Boolean tagNameContainsLetters(String tagName) {
         String tagRegex = "^.*[\\p{L}].*$";
         Pattern pattern = Pattern.compile(tagRegex);
@@ -315,10 +295,20 @@ public class ValidationService {
         return matcher.matches();
     }
 
+    /**
+     * Checks if a tag name is at most 15 characters
+     * @param tagName tag name being checked
+     * @return true if tag name length at most 15, false otherwise
+     */
     public Boolean correctTagNameLength(String tagName) {
         return tagName.length() <= 15;
     }
 
+    /**
+     * Checks if a tag name contains invalid characters
+     * @param tagName tag name being checked
+     * @return true if tag name contains invalid characters, false otherwise
+     */
     public Boolean tagNameContainsInvalidCharacters(String tagName) {
         return tagName.contains("&") || tagName.contains(";");
     }
@@ -342,29 +332,4 @@ public class ValidationService {
     public Boolean checkRenovationContainsTag(RenovationRecord record, String tagName) {
         return record.getTags().stream().map(Tag::getName).toList().contains(tagName);
     }
-
-    /**
-     * Checks a tag and gets all the errors associated with that tag.
-     * @param record (RenovationRecord) the renovation record the tag is being added to.
-     * @param tag (String) the tag being added
-     * @return a string containing the errors for the tag.
-     *          'LETTER' is contained in the error string if the tag does not contain any letters.
-     *          'LENGTH' is contained if the length of the tag is too long (i.e. greater than 256)
-     *          'TAG-NUM' is contained if the renovation record already has 5 tags.
-     *          'TAG_EXISTS' is contained if the renovation record already has the tag.
-     */
-    public String tagErrors(RenovationRecord record, String tag) {
-        String error = "";
-        error += checkTagFormat(tag);
-
-        if (!checkTagsLessThanFive(record)) {
-            error += " TAG-NUM";
-        }
-
-        if (checkRenovationContainsTag(record, tag)) {
-            error += " TAG-EXISTS";
-        }
-        return error;
-    }
-
 }

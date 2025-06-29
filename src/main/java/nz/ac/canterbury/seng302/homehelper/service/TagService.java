@@ -59,6 +59,13 @@ public class TagService {
         return tagRepository.findAll();
     }
 
+    /**
+     *
+     * @param record
+     * @param tagName
+     * @return
+     * @throws IOException
+     */
     public String validateTag(RenovationRecord record, String tagName) throws IOException {
         String error = "";
 
@@ -77,24 +84,6 @@ public class TagService {
         }
 
         return error;
-    }
-    /**
-     * Sets the error message for an invalid tag names
-     * @param model (map-like) representation of data to be used in thymeleaf display
-     * @param errorMessage the error message being assigned to the tag error message attribute
-     */
-    public void setTagErrorMessages(RedirectAttributes model, String errorMessage) {
-        if (errorMessage.contains("TAG-NUM")) {
-            model.addFlashAttribute("tagErrorMessage", "There is already five tags for this renovation record.");
-        } else if (errorMessage.contains("TAG-EXISTS")) {
-            model.addFlashAttribute("tagErrorMessage", "There is already a tag with that name.");
-        } else if (errorMessage.contains("LENGTH")) {
-            model.addFlashAttribute("tagErrorMessage", "The tags must be less than 15 characters long.");
-        } else if (errorMessage.contains("LETTER")) {
-            model.addFlashAttribute("tagErrorMessage", "The tag must contain at least one letter.");
-        } else if (errorMessage.contains("BAD-CHARACTERS")) {
-            model.addFlashAttribute("tagErrorMessage", "The tag must not contain any & or ; characters.");
-        }
     }
 
     /**

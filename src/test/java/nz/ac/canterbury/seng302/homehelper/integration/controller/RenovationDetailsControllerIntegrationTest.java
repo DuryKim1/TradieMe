@@ -13,7 +13,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ModerationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -237,7 +236,7 @@ public class RenovationDetailsControllerIntegrationTest {
                         .param("task-page", "1")
                         .param("search", "false-0--")
                         .principal(principal))
-                .andExpect(model().attribute("tagErrorMessage", "The tags must be less than 15 characters long."));
+                .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_NAME_TOO_LONG));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
         Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
@@ -255,7 +254,7 @@ public class RenovationDetailsControllerIntegrationTest {
                         .param("task-page", "1")
                         .param("search", "false-0--")
                         .principal(principal))
-                .andExpect(model().attribute("tagErrorMessage", "The tag must contain at least one letter."));
+                .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_NAME_NO_LETTERS));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
         Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
@@ -279,7 +278,7 @@ public class RenovationDetailsControllerIntegrationTest {
                         .param("task-page", "1")
                         .param("search", "false-0--")
                         .principal(principal))
-                .andExpect(model().attribute("tagErrorMessage", "There is already five tags for this renovation record."));
+                .andExpect(flash().attribute("tagErrorMessage", TagService.FIVE_TAGS_ALREADY_EXIST));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
         Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
@@ -299,7 +298,7 @@ public class RenovationDetailsControllerIntegrationTest {
                         .param("task-page", "1")
                         .param("search", "false-0--")
                         .principal(principal))
-                .andExpect(model().attribute("tagErrorMessage", "There is already a tag with that name."));
+                .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_ALREADY_EXISTS));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
         Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
@@ -319,7 +318,7 @@ public class RenovationDetailsControllerIntegrationTest {
                         .param("task-page", "1")
                         .param("search", "false-0--")
                         .principal(principal))
-                .andExpect(model().attribute("tagErrorMessage", "Tag is not following the system language standards."));
+                .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_NAME_CONTAINS_PROFANITY));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
         Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());

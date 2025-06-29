@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormCo
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.springframework.security.core.Authentication;
@@ -152,7 +153,7 @@ public class RegistrationFormControllerIntegrationTest {
                 .param("city", "city")
                 .param("postcode", "post")
                 .param("country", "country"))
-                .andExpect(model().attribute("addressErrorMessage", "Location must contain a street address."));
+                .andExpect(model().attribute("addressErrorMessage", LocationService.STREET_ADDRESS_EMPTY));
 
         ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
         Mockito.verify(userRepository, Mockito.never()).save(argument.capture());
@@ -257,7 +258,7 @@ public class RegistrationFormControllerIntegrationTest {
                 .param("city", "")
                 .param("postcode", "")
                 .param("country", ""))
-                .andExpect(model().attribute("addressErrorMessage", "Street address contains invalid characters."));
+                .andExpect(model().attribute("addressErrorMessage", LocationService.STREET_ADDRESS_INVALID));
 
         ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
         Mockito.verify(userRepository, Mockito.never()).save(argument.capture());
@@ -287,11 +288,11 @@ public class RegistrationFormControllerIntegrationTest {
                         .param("city", "###")
                         .param("postcode", "###")
                         .param("country", "###"))
-                .andExpect(model().attribute("addressErrorMessage", "Street address contains invalid characters."))
-                .andExpect(model().attribute("suburbErrorMessage", "Suburb contains invalid characters."))
-                .andExpect(model().attribute("cityErrorMessage", "City contains invalid characters."))
-                .andExpect(model().attribute("postcodeErrorMessage", "Postcode contains invalid characters."))
-                .andExpect(model().attribute("countryErrorMessage", "Country contains invalid characters."));
+                .andExpect(model().attribute("addressErrorMessage", LocationService.STREET_ADDRESS_INVALID))
+                .andExpect(model().attribute("suburbErrorMessage", LocationService.SUBURB_INVALID))
+                .andExpect(model().attribute("cityErrorMessage", LocationService.CITY_INVALID))
+                .andExpect(model().attribute("postcodeErrorMessage", LocationService.POSTCODE_INVALID))
+                .andExpect(model().attribute("countryErrorMessage", LocationService.COUNTRY_INVALID));
 
         ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
         Mockito.verify(userRepository, Mockito.never()).save(argument.capture());
@@ -321,9 +322,9 @@ public class RegistrationFormControllerIntegrationTest {
                         .param("city", "###")
                         .param("postcode", "")
                         .param("country", ""))
-                .andExpect(model().attribute("addressErrorMessage", "Location must contain a street address."))
+                .andExpect(model().attribute("addressErrorMessage", LocationService.STREET_ADDRESS_EMPTY))
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
-                .andExpect(model().attribute("cityErrorMessage", "City contains invalid characters."))
+                .andExpect(model().attribute("cityErrorMessage", LocationService.CITY_INVALID))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
 
@@ -356,7 +357,7 @@ public class RegistrationFormControllerIntegrationTest {
                         .param("postcode", "")
                         .param("country", ""))
                 .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
-                .andExpect(model().attribute("suburbErrorMessage", "Suburb contains invalid characters."))
+                .andExpect(model().attribute("suburbErrorMessage", LocationService.SUBURB_INVALID))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
@@ -392,7 +393,7 @@ public class RegistrationFormControllerIntegrationTest {
                 .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
-                .andExpect(model().attribute("postcodeErrorMessage", "Postcode contains invalid characters."))
+                .andExpect(model().attribute("postcodeErrorMessage", LocationService.POSTCODE_INVALID))
                 .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
 
         ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
@@ -427,7 +428,7 @@ public class RegistrationFormControllerIntegrationTest {
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
-                .andExpect(model().attribute("countryErrorMessage", "Country contains invalid characters."));
+                .andExpect(model().attribute("countryErrorMessage", LocationService.COUNTRY_INVALID));
 
         ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
         Mockito.verify(userRepository, Mockito.never()).save(argument.capture());

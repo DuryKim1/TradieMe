@@ -4,6 +4,7 @@ import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.account.EditProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -318,7 +319,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
-                .andExpect(model().attribute("addressErrorMessage", "Location must contain a street address."));
+                .andExpect(model().attribute("addressErrorMessage", LocationService.STREET_ADDRESS_EMPTY));
 
         verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
     }
@@ -343,7 +344,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("email", updatedUser.getEmail()))
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
-                .andExpect(model().attribute("addressErrorMessage", "Street address contains invalid characters."))
+                .andExpect(model().attribute("addressErrorMessage", LocationService.STREET_ADDRESS_INVALID))
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
@@ -373,7 +374,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("firstName", updatedUser.getFirstName()))
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
                 .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
-                .andExpect(model().attribute("suburbErrorMessage", "Suburb contains invalid characters."))
+                .andExpect(model().attribute("suburbErrorMessage", LocationService.SUBURB_INVALID))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
@@ -403,7 +404,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attribute("lastName", updatedUser.getLastName()))
                 .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
-                .andExpect(model().attribute("cityErrorMessage", "City contains invalid characters."))
+                .andExpect(model().attribute("cityErrorMessage", LocationService.CITY_INVALID))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
 
@@ -433,7 +434,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
-                .andExpect(model().attribute("postcodeErrorMessage", "Postcode contains invalid characters."))
+                .andExpect(model().attribute("postcodeErrorMessage", LocationService.POSTCODE_INVALID))
                 .andExpect(model().attributeDoesNotExist("countryErrorMessage"));
 
         verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
@@ -463,7 +464,7 @@ public class EditProfileControllerIntegrationTest {
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("postcodeErrorMessage"))
-                .andExpect(model().attribute("countryErrorMessage", "Country contains invalid characters."));
+                .andExpect(model().attribute("countryErrorMessage", LocationService.COUNTRY_INVALID));
 
         verify(userRepository, never()).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "B".repeat(100), updatedUser.getProfilePicture());
     }

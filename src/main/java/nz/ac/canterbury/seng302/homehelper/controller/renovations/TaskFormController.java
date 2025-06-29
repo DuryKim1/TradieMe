@@ -55,7 +55,7 @@ public class TaskFormController {
             Principal principal,
             Model model,
             HttpServletRequest request) {
-        logger.info("GET /my-renovations/create-task?name={}&id={}", renoName, renoId);
+        logger.info("GET /my-renovations/create-task");
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(renoId);
@@ -99,7 +99,7 @@ public class TaskFormController {
             @RequestParam(name = "search", required = false) String search,
             Principal principal,
             Model model) {
-        logger.info("POST /my-renovations/create-task?name={}&id={}", renoName, renoId);
+        logger.info("POST /my-renovations/create-task");
 
         RenovationRecord record = null;
         try {
@@ -119,8 +119,8 @@ public class TaskFormController {
                 for (String roomName : taskRoomNamesList) {
                     for (Room room : record.getRooms()) {
                         if (room.getName().equals(roomName)) {
-                            room.setTask(task);
-                            task.getRooms().add(room);
+                            room.addTask(task);
+                            task.addRoom(room);
                         }
                     }
                 }
@@ -135,7 +135,8 @@ public class TaskFormController {
 
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
-            model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
+            model.addAttribute("renoRooms", "[" + String.join("`",
+                    record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("newTaskName", taskName);
             model.addAttribute("taskDescription", taskDescription);
             model.addAttribute("descriptionLength", taskDescription.length() + "/512");
@@ -174,20 +175,15 @@ public class TaskFormController {
             @RequestParam(name = "taskId") long taskId,
             @RequestParam(name = "taskName") String taskName,
             @RequestParam(name = "search", required = false) String search,
-            HttpServletRequest request,
+            Model model,
             Principal principal,
-            Model model) {
-        logger.info("GET /my-renovations/edit-task?name={}&id={}&taskName={}&taskId={}", renoName, renoId, taskName, taskId);
+            HttpServletRequest request) {
+        logger.info("GET /my-renovations/edit-task");
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(renoId);
             record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
-            Task task = taskService.getTasks()
-                    .stream()
-                    .filter(t -> (t.getName().equals(taskName)) && (t.getId().equals(taskId)))
-                    .findFirst()
-                    .orElse(null);
-
+            Task task = taskService.getTaskById(taskId);
             if (task == null) {
                 throw new NullPointerException("No task found with id " + taskId);
             }
@@ -242,21 +238,16 @@ public class TaskFormController {
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
             @RequestParam(name = "prevPage", required = false) String prevPage,
             @RequestParam(name = "search", required = false) String search,
-            Principal principal,
-            Model model) {
-        logger.info("POST /my-renovations/edit-task?name={}&id={}&taskName={}&taskId={}", renoName, renoId, oldTaskName, taskId);
+            Model model,
+            Principal principal) {
+        logger.info("POST /my-renovations/edit-task");
 
         RenovationRecord record = null;
         Task task = null;
         try {
             record = renovationRecordService.getRecordById(renoId);
             record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
-            task = taskService.getTasks()
-                    .stream()
-                    .filter(t -> (t.getId().equals(taskId)))
-                    .findFirst()
-                    .orElse(null);
-
+            task = taskService.getTaskById(taskId);
             if (task == null) {
                 throw new NullPointerException("No task found with id " + taskId);
             }
@@ -286,7 +277,8 @@ public class TaskFormController {
             model.addAttribute("taskDescription", taskDescription);
             model.addAttribute("descriptionLength", taskDescription.length() + "/512");
             model.addAttribute("taskDueDate", taskDueDate);
-            model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
+            model.addAttribute("renoRooms", "[" + String.join("`",
+                    record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("taskRooms", selectedRooms);
             model.addAttribute("mode", "edit");
             model.addAttribute("prevPage", prevPage);

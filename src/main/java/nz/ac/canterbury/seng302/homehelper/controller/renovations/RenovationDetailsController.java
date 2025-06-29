@@ -217,7 +217,7 @@ public class RenovationDetailsController {
      * @param request link requester to find the prev link
      * @return thymeleaf template
      */
-    @PostMapping("my-renovations/details/update-public-status")
+    @PostMapping("/my-renovations/details/update-public-status")
     public String updatePublicStatus(
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "public") boolean isPublic,

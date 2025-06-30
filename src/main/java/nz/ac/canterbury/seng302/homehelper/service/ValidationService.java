@@ -101,6 +101,18 @@ public class ValidationService {
         return p.matcher(name).find();
     }
 
+    public boolean containsEmoji(String string) {
+        // Regex pattern for checking for emojis was provided by Baeldung: https://www.baeldung.com/java-check-letter-emoji
+        String regexPattern = "[\uD800-\uDBFF\uDC00-\uDFFF]+";
+        for (int i = 0; i < string.length(); i++) {
+            String subString = string.substring(i, i + 1);
+            if (subString.matches(regexPattern)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Checks that a given name string is 64 characters long or less.
      * @param name the string to be checked.

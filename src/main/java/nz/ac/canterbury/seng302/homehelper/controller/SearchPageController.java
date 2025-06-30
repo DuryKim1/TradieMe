@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -29,6 +31,7 @@ public class SearchPageController {
     private final RenovationRecordService renovationRecordService;
     private final UserService userService;
     private final TagService tagService;
+    private final ValidationService validationService = new ValidationService();
 
     @Autowired
     public SearchPageController(RenovationRecordService renovationRecordService, UserService userService,
@@ -58,7 +61,6 @@ public class SearchPageController {
         if (clearSearch) {
             searchString = "";
         }
-
         List<RenovationRecord> results;
         List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<>() : Arrays.asList(searchTags.split(";"));
 
@@ -101,12 +103,19 @@ public class SearchPageController {
      * @return redirect to the search results with user search queries as the parameters.
      */
     @PostMapping("/search")
-    public String postSearchPage(@RequestParam(name = "searchString", required = false) String searchString,
-                                 @RequestParam(name = "searchTags") String searchTags) {
+    public String postSearchPage(@RequestParam(name = "previousSearchString") String previousSearchString,
+                                 @RequestParam(name = "searchString", required = false) String searchString,
+                                 @RequestParam(name = "searchTags") String searchTags,
+                                 RedirectAttributes redirectAttributes) {
         logger.info("POST /search?searchString={}&searchTags={}", searchString, searchTags);
 
         if (searchString == null) {
             searchString = "";
+        }
+
+        if (validationService.containsEmoji(searchString)) {
+            searchString = previousSearchString;
+            redirectAttributes.addFlashAttribute("tagErrorMessage", "Invalid characters");
         }
 
         String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
@@ -122,13 +131,12 @@ public class SearchPageController {
      * @return redirect to the entered page number of the search page
      */
     @PostMapping("/search-page-number")
-    public String postSearchPageNumber(
-            @RequestParam(name = "searchString", required = false) String searchString,
-            @RequestParam(name = "searchTags") String searchTags,
-            @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
-            @RequestParam(name = "pageNumber") String pageNumber,
-            Principal principal,
-            Model model) {
+    public String postSearchPageNumber(@RequestParam(name = "searchString", required = false) String searchString,
+                                       @RequestParam(name = "searchTags") String searchTags,
+                                       @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
+                                       @RequestParam(name = "pageNumber") String pageNumber,
+                                       Principal principal,
+                                       Model model) {
         logger.info("POST /search-page-number");
 
         List<RenovationRecord> results;

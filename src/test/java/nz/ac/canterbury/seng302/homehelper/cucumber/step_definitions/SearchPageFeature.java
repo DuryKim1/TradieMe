@@ -63,8 +63,7 @@ public class SearchPageFeature {
         taskService = Mockito.mock(TaskService.class);
         searchPageController = new SearchPageController(renovationRecordService, userService, tagService);
         homePageController = new HomePageController(renovationRecordService, userService);
-        renovationDetailsController = new RenovationDetailsController(renovationRecordService, userService, taskService,
-                tagService, validationService, moderationService);
+        renovationDetailsController = new RenovationDetailsController(renovationRecordService, userService, taskService, tagService);
 
         User user = new User("first", "last", "john@example.com", "P4$$word",
                 null, null);

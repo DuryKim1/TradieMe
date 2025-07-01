@@ -14,6 +14,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -23,6 +24,9 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Controller for the search / browse renovations page
+ */
 @Controller
 public class SearchPageController {
     Logger logger = LoggerFactory.getLogger(SearchPageController.class);
@@ -170,8 +174,6 @@ public class SearchPageController {
      * @param searchTags the string of search tags in the search bar
      * @param resultsPage the current page number of the search results page
      * @param newTag name of tag being added
-     * @param model the data for the template to display
-     * @param principal the currently authenticated user.
      * @return redirect to the search page
      */
     @PostMapping("/search-add-tag")
@@ -179,24 +181,27 @@ public class SearchPageController {
                                 @RequestParam(name = "searchTags") String searchTags,
                                 @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
                                 @RequestParam(name = "newTag") String newTag,
-                                Model model,
-                                Principal principal) {
+                                RedirectAttributes redirectAttributes) {
         logger.info("POST /search-add-tag");
 
-        try {
-            searchTags = tagService.addNewSearchTag(searchTags, newTag);
-
-            if (searchString == null || searchString.isEmpty()) {
-                searchString = "";
-            }
-            String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
-            logger.info("Redirecting with searchString='{}'", searchString);
-            return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage + "&clearSearch=true";
-        } catch (IllegalArgumentException e) {
-            model.addAttribute("tagErrorMessage", e.getMessage());
-            getSearchPage(searchString, searchTags, resultsPage, false, model, principal);
-            return "searchResultsTemplate";
+        if (searchString == null || searchString.isEmpty()) {
+            searchString = "";
         }
+
+        String tagError = tagService.validateSearchTag(searchTags, newTag);
+        if (!tagError.isEmpty()) {
+            redirectAttributes.addFlashAttribute("tagErrorMessage", tagError);
+        } else {
+            searchTags = tagService.addNewSearchTag(searchTags, newTag);
+        }
+
+        logger.info("Redirecting with searchString='{}'", searchString);
+        String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
+        return "redirect:./search?searchString="
+                +searchEncode
+                +"&searchTags="+searchTags
+                +"&results-page="+resultsPage
+                +"&clearSearch=true";
     }
 
     /**

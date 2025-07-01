@@ -49,10 +49,11 @@ public class UpdateTaskIconControllerTest {
         renovationRecordRepository = Mockito.mock(RenovationRecordRepository.class);
         renovationRecordService = new RenovationRecordService(renovationRecordRepository, Mockito.mock(RoomRepository.class), locationService);
         validationService = new ValidationService();
+        moderationService = new ModerationService();
         taskService = new TaskService(taskRepository, Mockito.mock(RoomRepository.class), validationService);
-        tagService = new TagService(tagRepository, validationService);
+        tagService = new TagService(tagRepository, validationService, moderationService);
         moderationService = Mockito.mock(ModerationService.class);
-        renovationDetailsController = new RenovationDetailsController(renovationRecordService, Mockito.mock(UserService.class), taskService, tagService, validationService, moderationService);
+        renovationDetailsController = new RenovationDetailsController(renovationRecordService, Mockito.mock(UserService.class), taskService, tagService);
         mockMvc = MockMvcBuilders.standaloneSetup(renovationDetailsController).build();
     }
 

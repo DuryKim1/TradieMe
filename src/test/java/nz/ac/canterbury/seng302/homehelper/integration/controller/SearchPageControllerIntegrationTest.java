@@ -159,7 +159,7 @@ public class SearchPageControllerIntegrationTest {
                 .andExpect(model().attribute("searchString", ""))
                 .andExpect(model().attribute("searchTags", "Tag 1"))
                 .andExpect(model().attribute("searchPage", 1))
-                .andExpect(model().attribute("tagErrorMessage", "There is already a tag with that name."));
+                .andExpect(model().attribute("tagErrorMessage", TagService.TAG_ALREADY_EXISTS));
     }
 
     @Test
@@ -176,7 +176,7 @@ public class SearchPageControllerIntegrationTest {
                 .andExpect(model().attribute("searchString", "test"))
                 .andExpect(model().attribute("searchTags", "Tag 1"))
                 .andExpect(model().attribute("searchPage", 1))
-                .andExpect(model().attribute("tagErrorMessage", "There is already a tag with that name."));
+                .andExpect(model().attribute("tagErrorMessage", TagService.TAG_ALREADY_EXISTS));
     }
 
     @Test
@@ -204,6 +204,6 @@ public class SearchPageControllerIntegrationTest {
                 .principal(authentication))
                 .andExpect(status().isOk())
                 .andExpect(view().name("searchResultsTemplate"))
-                .andExpect(model().attribute("tagErrorMessage", "Cannot search for more than 5 tags at once."));
+                .andExpect(model().attribute("tagErrorMessage", TagService.FIVE_TAGS_ALREADY_EXIST));
     }
 }

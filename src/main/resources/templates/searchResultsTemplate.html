@@ -49,17 +49,18 @@
         <div class="d-block" style="padding-top: 2%; padding-bottom: 2%; margin: auto; text-align: center">
             <form th:action="@{/search}" method="post">
                 <div class="d-flex justify-content-center align-items-end">
-                    <div id="tagsInput" tabindex="0" class="tags-input d-flex flex-wrap gap-2"
-                         onclick="moveCursorToEnd()">
-                        <div th:if="${searchTags != null && !searchTags.isEmpty()}">Tags:</div>
-                        <div th:if="${searchTags != null && !searchTags.isEmpty()}" th:each="tag : ${searchTags.split(';')}"
-                             class="badge rounded-pill bg-light text-dark fs-6 border-0">
-                            <span th:text="${tag}"></span>
-                            <button type="button" class="rounded bg-light text-dark fs-6 border-0 remove-tag-btn"
-                                    th:data-tag="${tag}"
-                                    style="cursor: pointer;">
-                                <span>x</span>
-                            </button>
+                    <div id="tagsInput" tabindex="0" class="tags-input">
+                        <div onclick="moveCursorToEnd()" class="d-flex flex-wrap gap-2">
+                            <div th:if="${searchTags != null && !searchTags.isEmpty()}">Tags:</div>
+                            <div th:if="${searchTags != null && !searchTags.isEmpty()}" th:each="tag : ${searchTags.split(';')}"
+                                 class="badge rounded-pill bg-light text-dark fs-6 border-0">
+                                <span th:text="${tag}"></span>
+                                <button type="button" class="rounded bg-light text-dark fs-6 border-0 remove-tag-btn"
+                                        th:data-tag="${tag}"
+                                        style="cursor: pointer;">
+                                    <span>x</span>
+                                </button>
+                            </div>
                         </div>
                         <input type="text" class="form-control search-input" id="searchString"
                                placeholder="Search..." autocomplete="off" th:name="searchString" th:value="${searchString}"
@@ -69,7 +70,7 @@
                             <div id="suggestions" class="z-3 text-break"></div>
                         </div>
                     </div>
-                    <button id="searchBtn" type="submit" class="btn btn-primary" style="height: 50px;">Search</button>
+                    <button id="searchBtn" type="submit" class="btn btn-primary" style="height: 41px;">Search</button>
                 </div>
                 <div id="tagErrorMessage" th:text="${tagErrorMessage}" class="text-danger"></div>
             </form>
@@ -201,6 +202,7 @@
                 event.preventDefault();
                 document.getElementById("tagErrorMessage").textContent = "Search string contains invalid characters";
                 document.getElementById("tagsInput").style.border = "1px solid red";
+                document.getElementById('suggestions').innerHTML = '';
             }
         })
 
@@ -233,13 +235,14 @@
                         div.addEventListener('click', () => {
                             let searchTags = "[[${searchTags}]]";
                             searchTags = searchTags.split(";");
-                            console.log(searchTags);
                             if (searchTags.length === 5) {
                                 document.getElementById("tagErrorMessage").textContent = "You cannot add more than 5 tags";
                                 document.getElementById("tagsInput").style.border = "1px solid red";
+                                suggestionsBox.innerHTML = '';
                             } else if (searchTags.includes(suggestion)) {
-                                document.getElementById("tagErrorMessage").textContent = "There is already a tag with that name";
+                                document.getElementById("tagErrorMessage").textContent = "There is already a search tag with that name";
                                 document.getElementById("tagsInput").style.border = "1px solid red";
+                                suggestionsBox.innerHTML = '';
                             } else {
                                 document.getElementById("addTagInput").value = suggestion;
                                 document.getElementById("addTagForm").submit();

@@ -93,11 +93,11 @@ public class SearchPageControllerIntegrationTest {
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(List.of(1, 2, 3, 4));
         mockMvc.perform(post("/search-page-number")
                         .param("pageNumber", "3")
-                        .param("searchString", "")
-                        .param("searchTags", "")
+                        .param("searchString", "Test")
+                        .param("searchTags", "Tag1;Tag2")
                         .principal(authentication))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:./search?searchString=&searchTags=&results-page=3"));
+                .andExpect(view().name("redirect:./search?searchString=Test&searchTags=Tag1;Tag2&results-page=3"));
     }
 
     @Test
@@ -105,14 +105,11 @@ public class SearchPageControllerIntegrationTest {
         Mockito.when(renovationRecordService.getPageList(any(), any(List.class))).thenReturn(List.of(1, 2, 3, 4));
         mockMvc.perform(post("/search-page-number")
                         .param("pageNumber", "6")
-                        .param("searchString", "test")
-                        .param("searchTags", "")
+                        .param("searchString", "Test")
+                        .param("searchTags", "Tag1;Tag2")
                         .principal(authentication))
-                .andExpect(status().isOk())
-                .andExpect(view().name("searchResultsTemplate"))
-                .andExpect(model().attribute("searchString", "test"))
-                .andExpect(model().attribute("pageNumberErrorMessage", "The page number is outside the range of available pages."))
-                .andExpect(model().attribute("pageNumber", "6"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:./search?searchString=Test&searchTags=Tag1;Tag2&results-page=1"));
 
     }
 

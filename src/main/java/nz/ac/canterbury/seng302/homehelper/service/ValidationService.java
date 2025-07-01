@@ -116,7 +116,7 @@ public class ValidationService {
      * @return true if the description is 512 characters long or less, false if the string is longer than 512 characters
      */
     public boolean correctDescriptionLength(String description) {
-        return description.length() <= 512;
+        return description.codePointCount(0, description.length()) <= 512;
     }
 
     /**

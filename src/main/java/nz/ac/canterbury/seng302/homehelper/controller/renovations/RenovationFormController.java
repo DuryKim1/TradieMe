@@ -25,6 +25,8 @@ import java.util.Arrays;
 import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /***
@@ -143,7 +145,7 @@ public class RenovationFormController {
             model.addAttribute("postcode", postcode);
             model.addAttribute("country", country);
             model.addAttribute("renoRooms", "[" + String.join("`", roomNamesList) + "]");
-            model.addAttribute("descLen", description.length() + "/512");
+            model.addAttribute("descLen", description.codePointCount(0, description.length()) + "/512");
             model.addAttribute("prevPage", prevPage);
 
             setErrorMessages(model, e.getMessage());
@@ -199,7 +201,7 @@ public class RenovationFormController {
             model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
             model.addAttribute("mode", "edit");
             model.addAttribute("prevPage", request.getHeader("Referer"));
-            model.addAttribute("descLen", record.getDescription().length()+"/512");
+            model.addAttribute("descLen", record.getDescription().codePointCount(0, record.getDescription().length())+"/512");
 
             return "renovationForm";
         } catch (NullPointerException e) {
@@ -285,7 +287,7 @@ public class RenovationFormController {
             model.addAttribute("country", country);
             model.addAttribute("renoRooms", "["+String.join("`", roomNamesList)+"]");
             model.addAttribute("mode", "edit");
-            model.addAttribute("descLen", description.length()+"/512");
+            model.addAttribute("descLen", description.codePointCount(0, description.length())+"/512");
             model.addAttribute("prevPage", prevPage);
 
             setErrorMessages(model, e.getMessage());

@@ -23,7 +23,7 @@ public class RenovationRecord {
     @Column(nullable = false)
     private String userEmail;
 
-    @Column(nullable = false, length = 512)
+    @Column(nullable = false, length = 512) // This may need to be larger to allow for larger characters like emojis.
     private String description;
 
     @Column

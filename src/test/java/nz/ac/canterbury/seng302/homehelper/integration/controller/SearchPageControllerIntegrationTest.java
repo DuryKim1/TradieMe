@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.SearchPageController;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
@@ -10,9 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -154,12 +151,8 @@ public class SearchPageControllerIntegrationTest {
                         .param("newTag", "Tag 1")
                         .param("clearSearch", "")
                         .principal(authentication))
-                .andExpect(status().isOk())
-                .andExpect(view().name("searchResultsTemplate"))
-                .andExpect(model().attribute("searchString", ""))
-                .andExpect(model().attribute("searchTags", "Tag 1"))
-                .andExpect(model().attribute("searchPage", 1))
-                .andExpect(model().attribute("tagErrorMessage", "There is already a tag with that name."));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_ALREADY_EXISTS));
     }
 
     @Test
@@ -171,12 +164,8 @@ public class SearchPageControllerIntegrationTest {
                         .param("newTag", "Tag 1")
                         .param("clearSearch", "")
                         .principal(authentication))
-                .andExpect(status().isOk())
-                .andExpect(view().name("searchResultsTemplate"))
-                .andExpect(model().attribute("searchString", "test"))
-                .andExpect(model().attribute("searchTags", "Tag 1"))
-                .andExpect(model().attribute("searchPage", 1))
-                .andExpect(model().attribute("tagErrorMessage", "There is already a tag with that name."));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_ALREADY_EXISTS));
     }
 
     @Test
@@ -202,8 +191,7 @@ public class SearchPageControllerIntegrationTest {
                 .param("newTag", "Tag 6")
                         .param("clearSearch", "")
                 .principal(authentication))
-                .andExpect(status().isOk())
-                .andExpect(view().name("searchResultsTemplate"))
-                .andExpect(model().attribute("tagErrorMessage", "Cannot search for more than 5 tags at once."));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attribute("tagErrorMessage", TagService.FIVE_TAGS_ALREADY_EXIST));
     }
 }

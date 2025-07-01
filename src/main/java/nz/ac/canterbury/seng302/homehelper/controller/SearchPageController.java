@@ -14,6 +14,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -172,44 +173,35 @@ public class SearchPageController {
      * @param searchString the user defined string to search by
      * @param searchTags the string of search tags in the search bar
      * @param resultsPage the current page number of the search results page
-     * @param tagName name of tag being added
-     * @param model the data for the template to display
-     * @param principal the currently authenticated user.
+     * @param newTag name of tag being added
      * @return redirect to the search page
      */
     @PostMapping("/search-add-tag")
     public String postSearchTag(@RequestParam(name = "searchString", required = false) String searchString,
                                 @RequestParam(name = "searchTags") String searchTags,
                                 @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
-                                @RequestParam(name = "newTag") String tagName,
-                                Model model,
-                                Principal principal) {
+                                @RequestParam(name = "newTag") String newTag,
+                                RedirectAttributes redirectAttributes) {
         logger.info("POST /search-add-tag");
 
-        try {
-            if (searchTags == null || searchTags.isEmpty()) {
-                searchTags = tagName;
-            } else if (searchTags.contains(tagName)) {
-                throw new IllegalArgumentException("There is already a tag with that name.");
-            } else {
-                List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<String>() : Arrays.asList(searchTags.split(";"));
-                if (tagList.size() == 5) {
-                    throw new IllegalArgumentException("Cannot search for more than 5 tags at once.");
-                }
-                searchTags += ";" + tagName;
-            }
-
-            if (searchString == null || searchString.isEmpty()) {
-                searchString = "";
-            }
-            String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
-            logger.info("Redirecting with searchString='{}'", searchString);
-            return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage + "&clearSearch=true";
-        } catch (IllegalArgumentException e) {
-            model.addAttribute("tagErrorMessage", e.getMessage());
-            getSearchPage(searchString, searchTags, resultsPage, false, model, principal);
-            return "searchResultsTemplate";
+        if (searchString == null || searchString.isEmpty()) {
+            searchString = "";
         }
+
+        String tagError = tagService.validateSearchTag(searchTags, newTag);
+        if (!tagError.isEmpty()) {
+            redirectAttributes.addFlashAttribute("tagErrorMessage", tagError);
+        } else {
+            searchTags = tagService.addNewSearchTag(searchTags, newTag);
+        }
+
+        logger.info("Redirecting with searchString='{}'", searchString);
+        String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
+        return "redirect:./search?searchString="
+                +searchEncode
+                +"&searchTags="+searchTags
+                +"&results-page="+resultsPage
+                +"&clearSearch=true";
     }
 
     /**

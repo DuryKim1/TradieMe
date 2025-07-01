@@ -86,6 +86,41 @@ public class TagService {
     }
 
     /**
+     * Validates a new search tag being added to the string of current search tags
+     * If invalid, the correct error message is returned. Otherwise, an empty string is returned
+     * @param currentSearchTags String of search tags currently in the search bar
+     * @param newSearchTag New tag wanting to be added
+     * @return String containing any error messages
+     */
+    public String validateSearchTag(String currentSearchTags, String newSearchTag) {
+        String error = "";
+
+        List<String> tagList = List.of(currentSearchTags.split(";"));
+        if (tagList.size() == 5) {
+            error = FIVE_TAGS_ALREADY_EXIST;
+        } else if (tagList.contains(newSearchTag)) {
+            error = TAG_ALREADY_EXISTS;
+        }
+
+        return error;
+    }
+
+    /**
+     * Adds a new search tag to the string of search tags in the search bar
+     * @param currentSearchTags string of current search tags
+     * @param newSearchTag new search tag being added
+     * @return new string of search tags with new search tag added
+     */
+    public String addNewSearchTag(String currentSearchTags, String newSearchTag) {
+        if (currentSearchTags == null || currentSearchTags.isEmpty()) {
+            currentSearchTags = newSearchTag;
+        } else {
+            currentSearchTags = currentSearchTags.concat(";" + newSearchTag);
+        }
+        return currentSearchTags;
+    }
+
+    /**
      * Deletes a tag from the repository
      * @param tag A tag object which is no longer linked to any records
      */

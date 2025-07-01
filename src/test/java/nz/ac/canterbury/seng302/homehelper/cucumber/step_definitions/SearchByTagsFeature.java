@@ -149,4 +149,40 @@ public class SearchByTagsFeature {
                 .andExpect(view().name("redirect:./search?searchString=" + searchString + "&searchTags=" +
                         tag1+";"+tag3 + "&results-page=1&clearSearch=false"));
     }
+
+    // AC5
+    @Given("I have added five tags to the search bar")
+    public void i_have_added_five_tags_to_the_search_bar() throws Exception {
+        searchTags = "Tag 1;Tag 2;Tag 3;Tag 4;Tag 5";
+        mockMvc.perform(get("/search")
+                        .param("searchString", "")
+                        .param("searchTags", searchTags)
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("searchResultsTemplate"))
+                .andExpect(model().attribute("searchString", ""))
+                .andExpect(model().attribute("searchTags", searchTags));
+    }
+
+    // AC5
+    @When("I try to add a new tag to the search bar")
+    public void i_try_to_add_a_new_tag_to_the_search_bar() throws Exception {
+        mockMvc.perform(post("/search-add-tag")
+                        .param("searchString", "")
+                        .param("searchTags", searchTags)
+                        .param("newTag", "Tag 6")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    // AC5
+    @Then("I get an error message saying you cannot add more than five tags")
+    public void i_get_an_error_message_saying_you_cannot_add_more_than_five_tags() throws Exception {
+        mockMvc.perform(post("/search-add-tag")
+                        .param("searchString", "")
+                        .param("searchTags", searchTags)
+                        .param("newTag", "Tag 6")
+                        .principal(principal))
+                .andExpect(flash().attribute("tagErrorMessage", TagService.FIVE_TAGS_ALREADY_EXIST));
+    }
 }

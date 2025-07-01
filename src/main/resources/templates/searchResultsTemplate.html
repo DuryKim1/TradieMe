@@ -47,7 +47,7 @@
     <div class="container ">
         <!-- Page Content -->
         <div class="d-block" style="padding-top: 2%; padding-bottom: 2%; margin: auto; text-align: center">
-            <form th:action="@{/search(previousSearchString=${searchString})}" method="post">
+            <form th:action="@{/search}" method="post">
                 <div class="d-flex justify-content-center align-items-end">
                     <div id="tagsInput" tabindex="0" class="tags-input d-flex flex-wrap gap-2"
                          onclick="moveCursorToEnd()">
@@ -69,7 +69,7 @@
                             <div id="suggestions" class="z-3 text-break"></div>
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-primary" style="height: 50px;">Search</button>
+                    <button id="searchBtn" type="submit" class="btn btn-primary" style="height: 50px;">Search</button>
                 </div>
                 <div id="tagErrorMessage" th:text="${tagErrorMessage}" class="text-danger"></div>
             </form>
@@ -193,6 +193,17 @@
             input.setSelectionRange(length, length);
         }
 
+        document.getElementById("searchBtn").addEventListener("click", function(event) {
+            const searchString = document.getElementById("searchString").value;
+            // Regex pattern for checking for emojis was provided by Baeldung: https://www.baeldung.com/java-check-letter-emoji
+            const emojiRegex = /[\uD800-\uDBFF\uDC00-\uDFFF]+/u;
+            if (emojiRegex.test(searchString)) {
+                event.preventDefault();
+                document.getElementById("tagErrorMessage").textContent = "Search string contains invalid characters";
+                document.getElementById("tagsInput").style.border = "1px solid red";
+            }
+        })
+
         function getSearchString() {
             document.getElementById("currentSearchString").value = document.getElementById("searchString").value;
         }
@@ -220,9 +231,20 @@
                         div.textContent = suggestion;
 
                         div.addEventListener('click', () => {
-                            document.getElementById("addTagInput").value = suggestion;
-                            document.getElementById("addTagForm").submit();
-                            suggestionsBox.innerHTML = '';
+                            let searchTags = "[[${searchTags}]]";
+                            searchTags = searchTags.split(";");
+                            console.log(searchTags);
+                            if (searchTags.length === 5) {
+                                document.getElementById("tagErrorMessage").textContent = "You cannot add more than 5 tags";
+                                document.getElementById("tagsInput").style.border = "1px solid red";
+                            } else if (searchTags.includes(suggestion)) {
+                                document.getElementById("tagErrorMessage").textContent = "There is already a tag with that name";
+                                document.getElementById("tagsInput").style.border = "1px solid red";
+                            } else {
+                                document.getElementById("addTagInput").value = suggestion;
+                                document.getElementById("addTagForm").submit();
+                                suggestionsBox.innerHTML = '';
+                            }
                         });
 
                         suggestionsBox.appendChild(div);

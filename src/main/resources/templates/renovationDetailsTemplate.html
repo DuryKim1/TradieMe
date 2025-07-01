@@ -389,7 +389,8 @@
             document.getElementById("pageNumberErrorMessage").textContent !== "") {
             document.getElementById("pageNumber").classList.add("is-invalid");
         }
-        if (document.getElementById("tagErrorMessage").textContent !== "") {
+        if (document.getElementById("tagErrorMessage").textContent !== "" &&
+            document.getElementById("tagName") !== null) {
             document.getElementById("tagName").classList.add("is-invalid");
         }
         if ("[[${showAddTagField}]]" === "true") {

@@ -15,7 +15,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -103,19 +102,12 @@ public class SearchPageController {
      * @return redirect to the search results with user search queries as the parameters.
      */
     @PostMapping("/search")
-    public String postSearchPage(@RequestParam(name = "previousSearchString") String previousSearchString,
-                                 @RequestParam(name = "searchString", required = false) String searchString,
-                                 @RequestParam(name = "searchTags") String searchTags,
-                                 RedirectAttributes redirectAttributes) {
+    public String postSearchPage(@RequestParam(name = "searchString", required = false) String searchString,
+                                 @RequestParam(name = "searchTags") String searchTags) {
         logger.info("POST /search?searchString={}&searchTags={}", searchString, searchTags);
 
-        if (searchString == null) {
+        if (searchString == null || searchString.isEmpty()) {
             searchString = "";
-        }
-
-        if (validationService.containsEmoji(searchString)) {
-            searchString = previousSearchString;
-            redirectAttributes.addFlashAttribute("tagErrorMessage", "Invalid characters");
         }
 
         String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
@@ -197,9 +189,10 @@ public class SearchPageController {
             if (searchString == null || searchString.isEmpty()) {
                 searchString = "";
             }
+
             String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
             logger.info("Redirecting with searchString='{}'", searchString);
-            return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage + "&clearSearch=true";
+            return "redirect:./search?searchString="+ searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage + "&clearSearch=true";
         } catch (IllegalArgumentException e) {
             model.addAttribute("tagErrorMessage", e.getMessage());
             getSearchPage(searchString, searchTags, resultsPage, false, model, principal);

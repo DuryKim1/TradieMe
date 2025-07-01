@@ -20,7 +20,7 @@ public class ValidationService {
     public ValidationService() {}
 
     /**
-     * Takes a password string and checks that it is not weak i.e checks it is longer than 8 characters,
+     * Takes a password string and checks that it is not weak i.e. checks it is longer than 8 characters,
      * contains a capital letter, contains a lower case letter, and a special character.
      * @param password the password string to be checked.
      * @return true if the password passes all checks, false if the password is weak.
@@ -101,22 +101,11 @@ public class ValidationService {
         return p.matcher(name).find();
     }
 
-    public boolean containsEmoji(String string) {
-        // Regex pattern for checking for emojis was provided by Baeldung: https://www.baeldung.com/java-check-letter-emoji
-        String regexPattern = "[\uD800-\uDBFF\uDC00-\uDFFF]+";
-        for (int i = 0; i < string.length(); i++) {
-            String subString = string.substring(i, i + 1);
-            if (subString.matches(regexPattern)) {
-                return true;
-            }
-        }
-        return false;
-    }
 
     /**
      * Checks that a given name string is 64 characters long or less.
      * @param name the string to be checked.
-     * @return true if the name is 64 or less characters long, false if the string is longer than 64 characters.
+     * @return true if the name is 64 or fewer characters long, false if the string is longer than 64 characters.
      */
     public boolean correctNameLength(String name) {
         return name.length() <= 64;
@@ -155,7 +144,7 @@ public class ValidationService {
     /**
      * Checks if a given file is a valid file type for a user image
      * @param file a file submitted by the user
-     * @return true if image is valid type and fasle if not
+     * @return true if image is valid type and false if not
      */
     public boolean checkImageType(MultipartFile file) {
         List<String> validTypes = new ArrayList<>();

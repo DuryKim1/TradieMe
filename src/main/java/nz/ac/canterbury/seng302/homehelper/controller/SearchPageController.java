@@ -141,7 +141,7 @@ public class SearchPageController {
 
         List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
 
-        if ((pages.get(0) <= newPageNumber) && (newPageNumber <= pages.get(pages.size() - 1))) {
+        if (renovationRecordService.pageNumberIsInRecordPageList(pages, newPageNumber)) {
             resultsPage = newPageNumber;
         }
 

@@ -238,18 +238,15 @@
                             if (searchTags.length === 5) {
                                 document.getElementById("tagErrorMessage").textContent = "You cannot add more than 5 tags";
                                 document.getElementById("tagsInput").style.border = "1px solid red";
-                                suggestionsBox.innerHTML = '';
                             } else if (searchTags.includes(suggestion)) {
                                 document.getElementById("tagErrorMessage").textContent = "There is already a search tag with that name";
                                 document.getElementById("tagsInput").style.border = "1px solid red";
-                                suggestionsBox.innerHTML = '';
                             } else {
                                 document.getElementById("addTagInput").value = suggestion;
                                 document.getElementById("addTagForm").submit();
-                                suggestionsBox.innerHTML = '';
                             }
+                            suggestionsBox.innerHTML = '';
                         });
-
                         suggestionsBox.appendChild(div);
                     }
                 });

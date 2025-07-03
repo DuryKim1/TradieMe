@@ -100,7 +100,6 @@ public class ValidationService {
         return p.matcher(name).find();
     }
 
-
     /**
      * Checks that a given name string is 64 characters long or less.
      * @param name the string to be checked.
@@ -332,5 +331,15 @@ public class ValidationService {
      */
     public Boolean checkRenovationContainsTag(RenovationRecord record, String tagName) {
         return record.getTags().stream().map(Tag::getName).toList().contains(tagName);
+    }
+
+    /**
+     * Checks if a page number falls inside a list of page numbers
+     * @param pageList list of page numbers
+     * @param pageNumber page number being validation
+     * @return true if page number in page list, false otherwise
+     */
+    public Boolean pageNumberIsInPageList(List<Integer> pageList, Integer pageNumber) {
+        return (pageList.get(0) <= pageNumber) && (pageNumber <= pageList.get(pageList.size() - 1));
     }
 }

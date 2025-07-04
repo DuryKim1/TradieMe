@@ -399,6 +399,31 @@
             }
         }
 
+        // Task icon buttons
+        document.addEventListener('DOMContentLoaded', function () {
+            const iconPickerBtns = document.querySelectorAll('.icon-picker-btn');
+            iconPickerBtns.forEach(function (btn) {
+                btn.addEventListener('click', function (event) {
+                    const taskId = event.target.getAttribute('data-task-id');
+                    const dropdown = document.querySelector(`.task-dropdown[data-task-id='${taskId}']`);
+                    if (dropdown) {
+                        dropdown.classList.toggle('show');
+                    }
+                    event.preventDefault();
+                });
+            });
+
+            document.addEventListener('click', function (event) {
+                const isClickInside = event.target.closest('.dropdown, .icon-picker-btn');
+                if (!isClickInside) {
+                    document.querySelectorAll('.task-dropdown.show').forEach(function (dropdown) {
+                        dropdown.classList.remove('show');
+                    });
+                }
+            });
+        });
+
+        // Add tag button
         function showAddTag() {
             var x = document.getElementById("hiddenTagCreator");
             var y = document.getElementById("showTagInput")
@@ -406,6 +431,7 @@
             y.hidden = true;
         }
 
+        // Page number input bar
         if (document.getElementById("pageNumberBtn") !== null) {
             document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
                 const pageNumber = document.getElementById("pageNumber").value.trim();
@@ -424,9 +450,9 @@
             })
         }
 
+        // Tag name autocomplete suggestions
         const input = document.getElementById('tagName');
         const suggestionsBox = document.getElementById('suggestions');
-
         input.addEventListener('input', () => {
             const inputValue = input.value.toLowerCase().trim();
             suggestionsBox.innerHTML = '';

@@ -54,6 +54,14 @@
             flex-shrink: 0;
         }
 
+        /* Use grid layout for the icons */
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Adjusts the number of columns */
+            gap: 10px; /* Space between items */
+            width: 100%; /* Ensures it takes the full width of the dropdown */
+        }
+
         /* Circular and larger button */
         .icon-picker-btn {
             width: 60px;
@@ -84,12 +92,37 @@
             color: #555;
         }
 
+        /* Icon selection styling */
+        .icon-option {
+            font-size: 24px;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .icon-option:hover {
+            color: #007bff;
+        }
+
         /* Styling for the remove (X) option */
         .icon-remove {
             font-size: 24px;
             padding: 10px;
             cursor: pointer;
             color: red;
+        }
+
+        .icon-remove:hover {
+            color: darkred;
+        }
+
+        /* Dropdown visibility */
+        .dropdown-menu-icons {
+            display: none;
+            position: absolute;
+        }
+
+        .dropdown-menu-icons.show {
+            display: block;
         }
 
         /* Style all buttons in the dropdown */
@@ -103,6 +136,9 @@
             background-color: transparent; /* Optional: make background transparent */
         }
 
+        .icon-btn i {
+            font-size: 1.25rem; /* Make sure the icon size is consistent */
+        }
         /* Dropdown visibility */
         .dropdown-menu-icons {
             display: none; /* Hidden by default */
@@ -149,6 +185,13 @@
             position: absolute;
             background: white;
             z-index: 1;
+        }
+        .suggestion {
+            padding: 5px;
+            cursor: pointer;
+        }
+        .suggestion:hover {
+            background-color: #f0f0f0;
         }
     </style>
 </head>

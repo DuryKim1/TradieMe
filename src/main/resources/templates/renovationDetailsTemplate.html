@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${renoName}">Renovation Details</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
@@ -29,7 +29,7 @@
 
         img {
             border: 5px solid #c7c7c7;
-            border-radius: 15px;
+            border-radius: 5px;
             width: 100%;
             height: auto;
         }
@@ -131,10 +131,8 @@
             align-items: center;
             justify-content: center;
             padding: 0.5rem 1rem; /* Adjust padding to fit icons properly */
-            font-size: 1.25rem; /* Adjust the font size to match the icon size */
-            min-width: 3rem; /* Ensure all buttons have a consistent width */
-            height: 3rem; /* Make sure all buttons are the same height */
-            border: none; /* Optional: remove border */
+            min-width: 4rem; /* Ensure all buttons have a consistent width */
+            height: 4rem; /* Make sure all buttons are the same height */
             background-color: transparent; /* Optional: make background transparent */
         }
 
@@ -144,13 +142,8 @@
         /* Dropdown visibility */
         .dropdown-menu-icons {
             display: none; /* Hidden by default */
-        <!--    position: fixed; /* Use fixed positioning for centering */-->
-            top: 50%; /* Position the dropdown vertically in the center of the screen */
-        <!--    left: 50%; /* Position the dropdown horizontally in the center of the screen */-->
-            transform: translate(-50%, -50%); /* Adjust to truly center the element */
             width: auto; /* Adjust width based on content */
             max-width: 500px; /* Optional: Set a max width if you want to limit the dropdown size */
-            padding: 20px; /* Optional: Add some padding for spacing */
             background-color: white; /* Add a background for visibility */
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Add shadow for better appearance */
             border-radius: 8px; /* Optional: Rounded corners */
@@ -300,7 +293,7 @@
                          th:src="@{'/icons/' + (${task.getIcon()} != null ? ${task.getIcon()} : 'plus-solid') + '.svg'}"
                          alt="icon"
                          th:data-task-id="${task.getId()}"
-                         th:style="${task.getIcon() != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'" />
+                         th:style="${task.getIcon() != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'"/>
                 </a>
                 <div class="dropdown">
                     <ul class="dropdown-menu-icons p-2 task-dropdown" th:data-task-id="${task.getId()}">
@@ -308,7 +301,7 @@
                             <img th:src="@{'/icons/xmark-solid.svg'}" class="icon-btn icon-remove m-2" alt="icon" th:data-task-id="${task.getId()}"/>
                         </button>
                         <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item-icons icon-btn" th:each="icon : ${icons}">
-                            <img th:src="@{'/icons/' + ${icon} + '.svg'}" class="task-icon icon-btn m-2" th:data-task-id="${task.getId()}" s/>
+                            <img th:src="@{'/icons/' + ${icon} + '.svg'}" class="task-icon icon-btn m-2" th:data-task-id="${task.getId()}"/>
                         </button>
                     </ul>
                 </div>
@@ -399,6 +392,38 @@
             }
         }
 
+        // Task icon buttons
+        document.addEventListener('DOMContentLoaded', function () {
+            const iconPickerBtns = document.querySelectorAll('.icon-picker-btn');
+            iconPickerBtns.forEach(function (btn) {
+                btn.addEventListener('click', function (event) {
+                    const taskId = event.target.getAttribute('data-task-id');
+                    const dropdown = document.querySelector(`.task-dropdown[data-task-id='${taskId}']`);
+                    if (dropdown && !dropdown.classList.contains('show')) {
+                        document.querySelectorAll('.task-dropdown.show').forEach(function (dropdown) {
+                            dropdown.classList.remove('show');
+                        });
+                        dropdown.classList.toggle('show');
+                    } else {
+                        document.querySelectorAll('.task-dropdown.show').forEach(function (dropdown) {
+                            dropdown.classList.remove('show');
+                        });
+                    }
+                    event.preventDefault();
+                });
+            });
+
+            document.addEventListener('click', function (event) {
+                const isClickInside = event.target.closest('.dropdown, .icon-picker-btn');
+                if (!isClickInside) {
+                    document.querySelectorAll('.task-dropdown.show').forEach(function (dropdown) {
+                        dropdown.classList.remove('show');
+                    });
+                }
+            });
+        });
+
+        // Add tag button
         function showAddTag() {
             var x = document.getElementById("hiddenTagCreator");
             var y = document.getElementById("showTagInput")
@@ -406,6 +431,7 @@
             y.hidden = true;
         }
 
+        // Page number input bar
         if (document.getElementById("pageNumberBtn") !== null) {
             document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
                 const pageNumber = document.getElementById("pageNumber").value.trim();
@@ -424,9 +450,9 @@
             })
         }
 
+        // Tag name autocomplete suggestions
         const input = document.getElementById('tagName');
         const suggestionsBox = document.getElementById('suggestions');
-
         input.addEventListener('input', () => {
             const inputValue = input.value.toLowerCase().trim();
             suggestionsBox.innerHTML = '';

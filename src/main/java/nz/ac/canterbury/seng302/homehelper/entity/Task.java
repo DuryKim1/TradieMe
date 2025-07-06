@@ -19,7 +19,7 @@ public class Task {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false, length = 512)
+    @Column(nullable = false, length = 1024) // Was 512, but needed to be larger to allow emojis
     private String description;
 
     @Column

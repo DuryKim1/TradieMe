@@ -139,7 +139,7 @@ public class TaskFormController {
                     record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("newTaskName", taskName);
             model.addAttribute("taskDescription", taskDescription);
-            model.addAttribute("descriptionLength", taskDescription.length() + "/512");
+            model.addAttribute("descriptionLength", taskDescription.codePointCount(0, taskDescription.length())  + "/512");
             model.addAttribute("taskDueDate", taskDueDate);
             model.addAttribute("taskRooms", selectedRooms);
 
@@ -195,7 +195,7 @@ public class TaskFormController {
             model.addAttribute("taskIcon", task.getIcon());
             model.addAttribute("newTaskName", taskName);
             model.addAttribute("taskDescription", task.getDescription());
-            model.addAttribute("descriptionLength", task.getDescription().length() + "/512");
+            model.addAttribute("descriptionLength", task.getDescription().codePointCount(0, task.getDescription().length()) + "/512");
             model.addAttribute("taskDueDate", task.getDueDate());
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("taskRooms", task.getRooms().stream().map(Room::getName).toList());
@@ -275,7 +275,7 @@ public class TaskFormController {
             model.addAttribute("taskIcon", task.getIcon());
             model.addAttribute("newTaskName", taskName);
             model.addAttribute("taskDescription", taskDescription);
-            model.addAttribute("descriptionLength", taskDescription.length() + "/512");
+            model.addAttribute("descriptionLength", taskDescription.codePointCount(0, taskDescription.length()) + "/512");
             model.addAttribute("taskDueDate", taskDueDate);
             model.addAttribute("renoRooms", "[" + String.join("`",
                     record.getRooms().stream().map(Room::getName).toList()) + "]");

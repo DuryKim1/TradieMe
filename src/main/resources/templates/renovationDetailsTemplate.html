@@ -54,14 +54,6 @@
             flex-shrink: 0;
         }
 
-        /* Use grid layout for the icons */
-        .icon-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Adjusts the number of columns */
-            gap: 10px; /* Space between items */
-            width: 100%; /* Ensures it takes the full width of the dropdown */
-        }
-
         /* Circular and larger button */
         .icon-picker-btn {
             width: 60px;
@@ -90,17 +82,6 @@
         .icon-picker-btn.no-icon:hover {
             background: #ddd;
             color: #555;
-        }
-
-        /* Icon selection styling */
-        .icon-option {
-            font-size: 24px;
-            padding: 10px;
-            cursor: pointer;
-        }
-
-        .icon-option:hover {
-            color: #007bff;
         }
 
         /* Styling for the remove (X) option */
@@ -133,6 +114,8 @@
             padding: 0.5rem 1rem; /* Adjust padding to fit icons properly */
             min-width: 4rem; /* Ensure all buttons have a consistent width */
             height: 4rem; /* Make sure all buttons are the same height */
+            border: none;
+            font-size: 1.25rem;
             background-color: transparent; /* Optional: make background transparent */
         }
 
@@ -142,8 +125,8 @@
         /* Dropdown visibility */
         .dropdown-menu-icons {
             display: none; /* Hidden by default */
-            width: auto; /* Adjust width based on content */
-            max-width: 500px; /* Optional: Set a max width if you want to limit the dropdown size */
+            width: 80vw; /* Adjust width based on content */
+            max-width: 550px; /* Optional: Set a max width if you want to limit the dropdown size */
             background-color: white; /* Add a background for visibility */
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Add shadow for better appearance */
             border-radius: 8px; /* Optional: Rounded corners */

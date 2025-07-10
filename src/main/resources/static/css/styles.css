@@ -129,63 +129,6 @@ img {
     color: darkred;
 }
 
-/* Dropdown visibility */
-.dropdown-menu-icons {
-    display: none;
-    position: absolute;
-}
-
-.dropdown-menu-icons.show {
-    display: block;
-}
-
-/* Style all buttons in the dropdown */
-.icon-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem 1rem; /* Adjust padding to fit icons properly */
-    font-size: 1.25rem; /* Adjust the font size to match the icon size */
-    min-width: 3rem; /* Ensure all buttons have a consistent width */
-    height: 3rem; /* Make sure all buttons are the same height */
-    border: none; /* Optional: remove border */
-    background-color: transparent; /* Optional: make background transparent */
-}
-
-.icon-btn i {
-    font-size: 1.25rem; /* Make sure the icon size is consistent */
-}
-/* Dropdown visibility */
-.dropdown-menu-icons {
-    display: none; /* Hidden by default */
-<!--    position: fixed; /* Use fixed positioning for centering */-->
-    top: 50%; /* Position the dropdown vertically in the center of the screen */
-<!--    left: 50%; /* Position the dropdown horizontally in the center of the screen */-->
-    transform: translate(-50%, -50%); /* Adjust to truly center the element */
-    width: auto; /* Adjust width based on content */
-    max-width: 500px; /* Optional: Set a max width if you want to limit the dropdown size */
-    padding: 20px; /* Optional: Add some padding for spacing */
-    background-color: white; /* Add a background for visibility */
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Add shadow for better appearance */
-    border-radius: 8px; /* Optional: Rounded corners */
-    z-index: 9999; /* Ensure it's above other content */
-}
-
-/* When the dropdown is visible, apply flexible horizontal grid layout */
-.dropdown-menu-icons.show {
-    display: grid; /* Use grid for layout */
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Flexible number of columns */
-    gap: 10px; /* Space between items */
-    justify-items: center; /* Center the icons horizontally */
-}
-
-/* Optional: Styling for the dropdown items */
-.dropdown-item-icons {
-    padding: 10px;
-    cursor: pointer;
-    text-align: center;
-}
-
 #suggestions {
     border: 1px solid #ccc;
     max-width: 200px;

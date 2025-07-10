@@ -24,8 +24,8 @@ public class RenovationRecordService {
 
     private final RenovationRecordRepository renovationRecordRepository;
     private final RoomRepository roomRepository;
-    private final ValidationService validationService;
     private final LocationService locationService;
+    private final ValidationService validationService = new ValidationService();
 
     private final Integer numberOfRecords = 6;
 
@@ -41,7 +41,6 @@ public class RenovationRecordService {
     public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository, LocationService locationService) {
         this.renovationRecordRepository = renovationRecordRepository;
         this.roomRepository = roomRepository;
-        this.validationService = new ValidationService();
         this.locationService = locationService;
     }
 
@@ -350,5 +349,15 @@ public class RenovationRecordService {
         } else {
             return IntStream.range(1, (numPages+1)).boxed().toList();
         }
+    }
+
+    /**
+     * Checks if a page number falls inside the page numbers for a list of renovation records
+     * @param pageList list of page numbers
+     * @param pageNumber page number being validation
+     * @return true if page number in page list, false otherwise
+     */
+    public Boolean pageNumberIsInRecordPageList(List<Integer> pageList, Integer pageNumber) {
+        return validationService.pageNumberIsInPageList(pageList, pageNumber);
     }
 }

@@ -181,7 +181,7 @@
 
   document.getElementById("renovationDescription").addEventListener("input", function() {
     const text = document.getElementById("renovationDescription").value;
-    const length = text.length;
+    const length = [...text].length; // Spread into an array of code points
     document.getElementById("descriptionHelpBlock").textContent = length + "/512";
   })
 

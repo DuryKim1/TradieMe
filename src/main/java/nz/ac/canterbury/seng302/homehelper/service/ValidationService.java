@@ -20,7 +20,7 @@ public class ValidationService {
     public ValidationService() {}
 
     /**
-     * Takes a password string and checks that it is not weak i.e checks it is longer than 8 characters,
+     * Takes a password string and checks that it is not weak i.e. checks it is longer than 8 characters,
      * contains a capital letter, contains a lower case letter, and a special character.
      * @param password the password string to be checked.
      * @return true if the password passes all checks, false if the password is weak.
@@ -103,7 +103,7 @@ public class ValidationService {
     /**
      * Checks that a given name string is 64 characters long or less.
      * @param name the string to be checked.
-     * @return true if the name is 64 or less characters long, false if the string is longer than 64 characters.
+     * @return true if the name is 64 or fewer characters long, false if the string is longer than 64 characters.
      */
     public boolean correctNameLength(String name) {
         return name.length() <= 64;
@@ -115,7 +115,7 @@ public class ValidationService {
      * @return true if the description is 512 characters long or less, false if the string is longer than 512 characters
      */
     public boolean correctDescriptionLength(String description) {
-        return description.length() <= 512;
+        return description.codePointCount(0, description.length()) <= 512;
     }
 
     /**
@@ -142,7 +142,7 @@ public class ValidationService {
     /**
      * Checks if a given file is a valid file type for a user image
      * @param file a file submitted by the user
-     * @return true if image is valid type and fasle if not
+     * @return true if image is valid type and false if not
      */
     public boolean checkImageType(MultipartFile file) {
         List<String> validTypes = new ArrayList<>();
@@ -331,5 +331,15 @@ public class ValidationService {
      */
     public Boolean checkRenovationContainsTag(RenovationRecord record, String tagName) {
         return record.getTags().stream().map(Tag::getName).toList().contains(tagName);
+    }
+
+    /**
+     * Checks if a page number falls inside a list of page numbers
+     * @param pageList list of page numbers
+     * @param pageNumber page number being validation
+     * @return true if page number in page list, false otherwise
+     */
+    public Boolean pageNumberIsInPageList(List<Integer> pageList, Integer pageNumber) {
+        return (pageList.get(0) <= pageNumber) && (pageNumber <= pageList.get(pageList.size() - 1));
     }
 }

@@ -144,7 +144,7 @@ public class RenovationDetailsController {
             RenovationRecord record = renovationRecordService.getRecordById(renoId);
             List<Integer> pages = taskService.getPageList(currentPageNumber, record);
 
-            if ((pages.get(0) <= newPageNumber) && (newPageNumber <= pages.get(pages.size() - 1))) {
+            if (taskService.pageNumberIsInTaskPageList(pages, newPageNumber)) {
                 currentPageNumber = newPageNumber;
             }
 

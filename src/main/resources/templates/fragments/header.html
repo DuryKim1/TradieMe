@@ -94,7 +94,8 @@
                 document.getElementById("pageNumber").classList.add("is-invalid");
             }
             if (document.getElementById("tagErrorMessage") !== null &&
-                document.getElementById("tagErrorMessage").textContent !== "") {
+                document.getElementById("tagErrorMessage").textContent !== "" &&
+                document.getElementById("tagName") !== null) {
                 document.getElementById("tagName").classList.add("is-invalid");
             }
         }

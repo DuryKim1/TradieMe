@@ -367,13 +367,18 @@
                 toggleNavbar();
             }, 1);
 
-            if (document.getElementById("tagErrorMessage").textContent !== "") {
-                document.getElementById("tagName").classList.add("is-invalid");
-            }
-            if ("[[${showAddTagField}]]" === "true") {
-                showAddTag()
-            }
+        if (document.getElementById("pageNumberErrorMessage") !== null &&
+            document.getElementById("pageNumberErrorMessage").textContent !== "") {
+            document.getElementById("pageNumber").classList.add("is-invalid");
         }
+        if (document.getElementById("tagErrorMessage").textContent !== "" &&
+            document.getElementById("tagName") !== null) {
+            document.getElementById("tagName").classList.add("is-invalid");
+        }
+        if ("[[${showAddTagField}]]" === "true") {
+            showAddTag()
+        }
+    }
 
         // Task icon buttons
         document.addEventListener('DOMContentLoaded', function () {

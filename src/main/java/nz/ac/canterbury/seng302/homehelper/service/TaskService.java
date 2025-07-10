@@ -288,4 +288,14 @@ public class TaskService {
             return IntStream.range(1, (numPages+1)).boxed().toList();
         }
     }
+
+    /**
+     * Checks if a page number falls inside the page numbers for a list of tasks
+     * @param pageList list of page numbers
+     * @param pageNumber page number being validation
+     * @return true if page number in page list, false otherwise
+     */
+    public Boolean pageNumberIsInTaskPageList(List<Integer> pageList, Integer pageNumber) {
+        return validationService.pageNumberIsInPageList(pageList, pageNumber);
+    }
 }

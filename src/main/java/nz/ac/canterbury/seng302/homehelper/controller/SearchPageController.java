@@ -48,7 +48,7 @@ public class SearchPageController {
      * @param searchTags the string of search tags in the search bar
      * @param resultsPage the current page number of the search results page
      * @param model the data for the template to display
-     * @param principal the currently authenticated user.
+     * @param principal the currently authenticated user
      * @return the search results template.
      */
     @GetMapping("/search")
@@ -62,7 +62,6 @@ public class SearchPageController {
         if (clearSearch) {
             searchString = "";
         }
-
         List<RenovationRecord> results;
         List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<>() : Arrays.asList(searchTags.split(";"));
 
@@ -109,7 +108,7 @@ public class SearchPageController {
                                  @RequestParam(name = "searchTags") String searchTags) {
         logger.info("POST /search?searchString={}&searchTags={}", searchString, searchTags);
 
-        if (searchString == null) {
+        if (searchString == null || searchString.isEmpty()) {
             searchString = "";
         }
 
@@ -122,50 +121,35 @@ public class SearchPageController {
      * Swaps the page around based on user input from a button or a text box
      * @param searchString the user defined string to search by
      * @param searchTags the user defined tags to search by
-     * @param pageNumber the page number of the page the user wants to go to
+     * @param newPageNumber the page number of the page the user wants to go to
+     * @param principal the currently authenticated user.
      * @return redirect to the entered page number of the search page
      */
     @PostMapping("/search-page-number")
-    public String postSearchPageNumber(
-            @RequestParam(name = "searchString", required = false) String searchString,
-            @RequestParam(name = "searchTags") String searchTags,
-            @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
-            @RequestParam(name = "pageNumber") String pageNumber,
-            Principal principal,
-            Model model) {
-        logger.info("POST /search-page-number");
+    public String postSearchPageNumber(@RequestParam(name = "searchString", required = false) String searchString,
+                                       @RequestParam(name = "searchTags") String searchTags,
+                                       @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
+                                       @RequestParam(name = "pageNumber") Integer newPageNumber,
+                                       Principal principal) {
+        logger.info("POST /search-page-number?pageNumber={}", newPageNumber);
 
-        List<RenovationRecord> results;
         List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<>() : Arrays.asList(searchTags.split(";"));
-        results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), tagList)
+        List<RenovationRecord> results = renovationRecordService.getMatchingRenovationRecords(searchString, principal.getName(), tagList)
                 .stream()
                 .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
                 .toList();
 
         List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
-        List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
 
-        try {
-            int searchPageNumber = Integer.parseInt(pageNumber);
-            if (!(pages.get(0) <= searchPageNumber) || !(searchPageNumber <= pages.get(pages.size() - 1))) {
-                throw new IllegalArgumentException();
-            }
-
-            String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
-            return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + pageNumber;
-        } catch (IllegalArgumentException e) {
-            model.addAttribute("loggedIn", principal != null);
-            model.addAttribute("searchString", searchString);
-            model.addAttribute("searchTags", searchTags);
-            model.addAttribute("results", paginatedResults);
-            model.addAttribute("pages", pages);
-            model.addAttribute("searchPage", resultsPage);
-            model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
-            model.addAttribute("pageNumber", pageNumber);
-            model.addAttribute("pageNumberErrorMessage",
-                    "The page number is outside the range of available pages.");
-            return "searchResultsTemplate";
+        if (renovationRecordService.pageNumberIsInRecordPageList(pages, newPageNumber)) {
+            resultsPage = newPageNumber;
         }
+
+        String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
+        return "redirect:./search?searchString="
+                +searchEncode
+                +"&searchTags="+searchTags
+                +"&results-page="+resultsPage;
     }
 
     /**
@@ -182,7 +166,7 @@ public class SearchPageController {
                                 @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
                                 @RequestParam(name = "newTag") String newTag,
                                 RedirectAttributes redirectAttributes) {
-        logger.info("POST /search-add-tag");
+        logger.info("POST /search-add-tag?newTag={}", newTag);
 
         if (searchString == null || searchString.isEmpty()) {
             searchString = "";
@@ -217,13 +201,17 @@ public class SearchPageController {
                                       @RequestParam(name = "searchTags") String searchTags,
                                       @RequestParam(name = "results-page", defaultValue = "1") Integer resultsPage,
                                       @RequestParam(name = "tag") String tagName) {
-        logger.info("POST /search-remove-tag");
+        logger.info("POST /search-remove-tag?tag={}", tagName);
 
         List<String> searchTagsSplit = new ArrayList<>(Arrays.asList(searchTags.split(";")));
         searchTagsSplit.remove(tagName);
         searchTags = String.join(";", searchTagsSplit);
 
         String searchEncode = URLEncoder.encode(searchString, StandardCharsets.UTF_8);
-        return "redirect:./search?searchString=" + searchEncode + "&searchTags=" + searchTags + "&results-page=" + resultsPage + "&clearSearch=false";
+        return "redirect:./search?searchString="
+                +searchEncode
+                +"&searchTags="+searchTags
+                +"&results-page="+resultsPage
+                +"&clearSearch=false";
     }
 }

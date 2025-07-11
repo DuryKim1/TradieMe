@@ -203,7 +203,7 @@
     }
 
     timeoutId = setTimeout(async () => {
-      const fullUrl = `/suggest?q=${encodeURIComponent(query)}`;
+      const fullUrl = `../suggest?q=${encodeURIComponent(query)}`;
       const response = await fetch(fullUrl);
       const suggestions = await response.json();
 

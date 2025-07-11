@@ -67,15 +67,31 @@ public class TaskService {
     }
 
     /**
-     * Validates task name and description before being stored
-     *
-     * @param task task being validated and stored
+     * Sets empty task due date to null before storing task
+     * @param task task being stored
      */
     public void addTask(Task task) throws IllegalArgumentException {
         if (validationService.stringEmpty(task.getDueDate())) {
             task.setDueDate(null);
         }
         taskRepository.save(task);
+    }
+
+    /**
+     * Adds renovation record rooms to a task if the room names are in the list of selected task rooms
+     * @param record renovation record the rooms belong to
+     * @param task new task which rooms will be added to
+     * @param taskRoomNames list of record room names which will be added to the task
+     */
+    public void addTaskRooms(RenovationRecord record, Task task, List<String> taskRoomNames) {
+        for (String roomName : taskRoomNames) {
+            for (Room room : record.getRooms()) {
+                if (room.getName().equals(roomName)) {
+                    room.addTask(task);
+                    task.addRoom(room);
+                }
+            }
+        }
     }
 
     /**

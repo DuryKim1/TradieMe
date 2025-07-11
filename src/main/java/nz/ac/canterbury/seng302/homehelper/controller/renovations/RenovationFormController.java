@@ -106,13 +106,8 @@ public class RenovationFormController {
             Model model) {
         logger.info("POST /my-renovations/create-renovation");
 
-        String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
-        String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
-        List<String> roomNamesList = Arrays.stream(roomsString.split("`"))
-                    .filter(room -> !room.isBlank())
-                    .toList();
+        List<String> roomNamesList = splitRoomNamesString(rooms);
         List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
-
         try {
             RenovationRecord record = new RenovationRecord(title, description, roomsList, principal.getName());
             List<String> locationInfo = renovationRecordService.setEmptyLocationsToNull(
@@ -168,8 +163,7 @@ public class RenovationFormController {
         try {
             locationQueryService.setLocationQuerySessionAttribute(request, session);
 
-            RenovationRecord record = renovationRecordService.getRecordById(renoId);
-            record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
+            RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
 
             model.addAttribute("searched", search.split("-", 2)[0]);
             model.addAttribute("search",
@@ -236,17 +230,10 @@ public class RenovationFormController {
             Model model) {
         logger.info("POST /my-renovations/edit-renovation");
 
-        List<String> roomNamesList = null;
+        List<String> roomNamesList = splitRoomNamesString(rooms);
+        List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
         try {
-            RenovationRecord record = renovationRecordService.getRecordById(renoId);
-            record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
-
-            String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
-            String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
-            roomNamesList = Arrays.stream(roomsString.split("`"))
-                    .filter(room -> !room.isBlank())
-                    .collect(Collectors.toList());
-            List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
+            RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
 
             List<String> locationInfo = renovationRecordService.setEmptyLocationsToNull(
                     List.of(streetAddress, suburb, city, postcode, country));
@@ -285,6 +272,20 @@ public class RenovationFormController {
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
+    }
+
+    /**
+     * Splits string of room names into a list
+     * @param rooms string of room names
+     * @return list of room name strings
+     */
+    private List<String> splitRoomNamesString(String rooms) {
+        String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
+        String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
+        List<String> roomNamesList = Arrays.stream(roomsString.split("`"))
+                .filter(room -> !room.isBlank())
+                .toList();
+        return roomNamesList;
     }
 
     /**

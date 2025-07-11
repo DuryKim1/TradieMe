@@ -293,6 +293,7 @@ public class TaskFormControllerIntegrationTest {
         Task task = new Task("Task", "Task", null);
         task.setId(1L);
         task.setRenovationRecord(record);
+        record.setTasks(List.of(task));
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
         Mockito.when(taskRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(task));
 
@@ -377,6 +378,7 @@ public class TaskFormControllerIntegrationTest {
         Task task = new Task("Task Name", "Task Description", null);
         task.setId(1L);
         task.setRenovationRecord(record);
+        record.setTasks(List.of(task));
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
         Mockito.when(taskRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(task));
 
@@ -420,6 +422,7 @@ public class TaskFormControllerIntegrationTest {
         Task task = new Task("Task Name", "Task Description", null);
         task.setId(1L);
         task.setRenovationRecord(record);
+        record.setTasks(List.of(task));
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
         Mockito.when(taskRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(task));
 
@@ -460,6 +463,7 @@ public class TaskFormControllerIntegrationTest {
         Task task = new Task("Task", "Task", null);
         task.setId(1L);
         task.setRenovationRecord(record);
+        record.setTasks(List.of(task));
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
         Mockito.when(taskRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(task));
 
@@ -490,6 +494,7 @@ public class TaskFormControllerIntegrationTest {
         Task task = new Task("Task", "Task", null);
         task.setId(1L);
         task.setRenovationRecord(record);
+        record.setTasks(List.of(task));
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
         Mockito.when(taskRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(task));
 
@@ -520,6 +525,7 @@ public class TaskFormControllerIntegrationTest {
         Task task = new Task("Task", "Task", null);
         task.setId(1L);
         task.setRenovationRecord(record);
+        record.setTasks(List.of(task));
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
         Mockito.when(taskRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(task));
 

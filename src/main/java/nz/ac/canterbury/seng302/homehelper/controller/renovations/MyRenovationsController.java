@@ -21,10 +21,10 @@ import java.util.Objects;
  */
 @Controller
 public class MyRenovationsController {
-    private final UserService userService;
     Logger logger = LoggerFactory.getLogger(MyRenovationsController.class);
 
     private final RenovationRecordService renovationRecordService;
+    private final UserService userService;
 
     @Autowired
     public MyRenovationsController(RenovationRecordService renovationRecordService, UserService userService) {
@@ -56,18 +56,12 @@ public class MyRenovationsController {
     /**
      * Posts the record ID of a record chosen for deletion and deletes the record
      * @param recordId ID of record wanting to be deleted
-     * @param principal the currently authenticated user.
-     * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf myRenovationsTemplate
      */
     @PostMapping("/my-renovations")
-    public String deleteRenovationRecord(
-            @RequestParam(name = "recordId") Long recordId,
-            Principal principal,
-            Model model) {
+    public String deleteRenovationRecord(@RequestParam(name = "recordId") Long recordId) {
         logger.info("POST /my-renovations");
         renovationRecordService.deleteRenovationRecord(recordId);
-        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-        return "myRenovationsTemplate";
+        return "redirect:./my-renovations";
     }
 }

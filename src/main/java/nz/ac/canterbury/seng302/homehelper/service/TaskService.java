@@ -17,6 +17,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -56,6 +57,19 @@ public class TaskService {
      */
     public Task getTaskById(long id) {
         return taskRepository.findById(id).orElse(null);
+    }
+
+    /**
+     * Gets a task and validates if it belongs to a renovation record
+     * @param name name of the task
+     * @param id ID of the task
+     * @param record renovation record the task should belong to
+     * @return The task if it exists and belongs to the renovation record, otherwise null is returned
+     */
+    public Task getAndAuthenticateTask(String name, long id, RenovationRecord record) {
+        Task task = getTaskById(id);
+        task = (task != null && Objects.equals(task.getName(), name) && task.getRenovationRecord() == record) ? task : null;
+        return task;
     }
 
     /**

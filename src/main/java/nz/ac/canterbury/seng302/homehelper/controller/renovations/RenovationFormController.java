@@ -24,7 +24,6 @@ import java.util.Arrays;
 import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 /**
  * Controller for the add/edit renovation form
@@ -187,6 +186,7 @@ public class RenovationFormController {
             return "renovationForm";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
+            model.addAttribute("loggedIn", principal != null);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -269,6 +269,7 @@ public class RenovationFormController {
             return "renovationForm";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
+            model.addAttribute("loggedIn", principal != null);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }

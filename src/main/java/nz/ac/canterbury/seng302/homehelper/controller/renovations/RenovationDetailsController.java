@@ -115,6 +115,7 @@ public class RenovationDetailsController {
             return "renovationDetailsTemplate";
         } catch (IllegalArgumentException | NullPointerException e) {
             logger.warn(e.getMessage());
+            model.addAttribute("loggedIn", principal != null);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -155,6 +156,7 @@ public class RenovationDetailsController {
                     +"&search="+search;
         } catch (Exception e) {
             logger.warn(e.getMessage());
+            model.addAttribute("loggedIn", principal != null);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -187,6 +189,7 @@ public class RenovationDetailsController {
             return "redirect:" + request.getHeader("Referer");
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
+            model.addAttribute("loggedIn", principal != null);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -228,6 +231,7 @@ public class RenovationDetailsController {
             return "redirect:" + request.getHeader("Referer");
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
+            model.addAttribute("loggedIn", principal != null);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -291,6 +295,7 @@ public class RenovationDetailsController {
                     +"&search="+search;
         } catch (Exception e) {
             logger.warn(e.getMessage());
+            model.addAttribute("loggedIn", principal != null);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }

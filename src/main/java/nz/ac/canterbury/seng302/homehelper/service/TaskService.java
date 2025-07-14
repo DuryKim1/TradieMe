@@ -17,6 +17,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -59,6 +60,19 @@ public class TaskService {
     }
 
     /**
+     * Gets a task and validates if it belongs to a renovation record
+     * @param name name of the task
+     * @param id ID of the task
+     * @param record renovation record the task should belong to
+     * @return The task if it exists and belongs to the renovation record, otherwise null is returned
+     */
+    public Task getAndAuthenticateTask(String name, long id, RenovationRecord record) {
+        Task task = getTaskById(id);
+        task = (task != null && Objects.equals(task.getName(), name) && task.getRenovationRecord() == record) ? task : null;
+        return task;
+    }
+
+    /**
      * Gets all tasks in database storage
      * @return All tasks currently saved in storage
      */
@@ -67,15 +81,31 @@ public class TaskService {
     }
 
     /**
-     * Validates task name and description before being stored
-     *
-     * @param task task being validated and stored
+     * Sets empty task due date to null before storing task
+     * @param task task being stored
      */
     public void addTask(Task task) throws IllegalArgumentException {
         if (validationService.stringEmpty(task.getDueDate())) {
             task.setDueDate(null);
         }
         taskRepository.save(task);
+    }
+
+    /**
+     * Adds renovation record rooms to a task if the room names are in the list of selected task rooms
+     * @param record renovation record the rooms belong to
+     * @param task new task which rooms will be added to
+     * @param taskRoomNames list of record room names which will be added to the task
+     */
+    public void addTaskRooms(RenovationRecord record, Task task, List<String> taskRoomNames) {
+        for (String roomName : taskRoomNames) {
+            for (Room room : record.getRooms()) {
+                if (room.getName().equals(roomName)) {
+                    room.addTask(task);
+                    task.addRoom(room);
+                }
+            }
+        }
     }
 
     /**

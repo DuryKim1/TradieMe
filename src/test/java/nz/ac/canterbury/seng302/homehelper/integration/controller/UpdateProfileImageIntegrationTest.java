@@ -20,8 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 public class UpdateProfileImageIntegrationTest {
@@ -53,8 +52,8 @@ public class UpdateProfileImageIntegrationTest {
         mockMvc.perform(multipart("/update-image")
                     .file(file)
                     .param("userId", "1"))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("fileErrorMessage", "Image must be of type png, jpg or svg"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attribute("fileErrorMessage", "Image must be of type png, jpg or svg"));
     }
 
     @Test

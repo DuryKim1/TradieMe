@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-import nz.ac.canterbury.seng302.homehelper.entity.LocationQuery;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.slf4j.Logger;
@@ -31,13 +30,13 @@ import java.util.List;
 public class RegistrationFormController {
     Logger logger = LoggerFactory.getLogger(RegistrationFormController.class);
 
-    private UserService userService;
-    private EmailService emailService;
-    private TaskScheduler taskScheduler;
-    private LocationService locationService;
-    private PasswordEncoder passwordEncoder;
-    private AuthenticationManager authenticationManager;
-    private LocationQueryService locationQueryService;
+    private final UserService userService;
+    private final EmailService emailService;
+    private final TaskScheduler taskScheduler;
+    private final LocationService locationService;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final LocationQueryService locationQueryService;
 
     @Autowired
     public RegistrationFormController(UserService userService, EmailService emailService, TaskScheduler taskScheduler,
@@ -60,16 +59,10 @@ public class RegistrationFormController {
      */
     @GetMapping("/registration-form")
     public String registration(Model model, HttpServletRequest request, HttpSession session) {
-        String ipAddress = request.getHeader("X-Forwarded-For");
-        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
-            ipAddress = request.getRemoteAddr();
-        } else {
-            ipAddress = ipAddress.split(",")[0];
-        }
-        LocationQuery query = new LocationQuery("", locationQueryService.getBoundingBoxFromIp(ipAddress), null);
-        session.setAttribute("locationQuery", query);
-
         logger.info("GET /registration-form");
+
+        locationQueryService.setLocationQuerySessionAttribute(request, session);
+
         model.addAttribute("firstName", "");
         model.addAttribute("lastName", "");
         model.addAttribute("email", "");
@@ -97,17 +90,19 @@ public class RegistrationFormController {
      * @return thymeleaf "registrationForm" if there was an error else take them to their new profile page
      */
     @PostMapping("/registration-form")
-    public String submitRegistration(@RequestParam(name = "firstName") String firstName,
-                                     @RequestParam(name = "lastName") String lastName,
-                                     @RequestParam(name = "email") String email,
-                                     @RequestParam(name = "password") String password,
-                                     @RequestParam(name = "secondPassword") String secondPassword,
-                                     @RequestParam(name = "streetAddress", required = false) String streetAddress,
-                                     @RequestParam(name = "suburb", required = false) String suburb,
-                                     @RequestParam(name = "city", required = false) String city,
-                                     @RequestParam(name = "postcode", required = false) String postcode,
-                                     @RequestParam(name = "country", required = false) String country,
-                                     Model model, HttpServletRequest request) {
+    public String submitRegistration(
+            @RequestParam(name = "firstName") String firstName,
+            @RequestParam(name = "lastName") String lastName,
+            @RequestParam(name = "email") String email,
+            @RequestParam(name = "password") String password,
+            @RequestParam(name = "secondPassword") String secondPassword,
+            @RequestParam(name = "streetAddress", required = false) String streetAddress,
+            @RequestParam(name = "suburb", required = false) String suburb,
+            @RequestParam(name = "city", required = false) String city,
+            @RequestParam(name = "postcode", required = false) String postcode,
+            @RequestParam(name = "country", required = false) String country,
+            Model model,
+            HttpServletRequest request) {
         logger.info("POST /registration-form");
 
         try {
@@ -136,9 +131,9 @@ public class RegistrationFormController {
             );
 
             return "redirect:./registration-code";
-
         } catch(IllegalArgumentException e){
-            logger.warn("Form submission error: " + e.getMessage());
+            logger.error("Form submission error: {}", e.getMessage());
+
             model.addAttribute("firstName", firstName.trim());
             model.addAttribute("lastName", lastName.trim());
             model.addAttribute("email", email.trim());

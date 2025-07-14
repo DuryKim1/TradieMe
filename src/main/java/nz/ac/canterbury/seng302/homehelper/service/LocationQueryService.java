@@ -2,6 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.LocationQuery;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -107,7 +109,6 @@ public class LocationQueryService {
         }
     }
 
-
     /**
      * Gets structured location suggestions as list of components:
      * [street address, suburb, city, postcode, country]
@@ -177,5 +178,20 @@ public class LocationQueryService {
                 .orElse("");
     }
 
+    /**
+     * Creates new Location Query and sets it as the value of the location query attribute for an HTTP session
+     * @param request HTTP request
+     * @param session HTTP session
+     */
+    public void setLocationQuerySessionAttribute(HttpServletRequest request, HttpSession session) {
+        String ipAddress = request.getHeader("X-Forwarded-For");
+        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
+            ipAddress = request.getRemoteAddr();
+        } else {
+            ipAddress = ipAddress.split(",")[0];
+        }
+        LocationQuery query = new LocationQuery("", getBoundingBoxFromIp(ipAddress), null);
+        session.setAttribute("locationQuery", query);
+    }
 }
 

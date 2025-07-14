@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-import nz.ac.canterbury.seng302.homehelper.entity.LocationQuery;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.LocationQueryService;
@@ -25,11 +24,8 @@ import java.util.Arrays;
 import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
-/***
+/**
  * Controller for the add/edit renovation form
  */
 @Controller
@@ -59,17 +55,11 @@ public class RenovationFormController {
     public String getCreateRenovationRecordForm(
             @RequestParam(name = "displayRooms", defaultValue = "") String displayRooms,
             Model model,
-            HttpServletRequest request, HttpSession session) {
+            HttpServletRequest request,
+            HttpSession session) {
         logger.info("GET /my-renovations/create-renovation");
 
-        String ipAddress = request.getHeader("X-Forwarded-For");
-        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
-            ipAddress = request.getRemoteAddr();
-        } else {
-            ipAddress = ipAddress.split(",")[0];
-        }
-        LocationQuery query = new LocationQuery("", locationQueryService.getBoundingBoxFromIp(ipAddress), null);
-        session.setAttribute("locationQuery", query);
+        locationQueryService.setLocationQuerySessionAttribute(request, session);
 
         model.addAttribute("renoName", "");
         model.addAttribute("renoDescription", "");
@@ -115,13 +105,8 @@ public class RenovationFormController {
             Model model) {
         logger.info("POST /my-renovations/create-renovation");
 
-        String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
-        String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
-        List<String> roomNamesList = Arrays.stream(roomsString.split("`"))
-                    .filter(room -> !room.isBlank())
-                    .toList();
+        List<String> roomNamesList = splitRoomNamesString(rooms);
         List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
-
         try {
             RenovationRecord record = new RenovationRecord(title, description, roomsList, principal.getName());
             List<String> locationInfo = renovationRecordService.setEmptyLocationsToNull(
@@ -174,21 +159,14 @@ public class RenovationFormController {
             HttpSession session) {
         logger.info("GET /my-renovations/edit-renovation");
 
-        String ipAddress = request.getHeader("X-Forwarded-For");
-        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
-            ipAddress = request.getRemoteAddr();
-        } else {
-            ipAddress = ipAddress.split(",")[0];
-        }
-        LocationQuery query = new LocationQuery("", locationQueryService.getBoundingBoxFromIp(ipAddress), null);
-        session.setAttribute("locationQuery", query);
-
         try {
-            RenovationRecord record = renovationRecordService.getRecordById(renoId);
-            record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
+            locationQueryService.setLocationQuerySessionAttribute(request, session);
+
+            RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
 
             model.addAttribute("searched", search.split("-", 2)[0]);
-            model.addAttribute("search", ((Objects.equals(search.split("-", 2)[1], "null"))) ? "" : search.split("-", 2)[1]);
+            model.addAttribute("search",
+                    ((Objects.equals(search.split("-", 2)[1], "null"))) ? "" : search.split("-", 2)[1]);
             model.addAttribute("renoName", renoName);
             model.addAttribute("oldName", renoName);
             model.addAttribute("renoId", renoId);
@@ -198,14 +176,17 @@ public class RenovationFormController {
             model.addAttribute("city", record.getCity());
             model.addAttribute("postcode", record.getPostcode());
             model.addAttribute("country", record.getCountry());
-            model.addAttribute("renoRooms", "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
+            model.addAttribute("renoRooms",
+                    "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
             model.addAttribute("mode", "edit");
             model.addAttribute("prevPage", request.getHeader("Referer"));
-            model.addAttribute("descLen", record.getDescription().codePointCount(0, record.getDescription().length())+"/512");
+            model.addAttribute("descLen",
+                    record.getDescription().codePointCount(0, record.getDescription().length())+"/512");
 
             return "renovationForm";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
+            model.addAttribute("loggedIn", principal != null);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -249,17 +230,10 @@ public class RenovationFormController {
             Model model) {
         logger.info("POST /my-renovations/edit-renovation");
 
-        List<String> roomNamesList = null;
+        List<String> roomNamesList = splitRoomNamesString(rooms);
+        List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
         try {
-            RenovationRecord record = renovationRecordService.getRecordById(renoId);
-            record = record.authenticatePage(renoName, renoId, principal.getName()) ? record : null;
-
-            String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
-            String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
-            roomNamesList = Arrays.stream(roomsString.split("`"))
-                    .filter(room -> !room.isBlank())
-                    .collect(Collectors.toList());
-            List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
+            RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
 
             List<String> locationInfo = renovationRecordService.setEmptyLocationsToNull(
                     List.of(streetAddress, suburb, city, postcode, country));
@@ -295,11 +269,31 @@ public class RenovationFormController {
             return "renovationForm";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
+            model.addAttribute("loggedIn", principal != null);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
     }
 
+    /**
+     * Splits string of room names into a list
+     * @param rooms string of room names
+     * @return list of room name strings
+     */
+    private List<String> splitRoomNamesString(String rooms) {
+        String roomsDecoded = StringEscapeUtils.unescapeHtml4(rooms); //ChatGpt code
+        String roomsString = roomsDecoded.replaceAll("^\"|\"$", "").trim(); //Chatgpt code
+        List<String> roomNamesList = Arrays.stream(roomsString.split("`"))
+                .filter(room -> !room.isBlank())
+                .toList();
+        return roomNamesList;
+    }
+
+    /**
+     * Sets error messages for the add/edit renovation form
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param allErrorMessages String of all error messages wanting to be displayed
+     */
     private void setErrorMessages(Model model, String allErrorMessages) {
         List<String> errorMessages = renovationRecordService.getErrorMessages(allErrorMessages);
         model.addAttribute("renovationTitleErrorMessage", errorMessages.get(0));

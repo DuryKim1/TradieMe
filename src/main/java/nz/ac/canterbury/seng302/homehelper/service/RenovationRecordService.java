@@ -65,10 +65,23 @@ public class RenovationRecordService {
     /**
      * Gets the renovation record with the given id.
      * @param id unique id of a renovation record.
-     * @return All renovation records currently saved in storage
+     * @return The renovation record with the unique id
      */
     public RenovationRecord getRecordById(long id) {
         return renovationRecordRepository.findById(id).orElse(null);
+    }
+
+    /**
+     * Gets the renovation record and validates it belongs to a user
+     * @param name name of the renovation record
+     * @param id unique id of the renovation record
+     * @param email email address of user who owns the renovation record
+     * @return The renovation record if it exists and belongs to the user, otherwise null is returned
+     */
+    public RenovationRecord getAndAuthenticateRecord(String name, long id, String email) {
+        RenovationRecord record = getRecordById(id);
+        record = (record != null && record.authenticatePage(name, id, email)) ? record : null;
+        return record;
     }
 
     /**

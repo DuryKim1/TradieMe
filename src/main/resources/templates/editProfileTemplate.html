@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +11,7 @@
       max-width: 400px;
       position: absolute;
       background: white;
+      z-index: 1;
     }
     .suggestion {
       padding: 5px;
@@ -184,7 +185,7 @@
     }
 
     timeoutId = setTimeout(async () => {
-      const fullUrl = `suggest?q=${encodeURIComponent(query)}`;
+      const fullUrl = `./suggest?q=${encodeURIComponent(query)}`;
       const response = await fetch(fullUrl);
       const suggestions = await response.json();
 

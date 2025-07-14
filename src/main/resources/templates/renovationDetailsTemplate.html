@@ -187,25 +187,27 @@
         Back to search results
     </a>
     <div class="mt-xxl-3">
-        <div class="header-container">
+        <div class="header-container d-flex flex-column flex-md-row">
             <h1 class="text-break" th:text="${renoName}"></h1>
 
-            <div class="fs-5 form-check" th:if="${publicUser == false}">
-                <form th:action="@{/my-renovations/details/update-public-status(id=${renoId}, public=${!isPublic})}" method="post">
-                    <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-                        <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" th:checked="${!isPublic}" onchange="this.form.submit()">
-                        <label class="btn btn-outline-primary" for="btnradio1">Private</label>
+            <div class="d-flex justify-content-center" th:if="${publicUser == false}">
+                <div class="fs-5 form-check">
+                    <form th:action="@{/my-renovations/details/update-public-status(id=${renoId}, public=${!isPublic})}" method="post">
+                        <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                            <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" th:checked="${!isPublic}" onchange="this.form.submit()">
+                            <label class="btn btn-outline-primary" for="btnradio1">Private</label>
 
-                        <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off" th:checked="${isPublic}" onchange="this.form.submit()">
-                        <label class="btn btn-outline-primary" for="btnradio2">Public</label>
-                    </div>
-                </form>
+                            <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off" th:checked="${isPublic}" onchange="this.form.submit()">
+                            <label class="btn btn-outline-primary" for="btnradio2">Public</label>
+                        </div>
+                    </form>
+                </div>
+
+                <a th:href="@{/my-renovations/edit-renovation(name=${renoName},id=${renoId},search=${searched} + '-'
+                    + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-secondary ms-4">
+                    <i class="bi bi-x-circle"></i>Edit &#10000
+                </a>
             </div>
-
-            <a th:href="@{/my-renovations/edit-renovation(name=${renoName},id=${renoId},search=${searched} + '-'
-            + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-secondary ms-4" th:if="${publicUser == false}">
-                <i class="bi bi-x-circle"></i>Edit &#10000
-            </a>
         </div>
     </div>
     <div class="container mb-4 text-break" th:text="${renoDescription}"></div>

@@ -43,7 +43,7 @@ public class SearchPageFeature {
     private static LocationQueryService locationQueryService;
     private static ValidationService validationService = new ValidationService();
     private static ModerationService moderationService = new ModerationService();
-    private static TaskService taskService;
+    private static JobService jobService;
     private static LocationService locationService;
     private static RenovationRecordRepository renovationRecordRepository;
     private static RoomRepository roomRepository;
@@ -60,10 +60,10 @@ public class SearchPageFeature {
         renovationRecordService = new RenovationRecordService(renovationRecordRepository, roomRepository, locationService);
         tagService = Mockito.mock(TagService.class);
         locationQueryService = Mockito.mock(LocationQueryService.class);
-        taskService = Mockito.mock(TaskService.class);
+        jobService = Mockito.mock(JobService.class);
         searchPageController = new SearchPageController(renovationRecordService, userService, tagService);
         homePageController = new HomePageController(renovationRecordService, userService);
-        renovationDetailsController = new RenovationDetailsController(renovationRecordService, userService, taskService, tagService);
+        renovationDetailsController = new RenovationDetailsController(renovationRecordService, userService, jobService, tagService);
 
         User user = new User("first", "last", "john@example.com", "P4$$word",
                 null, null);

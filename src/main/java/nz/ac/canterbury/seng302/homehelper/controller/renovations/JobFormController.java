@@ -3,9 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,39 +23,39 @@ import java.text.ParseException;
 import java.util.*;
 
 /**
- * Controller for the task form
- * This class links automatically with @link{TaskService} and @link{RenovationRecordService}
+ * Controller for the job form
+ * This class links automatically with @link{JobService} and @link{RenovationRecordService}
  */
 @Controller
-public class TaskFormController {
+public class JobFormController {
     Logger logger = LoggerFactory.getLogger(RenovationFormController.class);
 
     private final RenovationRecordService renovationRecordService;
-    private final TaskService taskService;
+    private final JobService jobService;
 
     @Autowired
-    public TaskFormController(RenovationRecordService renovationRecordService, TaskService taskService) {
+    public JobFormController(RenovationRecordService renovationRecordService, JobService jobService) {
         this.renovationRecordService = renovationRecordService;
-        this.taskService = taskService;
+        this.jobService = jobService;
     }
 
     /**
-     * Gets the form for creating a new task for a renovation record
-     * @param renoId ID of the renovation record that the task will belong to
-     * @param renoName Name of the renovation record that the task will belong to
+     * Gets the form for creating a new job for a renovation record
+     * @param renoId ID of the renovation record that the job will belong to
+     * @param renoName Name of the renovation record that the job will belong to
      * @param principal the currently authenticated user.
      * @param model (map-like) representation of data to be used in thymeleaf display
-     * @return thymeleaf taskFormTemplate
+     * @return thymeleaf jobFormTemplate
      */
-    @GetMapping("/my-renovations/create-task")
-    public String getCreateTaskForm(
+    @GetMapping("/my-renovations/create-job")
+    public String getCreateJobForm(
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "name") String renoName,
             @RequestParam(name = "search", required = false) String search,
             Principal principal,
             Model model,
             HttpServletRequest request) {
-        logger.info("GET /my-renovations/create-task");
+        logger.info("GET /my-renovations/create-job");
 
         try {
             RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
@@ -64,7 +64,7 @@ public class TaskFormController {
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("descriptionLength", "0/512");
             model.addAttribute("search", search);
-            return "taskFormTemplate";
+            return "jobFormTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
@@ -75,42 +75,42 @@ public class TaskFormController {
 
     /**
      * Posts the name, description, due date and selected renovation record rooms entered into the form
-     * and creates a new task using them
-     * @param taskName Task name entered into the form
-     * @param taskDescription Task description entered into the form
-     * @param taskDueDate Task due date entered into the form
+     * and creates a new job using them
+     * @param jobName Job name entered into the form
+     * @param jobDescription Job description entered into the form
+     * @param jobDueDate Job due date entered into the form
      * @param selectedRooms Room names selected in the form
-     * @param renoId ID of the renovation record the task will belong to
-     * @param renoName Name of the renovation record the task will belong to
+     * @param renoId ID of the renovation record the job will belong to
+     * @param renoName Name of the renovation record the job will belong to
      * @param principal the currently authenticated user
      * @param model (map-like) representation of data to be used in thymeleaf display
-     * @return thymeleaf taskFormTemplate
+     * @return thymeleaf jobFormTemplate
      */
-    @PostMapping("/my-renovations/create-task")
-    public String postNewTask(
-            @RequestParam(name = "newTaskName") String taskName,
-            @RequestParam(name = "taskDescription") String taskDescription,
-            @RequestParam(name = "taskDueDate") String taskDueDate,
+    @PostMapping("/my-renovations/create-job")
+    public String postNewJob(
+            @RequestParam(name = "newJobName") String jobName,
+            @RequestParam(name = "jobDescription") String jobDescription,
+            @RequestParam(name = "jobDueDate") String jobDueDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "name") String renoName,
             @RequestParam(name = "search", required = false) String search,
             Principal principal,
             Model model) {
-        logger.info("POST /my-renovations/create-task");
+        logger.info("POST /my-renovations/create-job");
 
         RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
         try {
-            Task task = new Task(taskName, taskDescription, taskDueDate);
-            taskService.validateTask(task);
+            Job job = new Job(jobName, jobDescription, jobDueDate);
+            jobService.validateJob(job);
 
             if (selectedRooms != null && !selectedRooms.isEmpty()) {
-                List<String> taskRoomNamesList = splitRoomNamesString(selectedRooms);
-                taskService.addTaskRooms(record, task, taskRoomNamesList);
+                List<String> jobRoomNamesList = splitRoomNamesString(selectedRooms);
+                jobService.addJobRooms(record, job, jobRoomNamesList);
             }
 
-            task.setRenovationRecord(record);
-            taskService.addTask(task);
+            job.setRenovationRecord(record);
+            jobService.addJob(job);
 
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
@@ -121,16 +121,16 @@ public class TaskFormController {
             model.addAttribute("renoName", renoName);
             model.addAttribute("renoRooms", "[" + String.join("`",
                     record.getRooms().stream().map(Room::getName).toList()) + "]");
-            model.addAttribute("newTaskName", taskName);
-            model.addAttribute("taskDescription", taskDescription);
-            model.addAttribute("descriptionLength", taskDescription.codePointCount(0, taskDescription.length())  + "/512");
-            model.addAttribute("taskDueDate", taskDueDate);
-            model.addAttribute("taskRooms", selectedRooms);
+            model.addAttribute("newJobName", jobName);
+            model.addAttribute("jobDescription", jobDescription);
+            model.addAttribute("descriptionLength", jobDescription.codePointCount(0, jobDescription.length())  + "/512");
+            model.addAttribute("jobDueDate", jobDueDate);
+            model.addAttribute("jobRooms", selectedRooms);
             model.addAttribute("search", search);
 
             setErrorMessages(model, e.getMessage());
 
-            return "taskFormTemplate";
+            return "jobFormTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
@@ -140,46 +140,46 @@ public class TaskFormController {
     }
 
     /**
-     * Gets the details of a renovation record task and displays them in the input fields of an edit form
+     * Gets the details of a renovation record job and displays them in the input fields of an edit form
      * @param renoId ID of the renovation record
      * @param renoName Name of the renovation record
-     * @param taskId ID of the task
-     * @param taskName Name of the task
+     * @param jobId ID of the job
+     * @param jobName Name of the job
      * @param principal the currently authenticated user
      * @param model (map-like) representation of data to be used in thymeleaf display
-     * @return thymeleaf taskFormTemplate
+     * @return thymeleaf jobFormTemplate
      */
-    @GetMapping("/my-renovations/edit-task")
-    public String getEditTaskForm(
+    @GetMapping("/my-renovations/edit-job")
+    public String getEditJobForm(
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "name") String renoName,
-            @RequestParam(name = "taskId") long taskId,
-            @RequestParam(name = "taskName") String taskName,
+            @RequestParam(name = "jobId") long jobId,
+            @RequestParam(name = "jobName") String jobName,
             @RequestParam(name = "search", required = false) String search,
             Model model,
             Principal principal,
             HttpServletRequest request) {
-        logger.info("GET /my-renovations/edit-task");
+        logger.info("GET /my-renovations/edit-job");
 
         try {
             RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
-            Task task = taskService.getAndAuthenticateTask(taskName, taskId, record);
+            Job job = jobService.getAndAuthenticateJob(jobName, jobId, record);
 
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
-            model.addAttribute("taskId", taskId);
-            model.addAttribute("taskName", taskName);
-            model.addAttribute("taskIcon", task.getIcon());
-            model.addAttribute("newTaskName", taskName);
-            model.addAttribute("taskDescription", task.getDescription());
-            model.addAttribute("descriptionLength", task.getDescription().codePointCount(0, task.getDescription().length()) + "/512");
-            model.addAttribute("taskDueDate", task.getDueDate());
+            model.addAttribute("jobId", jobId);
+            model.addAttribute("jobName", jobName);
+            model.addAttribute("jobIcon", job.getIcon());
+            model.addAttribute("newJobName", jobName);
+            model.addAttribute("jobDescription", job.getDescription());
+            model.addAttribute("descriptionLength", job.getDescription().codePointCount(0, job.getDescription().length()) + "/512");
+            model.addAttribute("jobDueDate", job.getDueDate());
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
-            model.addAttribute("taskRooms", task.getRooms().stream().map(Room::getName).toList());
+            model.addAttribute("jobRooms", job.getRooms().stream().map(Room::getName).toList());
             model.addAttribute("mode", "edit");
             model.addAttribute("search", search);
 
-            return "taskFormTemplate";
+            return "jobFormTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
@@ -190,45 +190,45 @@ public class TaskFormController {
 
     /**
      * Posts the name, description, due date, and selected rooms entered into the edit form
-     * and changes the details of the renovation record task
+     * and changes the details of the renovation record job
      * @param renoId ID of the renovation record
      * @param renoName Name of the renovation record
-     * @param taskId ID of the task
-     * @param oldTaskName Name of the task before being updated
-     * @param newTaskName Name of the task after being updated
-     * @param taskDescription Task description entered into the form
-     * @param taskDueDate Task due date entered into the form
+     * @param jobId ID of the job
+     * @param oldJobName Name of the job before being updated
+     * @param newJobName Name of the job after being updated
+     * @param jobDescription Job description entered into the form
+     * @param jobDueDate Job due date entered into the form
      * @param selectedRooms Room names selected in the form
      * @param principal the currently authenticated user
      * @param model (map-like) representation of data to be used in thymeleaf display
-     * @return thymeleaf taskFormTemplate
+     * @return thymeleaf jobFormTemplate
      */
-    @PostMapping("/my-renovations/edit-task")
-    public String postEditTask(
+    @PostMapping("/my-renovations/edit-job")
+    public String postEditJob(
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "name") String renoName,
-            @RequestParam(name = "taskId") long taskId,
-            @RequestParam(name = "taskName") String oldTaskName,
-            @RequestParam(name = "newTaskName") String newTaskName,
-            @RequestParam(name = "taskDescription") String taskDescription,
-            @RequestParam(name = "taskDueDate") String taskDueDate,
+            @RequestParam(name = "jobId") long jobId,
+            @RequestParam(name = "jobName") String oldJobName,
+            @RequestParam(name = "newJobName") String newJobName,
+            @RequestParam(name = "jobDescription") String jobDescription,
+            @RequestParam(name = "jobDueDate") String jobDueDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
             @RequestParam(name = "search", required = false) String search,
             Model model,
             Principal principal) {
-        logger.info("POST /my-renovations/edit-task");
+        logger.info("POST /my-renovations/edit-job");
 
         RenovationRecord record = null;
-        Task task = null;
+        Job job = null;
         try {
             record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
-            task = taskService.getAndAuthenticateTask(oldTaskName, taskId, record);
+            job = jobService.getAndAuthenticateJob(oldJobName, jobId, record);
 
-            taskService.editTask(task, newTaskName, taskDescription, taskDueDate);
+            jobService.editJob(job, newJobName, jobDescription, jobDueDate);
 
             if (selectedRooms != null && !selectedRooms.isEmpty()) {
-                List<String> taskRoomNamesList = splitRoomNamesString(selectedRooms);
-                taskService.editTaskRooms(record, task, taskRoomNamesList);
+                List<String> jobRoomNamesList = splitRoomNamesString(selectedRooms);
+                jobService.editJobRooms(record, job, jobRoomNamesList);
             }
 
             return "redirect:/my-renovations/details?name="
@@ -238,22 +238,22 @@ public class TaskFormController {
         } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
-            model.addAttribute("taskId", taskId);
-            model.addAttribute("taskName", task.getName());
-            model.addAttribute("taskIcon", task.getIcon());
-            model.addAttribute("newTaskName", newTaskName);
-            model.addAttribute("taskDescription", taskDescription);
-            model.addAttribute("descriptionLength", taskDescription.codePointCount(0, taskDescription.length()) + "/512");
-            model.addAttribute("taskDueDate", taskDueDate);
+            model.addAttribute("jobId", jobId);
+            model.addAttribute("jobName", job.getName());
+            model.addAttribute("jobIcon", job.getIcon());
+            model.addAttribute("newJobName", newJobName);
+            model.addAttribute("jobDescription", jobDescription);
+            model.addAttribute("descriptionLength", jobDescription.codePointCount(0, jobDescription.length()) + "/512");
+            model.addAttribute("jobDueDate", jobDueDate);
             model.addAttribute("renoRooms", "[" + String.join("`",
                     record.getRooms().stream().map(Room::getName).toList()) + "]");
-            model.addAttribute("taskRooms", selectedRooms);
+            model.addAttribute("jobRooms", selectedRooms);
             model.addAttribute("mode", "edit");
             model.addAttribute("search", search);
 
             setErrorMessages(model, e.getMessage());
 
-            return "taskFormTemplate";
+            return "jobFormTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
@@ -277,14 +277,14 @@ public class TaskFormController {
     }
 
     /**
-     * Sets error messages for the add/edit task form
+     * Sets error messages for the add/edit job form
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @param allErrorMessages String of all error messages wanting to be displayed
      */
     private void setErrorMessages(Model model, String allErrorMessages) {
-        List<String> errorMessages = taskService.getErrorMessages(allErrorMessages);
-        model.addAttribute("newTaskNameErrorMessage", errorMessages.get(0));
-        model.addAttribute("taskDescriptionErrorMessage", errorMessages.get(1));
-        model.addAttribute("taskDueDateErrorMessage", errorMessages.get(2));
+        List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
+        model.addAttribute("newJobNameErrorMessage", errorMessages.get(0));
+        model.addAttribute("jobDescriptionErrorMessage", errorMessages.get(1));
+        model.addAttribute("jobDueDateErrorMessage", errorMessages.get(2));
     }
 }

@@ -312,7 +312,7 @@ public class RenovationRecordService {
 
     /**
      * Gets the total number of pages of records when paginating
-     * Uses Math.ceil to round up the result so that the remaining tasks have a page.
+     * Uses Math.ceil to round up the result so that the remaining jobs have a page.
      * @param records The RenovationRecords for which are returned by a search.
      * @return The total number of pages to be displayed.
      */
@@ -345,13 +345,13 @@ public class RenovationRecordService {
     }
 
     /**
-     * Gets a list of the pages to be displayed for task pagination.
+     * Gets a list of the pages to be displayed for job pagination.
      * If the list is more than 10 then it gets the 4 pages surrounding the current page and the final and first page and returns
      * the list as distinct elements that are filtered to be between the final and 0.
      * Makes the check and creates different lists in order to match the AC3 of UserStory 15
      * Used by the RenovationDetailsController
      * @param currentPage the currently active page to base the others off of.
-     * @param records the record for which the tasks are from.
+     * @param records the record for which the jobs are from.
      * @return A list of the visible pagination button pages.
      */
     public List<Integer> getPageList(Integer currentPage, List<RenovationRecord> records) {

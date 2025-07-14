@@ -21,17 +21,17 @@ public class Room {
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
-            name = "room_task",
+            name = "room_job",
             joinColumns = @JoinColumn(name = "room_id"),
-            inverseJoinColumns = @JoinColumn(name = "task_id")
+            inverseJoinColumns = @JoinColumn(name = "job_id")
     )
-    private List<Task> tasks;
+    private List<Job> jobs;
 
     public Room() {}
 
     public Room(String name) {
         this.name = name;
-        this.tasks = new ArrayList<>();
+        this.jobs = new ArrayList<>();
     }
 
     public Long getId() {
@@ -42,7 +42,7 @@ public class Room {
 
     public RenovationRecord getRenovationRecord() {return renovationRecord;}
 
-    public List<Task> getTasks() {return tasks;}
+    public List<Job> getJobs() {return jobs;}
 
     public void setId(Long id) {this.id = id;}
 
@@ -50,10 +50,10 @@ public class Room {
 
     public void setRenovationRecord(RenovationRecord renovationRecord) {this.renovationRecord = renovationRecord;}
 
-    public void setTasks(List<Task> tasks) {this.tasks = tasks;}
+    public void setJobs(List<Job> jobs) {this.jobs = jobs;}
 
-    public void addTask(Task task) {this.tasks.add(task);}
+    public void addJob(Job job) {this.jobs.add(job);}
 
-    public void removeTask(Task task) {this.tasks.remove(task);}
+    public void removeJob(Job job) {this.jobs.remove(job);}
 }
 

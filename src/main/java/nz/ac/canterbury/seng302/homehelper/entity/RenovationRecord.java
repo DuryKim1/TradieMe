@@ -47,7 +47,7 @@ public class RenovationRecord {
 
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "renovation_record_id")
-    private List<Task> tasks;
+    private List<Job> jobs;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -109,8 +109,8 @@ public class RenovationRecord {
         return rooms;
     }
 
-    public List<Task> getTasks() {
-        return tasks;
+    public List<Job> getJobs() {
+        return jobs;
     }
 
     public void setPublic(){
@@ -179,8 +179,8 @@ public class RenovationRecord {
         this.rooms = rooms;
     }
 
-    public void setTasks(List<Task> tasks) {
-        this.tasks = tasks;
+    public void setJobs(List<Job> jobs) {
+        this.jobs = jobs;
     }
 
     public void setIsPublic(boolean isPublic) {

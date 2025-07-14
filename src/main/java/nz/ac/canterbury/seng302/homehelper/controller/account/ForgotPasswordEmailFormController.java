@@ -14,6 +14,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.time.Instant;
 
@@ -73,7 +74,8 @@ public class ForgotPasswordEmailFormController {
             if (userService.getUser(email) != null) {
                 ResetPasswordToken token = new ResetPasswordToken(email, resetPasswordService.generateRandomCode());
                 resetPasswordService.addResetPasswordToken(token);
-                String url = "http://localhost:8080/reset-password?token=" + token.getToken();
+                String baseURL = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
+                String url = baseURL + "/reset-password?token=" + token.getToken();
 
                 taskScheduler.schedule(
                         () -> emailService.sendResetPasswordLinkEmail(email, url),

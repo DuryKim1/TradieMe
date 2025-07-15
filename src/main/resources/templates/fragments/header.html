@@ -1,6 +1,6 @@
 <div th:fragment="header">
     <!--    Desktop Navbar -->
-    <nav class="navbar navbar-expand-lg bg-light desktop-navbar" style="display: none;">
+    <nav class="navbar navbar-expand-lg bg-light desktop-navbar" style="display: none; z-index: 2">
         <div class="container">
             <div class="collapse navbar-collapse">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
@@ -41,7 +41,7 @@
     </nav>
 
     <!-- Mobile Navbar -->
-    <nav class="navbar navbar-light bg-light mobile-navbar" style="display: none;">
+    <nav class="navbar navbar-light bg-light mobile-navbar" style="display: none; z-index: 2">
         <a class="navbar-brand ps-2" th:href="@{/home}">Home Helper</a>
         <button class="navbar-toggler ms-auto" type="button" id="mobileNavbarToggler">
             <span class="navbar-toggler-icon"></span>

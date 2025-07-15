@@ -216,7 +216,7 @@
         <h3 class="me-4">Tags</h3>
         <div th:if="${publicUser == false}">
             <button class="btn btn-primary" th:if="${tags.size() < 5}" onclick="showAddTag()" id="showTagInput">Add new tag</button>
-            <form id="tagNameForm" th:action="@{/my-renovations/details/add-tag(id=${renoId},task-page=${taskPage},
+            <form id="tagNameForm" th:action="@{/my-renovations/details/add-tag(id=${renoId},job-page=${jobPage},
              search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" method="post">
                 <div class="input-group" id="hiddenTagCreator" hidden>
                     <input type="text" class="form-control" placeholder="Enter Tag" id="tagName" autocomplete="off"
@@ -264,48 +264,48 @@
     </div>
 
     <div class="header-container mb-3">
-        <h3 class="me-4">Tasks</h3>
-        <a th:href="@{/my-renovations/create-task(name=${renoName},id=${renoId},search=${searched} + '-' + ${searchPage}
+        <h3 class="me-4">Jobs</h3>
+        <a th:href="@{/my-renovations/create-job(name=${renoName},id=${renoId},search=${searched} + '-' + ${searchPage}
             + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-primary" th:if="${publicUser == false}">
-            Add new task
+            Add new job
         </a>
     </div>
     <div class="container mb-4 d-flex flex-column">
-        <div th:each="task : ${tasks}" class="d-flex align-items-start mb-2">
-            <form th:action="@{/my-renovations/details/update-icon(id=${renoId}, taskId=${task.id}, selectedIcon=${icon})}" method="post" >
-                <a class="btn icon-picker-btn no-icon task-icon-btn" th:data-task-id="${task.getId()}" th:classappend="${publicUser} ? disabled ">
-                    <img class="task-icon"
-                         th:src="@{'/icons/' + (${task.getIcon()} != null ? ${task.getIcon()} : 'plus-solid') + '.svg'}"
+        <div th:each="job : ${jobs}" class="d-flex align-items-start mb-2">
+            <form th:action="@{/my-renovations/details/update-icon(id=${renoId}, jobId=${job.id}, selectedIcon=${icon})}" method="post" >
+                <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
+                    <img class="job-icon"
+                         th:src="@{'/icons/' + (${job.getIcon()} != null ? ${job.getIcon()} : 'plus-solid') + '.svg'}"
                          alt="icon"
-                         th:data-task-id="${task.getId()}"
-                         th:style="${task.getIcon() != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'"/>
+                         th:data-job-id="${job.getId()}"
+                         th:style="${job.getIcon() != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'"/>
                 </a>
                 <div class="dropdown">
-                    <ul class="dropdown-menu-icons p-2 task-dropdown" th:data-task-id="${task.getId()}">
+                    <ul class="dropdown-menu-icons p-2 job-dropdown" th:data-job-id="${job.getId()}">
                         <button type="submit" name="selectedIcon" th:value="${''}" class="dropdown-item-icons icon-btn">
-                            <img th:src="@{'/icons/xmark-solid.svg'}" class="icon-btn icon-remove m-2" alt="icon" th:data-task-id="${task.getId()}"/>
+                            <img th:src="@{'/icons/xmark-solid.svg'}" class="icon-btn icon-remove m-2" alt="icon" th:data-job-id="${job.getId()}"/>
                         </button>
                         <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item-icons icon-btn" th:each="icon : ${icons}">
-                            <img th:src="@{'/icons/' + ${icon} + '.svg'}" class="task-icon icon-btn m-2" th:data-task-id="${task.getId()}"/>
+                            <img th:src="@{'/icons/' + ${icon} + '.svg'}" class="job-icon icon-btn m-2" th:data-job-id="${job.getId()}"/>
                         </button>
                     </ul>
                 </div>
             </form>
 
             <div class="ms-3">
-                <h5 class="text-break" th:text="${task.getName()}"></h5>
-                <p class=" text-break mb-2" th:text="${task.getDescription()}" ></p>
-                <p th:if="${task.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${task.getDueDate()}"></p>
+                <h5 class="text-break" th:text="${job.getName()}"></h5>
+                <p class=" text-break mb-2" th:text="${job.getDescription()}" ></p>
+                <p th:if="${job.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></p>
             </div>
             <div class="ms-3 w-25" th:if="${publicUser == false}">
-                <a th:href="@{/my-renovations/edit-task(name=${renoName},id=${renoId},taskName=${task.getName()},
-                taskId=${task.getId()},search=${searched} + '-' + ${searchPage} + '-'+ ${search} + '-' + ${searchTags})}" class="btn btn-secondary">
+                <a th:href="@{/my-renovations/edit-job(name=${renoName},id=${renoId},jobName=${job.getName()},
+                jobId=${job.getId()},search=${searched} + '-' + ${searchPage} + '-'+ ${search} + '-' + ${searchTags})}" class="btn btn-secondary">
                     <i class="bi bi-x-circle"></i>Edit &#10000
                 </a>
             </div>
         </div>
-        <div th:if="${tasks.isEmpty()}">
-            <h5>No Tasks</h5>
+        <div th:if="${jobs.isEmpty()}">
+            <h5>No Jobs</h5>
         </div>
     </div>
     </div>
@@ -317,39 +317,39 @@
                 <div class="d-flex flex-column flex-md-row justify-content-center">
                     <ul class="pagination mb-1 d-flex justify-content-center">
                         <!-- First -->
-                        <li class="page-item" th:classappend="${taskPage == 1} ? 'disabled'">
-                            <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},task-page=${1},
-                               search=${searched} + '-' + ${taskPage} + '-' + ${search} + '-' + ${searchTags})}">First</a>
+                        <li class="page-item" th:classappend="${jobPage == 1} ? 'disabled'">
+                            <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${1},
+                               search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">First</a>
                         </li>
                         <!-- Prev -->
-                        <li class="page-item" th:classappend="${taskPage == 1} ? 'disabled'">
-                            <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},task-page=${taskPage -1},
-                               search=${searched} + '-' + ${taskPage} + '-' + ${search} + '-' + ${searchTags})}">Prev</a>
+                        <li class="page-item" th:classappend="${jobPage == 1} ? 'disabled'">
+                            <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${jobPage -1},
+                               search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">Prev</a>
                         </li>
                     </ul>
                     <ul class="pagination mb-1 d-flex justify-content-center">
                         <!-- pages: -2,-1,+0,+1,+2 -->
-                        <li class="page-item" th:each="page : ${pages}" th:if="${taskPage -2 == page ||taskPage -1 == page || taskPage == page || taskPage +1 == page || taskPage +2 == page}" th:classappend="${page == taskPage} ? ' active'">
-                            <a class="page-link" th:text="${page}" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},task-page=${page},
-                               search=${searched} + '-' + ${taskPage} + '-' + ${search} + '-' + ${searchTags})}"></a>
+                        <li class="page-item" th:each="page : ${pages}" th:if="${jobPage -2 == page ||jobPage -1 == page || jobPage == page || jobPage +1 == page || jobPage +2 == page}" th:classappend="${page == jobPage} ? ' active'">
+                            <a class="page-link" th:text="${page}" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${page},
+                               search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}"></a>
                         </li>
                     </ul>
                     <ul class="pagination d-flex justify-content-center">
                         <!-- Next -->
-                        <li class="page-item" th:classappend="${taskPage == lastPage} ? 'disabled'">
-                            <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},task-page=${taskPage +1},
-                               search=${searched} + '-' + ${taskPage} + '-' + ${search} + '-' + ${searchTags})}">Next</a>
+                        <li class="page-item" th:classappend="${jobPage == lastPage} ? 'disabled'">
+                            <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${jobPage +1},
+                               search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">Next</a>
                         </li>
                         <!-- Last -->
-                        <li class="page-item" th:classappend="${taskPage == lastPage} ? 'disabled'">
-                            <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},task-page=${lastPage},
-                               search=${searched} + '-' + ${taskPage} + '-' + ${search} + '-' + ${searchTags})}">Last</a>
+                        <li class="page-item" th:classappend="${jobPage == lastPage} ? 'disabled'">
+                            <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${lastPage},
+                               search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">Last</a>
                         </li>
                     </ul>
                 </div>
                 <!-- Enter page field and go button -->
                 <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3 d-flex justify-content-center">
-                    <form th:action="@{/my-renovations/details(id=${renoId},task-page=${taskPage},
+                    <form th:action="@{/my-renovations/details(id=${renoId},job-page=${jobPage},
                         search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" method="post">
                         <div class="input-group">
                             <input type="text" class="form-control w-25" placeholder="Enter page number" id="pageNumber"
@@ -382,20 +382,20 @@
         }
     }
 
-        // Task icon buttons
+        // Job icon buttons
         document.addEventListener('DOMContentLoaded', function () {
             const iconPickerBtns = document.querySelectorAll('.icon-picker-btn');
             iconPickerBtns.forEach(function (btn) {
                 btn.addEventListener('click', function (event) {
-                    const taskId = event.target.getAttribute('data-task-id');
-                    const dropdown = document.querySelector(`.task-dropdown[data-task-id='${taskId}']`);
+                    const jobId = event.target.getAttribute('data-job-id');
+                    const dropdown = document.querySelector(`.job-dropdown[data-job-id='${jobId}']`);
                     if (dropdown && !dropdown.classList.contains('show')) {
-                        document.querySelectorAll('.task-dropdown.show').forEach(function (dropdown) {
+                        document.querySelectorAll('.job-dropdown.show').forEach(function (dropdown) {
                             dropdown.classList.remove('show');
                         });
                         dropdown.classList.toggle('show');
                     } else {
-                        document.querySelectorAll('.task-dropdown.show').forEach(function (dropdown) {
+                        document.querySelectorAll('.job-dropdown.show').forEach(function (dropdown) {
                             dropdown.classList.remove('show');
                         });
                     }
@@ -406,7 +406,7 @@
             document.addEventListener('click', function (event) {
                 const isClickInside = event.target.closest('.dropdown, .icon-picker-btn');
                 if (!isClickInside) {
-                    document.querySelectorAll('.task-dropdown.show').forEach(function (dropdown) {
+                    document.querySelectorAll('.job-dropdown.show').forEach(function (dropdown) {
                         dropdown.classList.remove('show');
                     });
                 }

@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
@@ -19,14 +19,14 @@ public class DataLoader implements CommandLineRunner {
     private final UserService userService;
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final RenovationRecordService renovationRecordService;
-    private final TaskService taskService;
+    private final JobService jobService;
     private final TagService tagService;
 
-    public DataLoader(UserService userService, RenovationRecordService renovationRecordService, TaskService taskService,
+    public DataLoader(UserService userService, RenovationRecordService renovationRecordService, JobService jobService,
                       TagService tagService) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
-        this.taskService = taskService;
+        this.jobService = jobService;
         this.tagService = tagService;
     }
 
@@ -84,9 +84,9 @@ public class DataLoader implements CommandLineRunner {
             renovationRecordService.addRenovationRecord(jERenovationRecord);
 
             for (int i = 1; i <= 60; i++) {
-                Task task = new Task("Example Task "+i, "Example Task "+i, "31/12/2025");
-                task.setRenovationRecord(persistedRecord);
-                taskService.addTask(task);
+                Job job = new Job("Example Job "+i, "Example Job "+i, "31/12/2025");
+                job.setRenovationRecord(persistedRecord);
+                jobService.addJob(job);
             }
             for (int i = 1; i <= 100; i++) {
                 List<Room> exampleRooms = List.of(new Room("Example Room 1"), new Room("Example Room 2"), new Room("Example Room 3"));

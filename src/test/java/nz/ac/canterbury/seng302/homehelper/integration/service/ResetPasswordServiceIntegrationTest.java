@@ -45,7 +45,7 @@ public class ResetPasswordServiceIntegrationTest {
     }
 
     @Test
-    public void addResetPasswordToken_ValidResetPasswordTokenIsAdded_TaskIsScheduled() {
+    public void addResetPasswordToken_ValidResetPasswordTokenIsAdded_JobIsScheduled() {
         ResetPasswordToken resetPasswordToken = new ResetPasswordToken(
                 "john@example.com",
                 resetPasswordService.generateRandomCode());

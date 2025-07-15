@@ -36,15 +36,15 @@ public class RenovationDetailsController {
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
     private final RenovationRecordService renovationRecordService;
-    private final TaskService taskService;
+    private final JobService jobService;
     private final UserService userService;
     private final TagService tagService;
 
     @Autowired
     public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService,
-                                       TaskService taskService, TagService tagService) {
+                                       JobService jobService, TagService tagService) {
         this.renovationRecordService = renovationRecordService;
-        this.taskService = taskService;
+        this.jobService = jobService;
         this.userService = userService;
         this.tagService = tagService;
     }
@@ -56,14 +56,14 @@ public class RenovationDetailsController {
      * @param principal the currently authenticated user.
      * @param renoName Name of the renovation record
      * @param renoId ID of the renovation record
-     * @param taskPage Current task page the user is on
+     * @param jobPage Current job page the user is on
      * @return thymeleaf renovationDetailsTemplate
      */
     @GetMapping("/my-renovations/details")
     public String getRenovationDetails(
             @RequestParam(name = "name") String renoName,
             @RequestParam(name = "id") long renoId,
-            @RequestParam(name = "task-page", defaultValue = "1") Integer taskPage,
+            @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
             Model model,
             Principal principal) {
@@ -77,11 +77,11 @@ public class RenovationDetailsController {
                 publicUser = true;
             }
 
-            Slice<Task> taskSlice = taskService.getTaskPages(taskPage, record);
-            List<Integer> pages = taskService.getPageList(taskPage, record);
+            Slice<Job> jobSlice = jobService.getJobPages(jobPage, record);
+            List<Integer> pages = jobService.getPageList(jobPage, record);
 
-            if ((pages.isEmpty() && taskPage > pages.size() + 1) ||
-                    (!pages.isEmpty() && taskPage > pages.get(pages.size() - 1))) {
+            if ((pages.isEmpty() && jobPage > pages.size() + 1) ||
+                    (!pages.isEmpty() && jobPage > pages.get(pages.size() - 1))) {
                 throw new NullPointerException("Page number is above the range of available pages");
             }
 
@@ -95,10 +95,10 @@ public class RenovationDetailsController {
             model.addAttribute("renoDescription", record.getDescription());
             model.addAttribute("isPublic", record.getIsPublic());
             model.addAttribute("rooms", record.getRooms());
-            model.addAttribute("tasks", taskSlice.getContent());
+            model.addAttribute("jobs", jobSlice.getContent());
             model.addAttribute("pages", pages);
-            model.addAttribute("taskPage", taskPage);
-            model.addAttribute("lastPage", taskService.getNumPages(record));
+            model.addAttribute("jobPage", jobPage);
+            model.addAttribute("lastPage", jobService.getNumPages(record));
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("icons", ICON_LIST);
             model.addAttribute("tags", record.getTags());
@@ -122,19 +122,19 @@ public class RenovationDetailsController {
     }
 
     /**
-     * Posts the task page number the user has inputted, validates the number
-     * then redirects to the corresponding task page
+     * Posts the job page number the user has inputted, validates the number
+     * then redirects to the corresponding job page
      * @param renoId ID of the renovation record
-     * @param currentPageNumber Current task page the user is on
-     * @param newPageNumber Task page number the user wants to go to
+     * @param currentPageNumber Current job page the user is on
+     * @param newPageNumber Job page number the user wants to go to
      * @param principal The currently authenticated user
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf renovationDetailsTemplate
      */
     @PostMapping("/my-renovations/details")
-    public String postTaskPageNumber(
+    public String postJobPageNumber(
             @RequestParam(name = "id") long renoId,
-            @RequestParam(name = "task-page", defaultValue = "1") Integer currentPageNumber,
+            @RequestParam(name = "job-page", defaultValue = "1") Integer currentPageNumber,
             @RequestParam(name = "pageNumber") Integer newPageNumber,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
             Model model,
@@ -143,16 +143,16 @@ public class RenovationDetailsController {
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(renoId);
-            List<Integer> pages = taskService.getPageList(currentPageNumber, record);
+            List<Integer> pages = jobService.getPageList(currentPageNumber, record);
 
-            if (taskService.pageNumberIsInTaskPageList(pages, newPageNumber)) {
+            if (jobService.pageNumberIsInJobPageList(pages, newPageNumber)) {
                 currentPageNumber = newPageNumber;
             }
 
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
                     +"&id="+record.getId()
-                    +"&task-page="+currentPageNumber
+                    +"&job-page="+currentPageNumber
                     +"&search="+search;
         } catch (Exception e) {
             logger.warn(e.getMessage());
@@ -196,11 +196,11 @@ public class RenovationDetailsController {
     }
 
     /**
-     * This post is used to update an icon of a task. After the icon is updated then
+     * This post is used to update an icon of a job. After the icon is updated then
      * the user is sent back to the page they were on.
-     * @param id the renovation that has the task. the task is not updated if the
-     *               task does not belong to this reno.
-     * @param taskId the id of the task.
+     * @param id the renovation that has the job. the job is not updated if the
+     *               job does not belong to this reno.
+     * @param jobId the id of the job.
      * @param selectedIcon string representing the html icon class
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @param principal the users authentication
@@ -208,9 +208,9 @@ public class RenovationDetailsController {
      * @return thymeleaf template
      */
     @PostMapping("/my-renovations/details/update-icon")
-    public String updateTaskIcon(
+    public String updateJobIcon(
             @RequestParam(name = "id") long id,
-            @RequestParam("taskId") Long taskId,
+            @RequestParam("jobId") Long jobId,
             @RequestParam("selectedIcon") String selectedIcon,
             Principal principal,
             Model model,
@@ -221,12 +221,12 @@ public class RenovationDetailsController {
             RenovationRecord record = renovationRecordService.getRecordById(id);
             record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
 
-            if (record.getTasks().stream().filter(t -> Objects.equals(t.getId(), taskId)).findFirst().orElse(null) == null) {
-                throw new NullPointerException("No task found with id " + taskId);
+            if (record.getJobs().stream().filter(t -> Objects.equals(t.getId(), jobId)).findFirst().orElse(null) == null) {
+                throw new NullPointerException("No job found with id " + jobId);
             }
 
             selectedIcon = selectedIcon.isEmpty() ? "" : selectedIcon.substring(1);
-            taskService.editIcon(taskId, selectedIcon.isEmpty() ? null : selectedIcon);
+            jobService.editIcon(jobId, selectedIcon.isEmpty() ? null : selectedIcon);
 
             return "redirect:" + request.getHeader("Referer");
         } catch (NullPointerException e) {
@@ -241,9 +241,9 @@ public class RenovationDetailsController {
      * This post is used to add a tag to a renovation record.
      * If the tag name is invalid, an error message is displayed when the page is redirected.
      * Otherwise, the tag gets added to the record
-     * @param id the renovation that has the task
+     * @param id the renovation that has the job
      * @param tagName the name of the tag
-     * @param taskPage the task page the user is currently on
+     * @param jobPage the job page the user is currently on
      * @param search search parameters
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @param principal the users authentication
@@ -254,7 +254,7 @@ public class RenovationDetailsController {
     @PostMapping("/my-renovations/details/add-tag")
     public String addTag(@RequestParam(name = "id") long id,
                          @RequestParam(name = "newTag") String tagName,
-                         @RequestParam(name = "task-page", defaultValue = "1") Integer taskPage,
+                         @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
                          @RequestParam(name = "search", required = false) String search,
                          Model model,
                          Principal principal,
@@ -291,7 +291,7 @@ public class RenovationDetailsController {
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
                     +"&id="+record.getId()
-                    +"&task-page="+taskPage
+                    +"&job-page="+jobPage
                     +"&search="+search;
         } catch (Exception e) {
             logger.warn(e.getMessage());

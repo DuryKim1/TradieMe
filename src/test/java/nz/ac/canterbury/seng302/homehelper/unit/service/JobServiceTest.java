@@ -1,0 +1,393 @@
+package nz.ac.canterbury.seng302.homehelper.unit.service;
+
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.*;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+public class JobServiceTest {
+    @Mock
+    public JobRepository jobRepository;
+    @Mock
+    public RoomRepository roomRepository;
+    @Mock
+    public ValidationService validationService;
+    @InjectMocks
+    public JobService jobService;
+
+    @Test
+    public void addJobTest_WithDueDate() {
+        Mockito.doAnswer(invocation -> invocation.getArgument(0))
+                .when(jobRepository)
+                .save(Mockito.any(Job.class));
+
+        jobService.addJob(new Job("Job 1", "First job", "01/01/3025"));
+
+        ArgumentCaptor<Job> formResultCaptor = ArgumentCaptor.forClass(Job.class);
+        Mockito.verify(jobRepository).save(formResultCaptor.capture());
+
+        Job capturedJob = formResultCaptor.getValue();
+        Assertions.assertNotNull(capturedJob);
+        Assertions.assertEquals("Job 1", capturedJob.getName());
+        Assertions.assertEquals("First job", capturedJob.getDescription());
+        Assertions.assertEquals("01/01/3025", capturedJob.getDueDate());
+    }
+
+    @Test
+    public void addJobTest_WithoutDueDate() {
+        Mockito.doAnswer(invocation -> invocation.getArgument(0))
+                .when(jobRepository)
+                .save(Mockito.any(Job.class));
+
+        jobService.addJob(new Job("Job 2", "Second job", null));
+
+        ArgumentCaptor<Job> formResultCaptor = ArgumentCaptor.forClass(Job.class);
+        Mockito.verify(jobRepository).save(formResultCaptor.capture());
+
+        Job capturedJob = formResultCaptor.getValue();
+        Assertions.assertNotNull(capturedJob);
+        Assertions.assertEquals("Job 2", capturedJob.getName());
+        Assertions.assertEquals("Second job", capturedJob.getDescription());
+        Assertions.assertNull(capturedJob.getDueDate());
+    }
+
+    static Stream<Arguments> expectedErrorMessages() {
+        return Stream.of(
+                Arguments.of(JobService.TASK_NAME_EMPTY_OR_INVALID,
+                        JobService.TASK_NAME_EMPTY_OR_INVALID, "", ""),
+                Arguments.of(JobService.TASK_NAME_EMPTY_OR_INVALID +
+                                JobService.TASK_NAME_OVER_255_CHARS,
+                        JobService.TASK_NAME_OVER_255_CHARS, "", ""),
+                Arguments.of(JobService.TASK_NAME_OVER_255_CHARS +
+                                JobService.TASK_DESCRIPTION_EMPTY,
+                        JobService.TASK_NAME_OVER_255_CHARS, JobService.TASK_DESCRIPTION_EMPTY, ""),
+                Arguments.of(JobService.TASK_NAME_OVER_255_CHARS +
+                                JobService.TASK_DESCRIPTION_EMPTY +
+                                JobService.TASK_DESCRIPTION_OVER_512_CHARS,
+                        JobService.TASK_NAME_OVER_255_CHARS, JobService.TASK_DESCRIPTION_OVER_512_CHARS, ""),
+                Arguments.of(JobService.TASK_NAME_OVER_255_CHARS +
+                                JobService.TASK_DESCRIPTION_OVER_512_CHARS +
+                                JobService.TASK_DUE_DATE_INVALID_FORMAT,
+                        JobService.TASK_NAME_OVER_255_CHARS, JobService.TASK_DESCRIPTION_OVER_512_CHARS,
+                        JobService.TASK_DUE_DATE_INVALID_FORMAT),
+                Arguments.of(JobService.TASK_NAME_OVER_255_CHARS +
+                                JobService.TASK_DESCRIPTION_OVER_512_CHARS +
+                                JobService.TASK_DUE_DATE_INVALID_FORMAT +
+                                JobService.TASK_DUE_DATE_NOT_IN_FUTURE,
+                        JobService.TASK_NAME_OVER_255_CHARS, JobService.TASK_DESCRIPTION_OVER_512_CHARS,
+                        JobService.TASK_DUE_DATE_NOT_IN_FUTURE),
+                Arguments.of(JobService.TASK_NAME_OVER_255_CHARS +
+                                JobService.TASK_DESCRIPTION_OVER_512_CHARS +
+                                JobService.TASK_DUE_DATE_INVALID_FORMAT +
+                                JobService.TASK_DUE_DATE_NOT_IN_FUTURE +
+                                JobService.TASK_DUE_DATE_INVALID_DATE,
+                        JobService.TASK_NAME_OVER_255_CHARS, JobService.TASK_DESCRIPTION_OVER_512_CHARS,
+                        JobService.TASK_DUE_DATE_INVALID_DATE)
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("expectedErrorMessages")
+    public void getErrorMessages_AllErrorMessagesStringProvided_CorrectSeparateErrorMessagesReturned
+            (String allErrorMessages, String jobNameErrorMessage, String jobDescriptionErrorMessage,
+             String jobDueDateErrorMessage) {
+
+        List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
+
+        Assertions.assertEquals(jobNameErrorMessage, errorMessages.get(0));
+        Assertions.assertEquals(jobDescriptionErrorMessage, errorMessages.get(1));
+        Assertions.assertEquals(jobDueDateErrorMessage, errorMessages.get(2));
+    }
+
+    private RenovationRecord establishRenovationRecord() {
+        RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
+        Job job = new Job("Test", "Test", "05/10/2049");
+        Job job2 = new Job("secondTest", "Test", "05/10/2049");
+        Job job3 = new Job("thirdTest", "Test", "05/10/2049");
+        Job job4 = new Job("fourthTest", "Test", "05/10/2049");
+        renovationRecord.setJobs(Arrays.asList(job, job2, job3, job4));
+
+        return renovationRecord;
+    }
+    @Test
+    public void getNumberOfJobPages_DefaultJobAmount_LessJobsThanFullPage() {
+        RenovationRecord renovationRecord = establishRenovationRecord();
+
+        Assertions.assertEquals(1, jobService.getNumPages(renovationRecord));
+    }
+
+    @Test
+    public void getNumberOfJobPages_OneJobPerPage_MoreJobsThanFullPage() {
+        jobService.setNumberOfJobs(1);
+        RenovationRecord renovationRecord = establishRenovationRecord();
+
+        Assertions.assertEquals(4, jobService.getNumPages(renovationRecord));
+    }
+
+    @Test
+    public void getNumberOfJobPages_NoJobs() {
+        RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
+
+        Assertions.assertEquals(0, jobService.getNumPages(renovationRecord));
+    }
+
+    private RenovationRecord establishRenovationRecordMoreThanTenJobs() {
+        RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
+        Job job = new Job("Test", "Test", "05/10/2049");
+        Job job2 = new Job("secondTest", "Test", "05/10/2049");
+        Job job3 = new Job("thirdTest", "Test", "05/10/2049");
+        Job job4 = new Job("fourthTest", "Test", "05/10/2049");
+        Job job5 = new Job("fifthTest", "Test", "05/10/2049");
+        Job job6 = new Job("sixthTest", "Test", "05/10/2049");
+        Job job7 = new Job("seventhTest", "Test", "05/10/2049");
+        Job job8 = new Job("eighthTest", "Test", "05/10/2049");
+        Job job9 = new Job("ninthTest", "Test", "05/10/2049");
+        Job job10 = new Job("tenthTest", "Test", "05/10/2049");
+        Job job11 = new Job("eleventhTest", "Test", "05/10/2049");
+        renovationRecord.setJobs(Arrays.asList(job, job2, job3, job4, job5, job6, job7, job8, job9, job10, job11));
+
+        return renovationRecord;
+    }
+
+    private RenovationRecord establishRenovationRecordTenJobs() {
+        RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
+        Job job = new Job("Test", "Test", "05/10/2049");
+        Job job2 = new Job("secondTest", "Test", "05/10/2049");
+        Job job3 = new Job("thirdTest", "Test", "05/10/2049");
+        Job job4 = new Job("fourthTest", "Test", "05/10/2049");
+        Job job5 = new Job("fifthTest", "Test", "05/10/2049");
+        Job job6 = new Job("sixthTest", "Test", "05/10/2049");
+        Job job7 = new Job("seventhTest", "Test", "05/10/2049");
+        Job job8 = new Job("eighthTest", "Test", "05/10/2049");
+        Job job9 = new Job("ninthTest", "Test", "05/10/2049");
+        Job job10 = new Job("tenthTest", "Test", "05/10/2049");
+        renovationRecord.setJobs(Arrays.asList(job, job2, job3, job4, job5, job6, job7, job8, job9, job10));
+
+        return renovationRecord;
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_FinalPage() {
+        RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenJobs();
+        jobService.setNumberOfJobs(1);
+        int currentPage = 11;
+        List<Integer> expectedPages = Arrays.asList(1, 9, 10, 11);
+
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_FirstPage() {
+        RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenJobs();
+        jobService.setNumberOfJobs(1);
+        int currentPage = 1;
+        List<Integer> expectedPages = Arrays.asList(1, 2, 3, 11);
+
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_TwoFromFirstPage() {
+        RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenJobs();
+        jobService.setNumberOfJobs(1);
+        int currentPage = 3;
+        List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 11);
+
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_TwoFromFinalPage() {
+        RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenJobs();
+        jobService.setNumberOfJobs(1);
+        int currentPage = 9;
+        List<Integer> expectedPages = Arrays.asList(1, 7, 8, 9, 10, 11);
+
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_MiddlePage() {
+        RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenJobs();
+        jobService.setNumberOfJobs(1);
+        int currentPage = 6;
+        List<Integer> expectedPages = Arrays.asList(1, 4, 5, 6, 7, 8, 11);
+
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_10Pages() {
+        RenovationRecord renovationRecord = establishRenovationRecordTenJobs();
+        jobService.setNumberOfJobs(1);
+        int currentPage = 9;
+        List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_LessThan10Pages() {
+        RenovationRecord renovationRecord = establishRenovationRecord();
+        jobService.setNumberOfJobs(1);
+        int currentPage = 2;
+        List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4);
+
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+    }
+
+    @Test
+    public void editIcon_null_IsAddedToRepository() {
+        Job job = Mockito.mock(Job.class);
+        when(jobRepository.findById(any())).thenReturn(Optional.of(job));
+
+        jobService.addJob(job);
+
+        verify(jobRepository, times(1)).save(job); // job has added
+
+        jobService.editIcon(job.getId(), null);
+
+        verify(jobRepository, times(2)).save(job); // job has been updated
+    }
+
+    @Test
+    public void editIcon_ValidPaintRoller_IsAddedToRepository() {
+        Job job = Mockito.mock(Job.class);
+        when(jobRepository.findById(any())).thenReturn(Optional.of(job));
+
+        jobService.addJob(job);
+
+        verify(jobRepository, times(1)).save(job); // job has added
+
+        jobService.editIcon(job.getId(), "paint-roller-solid");
+
+        verify(jobRepository, times(2)).save(job); // job has been updated
+    }
+
+    @Test
+    public void editIcon_ValidHammer_IsAddedToRepository() {
+        Job job = Mockito.mock(Job.class);
+        when(jobRepository.findById(any())).thenReturn(Optional.of(job));
+
+        jobService.addJob(job);
+
+        verify(jobRepository, times(1)).save(job); // job has added
+
+        jobService.editIcon(job.getId(), "hammer-solid");
+
+        verify(jobRepository, times(2)).save(job); // job has been updated
+    }
+
+    @Test
+    public void editIcon_ValidFaucet_IsAddedToRepository() {
+        Job job = Mockito.mock(Job.class);
+        when(jobRepository.findById(any())).thenReturn(Optional.of(job));
+
+        jobService.addJob(job);
+
+        verify(jobRepository, times(1)).save(job); // job has added
+
+        jobService.editIcon(job.getId(), "faucet-solid");
+
+        verify(jobRepository, times(2)).save(job); // job has been updated
+    }
+
+    @Test
+    public void editIcon_ValidBroom_IsAddedToRepository() {
+        Job job = Mockito.mock(Job.class);
+        when(jobRepository.findById(any())).thenReturn(Optional.of(job));
+
+        jobService.addJob(job);
+
+        verify(jobRepository, times(1)).save(job); // job has added
+
+        jobService.editIcon(job.getId(), "broom-solid");
+
+        verify(jobRepository, times(2)).save(job); // job has been updated
+    }
+
+    @Test
+    public void editIcon_ValidBolt_IsAddedToRepository() {
+        Job job = Mockito.mock(Job.class);
+        when(jobRepository.findById(any())).thenReturn(Optional.of(job));
+
+        jobService.addJob(job);
+
+        verify(jobRepository, times(1)).save(job); // job has added
+
+        jobService.editIcon(job.getId(), "bolt-solid");
+
+        verify(jobRepository, times(2)).save(job); // job has been updated
+    }
+
+    @Test
+    public void editIcon_ValidHouseDamage_IsAddedToRepository() {
+        Job job = Mockito.mock(Job.class);
+        when(jobRepository.findById(any())).thenReturn(Optional.of(job));
+
+        jobService.addJob(job);
+
+        verify(jobRepository, times(1)).save(job); // job has added
+
+        jobService.editIcon(job.getId(), "house-chimney-crack-solid");
+
+        verify(jobRepository, times(2)).save(job); // job has been updated
+    }
+
+    @Test
+    public void editIcon_InvalidImage_NotAddedToRepository() {
+        Job job = Mockito.mock(Job.class);
+
+        jobService.addJob(job);
+
+        verify(jobRepository, times(1)).save(job);
+
+        jobService.editIcon(job.getId(), "images/DefaultProfileImage.png");
+
+        verify(jobRepository, times(1)).save(job);
+    }
+
+    @Test
+    public void editIcon_InvalidEmptyString_NotAddedToRepository() {
+        Job job = Mockito.mock(Job.class);
+
+        jobService.addJob(job);
+
+        verify(jobRepository, times(1)).save(job);
+
+        jobService.editIcon(job.getId(), "");
+
+        verify(jobRepository, times(1)).save(job);
+    }
+
+    @Test
+    public void editIcon_InvalidHammerAndExtra_NotAddedToRepository() {
+        Job job = Mockito.mock(Job.class);
+
+        jobService.addJob(job);
+
+        verify(jobRepository, times(1)).save(job);
+
+        jobService.editIcon(job.getId(), "fa-solid fa-hammerfa-solid fa-hammer");
+
+        verify(jobRepository, times(1)).save(job);
+    }
+}

@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.job;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,16 +17,16 @@ import java.security.Principal;
 public class JobListingController {
     Logger logger = LoggerFactory.getLogger(JobListingController.class);
 
-    private TaskService taskService;
+    private JobService jobService;
     private RenovationRecordService renovationRecordService;
     private UserService userService;
 
     @Autowired
     public JobListingController(
-            TaskService taskService,
+            JobService jobService,
             RenovationRecordService renovationRecordService,
             UserService userService) {
-        this.taskService = taskService;
+        this.jobService = jobService;
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
     }

@@ -9,22 +9,22 @@
   <style>
     .sidepanel {
       margin-top: auto;
-      height: 100%; /* Specify a height */
-      width: 0; /* 0 width - change this with JavaScript */
-      position: fixed; /* Stay in place */
+      height: 100%;
+      width: 0;
+      position: fixed;
       z-index: 1;
       top: 0;
       left: 0;
-      background-color: #111; /* Black*/
-      overflow-x: hidden; /* Disable horizontal scroll */
-      padding-top: 100px; /* Place content 60px from the top */
-      transition: 0.25s; /* 0.5 second transition effect to slide in the sidepanel */
+      background-color: #757575;
+      overflow-x: hidden;
+      padding-top: 80px;
+      transition: 0.25s;
     }
     .sidepanel a {
       padding: 8px 8px 8px 32px;
       text-decoration: none;
       font-size: 25px;
-      color: #818181;
+      color: #a2a2a2;
       display: block;
       transition: 0.15s;
     }
@@ -32,7 +32,7 @@
       color: #f1f1f1;
     }
     .sidepanel .closebtn {
-      padding-top: 100px;
+      padding-top: 80px;
       position: absolute;
       top: 0;
       right: 25px;
@@ -40,12 +40,13 @@
       margin-left: 50px;
     }
     .openbtn {
-      font-size: 20px;
+      font-size: 17px;
       cursor: pointer;
-      background-color: #111;
+      background-color: #007bff;
       color: white;
-      padding: 10px 15px;
+      padding: 5px 10px;
       border: none;
+      border-radius: 5px;
     }
 
     .openbtn:hover {
@@ -54,10 +55,16 @@
   </style>
 </head>
 <body>
-<div th:replace="~{fragments/header :: header}" style="z-index: 2"></div>
+<div th:replace="~{fragments/header :: header}"></div>
 
-<div class="container">
 
+<!-- DESKTOP VIEW-->
+<div>
+
+</div>
+
+<!-- MOBILE VIEW-->
+<div class="container" id="mobile-view" style="display: none">
   <div id="mySidepanel" class="sidepanel">
     <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
     <a href="#">Location</a>
@@ -65,11 +72,9 @@
     <a href="#">Skills</a>
     <a href="#">Requirements</a>
   </div>
-
   <button class="openbtn" onclick="openNav()">&#9776; Filter</button>
   <h2>Job Listings</h2>
   <p>jobs....</p>
-
 </div>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
@@ -79,6 +84,29 @@
   }
   function closeNav() {
     document.getElementById("mySidepanel").style.width = "0";
+  }
+  function isTouchDevice() {
+    return (('ontouchstart' in window) ||
+            (navigator.maxTouchPoints > 0));
+  }
+
+  window.addEventListener('load', function() {
+    toggleView();
+  });
+  window.addEventListener('resize', function() {
+    toggleView();
+  });
+
+  function toggleView() {
+    // let desktopView = document.getElementById("desktop-view")
+    let mobileView = document.getElementById("mobile-view")
+    if (window.innerWidth <= 992 || isTouchDevice()) {
+      // desktopView.style.display = "none";
+      mobileView.style.display = "block";
+    } else {
+      // desktopView.style.display = "block";
+      mobileView.style.display = "none";
+    }
   }
 </script>
 </body>

@@ -3,17 +3,16 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.List;
 
 /**
- * Entity class reflecting a task of a renovation record
+ * Entity class reflecting a job of a renovation record
  */
 @Entity
-public class Task {
+public class Job {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "task_id")
+    @Column(name = "job_id")
     private Long id;
 
     @Column(nullable = false)
@@ -25,7 +24,7 @@ public class Task {
     @Column
     private String dueDate;
 
-    @ManyToMany(mappedBy = "tasks", fetch = FetchType.EAGER)
+    @ManyToMany(mappedBy = "jobs", fetch = FetchType.EAGER)
     private List<Room> rooms;
 
     @ManyToOne(fetch = FetchType.EAGER)
@@ -38,15 +37,15 @@ public class Task {
     /**
      * JPA required no-args constructor
      */
-    public Task() {}
+    public Job() {}
 
     /**
-     * Creates a new Task object
-     * @param name name of the task
-     * @param description description of the task
-     * @param dueDate date when the task should be done
+     * Creates a new Job object
+     * @param name name of the job
+     * @param description description of the job
+     * @param dueDate date when the job should be done
      */
-    public Task(String name, String description, String dueDate) {
+    public Job(String name, String description, String dueDate) {
         this.name = name;
         this.description = description;
         this.dueDate = dueDate;

@@ -36,4 +36,18 @@ public class LogInFeature {
         Assertions.assertEquals("Home", PlaywrightCucumberTest.page.locator("title").textContent());
     }
 
+    @Given("I am on the login form")
+    public void i_am_on_the_login_form() {
+        PlaywrightCucumberTest.page.navigate(PlaywrightCucumberTest.baseUrl + "/login");
+    }
+    @When("I click the highlighted {string} link")
+    public void i_click_the_highlighted_link(String string) {
+        PlaywrightCucumberTest.page.locator("#registrationForm").click();
+    }
+    @Then("I am taken to the registration page")
+    public void i_am_taken_to_the_registration_page() {
+        Assertions.assertEquals("Sign Up", PlaywrightCucumberTest.page.locator("title").textContent());
+    }
+
+
 }

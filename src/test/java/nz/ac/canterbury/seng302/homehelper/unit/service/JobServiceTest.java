@@ -40,7 +40,7 @@ public class JobServiceTest {
                 .when(jobRepository)
                 .save(Mockito.any(Job.class));
 
-        jobService.addJob(new Job("Job 1", "First job", "01/01/3025"));
+        jobService.addJob(new Job("Job 1", "First job", "01/01/3025", "01/01/3024"));
 
         ArgumentCaptor<Job> formResultCaptor = ArgumentCaptor.forClass(Job.class);
         Mockito.verify(jobRepository).save(formResultCaptor.capture());
@@ -58,7 +58,7 @@ public class JobServiceTest {
                 .when(jobRepository)
                 .save(Mockito.any(Job.class));
 
-        jobService.addJob(new Job("Job 2", "Second job", null));
+        jobService.addJob(new Job("Job 2", "Second job", null, null));
 
         ArgumentCaptor<Job> formResultCaptor = ArgumentCaptor.forClass(Job.class);
         Mockito.verify(jobRepository).save(formResultCaptor.capture());
@@ -119,10 +119,10 @@ public class JobServiceTest {
 
     private RenovationRecord establishRenovationRecord() {
         RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
-        Job job = new Job("Test", "Test", "05/10/2049");
-        Job job2 = new Job("secondTest", "Test", "05/10/2049");
-        Job job3 = new Job("thirdTest", "Test", "05/10/2049");
-        Job job4 = new Job("fourthTest", "Test", "05/10/2049");
+        Job job = new Job("Test", "Test", "05/10/2049", "01/01/2048");
+        Job job2 = new Job("secondTest", "Test", "05/10/2049", "01/01/2048");
+        Job job3 = new Job("thirdTest", "Test", "05/10/2049", "01/01/2048");
+        Job job4 = new Job("fourthTest", "Test", "05/10/2049", "01/01/2048");
         renovationRecord.setJobs(Arrays.asList(job, job2, job3, job4));
 
         return renovationRecord;
@@ -151,17 +151,17 @@ public class JobServiceTest {
 
     private RenovationRecord establishRenovationRecordMoreThanTenJobs() {
         RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
-        Job job = new Job("Test", "Test", "05/10/2049");
-        Job job2 = new Job("secondTest", "Test", "05/10/2049");
-        Job job3 = new Job("thirdTest", "Test", "05/10/2049");
-        Job job4 = new Job("fourthTest", "Test", "05/10/2049");
-        Job job5 = new Job("fifthTest", "Test", "05/10/2049");
-        Job job6 = new Job("sixthTest", "Test", "05/10/2049");
-        Job job7 = new Job("seventhTest", "Test", "05/10/2049");
-        Job job8 = new Job("eighthTest", "Test", "05/10/2049");
-        Job job9 = new Job("ninthTest", "Test", "05/10/2049");
-        Job job10 = new Job("tenthTest", "Test", "05/10/2049");
-        Job job11 = new Job("eleventhTest", "Test", "05/10/2049");
+        Job job = new Job("Test", "Test", "05/10/2049", "01/01/2048");
+        Job job2 = new Job("secondTest", "Test", "05/10/2049", "01/01/2048");
+        Job job3 = new Job("thirdTest", "Test", "05/10/2049", "01/01/2048");
+        Job job4 = new Job("fourthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job5 = new Job("fifthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job6 = new Job("sixthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job7 = new Job("seventhTest", "Test", "05/10/2049", "01/01/2048");
+        Job job8 = new Job("eighthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job9 = new Job("ninthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job10 = new Job("tenthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job11 = new Job("eleventhTest", "Test", "05/10/2049", "01/01/2048");
         renovationRecord.setJobs(Arrays.asList(job, job2, job3, job4, job5, job6, job7, job8, job9, job10, job11));
 
         return renovationRecord;
@@ -169,16 +169,16 @@ public class JobServiceTest {
 
     private RenovationRecord establishRenovationRecordTenJobs() {
         RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
-        Job job = new Job("Test", "Test", "05/10/2049");
-        Job job2 = new Job("secondTest", "Test", "05/10/2049");
-        Job job3 = new Job("thirdTest", "Test", "05/10/2049");
-        Job job4 = new Job("fourthTest", "Test", "05/10/2049");
-        Job job5 = new Job("fifthTest", "Test", "05/10/2049");
-        Job job6 = new Job("sixthTest", "Test", "05/10/2049");
-        Job job7 = new Job("seventhTest", "Test", "05/10/2049");
-        Job job8 = new Job("eighthTest", "Test", "05/10/2049");
-        Job job9 = new Job("ninthTest", "Test", "05/10/2049");
-        Job job10 = new Job("tenthTest", "Test", "05/10/2049");
+        Job job = new Job("Test", "Test", "05/10/2049", "01/01/2048");
+        Job job2 = new Job("secondTest", "Test", "05/10/2049", "01/01/2048");
+        Job job3 = new Job("thirdTest", "Test", "05/10/2049", "01/01/2048");
+        Job job4 = new Job("fourthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job5 = new Job("fifthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job6 = new Job("sixthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job7 = new Job("seventhTest", "Test", "05/10/2049", "01/01/2048");
+        Job job8 = new Job("eighthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job9 = new Job("ninthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job10 = new Job("tenthTest", "Test", "05/10/2049", "01/01/2048");
         renovationRecord.setJobs(Arrays.asList(job, job2, job3, job4, job5, job6, job7, job8, job9, job10));
 
         return renovationRecord;

@@ -172,7 +172,7 @@ public class RenovationDetailsControllerIntegrationTest {
         RenovationRecord renovationRecord = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
         renovationRecord.setId(1L);
         renovationRecord.setIsPublic(true);
-        renovationRecord.setJobs(List.of(new Job("Job", "Job", "")));
+        renovationRecord.setJobs(List.of(new Job("Job", "Job", "", "")));
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
 
         mockMvc.perform(get("/my-renovations/details")
@@ -194,7 +194,7 @@ public class RenovationDetailsControllerIntegrationTest {
         renovationRecord.setIsPublic(true);
         List<Job> jobs = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
-            jobs.add(new Job("Job", "Job", ""));
+            jobs.add(new Job("Job", "Job", "", ""));
         }
         renovationRecord.setJobs(jobs);
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));

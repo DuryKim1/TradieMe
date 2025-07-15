@@ -30,6 +30,7 @@ public class LogInFeature {
     public void i_click_the_button(String string) {
         PlaywrightCucumberTest.page.locator("#signInButton").click();
     }
+
     @Then("I am taken to the main page")
     public void i_am_taken_to_the_main_page() {
         Assertions.assertEquals("Home", PlaywrightCucumberTest.page.locator("title").textContent());

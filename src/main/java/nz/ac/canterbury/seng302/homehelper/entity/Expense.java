@@ -10,7 +10,7 @@ public class Expense {
     private Long id;
 
     @Column(nullable = false)
-    private float cost;
+    private String cost;
 
     @Column(nullable = false)
     private String description;
@@ -27,7 +27,7 @@ public class Expense {
 
     public Expense() {}
 
-    public Expense(float cost, String description) {
+    public Expense(String cost, String description) {
         this.cost = cost;
         this.description = description;
     }
@@ -40,11 +40,11 @@ public class Expense {
         this.id = id;
     }
 
-    public float getCost() {
+    public String getCost() {
         return cost;
     }
 
-    public void setCost(float cost) {
+    public void setCost(String cost) {
         this.cost = cost;
     }
 

@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="container d-flex justify-content-center align-items-center mb-3 mt-3">
-    <div class="card p-5 w-auto">
+    <div class="card p-5" style="width: 500px;">
         <div class="jumbotron text-center">
             <h3 class="display-3">Add Expense</h3>
         </div>
@@ -16,7 +16,7 @@
             <label for="expenseCost" class="form-label">Cost</label>
             <div class="input-group mb-3">
                 <span class="input-group-text">$</span>
-                <input type="text" class="form-control" id="expenseCost"
+                <input type="text" class="form-control w-35" id="expenseCost"
                        th:name="expenseCost" th:value="${expenseCost}">
                 <div id="expenseCostErrorMessage" th:text="${expenseCostErrorMessage}" class="invalid-feedback"></div>
             </div>
@@ -33,5 +33,15 @@
         </form>
     </div>
 </div>
+<script>
+    window.onload = function() {
+        const inputFields = ["expenseCost", "description"];
+        inputFields.forEach((inputField) => {
+            if (document.getElementById(inputField + "ErrorMessage").textContent !== "") {
+                document.getElementById(inputField).classList.add("is-invalid");
+            }
+        })
+    };
+</script>
 </body>
 </html>

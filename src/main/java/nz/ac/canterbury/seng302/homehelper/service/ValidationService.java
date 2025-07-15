@@ -342,4 +342,11 @@ public class ValidationService {
     public Boolean pageNumberIsInPageList(List<Integer> pageList, Integer pageNumber) {
         return (pageList.get(0) <= pageNumber) && (pageNumber <= pageList.get(pageList.size() - 1));
     }
+
+    public Boolean checkExpenseCost(String expenseCost) {
+        String costRegex = "^([0-9]*[.])?[0-9]+$";
+        Pattern pattern = Pattern.compile(costRegex);
+        Matcher matcher = pattern.matcher(expenseCost);
+        return matcher.matches();
+    }
 }

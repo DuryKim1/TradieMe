@@ -1,9 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.service.ExpenseService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,6 +19,8 @@ import java.util.List;
 
 @Controller
 public class ExpenseFormController {
+    Logger logger = LoggerFactory.getLogger(RegistrationFormController.class);
+
     private final ExpenseService expenseService;
     private final JobService jobService;
 
@@ -30,6 +35,8 @@ public class ExpenseFormController {
             @RequestParam(name = "jobName") String jobName,
             @RequestParam(name = "jobId") long jobId,
             Model model) {
+        logger.info("GET /add-expense");
+
         model.addAttribute("jobName", jobName);
         model.addAttribute("jobId", jobId);
         model.addAttribute("expenseCost", "");
@@ -41,10 +48,12 @@ public class ExpenseFormController {
     public String postCreateExpenseForm(
             @RequestParam(name = "jobName") String jobName,
             @RequestParam(name = "jobId") long jobId,
-            @RequestParam(name = "expenseCost") float expenseCost,
+            @RequestParam(name = "expenseCost") String expenseCost,
             @RequestParam(name = "description") String description,
             Model model,
             Principal principal) {
+        logger.info("POST /add-expense");
+
         try {
             Job job = jobService.getJobById(jobId);
             Expense expense = new Expense(expenseCost, description);
@@ -56,11 +65,12 @@ public class ExpenseFormController {
         } catch (IllegalArgumentException e) {
             model.addAttribute("jobName", jobName);
             model.addAttribute("jobId", jobId);
-            model.addAttribute("expenseCost", "");
-            model.addAttribute("description", "");
+            model.addAttribute("expenseCost", expenseCost);
+            model.addAttribute("description", description);
 
             List<String> errorMessages= expenseService.getErrorMessages(e.getMessage());
-            model.addAttribute("descriptionErrorMessage", errorMessages.get(0));
+            model.addAttribute("expenseCostErrorMessage", errorMessages.get(0));
+            model.addAttribute("descriptionErrorMessage", errorMessages.get(1));
 
             return "expenseFormTemplate";
         }

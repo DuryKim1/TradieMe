@@ -12,11 +12,11 @@
         <div class="jumbotron text-center">
             <h3 class="display-3">Add Expense</h3>
         </div>
-        <form th:action="@{/add-expense(jobId=${jobId},jobName=${jobName})}" method="post" id="expenseForm">
+        <form th:action="@{/my-renovations/add-expense(name=${renoName},id=${renoId},jobId=${jobId},jobName=${jobName})}" method="post" id="expenseForm">
             <label for="expenseCost" class="form-label">Cost</label>
             <div class="input-group mb-3">
                 <span class="input-group-text">$</span>
-                <input type="text" class="form-control w-35" id="expenseCost"
+                <input type="text" class="form-control w-35" id="expenseCost" autocomplete="off"
                        th:name="expenseCost" th:value="${expenseCost}">
                 <div id="expenseCostErrorMessage" th:text="${expenseCostErrorMessage}" class="invalid-feedback"></div>
             </div>
@@ -28,7 +28,7 @@
             </div>
             <div class="mt-3">
                 <button id="createExpenseBtn" type="submit" formnovalidate class="btn btn-primary" style="display: block; width: 75%; margin: 4px auto">Create</button>
-                <a th:href="@{/my-renovations}" style="display: block; width: 75%; margin: 4px auto" class="btn btn-secondary">Cancel</a>
+                <a th:href="@{/my-renovations/details(name=${renoName},id=${renoId})}" style="display: block; width: 75%; margin: 4px auto" class="btn btn-secondary">Cancel</a>
             </div>
         </form>
     </div>
@@ -41,6 +41,7 @@
                 document.getElementById(inputField).classList.add("is-invalid");
             }
         })
+        document.getElementById("description").defaultValue = `[[${description}]]`;
     };
 </script>
 </body>

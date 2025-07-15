@@ -3,8 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.service.ExpenseService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,20 +25,35 @@ public class ExpenseFormController {
 
     private final ExpenseService expenseService;
     private final JobService jobService;
+    private final RenovationRecordService renovationRecordService;
 
     @Autowired
-    public ExpenseFormController(ExpenseService expenseService, JobService jobService) {
+    public ExpenseFormController(ExpenseService expenseService, JobService jobService, RenovationRecordService renovationRecordService) {
         this.expenseService = expenseService;
         this.jobService = jobService;
+        this.renovationRecordService = renovationRecordService;
     }
 
-    @GetMapping("/add-expense")
+    /**
+     * Gets the add expense form page
+     * @param renoName name of the renovation record
+     * @param renoId ID of the renovation record
+     * @param jobName name of the job
+     * @param jobId ID of the job
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @return thymeleaf template for the add expense form
+     */
+    @GetMapping("/my-renovations/add-expense")
     public String getCreateExpenseForm(
+            @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "id") long renoId,
             @RequestParam(name = "jobName") String jobName,
             @RequestParam(name = "jobId") long jobId,
             Model model) {
         logger.info("GET /add-expense");
 
+        model.addAttribute("renoName", renoName);
+        model.addAttribute("renoId", renoId);
         model.addAttribute("jobName", jobName);
         model.addAttribute("jobId", jobId);
         model.addAttribute("expenseCost", "");
@@ -44,8 +61,23 @@ public class ExpenseFormController {
         return "expenseFormTemplate";
     }
 
-    @PostMapping("/add-expense")
+    /**
+     * Gets the details entered into the add expense form, creates a new expense object using them and adds it to
+     * storage
+     * @param renoName name of the renovation record
+     * @param renoId ID of the renovation record
+     * @param jobName name of the job
+     * @param jobId ID of the job
+     * @param expenseCost cost of the expense
+     * @param description description of the expense
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the currently authenticated user
+     * @return
+     */
+    @PostMapping("/my-renovations/add-expense")
     public String postCreateExpenseForm(
+            @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "id") long renoId,
             @RequestParam(name = "jobName") String jobName,
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "expenseCost") String expenseCost,
@@ -55,14 +87,17 @@ public class ExpenseFormController {
         logger.info("POST /add-expense");
 
         try {
-            Job job = jobService.getJobById(jobId);
+            RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
+            Job job = jobService.getAndAuthenticateJob(jobName, jobId, record);
             Expense expense = new Expense(expenseCost, description);
             expense.setJob(job);
             expenseService.validateExpense(expense);
 
             expenseService.addExpense(expense);
-            return "redirect:/my-renovations";
+            return "redirect:/my-renovations/details?name=" + renoName + "&id=" + renoId;
         } catch (IllegalArgumentException e) {
+            model.addAttribute("renoName", renoName);
+            model.addAttribute("renoId", renoId);
             model.addAttribute("jobName", jobName);
             model.addAttribute("jobId", jobId);
             model.addAttribute("expenseCost", expenseCost);

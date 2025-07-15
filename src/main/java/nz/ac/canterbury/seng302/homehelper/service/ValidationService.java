@@ -343,6 +343,11 @@ public class ValidationService {
         return (pageList.get(0) <= pageNumber) && (pageNumber <= pageList.get(pageList.size() - 1));
     }
 
+    /**
+     * Checks if the expense cost matches the form of a floating point number
+     * @param expenseCost string of the expense cost
+     * @return true if cost matches floating point number form, false otherwise
+     */
     public Boolean checkExpenseCost(String expenseCost) {
         String costRegex = "^([0-9]*[.])?[0-9]+$";
         Pattern pattern = Pattern.compile(costRegex);

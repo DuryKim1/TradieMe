@@ -4,6 +4,7 @@ stages:
   - test
   - sonarqube
   - deploy
+  - e2eTests
 
 workflow:
   rules:
@@ -118,3 +119,10 @@ generate-test-coverage-reports:
   artifacts:
     paths:
       - build/jacoco/*
+
+endToEndTests:
+  stage: e2eTests
+  script:
+    - ./gradlew end2end
+  only:
+    - dev

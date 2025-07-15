@@ -176,6 +176,41 @@
         .suggestion:hover {
             background-color: #f0f0f0;
         }
+
+        .notstarted {
+            background-color: white;
+            color: black;
+            border-radius: 2em;
+            text-align: center;
+        }
+
+        .inprogress {
+            background-color: blue;
+            color: white;
+            border-radius: 2em;
+            text-align: center;
+        }
+
+        .completed {
+            background-color: green;
+            color: white;
+            border-radius: 2em;
+            text-align: center;
+        }
+
+        .cancelled {
+            background-color: red;
+            color: white;
+            border-radius: 2em;
+            text-align: center;
+        }
+
+        .blocked {
+            background-color: black;
+            color: white;
+            border-radius: 2em;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
@@ -295,7 +330,8 @@
             <div class="ms-3">
                 <h5 class="text-break" th:text="${job.getName()}"></h5>
                 <p class=" text-break mb-2" th:text="${job.getDescription()}" ></p>
-                <p th:if="${job.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></p>
+                <p th:if="${job.getDueDate() != null}" class="text-break mb-2" th:text="'Due Date: ' + ${job.getDueDate()}"></p>
+                <p class="text-break "  th:text="${job.getStatus()}" th:classappend='${job.getStatus().replaceAll(" ", "").toLowerCase()}'></p>
             </div>
             <div class="ms-3 w-25" th:if="${publicUser == false}">
                 <a th:href="@{/my-renovations/edit-job(name=${renoName},id=${renoId},jobName=${job.getName()},

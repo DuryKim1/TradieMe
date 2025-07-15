@@ -34,6 +34,9 @@ public class Job {
     @Column
     private String icon = null;
 
+    @Column
+    private String status;
+
     /**
      * JPA required no-args constructor
      */
@@ -50,6 +53,7 @@ public class Job {
         this.description = description;
         this.dueDate = dueDate;
         this.rooms = new ArrayList<>();
+        this.status = "Not Started";
     }
 
     public Long getId() {return id;}
@@ -88,5 +92,18 @@ public class Job {
 
     public void setIcon(String icon) {
         this.icon = icon;
+    }
+
+    public String getStatus() { return status; }
+
+    public String getColor() {
+        return switch (status) {
+            case "Not Started" -> "white";
+            case "In Progress" -> "blue";
+            case "Completed" -> "green";
+            case "Cancelled" -> "red";
+            case "Blocked" -> "black";
+            default -> throw new IllegalStateException("Unexpected value: " + status);
+        };
     }
 }

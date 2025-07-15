@@ -14,6 +14,7 @@
             align-items: center;
         }
 
+
         .button {
             background-color: #b4b4b4;
             border-radius: 5px;
@@ -27,12 +28,14 @@
             margin-left: 20px;
         }
 
+
         img {
             border: 5px solid #c7c7c7;
             border-radius: 5px;
             width: 100%;
             height: auto;
         }
+
 
         .row{
             align-items: stretch;
@@ -42,6 +45,7 @@
             overflow-x: scroll;
             overflow-y: hidden;
         }
+
 
         .card {
             border-radius: 10px;
@@ -53,6 +57,7 @@
             flex-grow: 0;
             flex-shrink: 0;
         }
+
 
         /* Circular and larger button */
         .icon-picker-btn {
@@ -67,10 +72,12 @@
             border: none;
         }
 
+
         /* Remove Bootstrap's dropdown arrow */
         .icon-picker-btn::after {
             display: none !important;
         }
+
 
         /* Default grey plus when no icon is selected */
         .icon-picker-btn.no-icon {
@@ -78,11 +85,13 @@
             color: #888;
         }
 
+
         /* Darker grey plus on hover */
         .icon-picker-btn.no-icon:hover {
             background: #ddd;
             color: #555;
         }
+
 
         /* Styling for the remove (X) option */
         .icon-remove {
@@ -92,9 +101,11 @@
             color: red;
         }
 
+
         .icon-remove:hover {
             color: darkred;
         }
+
 
         /* Dropdown visibility */
         .dropdown-menu-icons {
@@ -102,9 +113,11 @@
             position: absolute;
         }
 
+
         .dropdown-menu-icons.show {
             display: block;
         }
+
 
         /* Style all buttons in the dropdown */
         .icon-btn {
@@ -118,6 +131,7 @@
             font-size: 1.25rem;
             background-color: transparent; /* Optional: make background transparent */
         }
+
 
         .icon-btn i {
             font-size: 1.25rem; /* Make sure the icon size is consistent */
@@ -133,6 +147,7 @@
             z-index: 9999; /* Ensure it's above other content */
         }
 
+
         /* When the dropdown is visible, apply flexible horizontal grid layout */
         .dropdown-menu-icons.show {
             display: grid; /* Use grid for layout */
@@ -141,6 +156,7 @@
             justify-items: center; /* Center the icons horizontally */
         }
 
+
         /* Optional: Styling for the dropdown items */
         .dropdown-item-icons {
             padding: 10px;
@@ -148,19 +164,23 @@
             text-align: center;
         }
 
+
         button.badge {
             cursor: pointer;
             background-color: #e0e0e0;
             color: #333;
         }
 
+
         button.badge:hover {
             background-color: #d0d0d0;
         }
 
+
         button.badge i {
             font-size: 0.8em;
         }
+
 
         #suggestions {
             border: 1px solid #ccc;
@@ -181,14 +201,16 @@
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 
+
 <div class="container">
     <a th:if="${searched == 'true'}" class="button btn-primary mt-3" th:href="@{/search(searchString=${search},
-        searchTags=${searchTags},results-page=${searchPage})}">
+       searchTags=${searchTags},results-page=${searchPage})}">
         Back to search results
     </a>
     <div class="mt-xxl-3">
         <div class="header-container d-flex flex-column flex-md-row">
             <h1 class="text-break" th:text="${renoName}"></h1>
+
 
             <div class="d-flex justify-content-center" th:if="${publicUser == false}">
                 <div class="fs-5 form-check">
@@ -197,14 +219,16 @@
                             <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" th:checked="${!isPublic}" onchange="this.form.submit()">
                             <label class="btn btn-outline-primary" for="btnradio1">Private</label>
 
+
                             <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off" th:checked="${isPublic}" onchange="this.form.submit()">
                             <label class="btn btn-outline-primary" for="btnradio2">Public</label>
                         </div>
                     </form>
                 </div>
 
+
                 <a th:href="@{/my-renovations/edit-renovation(name=${renoName},id=${renoId},search=${searched} + '-'
-                    + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-secondary ms-4">
+                   + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-secondary ms-4">
                     <i class="bi bi-x-circle"></i>Edit &#10000
                 </a>
             </div>
@@ -212,12 +236,13 @@
     </div>
     <div class="container mb-4 text-break" th:text="${renoDescription}"></div>
 
+
     <div class="d-flex justify-content-start mb-3">
         <h3 class="me-4">Tags</h3>
         <div th:if="${publicUser == false}">
             <button class="btn btn-primary" th:if="${tags.size() < 5}" onclick="showAddTag()" id="showTagInput">Add new tag</button>
             <form id="tagNameForm" th:action="@{/my-renovations/details/add-tag(id=${renoId},job-page=${jobPage},
-             search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" method="post">
+            search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" method="post">
                 <div class="input-group" id="hiddenTagCreator" hidden>
                     <input type="text" class="form-control" placeholder="Enter Tag" id="tagName" autocomplete="off"
                            th:name="newTag" th:value="${tagName}">
@@ -250,6 +275,7 @@
         </div>
     </div>
 
+
     <h3>Rooms</h3>
     <div class="container mb-3">
         <div th:if="${!rooms.isEmpty()}" class="row">
@@ -263,10 +289,11 @@
         </div>
     </div>
 
+
     <div class="header-container mb-3">
         <h3 class="me-4">Jobs</h3>
         <a th:href="@{/my-renovations/create-job(name=${renoName},id=${renoId},search=${searched} + '-' + ${searchPage}
-            + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-primary" th:if="${publicUser == false}">
+           + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-primary" th:if="${publicUser == false}">
             Add new job
         </a>
     </div>
@@ -275,7 +302,7 @@
             <form th:action="@{/my-renovations/details/update-icon(id=${renoId}, jobId=${job.id}, selectedIcon=${icon})}" method="post" >
                 <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
                     <img class="job-icon"
-                         th:src="@{'/icons/' + (${job.getIcon()} != null ? ${job.getIcon()} : 'plus-solid') + '.svg'}"
+                         th:src="@{'/icons/' + ${job.icon ?: 'plus-solid'} + '.svg'}"
                          alt="icon"
                          th:data-job-id="${job.getId()}"
                          th:style="${job.getIcon() != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'"/>
@@ -292,14 +319,16 @@
                 </div>
             </form>
 
+
             <div class="ms-3">
                 <h5 class="text-break" th:text="${job.getName()}"></h5>
                 <p class=" text-break mb-2" th:text="${job.getDescription()}" ></p>
+                <p th:if="${job.getStartDate() != null}" class="text-break" th:text="'Start Date: ' + ${job.getStartDate()}"></p>
                 <p th:if="${job.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></p>
             </div>
             <div class="ms-3 w-25" th:if="${publicUser == false}">
                 <a th:href="@{/my-renovations/edit-job(name=${renoName},id=${renoId},jobName=${job.getName()},
-                jobId=${job.getId()},search=${searched} + '-' + ${searchPage} + '-'+ ${search} + '-' + ${searchTags})}" class="btn btn-secondary">
+               jobId=${job.getId()},search=${searched} + '-' + ${searchPage} + '-'+ ${search} + '-' + ${searchTags})}" class="btn btn-secondary">
                     <i class="bi bi-x-circle"></i>Edit &#10000
                 </a>
             </div>
@@ -308,66 +337,68 @@
             <h5>No Jobs</h5>
         </div>
     </div>
-    </div>
+</div>
 
-    <!-- Pagination -->
-    <div class="d-flex container justify-content-center">
-        <div class="d-block">
-            <div th:if="${pages.size() > 1}">
-                <div class="d-flex flex-column flex-md-row justify-content-center">
-                    <ul class="pagination mb-1 d-flex justify-content-center">
-                        <!-- First -->
-                        <li class="page-item" th:classappend="${jobPage == 1} ? 'disabled'">
-                            <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${1},
-                               search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">First</a>
-                        </li>
-                        <!-- Prev -->
-                        <li class="page-item" th:classappend="${jobPage == 1} ? 'disabled'">
-                            <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${jobPage -1},
-                               search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">Prev</a>
-                        </li>
-                    </ul>
-                    <ul class="pagination mb-1 d-flex justify-content-center">
-                        <!-- pages: -2,-1,+0,+1,+2 -->
-                        <li class="page-item" th:each="page : ${pages}" th:if="${jobPage -2 == page ||jobPage -1 == page || jobPage == page || jobPage +1 == page || jobPage +2 == page}" th:classappend="${page == jobPage} ? ' active'">
-                            <a class="page-link" th:text="${page}" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${page},
-                               search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}"></a>
-                        </li>
-                    </ul>
-                    <ul class="pagination d-flex justify-content-center">
-                        <!-- Next -->
-                        <li class="page-item" th:classappend="${jobPage == lastPage} ? 'disabled'">
-                            <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${jobPage +1},
-                               search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">Next</a>
-                        </li>
-                        <!-- Last -->
-                        <li class="page-item" th:classappend="${jobPage == lastPage} ? 'disabled'">
-                            <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${lastPage},
-                               search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">Last</a>
-                        </li>
-                    </ul>
-                </div>
-                <!-- Enter page field and go button -->
-                <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3 d-flex justify-content-center">
-                    <form th:action="@{/my-renovations/details(id=${renoId},job-page=${jobPage},
-                        search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" method="post">
-                        <div class="input-group">
-                            <input type="text" class="form-control w-25" placeholder="Enter page number" id="pageNumber"
-                                   th:name="pageNumber" th:value="${pageNumber}">
-                            <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
-                        </div>
-                        <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
-                    </form>
-                </div>
+
+<!-- Pagination -->
+<div class="d-flex container justify-content-center">
+    <div class="d-block">
+        <div th:if="${pages.size() > 1}">
+            <div class="d-flex flex-column flex-md-row justify-content-center">
+                <ul class="pagination mb-1 d-flex justify-content-center">
+                    <!-- First -->
+                    <li class="page-item" th:classappend="${jobPage == 1} ? 'disabled'">
+                        <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${1},
+                              search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">First</a>
+                    </li>
+                    <!-- Prev -->
+                    <li class="page-item" th:classappend="${jobPage == 1} ? 'disabled'">
+                        <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${jobPage -1},
+                              search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">Prev</a>
+                    </li>
+                </ul>
+                <ul class="pagination mb-1 d-flex justify-content-center">
+                    <!-- pages: -2,-1,+0,+1,+2 -->
+                    <li class="page-item" th:each="page : ${pages}" th:if="${jobPage -2 == page ||jobPage -1 == page || jobPage == page || jobPage +1 == page || jobPage +2 == page}" th:classappend="${page == jobPage} ? ' active'">
+                        <a class="page-link" th:text="${page}" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${page},
+                              search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}"></a>
+                    </li>
+                </ul>
+                <ul class="pagination d-flex justify-content-center">
+                    <!-- Next -->
+                    <li class="page-item" th:classappend="${jobPage == lastPage} ? 'disabled'">
+                        <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${jobPage +1},
+                              search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">Next</a>
+                    </li>
+                    <!-- Last -->
+                    <li class="page-item" th:classappend="${jobPage == lastPage} ? 'disabled'">
+                        <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${lastPage},
+                              search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">Last</a>
+                    </li>
+                </ul>
+            </div>
+            <!-- Enter page field and go button -->
+            <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3 d-flex justify-content-center">
+                <form th:action="@{/my-renovations/details(id=${renoId},job-page=${jobPage},
+                       search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" method="post">
+                    <div class="input-group">
+                        <input type="text" class="form-control w-25" placeholder="Enter page number" id="pageNumber"
+                               th:name="pageNumber" th:value="${pageNumber}">
+                        <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
+                    </div>
+                    <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
+                </form>
             </div>
         </div>
     </div>
-    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-    <script>
-        window.onload = function() {
-            setTimeout(function() {
-                toggleNavbar();
-            }, 1);
+</div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+    window.onload = function() {
+        setTimeout(function() {
+            toggleNavbar();
+        }, 1);
+
 
         if (document.getElementById("pageNumberErrorMessage") !== null &&
             document.getElementById("pageNumberErrorMessage").textContent !== "") {
@@ -382,103 +413,112 @@
         }
     }
 
-        // Job icon buttons
-        document.addEventListener('DOMContentLoaded', function () {
-            const iconPickerBtns = document.querySelectorAll('.icon-picker-btn');
-            iconPickerBtns.forEach(function (btn) {
-                btn.addEventListener('click', function (event) {
-                    const jobId = event.target.getAttribute('data-job-id');
-                    const dropdown = document.querySelector(`.job-dropdown[data-job-id='${jobId}']`);
-                    if (dropdown && !dropdown.classList.contains('show')) {
-                        document.querySelectorAll('.job-dropdown.show').forEach(function (dropdown) {
-                            dropdown.classList.remove('show');
-                        });
-                        dropdown.classList.toggle('show');
-                    } else {
-                        document.querySelectorAll('.job-dropdown.show').forEach(function (dropdown) {
-                            dropdown.classList.remove('show');
-                        });
-                    }
-                    event.preventDefault();
-                });
-            });
 
-            document.addEventListener('click', function (event) {
-                const isClickInside = event.target.closest('.dropdown, .icon-picker-btn');
-                if (!isClickInside) {
+    // Job icon buttons
+    document.addEventListener('DOMContentLoaded', function () {
+        const iconPickerBtns = document.querySelectorAll('.icon-picker-btn');
+        iconPickerBtns.forEach(function (btn) {
+            btn.addEventListener('click', function (event) {
+                const jobId = event.target.getAttribute('data-job-id');
+                const dropdown = document.querySelector(`.job-dropdown[data-job-id='${jobId}']`);
+                if (dropdown && !dropdown.classList.contains('show')) {
+                    document.querySelectorAll('.job-dropdown.show').forEach(function (dropdown) {
+                        dropdown.classList.remove('show');
+                    });
+                    dropdown.classList.toggle('show');
+                } else {
                     document.querySelectorAll('.job-dropdown.show').forEach(function (dropdown) {
                         dropdown.classList.remove('show');
                     });
                 }
+                event.preventDefault();
             });
         });
 
-        // Add tag button
-        function showAddTag() {
-            var x = document.getElementById("hiddenTagCreator");
-            var y = document.getElementById("showTagInput")
-            x.hidden = false;
-            y.hidden = true;
-        }
 
-        // Page number input bar
-        if (document.getElementById("pageNumberBtn") !== null) {
-            document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
-                const pageNumber = document.getElementById("pageNumber").value.trim();
-                let pages = "[[${pages}]]";
-                pages = pages.slice(1, -1).split(", ").map(Number);
-                if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
-                    event.preventDefault();
-                    document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
-                    document.getElementById("pageNumber").classList.add("is-invalid");
-                } else if (!(pages[0] <= pageNumber) || !(pageNumber <= pages[pages.length - 1])) {
-                    event.preventDefault();
-                    document.getElementById("pageNumberErrorMessage").textContent =
-                        "The page number is outside the range of available pages";
-                    document.getElementById("pageNumber").classList.add("is-invalid");
-                }
-            })
-        }
-
-        // Tag name autocomplete suggestions
-        const input = document.getElementById('tagName');
-        const suggestionsBox = document.getElementById('suggestions');
-        input.addEventListener('input', () => {
-            const inputValue = input.value.toLowerCase().trim();
-            suggestionsBox.innerHTML = '';
-
-            if (inputValue.length > 0) {
-                let suggestions = "[[${tagNames}]]";
-                suggestions = suggestions.slice(1, -1)
-                let suggestionList = [];
-                if (suggestions !== "") {
-                    suggestionList = suggestions.split('`').map(suggestion => suggestion.trim());
-                }
-                let suggestionMatch = false;
-                suggestionList.forEach(suggestion => {
-                    if (suggestion.startsWith(inputValue)) {
-                        suggestionMatch = true;
-                        const div = document.createElement('div');
-                        div.className = 'suggestion';
-                        div.textContent = suggestion;
-
-                        div.addEventListener('click', () => {
-                            input.value = suggestion;
-                            document.getElementById("tagNameForm").submit();
-                        });
-
-                        suggestionsBox.appendChild(div);
-                    }
+        document.addEventListener('click', function (event) {
+            const isClickInside = event.target.closest('.dropdown, .icon-picker-btn');
+            if (!isClickInside) {
+                document.querySelectorAll('.job-dropdown.show').forEach(function (dropdown) {
+                    dropdown.classList.remove('show');
                 });
-
-                if (!suggestionMatch) {
-                    const div = document.createElement('div');
-                    div.className = 'suggestion text-muted';
-                    div.textContent = 'No matching tags';
-                    suggestionsBox.appendChild(div);
-                }
             }
         });
-    </script>
+    });
+
+
+    // Add tag button
+    function showAddTag() {
+        var x = document.getElementById("hiddenTagCreator");
+        var y = document.getElementById("showTagInput")
+        x.hidden = false;
+        y.hidden = true;
+    }
+
+
+    // Page number input bar
+    if (document.getElementById("pageNumberBtn") !== null) {
+        document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
+            const pageNumber = document.getElementById("pageNumber").value.trim();
+            let pages = "[[${pages}]]";
+            pages = pages.slice(1, -1).split(", ").map(Number);
+            if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
+                event.preventDefault();
+                document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
+                document.getElementById("pageNumber").classList.add("is-invalid");
+            } else if (!(pages[0] <= pageNumber) || !(pageNumber <= pages[pages.length - 1])) {
+                event.preventDefault();
+                document.getElementById("pageNumberErrorMessage").textContent =
+                    "The page number is outside the range of available pages";
+                document.getElementById("pageNumber").classList.add("is-invalid");
+            }
+        })
+    }
+
+
+    // Tag name autocomplete suggestions
+    const input = document.getElementById('tagName');
+    const suggestionsBox = document.getElementById('suggestions');
+    input.addEventListener('input', () => {
+        const inputValue = input.value.toLowerCase().trim();
+        suggestionsBox.innerHTML = '';
+
+
+        if (inputValue.length > 0) {
+            let suggestions = "[[${tagNames}]]";
+            suggestions = suggestions.slice(1, -1)
+            let suggestionList = [];
+            if (suggestions !== "") {
+                suggestionList = suggestions.split('`').map(suggestion => suggestion.trim());
+            }
+            let suggestionMatch = false;
+            suggestionList.forEach(suggestion => {
+                if (suggestion.startsWith(inputValue)) {
+                    suggestionMatch = true;
+                    const div = document.createElement('div');
+                    div.className = 'suggestion';
+                    div.textContent = suggestion;
+
+
+                    div.addEventListener('click', () => {
+                        input.value = suggestion;
+                        document.getElementById("tagNameForm").submit();
+                    });
+
+
+                    suggestionsBox.appendChild(div);
+                }
+            });
+
+
+            if (!suggestionMatch) {
+                const div = document.createElement('div');
+                div.className = 'suggestion text-muted';
+                div.textContent = 'No matching tags';
+                suggestionsBox.appendChild(div);
+            }
+        }
+    });
+</script>
 </body>
 </html>

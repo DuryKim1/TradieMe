@@ -23,7 +23,7 @@ public class ExpenseService {
     public static final String EXPENSE_DESCRIPTION_TOO_LONG = "Expense description must be 512 characters or less";
     public static final String EXPENSE_DATE_INVALID_FORMAT = "Date is not in valid format, DD/MM/YYYY";
     public static final String EXPENSE_DATE_IN_FUTURE = "Date cannot be in the future";
-    public static final String EXPENSE_DATE_INVALID_DATE = "Due date is not a valid date";
+    public static final String EXPENSE_DATE_INVALID_DATE = "Date is not a valid date";
 
     @Autowired
     public ExpenseService(ExpenseRepository expenseRepository) {

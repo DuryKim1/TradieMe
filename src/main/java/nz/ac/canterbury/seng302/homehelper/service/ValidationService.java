@@ -358,10 +358,21 @@ public class ValidationService {
         return matcher.matches();
     }
 
+    /**
+     * Checks if a date string is in the right date format
+     * @param date date string being checked
+     * @return true if date string matches format, false otherwise
+     */
     public Boolean correctDateFormat(String date) {
         return Pattern.matches("[0-9]{2}/[0-9]{2}/[0-9]{4}", date);
     }
 
+    /**
+     * Checks if a date string is before today's date
+     * @param dateString date string being checked
+     * @return true if date string is in the past, false otherwise
+     * @throws ParseException thrown if date is not a valid date
+     */
     public Boolean dateInThePast(String dateString) throws ParseException {
         SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
         dateFormat.setLenient(false);
@@ -371,6 +382,12 @@ public class ValidationService {
         return date.before(todayDate);
     }
 
+    /**
+     * Checks if a date string is after today's date
+     * @param dateString date string being checked
+     * @return true if date string is in the future, false otherwise
+     * @throws ParseException thrown if date is not a valid date
+     */
     public Boolean dateInTheFuture(String dateString) throws ParseException {
         SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
         dateFormat.setLenient(false);

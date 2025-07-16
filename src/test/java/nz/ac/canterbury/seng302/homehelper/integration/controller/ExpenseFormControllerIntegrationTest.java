@@ -27,9 +27,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.text.SimpleDateFormat;
+import java.util.*;
 import java.util.stream.Stream;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -71,7 +70,7 @@ public class ExpenseFormControllerIntegrationTest {
         Mockito.when(principal.getName()).thenReturn("john@example.com");
 
         record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(),
-                String.valueOf(principal.getName()));
+                "john@example.com");
         record.setId(1L);
         job = new Job("Job", "Job", null);
         job.setId(1L);
@@ -96,23 +95,30 @@ public class ExpenseFormControllerIntegrationTest {
     }
 
     static Stream<Arguments> validExpenseInputs() {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        String todayDateString = dateFormat.format(new Date());
         return Stream.of(
-                Arguments.of("1", "A"),
-                Arguments.of("1", "A".repeat(512)),
-                Arguments.of("1.1", "A"),
-                Arguments.of(".1", "A")
+                Arguments.of("1", "A", "No Category", todayDateString),
+                Arguments.of("1", "A".repeat(512), "No Category", todayDateString),
+                Arguments.of("1.1", "A", "No Category", todayDateString),
+                Arguments.of(".1", "A", "No Category", todayDateString),
+                Arguments.of("1", "A","No Category", "01/01/2025")
         );
     }
     @ParameterizedTest
     @MethodSource("validExpenseInputs")
-    public void postExpenseForm_ValidInputs_RedirectToDetailsPage(String cost, String description) throws Exception {
+    public void postExpenseForm_ValidInputs_RedirectToDetailsPage(
+            String cost, String description, String category, String date) throws Exception {
         mockMvc.perform(post("/my-renovations/add-expense")
-                    .param("name", record.getName())
-                    .param("id", Long.toString(record.getId()))
-                    .param("jobId", Long.toString(job.getId()))
-                    .param("jobName", job.getName())
-                    .param("expenseCost", cost)
-                    .param("description", description)
+                        .param("name", record.getName())
+                        .param("id", Long.toString(record.getId()))
+                        .param("jobId", Long.toString(job.getId()))
+                        .param("jobName", job.getName())
+                        .param("expenseCost", cost)
+                        .param("description", description)
+                        .param("category", category)
+                        .param("expenseDate", date)
                         .principal(principal))
                 .andExpect(view().name("redirect:/my-renovations/details?name=" + record.getName() + "&id=" + record.getId()));
 
@@ -121,30 +127,101 @@ public class ExpenseFormControllerIntegrationTest {
         Expense capturedExpense = expenseCaptor.getValue();
         Assertions.assertEquals(cost, capturedExpense.getCost());
         Assertions.assertEquals(description, capturedExpense.getDescription());
+        Assertions.assertEquals(category, capturedExpense.getCategory());
+        Assertions.assertEquals(date, capturedExpense.getDate());
     }
 
-    static Stream<Arguments> invalidExpenseInputs() {
+    static Stream<Arguments> invalidCosts() {
         return Stream.of(
-                Arguments.of("", "A"),
-                Arguments.of("1.", "A"),
-                Arguments.of("1.1.1", "A"),
-                Arguments.of("1", ""),
-                Arguments.of("1", "A".repeat(513))
+                Arguments.of("", ExpenseService.EXPENSE_COST_EMPTY),
+                Arguments.of("1.", ExpenseService.EXPENSE_COST_INVALID),
+                Arguments.of("1.1.1", ExpenseService.EXPENSE_COST_INVALID)
         );
     }
     @ParameterizedTest
-    @MethodSource("invalidExpenseInputs")
-    public void postExpenseForm_InvalidInputs_ErrorMessageShows(String cost, String description) throws Exception {
+    @MethodSource("invalidCosts")
+    public void postExpenseForm_InvalidCost_ErrorMessageShows(String cost, String expectedErrorMessage) throws Exception {
         mockMvc.perform(post("/my-renovations/add-expense")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
                         .param("jobId", Long.toString(job.getId()))
                         .param("jobName", job.getName())
                         .param("expenseCost", cost)
-                        .param("description", description)
+                        .param("description", "Description")
+                        .param("category", "No Category")
+                        .param("expenseDate", "01/01/2025")
                         .principal(principal))
                 .andExpect(view().name("expenseFormTemplate"))
                 .andExpect(model().attribute("expenseCost", cost))
-                .andExpect(model().attribute("description", description));
+                .andExpect(model().attribute("description", "Description"))
+                .andExpect(model().attribute("category", "No Category"))
+                .andExpect(model().attribute("expenseDate", "01/01/2025"))
+                .andExpect(model().attribute("expenseCostErrorMessage", expectedErrorMessage));
+    }
+
+    static Stream<Arguments> invalidDescriptions() {
+        return Stream.of(
+                Arguments.of("", ExpenseService.EXPENSE_DESCRIPTION_EMPTY),
+                Arguments.of("A".repeat(513), ExpenseService.EXPENSE_DESCRIPTION_TOO_LONG)
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidDescriptions")
+    public void postExpenseForm_InvalidDescription_ErrorMessageShows(String description, String expectedErrorMessage) throws Exception {
+        mockMvc.perform(post("/my-renovations/add-expense")
+                        .param("name", record.getName())
+                        .param("id", Long.toString(record.getId()))
+                        .param("jobId", Long.toString(job.getId()))
+                        .param("jobName", job.getName())
+                        .param("expenseCost", "1.5")
+                        .param("description", description)
+                        .param("category", "No Category")
+                        .param("expenseDate", "01/01/2025")
+                        .principal(principal))
+                .andExpect(view().name("expenseFormTemplate"))
+                .andExpect(model().attribute("expenseCost", "1.5"))
+                .andExpect(model().attribute("description", description))
+                .andExpect(model().attribute("category", "No Category"))
+                .andExpect(model().attribute("expenseDate", "01/01/2025"))
+                .andExpect(model().attribute("descriptionErrorMessage", expectedErrorMessage));
+
+        ArgumentCaptor<Expense> expenseCaptor = ArgumentCaptor.forClass(Expense.class);
+        Mockito.verify(expenseRepository, Mockito.never()).save(expenseCaptor.capture());
+    }
+
+    static Stream<Arguments> invalidDates() {
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.DATE, +1);
+
+        return Stream.of(
+                Arguments.of("3025/01/01", ExpenseService.EXPENSE_DATE_INVALID_FORMAT),
+                Arguments.of("01-01-3025", ExpenseService.EXPENSE_DATE_INVALID_FORMAT),
+                Arguments.of(sdf.format(calendar.getTime()), ExpenseService.EXPENSE_DATE_IN_FUTURE),
+                Arguments.of("30/02/3025", ExpenseService.EXPENSE_DATE_INVALID_DATE)
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidDates")
+    void postExpenseForm_InvalidDate_ErrorMessageShows(String invalidDate, String expectedErrorMessage) throws Exception {
+        mockMvc.perform(post("/my-renovations/add-expense")
+                        .param("name", record.getName())
+                        .param("id", Long.toString(record.getId()))
+                        .param("jobId", Long.toString(job.getId()))
+                        .param("jobName", job.getName())
+                        .param("expenseCost", "1.5")
+                        .param("description", "Description")
+                        .param("category", "No Category")
+                        .param("expenseDate", invalidDate)
+                        .principal(principal))
+                .andExpect(view().name("expenseFormTemplate"))
+                .andExpect(model().attribute("expenseCost", "1.5"))
+                .andExpect(model().attribute("description", "Description"))
+                .andExpect(model().attribute("category", "No Category"))
+                .andExpect(model().attribute("expenseDate", invalidDate))
+                .andExpect(model().attribute("expenseDateErrorMessage", expectedErrorMessage));
+
+        ArgumentCaptor<Expense> expenseCaptor = ArgumentCaptor.forClass(Expense.class);
+        Mockito.verify(expenseRepository, Mockito.never()).save(expenseCaptor.capture());
     }
 }

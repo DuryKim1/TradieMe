@@ -103,12 +103,8 @@ public class ExpenseFormController {
             RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
             Job job = jobService.getAndAuthenticateJob(jobName, jobId, record);
 
-            Expense expense = new Expense(expenseCost, description, expenseDate);
+            Expense expense = new Expense(expenseCost, description, category, expenseDate);
             expense.setJob(job);
-            if (Objects.equals(category, "No Category")) {
-                category = null;
-            }
-            expense.setCategory(category);
 
             expenseService.validateExpense(expense);
 

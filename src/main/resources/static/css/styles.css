@@ -142,3 +142,19 @@ img {
 .suggestion:hover {
     background-color: #f0f0f0;
 }
+.job-listing-card {
+    padding: 10px 5px;
+    width: 75%;
+    max-width: 400px;
+    height: 60%;
+    max-height: 350px;
+    border-radius: 3px;
+    background: #efefef;
+    box-shadow: 4px 4px rgba(199, 199, 199, 0.11);
+}
+.job-title {
+    font-size: 20px;
+}
+.job-title:hover {
+    text-underline-mode: true;
+}

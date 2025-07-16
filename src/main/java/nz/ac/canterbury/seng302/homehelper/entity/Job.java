@@ -101,17 +101,6 @@ public class Job {
 
     public String getStatus() { return status; }
 
-    public String getColor() {
-        return switch (status) {
-            case "Not Started" -> "white";
-            case "In Progress" -> "blue";
-            case "Completed" -> "green";
-            case "Cancelled" -> "red";
-            case "Blocked" -> "black";
-            default -> throw new IllegalStateException("Unexpected value: " + status);
-        };
-    }
-
     public List<Expense> getExpenses() {return expenses;}
 
     public void setExpenses(List<Expense> expenses) {this.expenses = expenses;}

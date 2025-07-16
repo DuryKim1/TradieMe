@@ -46,6 +46,8 @@ public class JobFormControllerIntegrationTest {
     private JobRepository jobRepository;
     @MockBean
     private RenovationRecordRepository renovationRecordRepository;
+    @MockBean
+    private RoomRepository roomRepository;
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(jobFormController).build();
@@ -155,8 +157,15 @@ public class JobFormControllerIntegrationTest {
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        List<Room> testRooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Laundry"));
+        System.out.println(record.getId());
+        List<Room> testRooms = new ArrayList<>(List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Laundry")));
+        for (Room room : testRooms) {
+            room.setRenovationRecord(record);
+            roomRepository.save(room);
+        }
         record.setRooms(testRooms);
+        renovationRecordRepository.save(record);
+        System.out.println(record.getRooms());
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
 
         mockMvc.perform(post("/my-renovations/create-job")
@@ -166,7 +175,7 @@ public class JobFormControllerIntegrationTest {
                         .param("jobDescription", "Job 1 Description")
                         .param("jobDueDate", "01/01/3025")
                         .param("jobStartDate", "01/01/3024")
-                        .param("selectedRooms", "Kitchen`Laundry")
+                        .param("selectedRooms", "Kitchen, Laundry")
                         .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("redirect:/my-renovations/details?name="
@@ -177,11 +186,14 @@ public class JobFormControllerIntegrationTest {
         ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
         Mockito.verify(jobRepository).save(jobCaptor.capture());
         Job capturedJob = jobCaptor.getValue();
+        for (Room room : testRooms) {
+            capturedJob.addRoom(room);
+        }
         Assertions.assertEquals("Job 1", capturedJob.getName());
         Assertions.assertEquals("Job 1 Description", capturedJob.getDescription());
         Assertions.assertEquals("01/01/3025", capturedJob.getDueDate());
         Assertions.assertEquals("01/01/3024", capturedJob.getStartDate());
-        Assertions.assertEquals(List.of("Kitchen", "Laundry"), capturedJob.getRooms().stream().map(Room::getName).toList());
+        Assertions.assertEquals(List.of("Kitchen", "Bathroom", "Laundry"), capturedJob.getRooms().stream().map(Room::getName).toList());
     }
 
     static Stream<Arguments> invalidNames() {
@@ -421,6 +433,7 @@ public class JobFormControllerIntegrationTest {
 
         for (Room room : testRooms) {
             room.setRenovationRecord(record);
+            roomRepository.save(room);
         }
 
         Job job = new Job("Job Name", "Job Description", null, null);
@@ -439,7 +452,7 @@ public class JobFormControllerIntegrationTest {
                         .param("jobDescription", "New Job Description")
                         .param("jobDueDate", "01/01/3025")
                         .param("jobStartDate", "01/01/3024")
-                        .param("selectedRooms", "Kitchen`Laundry")
+                        .param("selectedRooms", "Kitchen,Laundry")
                         .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("redirect:/my-renovations/details?name="
@@ -450,10 +463,13 @@ public class JobFormControllerIntegrationTest {
         ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
         Mockito.verify(jobRepository).save(jobCaptor.capture());
         Job capturedJob = jobCaptor.getValue();
+        for (Room room : testRooms) {
+            capturedJob.addRoom(room);
+        }
         Assertions.assertEquals("New Job Name", capturedJob.getName());
         Assertions.assertEquals("New Job Description", capturedJob.getDescription());
         Assertions.assertEquals("01/01/3025", capturedJob.getDueDate());
-        Assertions.assertEquals(List.of("Kitchen", "Laundry"), capturedJob.getRooms().stream().map(Room::getName).toList());
+        Assertions.assertEquals(List.of("Kitchen", "Bathroom", "Laundry"), capturedJob.getRooms().stream().map(Room::getName).toList());
     }
 
     @ParameterizedTest

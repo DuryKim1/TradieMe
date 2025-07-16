@@ -50,29 +50,293 @@
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 
-<!-- DESKTOP VIEW-->
-<div class="container" id="desktop-view" style="display: none">
-  <div class="job-listing-card d-flex">
-    <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
-    <p class="job-title">Job Listing Title</p>
+<div class="container mt-5">
+  <!-- DESKTOP VIEW-->
+  <div class="rounded" id="desktop-view" style="display: none">
+    <div class="directory">
+      <a href="home">Home</a>
+      <span class="separator">&gt;</span>
+      <a href="">Job Listings</a>
+    </div>
+    <h2>Job Listings</h2>
+    <ul class="job-listing-list">
+      <li>
+        <div class="job-listing-card d-block">
+          <div class="d-flex">
+            <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
+            <div class="d-block">
+              <p class="job-title">Job Listing Title</p>
+              <p class="job-small-text">Posted by: John Doe</p>
+              <p class="job-small-text">Starts: 01/01/2025</p>
+              <p class="job-small-text">Ends: 31/12/2025</p>
+            </div>
+          </div>
+          <div class="d-block">
+            <hr>
+            <p class="job-med-text">Location: 90 Ilam Road, Ilam, Christchurch</p>
+            <hr>
+            <p class="job-med-text">Expertise: Plumbing, Heating, Computer</p>
+            <hr>
+            <p class="job-med-text">Pay-rate/budget: 0.01 $/hr</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="job-listing-card d-block">
+          <div class="d-flex">
+            <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
+            <div class="d-block">
+              <p class="job-title">Job Listing Title</p>
+              <p class="job-small-text">Posted by: John Doe</p>
+              <p class="job-small-text">Starts: 01/01/2025</p>
+              <p class="job-small-text">Ends: 31/12/2025</p>
+            </div>
+          </div>
+          <div class="d-block">
+            <hr>
+            <p class="job-med-text">Location: 90 Ilam Road, Ilam, Christchurch</p>
+            <hr>
+            <p class="job-med-text">Expertise: Plumbing, Heating, Computer</p>
+            <hr>
+            <p class="job-med-text">Pay-rate/budget: 0.01 $/hr</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="job-listing-card d-block">
+          <div class="d-flex">
+            <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
+            <div class="d-block">
+              <p class="job-title">Job Listing Title</p>
+              <p class="job-small-text">Posted by: John Doe</p>
+              <p class="job-small-text">Starts: 01/01/2025</p>
+              <p class="job-small-text">Ends: 31/12/2025</p>
+            </div>
+          </div>
+          <div class="d-block">
+            <hr>
+            <p class="job-med-text">Location: 90 Ilam Road, Ilam, Christchurch</p>
+            <hr>
+            <p class="job-med-text">Expertise: Plumbing, Heating, Computer</p>
+            <hr>
+            <p class="job-med-text">Pay-rate/budget: 0.01 $/hr</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="job-listing-card d-block">
+          <div class="d-flex">
+            <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
+            <div class="d-block">
+              <p class="job-title">Job Listing Title</p>
+              <p class="job-small-text">Posted by: John Doe</p>
+              <p class="job-small-text">Starts: 01/01/2025</p>
+              <p class="job-small-text">Ends: 31/12/2025</p>
+            </div>
+          </div>
+          <div class="d-block">
+            <hr>
+            <p class="job-med-text">Location: 90 Ilam Road, Ilam, Christchurch</p>
+            <hr>
+            <p class="job-med-text">Expertise: Plumbing, Heating, Computer</p>
+            <hr>
+            <p class="job-med-text">Pay-rate/budget: 0.01 $/hr</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="job-listing-card d-block">
+          <div class="d-flex">
+            <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
+            <div class="d-block">
+              <p class="job-title">Job Listing Title</p>
+              <p class="job-small-text">Posted by: John Doe</p>
+              <p class="job-small-text">Starts: 01/01/2025</p>
+              <p class="job-small-text">Ends: 31/12/2025</p>
+            </div>
+          </div>
+          <div class="d-block">
+            <hr>
+            <p class="job-med-text">Location: 90 Ilam Road, Ilam, Christchurch</p>
+            <hr>
+            <p class="job-med-text">Expertise: Plumbing, Heating, Computer</p>
+            <hr>
+            <p class="job-med-text">Pay-rate/budget: 0.01 $/hr</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="job-listing-card d-block">
+          <div class="d-flex">
+            <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
+            <div class="d-block">
+              <p class="job-title">Job Listing Title</p>
+              <p class="job-small-text">Posted by: John Doe</p>
+              <p class="job-small-text">Starts: 01/01/2025</p>
+              <p class="job-small-text">Ends: 31/12/2025</p>
+            </div>
+          </div>
+          <div class="d-block">
+            <hr>
+            <p class="job-med-text">Location: 90 Ilam Road, Ilam, Christchurch</p>
+            <hr>
+            <p class="job-med-text">Expertise: Plumbing, Heating, Computer</p>
+            <hr>
+            <p class="job-med-text">Pay-rate/budget: 0.01 $/hr</p>
+          </div>
+        </div>
+      </li>
+    </ul>
   </div>
-</div>
 
-<!-- MOBILE VIEW-->
-<div class="container m-2" id="mobile-view" style="display: none; padding:5% 5%; background-color: #f0f2f4; border: 5px black">
-  <div id="mySidepanel" class="sidepanel">
-    <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
-    <a href="#">Location</a>
-    <a href="#">Pay-rate</a>
-    <a href="#">Skills</a>
-    <a href="#">Requirements</a>
-  </div>
-  <button class="openbtn" onclick="openNav()">&#9776; Filter</button>
-  <h2>Job Listings</h2>
-  <p>jobs....</p>
-  <div class="job-listing-card d-flex">
-    <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
-    <p class="job-title">Job Listing Title</p>
+  <!-- MOBILE VIEW-->
+  <div class="rounded" id="mobile-view" style="display: none;">
+    <div class="d-flex">
+      <div class="directory">
+        <a href="home">Home</a>
+        <span class="separator">&gt;</span>
+        <a href="">Job Listings</a>
+      </div>
+      <div style="padding-left: 60px" >
+        <button class="openbtn" onclick="openNav()">&#9776; Filter</button>
+      </div>
+    </div>
+    <div id="mySidepanel" class="sidepanel">
+      <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+      <a href="#">Location</a>
+      <a href="#">Pay-rate</a>
+      <a href="#">Skills</a>
+      <a href="#">Requirements</a>
+    </div>
+    <h2>Job Listings</h2>
+    <ul class="job-listing-list">
+      <li>
+        <div class="job-listing-card d-block">
+          <div class="d-flex">
+            <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
+            <div class="d-block">
+              <p class="job-title">Job Listing Title</p>
+              <p class="job-small-text">Posted by: John Doe</p>
+              <p class="job-small-text">Starts: 01/01/2025</p>
+              <p class="job-small-text">Ends: 31/12/2025</p>
+            </div>
+          </div>
+          <div class="d-block">
+            <hr>
+            <p class="job-med-text">Location: 90 Ilam Road, Ilam, Christchurch</p>
+            <hr>
+            <p class="job-med-text">Expertise: Plumbing, Heating, Computer</p>
+            <hr>
+            <p class="job-med-text">Pay-rate/budget: 0.01 $/hr</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="job-listing-card d-block">
+          <div class="d-flex">
+            <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
+            <div class="d-block">
+              <p class="job-title">Job Listing Title</p>
+              <p class="job-small-text">Posted by: John Doe</p>
+              <p class="job-small-text">Starts: 01/01/2025</p>
+              <p class="job-small-text">Ends: 31/12/2025</p>
+            </div>
+          </div>
+          <div class="d-block">
+            <hr>
+            <p class="job-med-text">Location: 90 Ilam Road, Ilam, Christchurch</p>
+            <hr>
+            <p class="job-med-text">Expertise: Plumbing, Heating, Computer</p>
+            <hr>
+            <p class="job-med-text">Pay-rate/budget: 0.01 $/hr</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="job-listing-card d-block">
+          <div class="d-flex">
+            <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
+            <div class="d-block">
+              <p class="job-title">Job Listing Title</p>
+              <p class="job-small-text">Posted by: John Doe</p>
+              <p class="job-small-text">Starts: 01/01/2025</p>
+              <p class="job-small-text">Ends: 31/12/2025</p>
+            </div>
+          </div>
+          <div class="d-block">
+            <hr>
+            <p class="job-med-text">Location: 90 Ilam Road, Ilam, Christchurch</p>
+            <hr>
+            <p class="job-med-text">Expertise: Plumbing, Heating, Computer</p>
+            <hr>
+            <p class="job-med-text">Pay-rate/budget: 0.01 $/hr</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="job-listing-card d-block">
+          <div class="d-flex">
+            <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
+            <div class="d-block">
+              <p class="job-title">Job Listing Title</p>
+              <p class="job-small-text">Posted by: John Doe</p>
+              <p class="job-small-text">Starts: 01/01/2025</p>
+              <p class="job-small-text">Ends: 31/12/2025</p>
+            </div>
+          </div>
+          <div class="d-block">
+            <hr>
+            <p class="job-med-text">Location: 90 Ilam Road, Ilam, Christchurch</p>
+            <hr>
+            <p class="job-med-text">Expertise: Plumbing, Heating, Computer</p>
+            <hr>
+            <p class="job-med-text">Pay-rate/budget: 0.01 $/hr</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="job-listing-card d-block">
+          <div class="d-flex">
+            <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
+            <div class="d-block">
+              <p class="job-title">Job Listing Title</p>
+              <p class="job-small-text">Posted by: John Doe</p>
+              <p class="job-small-text">Starts: 01/01/2025</p>
+              <p class="job-small-text">Ends: 31/12/2025</p>
+            </div>
+          </div>
+          <div class="d-block">
+            <hr>
+            <p class="job-med-text">Location: 90 Ilam Road, Ilam, Christchurch</p>
+            <hr>
+            <p class="job-med-text">Expertise: Plumbing, Heating, Computer</p>
+            <hr>
+            <p class="job-med-text">Pay-rate/budget: 0.01 $/hr</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="job-listing-card d-block">
+          <div class="d-flex">
+            <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
+            <div class="d-block">
+              <p class="job-title">Job Listing Title</p>
+              <p class="job-small-text">Posted by: John Doe</p>
+              <p class="job-small-text">Starts: 01/01/2025</p>
+              <p class="job-small-text">Ends: 31/12/2025</p>
+            </div>
+          </div>
+          <div class="d-block">
+            <hr>
+            <p class="job-med-text">Location: 90 Ilam Road, Ilam, Christchurch</p>
+            <hr>
+            <p class="job-med-text">Expertise: Plumbing, Heating, Computer</p>
+            <hr>
+            <p class="job-med-text">Pay-rate/budget: 0.01 $/hr</p>
+          </div>
+        </div>
+      </li>
+    </ul>
   </div>
 </div>
 

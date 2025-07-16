@@ -144,17 +144,65 @@ img {
 }
 .job-listing-card {
     padding: 10px 5px;
-    width: 75%;
     max-width: 400px;
-    height: 60%;
-    max-height: 350px;
-    border-radius: 3px;
-    background: #efefef;
-    box-shadow: 4px 4px rgba(199, 199, 199, 0.11);
+    border-radius: 5px;
+    border: 1px solid #939393;
+    background: #ffffff;
+    box-shadow: 4px 4px 4px rgba(199, 199, 199, 0.11);
 }
 .job-title {
-    font-size: 20px;
+    margin: 2px 0;
+    padding-left: 4px;
+    font-size: clamp(16px, 2vw, 20px);
+    text-decoration: underline;
 }
-.job-title:hover {
-    text-underline-mode: true;
+.job-small-text {
+    margin: 2px 0;
+    padding-left: 4px;
+    font-size: clamp(12px, 2vw, 16px);
+}
+.job-med-text {
+    margin: -8px 0;
+    padding-left: 4px;
+    font-size: 16px
+}
+.rounded {
+    background-color: #f0f0f0;
+    border-radius: 5px;
+    border: 1px solid #939393;
+    padding: 20px;
+    margin: 20px auto;
+    box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.175)
+}
+.job-listing-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+ul.job-listing-list li {
+    margin-bottom: 5px;
+}
+
+.directory {
+    font-family: sans-serif;
+    font-size: 16px;
+}
+
+.directory a {
+    text-decoration: underline;
+    color: #000;
+    transition: color 0.2s ease;
+    margin: 0 2px;
+}
+
+.directory a:hover {
+    color: blue;
+}
+
+.directory .separator {
+    color: #888;
+    margin: 0 2px;
 }

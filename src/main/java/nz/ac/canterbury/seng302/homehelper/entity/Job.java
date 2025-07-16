@@ -34,6 +34,10 @@ public class Job {
     @Column
     private String icon = null;
 
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "job_id")
+    private List<Expense> expenses;
+
     @Column
     private String status;
 
@@ -53,6 +57,7 @@ public class Job {
         this.description = description;
         this.dueDate = dueDate;
         this.rooms = new ArrayList<>();
+        this.expenses = new ArrayList<>();
         this.status = "Not Started";
     }
 
@@ -94,18 +99,16 @@ public class Job {
         this.icon = icon;
     }
 
+    public List<Expense> getExpenses() {return expenses;}
+
+    public void setExpenses(List<Expense> expenses) {this.expenses = expenses;}
+
+    public void addExpense(Expense expense) {this.expenses.add(expense);}
+
+    public void removeExpense(Expense expense) {this.expenses.remove(expense);}
+
     public String getStatus() { return status; }
 
     public void setStatus(String status) { this.status = status; }
 
-    public String getColor() {
-        return switch (status) {
-            case "Not Started" -> "white";
-            case "In Progress" -> "blue";
-            case "Completed" -> "green";
-            case "Cancelled" -> "red";
-            case "Blocked" -> "black";
-            default -> throw new IllegalStateException("Unexpected value: " + status);
-        };
-    }
 }

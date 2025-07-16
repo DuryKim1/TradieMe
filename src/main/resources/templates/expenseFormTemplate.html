@@ -20,11 +20,28 @@
                        th:name="expenseCost" th:value="${expenseCost}">
                 <div id="expenseCostErrorMessage" th:text="${expenseCostErrorMessage}" class="invalid-feedback"></div>
             </div>
-            <div>
+            <div class="mb-3">
                 <label for="description" class="form-label">Description</label>
                 <textarea type="text" class="form-control" id="description" autocomplete="off"
                           th:name="description" th:value="${description}"></textarea>
                 <div id="descriptionErrorMessage" th:text="${descriptionErrorMessage}" class="invalid-feedback"></div>
+            </div>
+            <div class="mb-3">
+                <label for="category" class="form-label">Category</label>
+                <select class="form-select" id="category" th:name="category">
+                    <option th:value="'No Category'" selected>No Category</option>
+                    <option th:value="Material">Material</option>
+                    <option th:value="Labour">Labour</option>
+                    <option th:value="'Fittings and Appliances'">Fittings and Appliances</option>
+                    <option th:value="'Building Consent'">Building Consent</option>
+                    <option th:value="Insurance">Insurance</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="expenseDate" class="form-label">Date</label>
+                <input type="text" class="form-control" id="expenseDate" placeholder="DD/MM/YYYY" autocomplete="off"
+                       th:name="expenseDate" th:value="${expenseDate}">
+                <div id="expenseDateErrorMessage" th:text="${expenseDateErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mt-3">
                 <button id="createExpenseBtn" type="submit" formnovalidate class="btn btn-primary" style="display: block; width: 75%; margin: 4px auto">Create</button>
@@ -35,13 +52,18 @@
 </div>
 <script>
     window.onload = function() {
-        const inputFields = ["expenseCost", "description"];
+        const inputFields = ["expenseCost", "description", "expenseDate"];
         inputFields.forEach((inputField) => {
             if (document.getElementById(inputField + "ErrorMessage").textContent !== "") {
                 document.getElementById(inputField).classList.add("is-invalid");
             }
         })
         document.getElementById("description").defaultValue = `[[${description}]]`;
+
+        const category = `[[${category}]]`;
+        document.querySelectorAll("option").forEach(option => {
+            option.selected = (option.value === category);
+        })
     };
 </script>
 </body>

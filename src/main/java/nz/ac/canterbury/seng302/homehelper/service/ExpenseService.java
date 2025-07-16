@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,6 +21,9 @@ public class ExpenseService {
     public static final String EXPENSE_COST_INVALID = "Expense cost must be a positive number";
     public static final String EXPENSE_DESCRIPTION_EMPTY = "Expense description cannot be empty";
     public static final String EXPENSE_DESCRIPTION_TOO_LONG = "Expense description must be 512 characters or less";
+    public static final String EXPENSE_DATE_INVALID_FORMAT = "Date is not in valid format, DD/MM/YYYY";
+    public static final String EXPENSE_DATE_IN_FUTURE = "Date cannot be in the future";
+    public static final String EXPENSE_DATE_INVALID_DATE = "Due date is not a valid date";
 
     @Autowired
     public ExpenseService(ExpenseRepository expenseRepository) {
@@ -45,13 +49,25 @@ public class ExpenseService {
 
         if (validationService.stringEmpty(expense.getCost())) {
             errors.add(EXPENSE_COST_EMPTY);
-        } else if (!validationService.checkExpenseCost(expense.getCost())) {
+        } else if (!validationService.correctExpenseCostFormat(expense.getCost())) {
             errors.add(EXPENSE_COST_INVALID);
         }
         if (validationService.stringEmpty(expense.getDescription())) {
             errors.add(EXPENSE_DESCRIPTION_EMPTY);
         } else if (!validationService.correctDescriptionLength(expense.getDescription())) {
             errors.add(EXPENSE_DESCRIPTION_TOO_LONG);
+        }
+
+        if (!validationService.correctDateFormat(expense.getDate())) {
+            errors.add(EXPENSE_DATE_INVALID_FORMAT);
+        } else {
+            try {
+                if (validationService.dateInTheFuture(expense.getDate())) {
+                    errors.add(EXPENSE_DATE_IN_FUTURE);
+                }
+            } catch (ParseException e) {
+                errors.add(EXPENSE_DATE_INVALID_DATE);
+            }
         }
 
         if (!errors.isEmpty()) {
@@ -82,6 +98,17 @@ public class ExpenseService {
             expenseDescriptionErrorMessage = EXPENSE_DESCRIPTION_TOO_LONG;
         }
 
-        return List.of(expenseCostErrorMessage, expenseDescriptionErrorMessage);
+        String expenseDateErrorMessage = "";
+        if (allErrorMessages.contains(EXPENSE_DATE_INVALID_FORMAT)) {
+            expenseDateErrorMessage = EXPENSE_DATE_INVALID_FORMAT;
+        }
+        if (allErrorMessages.contains(EXPENSE_DATE_IN_FUTURE)) {
+            expenseDateErrorMessage = EXPENSE_DATE_IN_FUTURE;
+        }
+        if (allErrorMessages.contains(EXPENSE_DATE_INVALID_DATE)) {
+            expenseDateErrorMessage = EXPENSE_DATE_INVALID_DATE;
+        }
+
+        return List.of(expenseCostErrorMessage, expenseDescriptionErrorMessage, expenseDateErrorMessage);
     }
 }

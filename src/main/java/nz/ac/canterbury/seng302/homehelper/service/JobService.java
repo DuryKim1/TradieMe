@@ -198,16 +198,11 @@ public class JobService {
         }
 
         if (!validationService.stringEmpty(job.getDueDate())) {
-            if (!Pattern.matches("[0-9]{2}/[0-9]{2}/[0-9]{4}", job.getDueDate())) {
+            if (!validationService.correctDateFormat(job.getDueDate())) {
                 errors.add(TASK_DUE_DATE_INVALID_FORMAT);
             } else {
                 try {
-                    SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
-                    dateFormat.setLenient(false);
-                    Date jobDate = dateFormat.parse(job.getDueDate());
-                    String todayDateString = dateFormat.format(new Date());
-                    Date todayDate = dateFormat.parse(todayDateString);
-                    if (jobDate.before(todayDate)) {
+                    if (validationService.dateInThePast(job.getDueDate())) {
                         errors.add(TASK_DUE_DATE_NOT_IN_FUTURE);
                     }
                 } catch (ParseException e) {

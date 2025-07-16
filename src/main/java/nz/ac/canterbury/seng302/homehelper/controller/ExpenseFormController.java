@@ -66,6 +66,7 @@ public class ExpenseFormController {
         model.addAttribute("jobId", jobId);
         model.addAttribute("expenseCost", "");
         model.addAttribute("description", "");
+        model.addAttribute("descLen", "0/512");
         model.addAttribute("category", "");
         model.addAttribute("expenseDate", todayDateString);
         return "expenseFormTemplate";
@@ -82,7 +83,7 @@ public class ExpenseFormController {
      * @param description description of the expense
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @param principal the currently authenticated user
-     * @return
+     * @return redirect to renovation record details page if no errors, otherwise the add expense form
      */
     @PostMapping("/my-renovations/add-expense")
     public String postCreateExpenseForm(
@@ -120,6 +121,7 @@ public class ExpenseFormController {
             model.addAttribute("jobId", jobId);
             model.addAttribute("expenseCost", expenseCost);
             model.addAttribute("description", description);
+            model.addAttribute("descLen", description.codePointCount(0, description.length()) + "/512");
             model.addAttribute("category", category);
             model.addAttribute("expenseDate", expenseDate);
 

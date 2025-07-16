@@ -20,11 +20,14 @@
                        th:name="expenseCost" th:value="${expenseCost}">
                 <div id="expenseCostErrorMessage" th:text="${expenseCostErrorMessage}" class="invalid-feedback"></div>
             </div>
-            <div class="mb-3">
+            <div>
                 <label for="description" class="form-label">Description</label>
                 <textarea type="text" class="form-control" id="description" autocomplete="off"
                           th:name="description" th:value="${description}"></textarea>
                 <div id="descriptionErrorMessage" th:text="${descriptionErrorMessage}" class="invalid-feedback"></div>
+            </div>
+            <div id="descriptionHelpBlock" class="form-text mb-3" th:text="${descLen}">
+                0/512
             </div>
             <div class="mb-3">
                 <label for="category" class="form-label">Category</label>
@@ -65,6 +68,12 @@
             option.selected = (option.value === category);
         })
     };
+
+    document.getElementById("description").addEventListener("input", function() {
+        const text = document.getElementById("description").value;
+        const length = [...text].length; // Spread into an array of code points
+        document.getElementById("descriptionHelpBlock").textContent = length + "/512";
+    })
 </script>
 </body>
 </html>

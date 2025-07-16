@@ -6,10 +6,14 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.mock.web.MockMultipartFile;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 public class ValidationServiceTest {
 
@@ -559,5 +563,30 @@ public class ValidationServiceTest {
     void checkRenoContainsTag_HasNoTags_ReturnsFalse() {
         RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
         Assertions.assertFalse(validationService.checkRenovationContainsTag(record, "b"));
+    }
+
+    static Stream<Arguments> validCosts() {
+        return Stream.of(
+                Arguments.of("10"),
+                Arguments.of("10.5"),
+                Arguments.of(".5")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("validCosts")
+    void checkExpenseCost_ValidCost_ReturnsTrue(String cost) {
+        Assertions.assertTrue(validationService.checkExpenseCost(cost));
+    }
+
+    static Stream<Arguments> invalidCosts() {
+        return Stream.of(
+                Arguments.of("1.1.1"),
+                Arguments.of("10.")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidCosts")
+    void checkExpenseCost_InvalidCost_ReturnsFalse(String cost) {
+        Assertions.assertFalse(validationService.checkExpenseCost(cost));
     }
 }

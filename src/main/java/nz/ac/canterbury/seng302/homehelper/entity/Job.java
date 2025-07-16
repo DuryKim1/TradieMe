@@ -34,6 +34,10 @@ public class Job {
     @Column
     private String icon = null;
 
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "job_id")
+    private List<Expense> expenses;
+
     /**
      * JPA required no-args constructor
      */
@@ -50,6 +54,7 @@ public class Job {
         this.description = description;
         this.dueDate = dueDate;
         this.rooms = new ArrayList<>();
+        this.expenses = new ArrayList<>();
     }
 
     public Long getId() {return id;}
@@ -89,4 +94,12 @@ public class Job {
     public void setIcon(String icon) {
         this.icon = icon;
     }
+
+    public List<Expense> getExpenses() {return expenses;}
+
+    public void setExpenses(List<Expense> expenses) {this.expenses = expenses;}
+
+    public void addExpense(Expense expense) {this.expenses.add(expense);}
+
+    public void removeExpense(Expense expense) {this.expenses.remove(expense);}
 }

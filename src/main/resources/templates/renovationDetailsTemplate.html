@@ -302,6 +302,10 @@
                 jobId=${job.getId()},search=${searched} + '-' + ${searchPage} + '-'+ ${search} + '-' + ${searchTags})}" class="btn btn-secondary">
                     <i class="bi bi-x-circle"></i>Edit &#10000
                 </a>
+                <a th:href="@{/my-renovations/add-expense(name=${renoName},id=${renoId},jobName=${job.getName()},
+                jobId=${job.getId()})}" class="btn btn-primary">
+                    Add Expense
+                </a>
             </div>
         </div>
         <div th:if="${jobs.isEmpty()}">

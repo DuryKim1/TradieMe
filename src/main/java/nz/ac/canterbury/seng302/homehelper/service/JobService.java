@@ -14,10 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -294,9 +291,13 @@ public class JobService {
      * @param renovationRecord The RenovationRecord for the jobs to be selected.
      * @return The Slice object containing the batch of jobs.
      */
-    public Slice<Job> getJobPages(Integer page, RenovationRecord renovationRecord) {
+    public Slice<Job> getJobPages(Integer page, RenovationRecord renovationRecord, String filter) {
         Integer userInputDifference = 1;
         Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfJobs);
+        List<String> filterList = Arrays.asList("In Progress", "Not Started", "Blocked", "Cancelled", "Completed");
+        if (filterList.contains(filter)) {
+            return jobRepository.findAllFromRenovationRecordFiltered(renovationRecord, pageRequest, filter);
+        }
         return jobRepository.findAllFromRenovationRecord(renovationRecord, pageRequest);
     }
 

@@ -65,6 +65,7 @@ public class RenovationDetailsController {
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
+            @RequestParam(name = "filter", defaultValue = "false", required = false) String filter,
             Model model,
             Principal principal) {
         logger.info("GET /my-renovations/details");
@@ -77,7 +78,8 @@ public class RenovationDetailsController {
                 publicUser = true;
             }
 
-            Slice<Job> jobSlice = jobService.getJobPages(jobPage, record);
+
+            Slice<Job> jobSlice = jobService.getJobPages(jobPage, record, filter);
             List<Integer> pages = jobService.getPageList(jobPage, record);
 
             if ((pages.isEmpty() && jobPage > pages.size() + 1) ||
@@ -121,16 +123,30 @@ public class RenovationDetailsController {
         }
     }
 
-    @PostMapping("/my-renovations/details/filter")
-    public void postFilterJobs(
+    @PostMapping("/my-renovations/details/filter-state")
+    public String postFilterJobs(
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
+            @RequestParam(name = "job-page", defaultValue = "1") Integer currentPageNumber,
             @RequestParam(name = "filter") String filter,
             Model model,
             Principal principal
     ) {
-        model.addAttribute("filter", filter);
-        getRenovationDetails("name", renoId, 1, search, model, principal);
+        try {
+            RenovationRecord record = renovationRecordService.getRecordById(renoId);
+            return "redirect:/my-renovations/details?name="
+                    +new URI(null, null, record.getName(), null).toASCIIString()
+                    +"&id="+renoId
+                    +"&job-page="+currentPageNumber
+                    +"&search="+search
+                    +"&filter="+filter;
+        } catch (Exception e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            return "error";
+        }
+
     }
 
     /**

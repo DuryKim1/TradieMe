@@ -310,8 +310,14 @@
             </a>
 
             <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                <a class="dropdown-item" th:ref="@{/my-renovations/details/filter(id=${renoId}, search=${searched} + '-' + ${searchPage}
-            + '-' + ${search} + '-' + ${searchTags}, fiter = ${'Not Started'})}">Not Started</a>
+                <form th:action="@{/my-renovations/details/filter-state(id=${renoId},job-page=${jobPage}, search=${searched} + '-' + ${searchPage}
+                + '-' + ${search} + '-' + ${searchTags}, filter = ${'Not Started'})}" method="post">
+                    <button class="dropdown-item"  >Not Started</button>
+                </form>
+                <form th:action="@{/my-renovations/details/filter-state(id=${renoId},job-page=${jobPage}, search=${searched} + '-' + ${searchPage}
+                + '-' + ${search} + '-' + ${searchTags}, filter = ${'In Progress'})}" method="post">
+                    <button class="dropdown-item"  >In Progress</button>
+                </form>
                 <a class="dropdown-item" href="#">Another action</a>
                 <a class="dropdown-item" href="#">Something else here</a>
             </div>
@@ -319,39 +325,39 @@
     </div>
     <div class="container mb-4 d-flex flex-column">
 
-        <div th:each="job : ${jobs.stream().filter(j.status == ${filter}).toList()}" class="d-flex align-items-start mb-2">
-            <form th:action="@{/my-renovations/details/update-icon(id=${renoId}, jobId=${job.id}, selectedIcon=${icon})}" method="post" >
-                <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
-                    <img class="job-icon"
-                         th:src="@{'/icons/' + (${job.getIcon()} != null ? ${job.getIcon()} : 'plus-solid') + '.svg'}"
-                         alt="icon"
-                         th:data-job-id="${job.getId()}"
-                         th:style="${job.getIcon() != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'"/>
-                </a>
-                <div class="dropdown">
-                    <ul class="dropdown-menu-icons p-2 job-dropdown" th:data-job-id="${job.getId()}">
-                        <button type="submit" name="selectedIcon" th:value="${''}" class="dropdown-item-icons icon-btn">
-                            <img th:src="@{'/icons/xmark-solid.svg'}" class="icon-btn icon-remove m-2" alt="icon" th:data-job-id="${job.getId()}"/>
-                        </button>
-                        <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item-icons icon-btn" th:each="icon : ${icons}">
-                            <img th:src="@{'/icons/' + ${icon} + '.svg'}" class="job-icon icon-btn m-2" th:data-job-id="${job.getId()}"/>
-                        </button>
-                    </ul>
-                </div>
-            </form>
+        <div th:each="job : ${jobs}" class="d-flex align-items-start mb-2">
+                <form th:action="@{/my-renovations/details/update-icon(id=${renoId}, jobId=${job.id}, selectedIcon=${icon})}" method="post" >
+                    <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
+                        <img class="job-icon"
+                             th:src="@{'/icons/' + (${job.getIcon()} != null ? ${job.getIcon()} : 'plus-solid') + '.svg'}"
+                             alt="icon"
+                             th:data-job-id="${job.getId()}"
+                             th:style="${job.getIcon() != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'"/>
+                    </a>
+                    <div class="dropdown">
+                        <ul class="dropdown-menu-icons p-2 job-dropdown" th:data-job-id="${job.getId()}">
+                            <button type="submit" name="selectedIcon" th:value="${''}" class="dropdown-item-icons icon-btn">
+                                <img th:src="@{'/icons/xmark-solid.svg'}" class="icon-btn icon-remove m-2" alt="icon" th:data-job-id="${job.getId()}"/>
+                            </button>
+                            <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item-icons icon-btn" th:each="icon : ${icons}">
+                                <img th:src="@{'/icons/' + ${icon} + '.svg'}" class="job-icon icon-btn m-2" th:data-job-id="${job.getId()}"/>
+                            </button>
+                        </ul>
+                    </div>
+                </form>
 
-            <div class="ms-3">
-                <h5 class="text-break" th:text="${job.getName()}"></h5>
-                <p class=" text-break mb-2" th:text="${job.getDescription()}" ></p>
-                <p th:if="${job.getDueDate() != null}" class="text-break mb-2" th:text="'Due Date: ' + ${job.getDueDate()}"></p>
-                <p class="text-break "  th:text="${job.getStatus()}" th:classappend='${job.getStatus().replaceAll(" ", "").toLowerCase()}'></p>
-            </div>
-            <div class="ms-3 w-25" th:if="${publicUser == false}">
-                <a th:href="@{/my-renovations/edit-job(name=${renoName},id=${renoId},jobName=${job.getName()},
-                jobId=${job.getId()},search=${searched} + '-' + ${searchPage} + '-'+ ${search} + '-' + ${searchTags})}" class="btn btn-secondary">
-                    <i class="bi bi-x-circle"></i>Edit &#10000
-                </a>
-            </div>
+                <div class="ms-3">
+                    <h5 class="text-break" th:text="${job.getName()}"></h5>
+                    <p class=" text-break mb-2" th:text="${job.getDescription()}" ></p>
+                    <p th:if="${job.getDueDate() != null}" class="text-break mb-2" th:text="'Due Date: ' + ${job.getDueDate()}"></p>
+                    <p class="text-break "  th:text="${job.getStatus()}" th:classappend='${job.getStatus().replaceAll(" ", "").toLowerCase()}'></p>
+                </div>
+                <div class="ms-3 w-25" th:if="${publicUser == false}">
+                    <a th:href="@{/my-renovations/edit-job(name=${renoName},id=${renoId},jobName=${job.getName()},
+                    jobId=${job.getId()},search=${searched} + '-' + ${searchPage} + '-'+ ${search} + '-' + ${searchTags})}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i>Edit &#10000
+                    </a>
+                </div>
         </div>
         <div th:if="${jobs.isEmpty()}">
             <h5>No Jobs</h5>
@@ -368,31 +374,31 @@
                         <!-- First -->
                         <li class="page-item" th:classappend="${jobPage == 1} ? 'disabled'">
                             <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${1},
-                               search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">First</a>
+                               search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}">First</a>
                         </li>
                         <!-- Prev -->
                         <li class="page-item" th:classappend="${jobPage == 1} ? 'disabled'">
                             <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${jobPage -1},
-                               search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">Prev</a>
+                               search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}">Prev</a>
                         </li>
                     </ul>
                     <ul class="pagination mb-1 d-flex justify-content-center">
                         <!-- pages: -2,-1,+0,+1,+2 -->
                         <li class="page-item" th:each="page : ${pages}" th:if="${jobPage -2 == page ||jobPage -1 == page || jobPage == page || jobPage +1 == page || jobPage +2 == page}" th:classappend="${page == jobPage} ? ' active'">
                             <a class="page-link" th:text="${page}" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${page},
-                               search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}"></a>
+                               search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}"></a>
                         </li>
                     </ul>
                     <ul class="pagination d-flex justify-content-center">
                         <!-- Next -->
                         <li class="page-item" th:classappend="${jobPage == lastPage} ? 'disabled'">
                             <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${jobPage +1},
-                               search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">Next</a>
+                               search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}">Next</a>
                         </li>
                         <!-- Last -->
                         <li class="page-item" th:classappend="${jobPage == lastPage} ? 'disabled'">
                             <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${lastPage},
-                               search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">Last</a>
+                               search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}">Last</a>
                         </li>
                     </ul>
                 </div>

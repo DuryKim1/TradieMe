@@ -131,7 +131,7 @@ public class JobServiceTest {
     public void getNumberOfJobPages_DefaultJobAmount_LessJobsThanFullPage() {
         RenovationRecord renovationRecord = establishRenovationRecord();
 
-        Assertions.assertEquals(1, jobService.getNumPages(renovationRecord));
+        Assertions.assertEquals(1, jobService.getNumPages(renovationRecord, "false"));
     }
 
     @Test
@@ -139,14 +139,14 @@ public class JobServiceTest {
         jobService.setNumberOfJobs(1);
         RenovationRecord renovationRecord = establishRenovationRecord();
 
-        Assertions.assertEquals(4, jobService.getNumPages(renovationRecord));
+        Assertions.assertEquals(4, jobService.getNumPages(renovationRecord, "false"));
     }
 
     @Test
     public void getNumberOfJobPages_NoJobs() {
         RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
 
-        Assertions.assertEquals(0, jobService.getNumPages(renovationRecord));
+        Assertions.assertEquals(0, jobService.getNumPages(renovationRecord, "false"));
     }
 
     private RenovationRecord establishRenovationRecordMoreThanTenJobs() {
@@ -191,7 +191,7 @@ public class JobServiceTest {
         int currentPage = 11;
         List<Integer> expectedPages = Arrays.asList(1, 9, 10, 11);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -201,7 +201,7 @@ public class JobServiceTest {
         int currentPage = 1;
         List<Integer> expectedPages = Arrays.asList(1, 2, 3, 11);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -211,7 +211,7 @@ public class JobServiceTest {
         int currentPage = 3;
         List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 11);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -221,7 +221,7 @@ public class JobServiceTest {
         int currentPage = 9;
         List<Integer> expectedPages = Arrays.asList(1, 7, 8, 9, 10, 11);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -231,7 +231,7 @@ public class JobServiceTest {
         int currentPage = 6;
         List<Integer> expectedPages = Arrays.asList(1, 4, 5, 6, 7, 8, 11);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -241,7 +241,7 @@ public class JobServiceTest {
         int currentPage = 9;
         List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -251,7 +251,7 @@ public class JobServiceTest {
         int currentPage = 2;
         List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test

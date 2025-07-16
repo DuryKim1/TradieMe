@@ -277,9 +277,12 @@ public class JobService {
      * @param record The RenovationRecord for which the jobs are being paginated.
      * @return The total number of pages to be displayed.
      */
-    public int getNumPages(RenovationRecord record) {
+    public int getNumPages(RenovationRecord record, String filter) {
         if (numberOfJobs == 0 || record.getJobs() == null || record.getJobs().isEmpty()) {
             return 0;
+        }
+        if (!Objects.equals(filter, "false")) {
+            return (int)Math.ceil((double) (record.getJobs().stream().filter(j -> Objects.equals(j.getStatus(), filter)).toList().size()) / numberOfJobs);
         }
         return (int)Math.ceil((double) (record.getJobs().size()) / numberOfJobs);
     }
@@ -312,8 +315,8 @@ public class JobService {
      * @param renovationRecord the record for which the jobs are from.
      * @return A list of the visible pagination button pages.
      */
-    public List<Integer> getPageList(Integer currentPage, RenovationRecord renovationRecord) {
-        int numPages = getNumPages(renovationRecord);
+    public List<Integer> getPageList(Integer currentPage, RenovationRecord renovationRecord, String filter) {
+        int numPages = getNumPages(renovationRecord, filter);
         if (numPages > 10) {
             return Stream.of(1, currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2, numPages)
                     .filter(num -> num > 0 && num <= numPages).distinct().toList();

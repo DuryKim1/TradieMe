@@ -121,6 +121,18 @@ public class RenovationDetailsController {
         }
     }
 
+    @PostMapping("/my-renovations/details/filter")
+    public void postFilterJobs(
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "search", defaultValue = "false-0--") String search,
+            @RequestParam(name = "filter") String filter,
+            Model model,
+            Principal principal
+    ) {
+        model.addAttribute("filter", filter);
+        getRenovationDetails("name", renoId, 1, search, model, principal);
+    }
+
     /**
      * Posts the job page number the user has inputted, validates the number
      * then redirects to the corresponding job page

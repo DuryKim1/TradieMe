@@ -304,9 +304,22 @@
             + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-primary" th:if="${publicUser == false}">
             Add new job
         </a>
+        <div class="dropdown show">
+            <a class="btn btn-secondary dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                Dropdown link
+            </a>
+
+            <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                <a class="dropdown-item" th:ref="@{/my-renovations/details/filter(id=${renoId}, search=${searched} + '-' + ${searchPage}
+            + '-' + ${search} + '-' + ${searchTags}, fiter = ${'Not Started'})}">Not Started</a>
+                <a class="dropdown-item" href="#">Another action</a>
+                <a class="dropdown-item" href="#">Something else here</a>
+            </div>
+        </div>
     </div>
     <div class="container mb-4 d-flex flex-column">
-        <div th:each="job : ${jobs}" class="d-flex align-items-start mb-2">
+
+        <div th:each="job : ${jobs.stream().filter(j.status == ${filter}).toList()}" class="d-flex align-items-start mb-2">
             <form th:action="@{/my-renovations/details/update-icon(id=${renoId}, jobId=${job.id}, selectedIcon=${icon})}" method="post" >
                 <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
                     <img class="job-icon"

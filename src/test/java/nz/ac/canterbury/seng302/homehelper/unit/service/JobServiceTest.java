@@ -153,15 +153,27 @@ public class JobServiceTest {
         RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
         Job job = new Job("Test", "Test", "05/10/2049");
         Job job2 = new Job("secondTest", "Test", "05/10/2049");
+        job.setStatus("Not Started");
+        job2.setStatus("Not Started");
         Job job3 = new Job("thirdTest", "Test", "05/10/2049");
         Job job4 = new Job("fourthTest", "Test", "05/10/2049");
+        job3.setStatus("In Progress");
+        job4.setStatus("In Progress");
         Job job5 = new Job("fifthTest", "Test", "05/10/2049");
         Job job6 = new Job("sixthTest", "Test", "05/10/2049");
+        job5.setStatus("In Progress");
+        job6.setStatus("In Progress");
         Job job7 = new Job("seventhTest", "Test", "05/10/2049");
         Job job8 = new Job("eighthTest", "Test", "05/10/2049");
+        job7.setStatus("In Progress");
+        job8.setStatus("In Progress");
         Job job9 = new Job("ninthTest", "Test", "05/10/2049");
         Job job10 = new Job("tenthTest", "Test", "05/10/2049");
         Job job11 = new Job("eleventhTest", "Test", "05/10/2049");
+        job9.setStatus("In Progress");
+        job10.setStatus("In Progress");
+        job11.setStatus("In Progress");
+
         renovationRecord.setJobs(Arrays.asList(job, job2, job3, job4, job5, job6, job7, job8, job9, job10, job11));
 
         return renovationRecord;
@@ -389,5 +401,35 @@ public class JobServiceTest {
         jobService.editIcon(job.getId(), "fa-solid fa-hammerfa-solid fa-hammer");
 
         verify(jobRepository, times(1)).save(job);
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_Filtered_OnePage() {
+        RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenJobs();
+        jobService.setNumberOfJobs(5);
+        int currentPage = 1;
+        List<Integer> expectedPages = List.of(1);
+
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "Not Started"));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_Filtered_MultiplePages() {
+        RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenJobs();
+        jobService.setNumberOfJobs(5);
+        int currentPage = 1;
+        List<Integer> expectedPages = List.of(1, 2);
+
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "In Progress"));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_Filtered_NoPages() {
+        RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenJobs();
+        jobService.setNumberOfJobs(5);
+        int currentPage = 1;
+        List<Integer> expectedPages = List.of();
+
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "Completed"));
     }
 }

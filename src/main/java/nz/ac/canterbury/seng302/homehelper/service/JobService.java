@@ -176,6 +176,11 @@ public class JobService {
         }
     }
 
+    public void editJobStatus(Job job, String newStatus) {
+        job.setStatus(newStatus);
+        jobRepository.save(job);
+    }
+
     /**
      * Validates the name, description and due date of a job
      * @param job the job being validated

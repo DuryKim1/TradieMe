@@ -332,4 +332,17 @@ public class RenovationDetailsController {
         }
         return "redirect:" + request.getHeader("Referer");
     }
+
+    @PostMapping("/my-renovations/details/change-job-state")
+    public String changeJobState(
+            @RequestParam(name = "jobId") long jobId,
+            @RequestParam(name = "jobName") String jobName,
+            @RequestParam(name = "newJobState") String newJobState,
+            HttpServletRequest request) {
+        logger.info("POST /my-renovations/details/change-job-state");
+
+        Job job = jobService.getJobById(jobId);
+        jobService.editJobStatus(job, newJobState);
+        return "redirect:" + request.getHeader("Referer");
+    }
 }

@@ -295,6 +295,46 @@ public class JobFormController {
     }
 
 
+    //TODO:add javadoc and add logic to post the job listing
+    @PostMapping("my-renovations/post-job")
+    public String makeJobPublic(
+            @RequestParam(name = "jobName") String jobName,
+            @RequestParam(name = "jobDescription") String jobDescription,
+            @RequestParam(name = "jobStartDate") String jobStartDate,
+            @RequestParam(name = "jobDueDate") String jobDueDate,
+            @RequestParam(name = "jobId") Long jobId,
+            @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "renoName") String renoName,
+            @RequestParam(name = "search", required = false) String search,
+            Principal principal,
+            Model model) {
+        logger.info("GET /my-renovations/post-job");
+
+        RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
+        Job job = jobService.getAndAuthenticateJob(jobName, jobId, record);
+
+        try {
+            model.addAttribute("jobName", jobName);
+            model.addAttribute("jobDescription", jobDescription);
+            model.addAttribute("jobStartDate",jobStartDate);
+            model.addAttribute("jobDueDate", jobDueDate);
+            model.addAttribute("jobId", job.getId());
+            model.addAttribute("selectedRooms", selectedRooms);
+            model.addAttribute("id", record.getId());
+            model.addAttribute("name", record.getName());
+            model.addAttribute("search", search);
+            return "postJobTemplate";
+
+        } catch (NullPointerException e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            return "error";
+        }
+    }
+
+
     /**
      * Splits string of room names into a list
      * @param rooms string of room names

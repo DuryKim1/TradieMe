@@ -340,8 +340,8 @@ public class RenovationDetailsController {
      * @param request HttpServletRequest of session
      * @return the redirect back to the users last page
      */
-    @PostMapping("/my-renovations/details/change-job-status")
-    public String changeJobState(@RequestParam(name = "jobId") long jobId,
+    @PostMapping("/my-renovations/details/update-job-status")
+    public String updateJobStatus(@RequestParam(name = "jobId") long jobId,
                                  @RequestParam(name = "newJobStatus") String newJobStatus,
                                  HttpServletRequest request) {
         logger.info("POST /my-renovations/details/change-job-state");

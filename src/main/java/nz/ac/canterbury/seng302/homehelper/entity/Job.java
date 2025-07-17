@@ -35,7 +35,7 @@ public class Job {
     private String icon = null;
 
     @Column
-    private String status;
+    private String status = "Not Started";
 
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "job_id")
@@ -57,7 +57,6 @@ public class Job {
         this.description = description;
         this.dueDate = dueDate;
         this.rooms = new ArrayList<>();
-        this.status = "Not Started";
         this.expenses = new ArrayList<>();
     }
 

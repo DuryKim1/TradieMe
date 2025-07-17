@@ -17,7 +17,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 @Controller
 public class ExpenseFormController {
@@ -52,6 +56,10 @@ public class ExpenseFormController {
             Model model) {
         logger.info("GET /add-expense");
 
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        String todayDateString = dateFormat.format(new Date());
+
         model.addAttribute("renoName", renoName);
         model.addAttribute("renoId", renoId);
         model.addAttribute("jobName", jobName);
@@ -59,6 +67,8 @@ public class ExpenseFormController {
         model.addAttribute("expenseCost", "");
         model.addAttribute("description", "");
         model.addAttribute("descLen", "0/512");
+        model.addAttribute("category", "");
+        model.addAttribute("expenseDate", todayDateString);
         return "expenseFormTemplate";
     }
 
@@ -83,6 +93,8 @@ public class ExpenseFormController {
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "expenseCost") String expenseCost,
             @RequestParam(name = "description") String description,
+            @RequestParam(name = "category") String category,
+            @RequestParam(name = "expenseDate") String expenseDate,
             Model model,
             Principal principal) {
         logger.info("POST /add-expense");
@@ -90,8 +102,10 @@ public class ExpenseFormController {
         try {
             RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
             Job job = jobService.getAndAuthenticateJob(jobName, jobId, record);
-            Expense expense = new Expense(expenseCost, description);
+
+            Expense expense = new Expense(expenseCost, description, category, expenseDate);
             expense.setJob(job);
+
             expenseService.validateExpense(expense);
 
             expenseService.addExpense(expense);
@@ -104,10 +118,13 @@ public class ExpenseFormController {
             model.addAttribute("expenseCost", expenseCost);
             model.addAttribute("description", description);
             model.addAttribute("descLen", description.codePointCount(0, description.length()) + "/512");
+            model.addAttribute("category", category);
+            model.addAttribute("expenseDate", expenseDate);
 
             List<String> errorMessages= expenseService.getErrorMessages(e.getMessage());
             model.addAttribute("expenseCostErrorMessage", errorMessages.get(0));
             model.addAttribute("descriptionErrorMessage", errorMessages.get(1));
+            model.addAttribute("expenseDateErrorMessage", errorMessages.get(2));
 
             return "expenseFormTemplate";
         }

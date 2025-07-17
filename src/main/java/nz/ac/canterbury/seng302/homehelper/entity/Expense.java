@@ -27,9 +27,11 @@ public class Expense {
 
     public Expense() {}
 
-    public Expense(String cost, String description) {
+    public Expense(String cost, String description, String category, String date) {
         this.cost = cost;
         this.description = description;
+        this.category = category;
+        this.date = date;
     }
 
     public Long getId() {

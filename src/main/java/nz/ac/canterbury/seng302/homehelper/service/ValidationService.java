@@ -6,7 +6,10 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.time.LocalDate;
 import java.util.Objects;
@@ -348,10 +351,49 @@ public class ValidationService {
      * @param expenseCost string of the expense cost
      * @return true if cost matches floating point number form, false otherwise
      */
-    public Boolean checkExpenseCost(String expenseCost) {
+    public Boolean correctExpenseCostFormat(String expenseCost) {
         String costRegex = "^([0-9]*[.])?[0-9]+$";
         Pattern pattern = Pattern.compile(costRegex);
         Matcher matcher = pattern.matcher(expenseCost);
         return matcher.matches();
+    }
+
+    /**
+     * Checks if a date string is in the right date format
+     * @param date date string being checked
+     * @return true if date string matches format, false otherwise
+     */
+    public Boolean correctDateFormat(String date) {
+        return Pattern.matches("[0-9]{2}/[0-9]{2}/[0-9]{4}", date);
+    }
+
+    /**
+     * Checks if a date string is before today's date
+     * @param dateString date string being checked
+     * @return true if date string is in the past, false otherwise
+     * @throws ParseException thrown if date is not a valid date
+     */
+    public Boolean dateInThePast(String dateString) throws ParseException {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        Date date = dateFormat.parse(dateString);
+        String todayDateString = dateFormat.format(new Date());
+        Date todayDate = dateFormat.parse(todayDateString);
+        return date.before(todayDate);
+    }
+
+    /**
+     * Checks if a date string is after today's date
+     * @param dateString date string being checked
+     * @return true if date string is in the future, false otherwise
+     * @throws ParseException thrown if date is not a valid date
+     */
+    public Boolean dateInTheFuture(String dateString) throws ParseException {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        Date date = dateFormat.parse(dateString);
+        String todayDateString = dateFormat.format(new Date());
+        Date todayDate = dateFormat.parse(todayDateString);
+        return date.after(todayDate);
     }
 }

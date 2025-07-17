@@ -34,12 +34,12 @@ public class Job {
     @Column
     private String icon = null;
 
+    @Column
+    private String status;
+
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "job_id")
     private List<Expense> expenses;
-
-    @Column
-    private String status;
 
     /**
      * JPA required no-args constructor
@@ -57,8 +57,8 @@ public class Job {
         this.description = description;
         this.dueDate = dueDate;
         this.rooms = new ArrayList<>();
-        this.expenses = new ArrayList<>();
         this.status = "Not Started";
+        this.expenses = new ArrayList<>();
     }
 
     public Long getId() {return id;}

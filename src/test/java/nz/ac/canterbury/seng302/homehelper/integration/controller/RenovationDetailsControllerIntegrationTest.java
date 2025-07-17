@@ -30,10 +30,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -490,5 +487,90 @@ public class RenovationDetailsControllerIntegrationTest {
         Mockito.verify(renovationRecordRepository).save(recordCaptor.capture());
         RenovationRecord record = recordCaptor.getValue();
         Assertions.assertTrue(record.getIsPublic());
+    }
+
+    @Test
+    public void getRenovationDetails_FilteredJobs_NoFilter() throws Exception {
+        Mockito.when(principal.getName()).thenReturn("john@example.com");
+        User user = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
+        Mockito.when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
+
+        RenovationRecord renovationRecord1 = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
+        Job job1 = new Job("job1", "job1", "28/02/2077");
+        job1.setStatus("Not Started");
+        renovationRecord1.setJobs(List.of(job1));
+        renovationRecord1.setId(1L);
+        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord1));
+        Mockito.when(jobRepository.findAllFromRenovationRecord(eq(renovationRecord1), any(Pageable.class))).thenReturn(new SliceImpl<>(List.of(job1)));
+
+
+        mockMvc.perform(get("/my-renovations/details")
+                        .param("name", "Record")
+                        .param("id", "1")
+                        .param("job-page", "1")
+                        .param("filter", "false")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("renovationDetailsTemplate"))
+                .andExpect(model().attribute("publicUser", false))
+                .andExpect(model().attribute("jobs", List.of(job1)))
+                .andExpect(model().attribute("pages", Collections.singletonList(1)));
+    }
+
+    @Test
+    public void getRenovationDetails_FilteredJobs_FilteredWithResult() throws Exception {
+        Mockito.when(principal.getName()).thenReturn("john@example.com");
+        User user = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
+        Mockito.when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
+
+        RenovationRecord renovationRecord1 = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
+        Job job1 = new Job("job1", "job1", "28/02/2077");
+        job1.setStatus("Not Started");
+        Job job2 = new Job("job2", "job2", "28/02/2077");
+        job1.setStatus("In Progress");
+        renovationRecord1.setJobs(List.of(job1, job2));
+        renovationRecord1.setId(1L);
+        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord1));
+        Mockito.when(jobRepository.findAllFromRenovationRecordFiltered(eq(renovationRecord1), any(Pageable.class), eq("Not Started"))).thenReturn(new SliceImpl<>(List.of(job1)));
+
+
+        mockMvc.perform(get("/my-renovations/details")
+                        .param("name", "Record")
+                        .param("id", "1")
+                        .param("job-page", "1")
+                        .param("filter", "Not Started")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("renovationDetailsTemplate"))
+                .andExpect(model().attribute("publicUser", false))
+                .andExpect(model().attribute("jobs", List.of(job1)))
+                .andExpect(model().attribute("pages", Collections.singletonList(1)));
+    }
+
+    @Test
+    public void getRenovationDetails_FilteredJobs_NoResults() throws Exception {
+        Mockito.when(principal.getName()).thenReturn("john@example.com");
+        User user = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
+        Mockito.when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
+
+        RenovationRecord renovationRecord1 = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
+        Job job1 = new Job("job1", "job1", "28/02/2077");
+        job1.setStatus("Not Started");
+        renovationRecord1.setId(1L);
+        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord1));
+        Mockito.when(jobRepository.findAllFromRenovationRecordFiltered(eq(renovationRecord1), any(Pageable.class), eq("Blocked"))).thenReturn(new SliceImpl<>(Collections.emptyList()));
+
+
+        mockMvc.perform(get("/my-renovations/details")
+                        .param("name", "Record")
+                        .param("id", "1")
+                        .param("job-page", "1")
+                        .param("filter", "Blocked")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("renovationDetailsTemplate"))
+                .andExpect(model().attribute("publicUser", false))
+                .andExpect(model().attribute("jobs", Collections.emptyList()))
+                .andExpect(model().attribute("pages", Collections.emptyList()));
     }
 }

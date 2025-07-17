@@ -13,9 +13,7 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -270,6 +268,7 @@ public class JobService {
      * Gets the total number of pages of jobs when paginating by the set numberOfJobs
      * Uses Math.ceil to round up the result so that the remaining jobs have a page.
      * @param record The RenovationRecord for which the jobs are being paginated.
+     * @param filter The filter being applied to the selected jobs
      * @return The total number of pages to be displayed.
      */
     public int getNumPages(RenovationRecord record, String filter) {
@@ -287,6 +286,7 @@ public class JobService {
      * Uses the set numberOfJobs to determine the number of jobs to be included in the Slice.
      * @param page The page number to select. (Offset for the database query.)
      * @param renovationRecord The RenovationRecord for the jobs to be selected.
+     * @param filter The filter being applied to the jobs being selected.
      * @return The Slice object containing the batch of jobs.
      */
     public Slice<Job> getJobPages(Integer page, RenovationRecord renovationRecord, String filter) {
@@ -308,6 +308,7 @@ public class JobService {
      * Used by the RenovationDetailsController
      * @param currentPage the currently active page to base the others off of.
      * @param renovationRecord the record for which the jobs are from.
+     * @param filter The filter being applied to the jobs being selected.
      * @return A list of the visible pagination button pages.
      */
     public List<Integer> getPageList(Integer currentPage, RenovationRecord renovationRecord, String filter) {

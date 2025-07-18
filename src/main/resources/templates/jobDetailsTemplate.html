@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${jobName}">Job Details</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container">
+    <a th:text="'Back to ' + ${renovationRecord.getName()}" class="button btn-primary mt-3"
+       th:href="@{/my-renovations/details(name=${renovationRecord.getName()},id=${renovationRecord.getId()})}">
+        Back to search results
+    </a>
+
+    <div class="mt-xxl-3">
+        <div class="header-container d-flex flex-column flex-md-row">
+            <h1 class="text-break" th:text="${job.getName()}"></h1>
+        </div>
+    </div>
+
+    <div class="container mb-4 text-break" th:text="${job.getDescription()}"></div>
+    <div class="container mb-4 text-break" th:text="'Start Date: ' + ${job.getStartDate()}"></div>
+    <div class="container mb-4 text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></div>
+
+    <h3>Rooms</h3>
+    <div class="container mb-3">
+        <div th:if="${!job.getRooms().isEmpty()}" class="row">
+            <div class="card" th:each="room : ${job.getRooms()}">
+                <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy">
+                <h5 class="text-break" th:text="${room.getName()}"></h5>
+            </div>
+        </div>
+        <div th:if="${job.getRooms().isEmpty()}">
+            <h5>No Rooms</h5>
+        </div>
+    </div>
+</div>
+</body>
+</html>

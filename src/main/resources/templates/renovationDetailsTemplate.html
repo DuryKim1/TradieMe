@@ -318,28 +318,19 @@
                     </ul>
                 </div>
             </form>
-
-<!--        /* currently this just routes to edit job details page, update later to route to job listings page */-->
-            <form th:action="@{/my-renovations/post-job}" method="post">
-                <input type="hidden" name="renoName" th:value="${renoName}" />
-                <input type="hidden" name="id" th:value="${renoId}" />
-                <input type="hidden" name="jobName" th:value="${job.getName()}" />
-                <input type="hidden" name="jobId" th:value="${job.getId()}" />
-                <input type="hidden" name="search" th:value="${search}" />
-
-                <button type="submit"
-                        style="all: unset; display: block; width: 100%; text-align: left; border-radius: 12px;
+                <a th:href="@{/my-renovations/job-details(jobId=${job.getId()},jobName=${job.getName()})}"
+                   type="submit"
+                   style="all: unset; display: block; width: 100%; text-align: left; border-radius: 12px;
                    padding: 1rem; transition: transform 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"
-                        onmouseover="this.style.transform='scale(1.01)';"
-                        onmouseout="this.style.transform='scale(1)';">
+                   onmouseover="this.style.transform='scale(1.01)';"
+                   onmouseout="this.style.transform='scale(1)';">
                     <div class="ms-3">
                         <h5 class="text-break" th:text="${job.getName()}"></h5>
                         <p class=" text-break mb-2" th:text="${job.getDescription()}" ></p>
                         <p th:if="${job.getStartDate() != null}" class="text-break" th:text="'Start Date: ' + ${job.getStartDate()}"></p>
                         <p th:if="${job.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></p>
                     </div>
-                </button>
-            </form>
+                </a>
             <div class="ms-3 w-25" th:if="${publicUser == false}">
                 <a th:href="@{/my-renovations/edit-job(name=${renoName},id=${renoId},jobName=${job.getName()},
                jobId=${job.getId()},search=${searched} + '-' + ${searchPage} + '-'+ ${search} + '-' + ${searchTags})}" class="btn btn-secondary">

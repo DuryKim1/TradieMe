@@ -506,7 +506,7 @@ public class RenovationDetailsControllerIntegrationTest {
     public void updateJobStatus_NewStatusSet_JobStatusChangedToNewStatus(String jobStatus) throws Exception {
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), "john@example.com");
         record.setId(1L);
-        Job job = new Job("Job", "Job", null);
+        Job job = new Job("Job", "Job", "No Category", null);
         job.setId(1L);
         job.setRenovationRecord(record);
         record.setJobs(List.of(job));

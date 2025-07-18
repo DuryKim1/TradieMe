@@ -72,7 +72,7 @@ public class ExpenseFormControllerIntegrationTest {
         record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(),
                 "john@example.com");
         record.setId(1L);
-        job = new Job("Job", "Job", null);
+        job = new Job("Job", "Job", "No Category", null);
         job.setId(1L);
         job.setRenovationRecord(record);
         record.setJobs(List.of(job));
@@ -120,7 +120,7 @@ public class ExpenseFormControllerIntegrationTest {
                         .param("category", category)
                         .param("expenseDate", date)
                         .principal(principal))
-                .andExpect(view().name("redirect:/my-renovations/details?name=" + record.getName() + "&id=" + record.getId()));
+                .andExpect(view().name("redirect:/my-renovations/job-details?jobName=" + job.getName() + "&jobId=" + job.getId()));
 
         ArgumentCaptor<Expense> expenseCaptor = ArgumentCaptor.forClass(Expense.class);
         Mockito.verify(expenseRepository).save(expenseCaptor.capture());

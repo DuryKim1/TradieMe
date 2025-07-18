@@ -234,8 +234,7 @@ public class JobService {
         Date jobStartDate = null;
         SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
         dateFormat.setLenient(false);
-        System.out.println("Start date input: " + jobStartDateTrim);
-        System.out.println("Due date input: " + jobDueDateTrim);
+
         if (!validationService.stringEmpty(jobDueDateTrim)) {
             if (!validationService.correctDateFormat(jobDueDateTrim)) {
                 errors.add(TASK_DUE_DATE_INVALID_FORMAT);
@@ -255,17 +254,17 @@ public class JobService {
 
         if (!validationService.stringEmpty(jobStartDateTrim)) {
             if (!validationService.correctDateFormat(jobStartDateTrim)) {
-                errors.add(TASK_DUE_DATE_INVALID_FORMAT);
+                errors.add(TASK_START_DATE_INVALID_FORMAT);
             } else {
                 try {
                     jobDueDate = dateFormat.parse(jobStartDateTrim);
                     isValidDueDate = true;
 
                     if (validationService.dateInThePast(jobStartDateTrim)) {
-                        errors.add(TASK_DUE_DATE_NOT_IN_FUTURE);
+                        errors.add(TASK_START_DATE_NOT_IN_FUTURE);
                     }
                 } catch (ParseException e) {
-                    errors.add(TASK_DUE_DATE_INVALID_DATE);
+                    errors.add(TASK_START_DATE_INVALID_DATE);
                 }
             }
         }

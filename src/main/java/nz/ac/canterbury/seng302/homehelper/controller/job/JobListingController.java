@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.job;
 
+import nz.ac.canterbury.seng302.homehelper.entity.JobCardInfo;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -12,6 +13,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Controller
 public class JobListingController {
@@ -43,6 +46,10 @@ public class JobListingController {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
         }
+        logger.warn("Starting job listing");
+        List<JobCardInfo> jobCardInfoList = jobService.getJobCards(userService);
+        logger.warn("Ending job listing");
+        model.addAttribute("jobs", jobCardInfoList);
         return "jobListingPage";
     }
 }

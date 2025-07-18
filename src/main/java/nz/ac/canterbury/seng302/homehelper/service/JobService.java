@@ -205,6 +205,16 @@ public class JobService {
     }
 
     /**
+     * Changes the posted status of a job and saves the change in storage
+     * @param job job whose posted status is being changed
+     * @param isPosted boolean value that the job's posted status is being set to
+     */
+    public void editJobPostStatus(Job job, boolean isPosted) {
+        job.setIsPosted(isPosted);
+        jobRepository.save(job);
+    }
+
+    /**
      * Validates the name, description and due date of a job
      * @param job the job being validated
      */

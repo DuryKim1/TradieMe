@@ -18,34 +18,33 @@ public class Job {
     @Column(name = "job_id")
     private Long id;
 
-
     @Column(nullable = false)
     private String name;
-
 
     @Column(nullable = false, length = 1024) // Was 512, but needed to be larger to allow emojis
     private String description;
 
     @Column
     private String dueDate;
+
     @Column
     private String startDate;
-
 
     @ManyToMany(mappedBy = "jobs", fetch = FetchType.EAGER)
     private List<Room> rooms;
 
-
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "renovation_record_id")
     private RenovationRecord renovationRecord;
-
 
     @Column
     private String icon = null;
 
     @Column
     private String status = "Not Started";
+
+    @Column
+    private boolean isPosted = false;
 
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "job_id")
@@ -79,8 +78,8 @@ public class Job {
     public String getDescription() {return description;}
 
     public String getDueDate() {return dueDate;}
-    public String getStartDate() {return startDate;}
 
+    public String getStartDate() {return startDate;}
 
     public List<Room> getRooms() {return rooms;}
 
@@ -95,8 +94,8 @@ public class Job {
     public void setDueDate(String dueDate) {
         this.dueDate = dueDate;
     }
-    public void setStartDate(String startDate) {this.startDate = startDate;}
 
+    public void setStartDate(String startDate) {this.startDate = startDate;}
 
     public void setRooms(List<Room> rooms) {this.rooms = rooms;}
 
@@ -120,6 +119,14 @@ public class Job {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public boolean getIsPosted() {
+        return isPosted;
+    }
+
+    public void setIsPosted(boolean isPosted) {
+        this.isPosted = isPosted;
     }
 
     public List<Expense> getExpenses() {return expenses;}

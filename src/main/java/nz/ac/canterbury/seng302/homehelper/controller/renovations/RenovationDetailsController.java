@@ -351,4 +351,22 @@ public class RenovationDetailsController {
 
         return "redirect:" + request.getHeader("Referer");
     }
+
+    /**
+     * This post is used to update the posted status of a job
+     * @param jobId ID of the job
+     * @param isPosted Boolean value that the job's posted status will be set to
+     * @param request HttpServletRequest of session
+     * @return the redirect back to the users last page
+     */
+    @PostMapping("/my-renovations/details/update-posted-status")
+    public String postJob(@RequestParam(name = "jobId") long jobId,
+                          @RequestParam(name = "posted") boolean isPosted,
+                          HttpServletRequest request) {
+        logger.info("POST /my-renovations/details/post-job");
+
+        Job job = jobService.getJobById(jobId);
+        jobService.editJobPostStatus(job, isPosted);
+        return "redirect:" + request.getHeader("Referer");
+    }
 }

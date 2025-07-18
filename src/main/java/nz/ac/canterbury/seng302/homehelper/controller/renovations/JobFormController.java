@@ -295,7 +295,20 @@ public class JobFormController {
     }
 
 
-    //TODO:add javadoc and add logic to post the job listing
+    /**
+     * @param jobName Name of the job
+     * @param jobDescription Description of the job
+     * @param jobStartDate Start date for the job
+     * @param jobDueDate Due date for the job
+     * @param jobId ID of the job
+     * @param selectedRooms Renovation record rooms selected for the job
+     * @param renoId Renovation record ID
+     * @param renoName Renovation record name
+     * @param principal The currently authenticated user
+     * @param model map-like representation of data to be used in thymeleaf display
+     * @return thymeleaf postJobTemplate
+     */
+    //TODO: add logic to post job
     @PostMapping("my-renovations/post-job")
     public String makeJobPublic(
             @RequestParam(name = "jobName") String jobName,

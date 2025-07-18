@@ -567,4 +567,5 @@ public class JobFormControllerIntegrationTest {
                 .andExpect(view().name("jobFormTemplate"))
                 .andExpect(model().attribute("jobDueDateErrorMessage", expectedErrorMessage));
     }
+
 }

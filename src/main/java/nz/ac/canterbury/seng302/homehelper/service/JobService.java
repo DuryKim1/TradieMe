@@ -177,6 +177,16 @@ public class JobService {
     }
 
     /**
+     * Changes the status of a job and saves the change in storage
+     * @param job job whose status is being changed
+     * @param newStatus the new job status the job will be changed to
+     */
+    public void editJobStatus(Job job, String newStatus) {
+        job.setStatus(newStatus);
+        jobRepository.save(job);
+    }
+
+    /**
      * Validates the name, description and due date of a job
      * @param job the job being validated
      */

@@ -176,6 +176,41 @@
         .suggestion:hover {
             background-color: #f0f0f0;
         }
+
+        .notstarted {
+            background-color: #6c757d;
+            border-color: #6c757d;
+            color: #fff;
+            text-align: center;
+        }
+
+        .inprogress {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+            color: #fff;
+            text-align: center;
+        }
+
+        .completed {
+            background-color: #198754;
+            border-color: #198754;
+            color: #ffffff;
+            text-align: center;
+        }
+
+        .cancelled {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: #ffffff;
+            text-align: center;
+        }
+
+        .blocked {
+            background-color: #ffc107;
+            border-color: #ffc107;
+            color: #000000;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
@@ -295,12 +330,36 @@
             <div class="ms-3">
                 <h5 class="text-break" th:text="${job.getName()}"></h5>
                 <p class=" text-break mb-2" th:text="${job.getDescription()}" ></p>
-                <p th:if="${job.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></p>
+                <p th:if="${job.getDueDate() != null}" class="text-break mb-2" th:text="'Due Date: ' + ${job.getDueDate()}"></p>
+                <form th:action="@{/my-renovations/details/update-job-status(jobId=${job.getId()})}" method="post">
+                    <select id="jobState" th:name="newJobStatus" class="form-select" th:classappend='${job.getStatus().replaceAll(" ", "").toLowerCase()}'
+                        onchange="submit()" style="width: 150px;">
+                        <option th:value="'Not Started'" th:selected="${job.getStatus().equals('Not Started')}">
+                            Not Started
+                        </option>
+                        <option th:value="'In Progress'" th:selected="${job.getStatus().equals('In Progress')}">
+                            In Progress
+                        </option>
+                        <option th:value="'Completed'" th:selected="${job.getStatus().equals('Completed')}">
+                            Completed
+                        </option>
+                        <option th:value="'Cancelled'" th:selected="${job.getStatus().equals('Cancelled')}">
+                            Cancelled
+                        </option>
+                        <option th:value="'Blocked'" th:selected="${job.getStatus().equals('Blocked')}">
+                            Blocked
+                        </option>
+                    </select>
+                </form>
             </div>
             <div class="ms-3 w-25" th:if="${publicUser == false}">
                 <a th:href="@{/my-renovations/edit-job(name=${renoName},id=${renoId},jobName=${job.getName()},
                 jobId=${job.getId()},search=${searched} + '-' + ${searchPage} + '-'+ ${search} + '-' + ${searchTags})}" class="btn btn-secondary">
                     <i class="bi bi-x-circle"></i>Edit &#10000
+                </a>
+                <a th:href="@{/my-renovations/add-expense(name=${renoName},id=${renoId},jobName=${job.getName()},
+                jobId=${job.getId()})}" class="btn btn-primary">
+                    Add Expense
                 </a>
             </div>
         </div>

@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.controller.job;
 
-import nz.ac.canterbury.seng302.homehelper.entity.JobCardInfo;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -14,6 +13,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import java.security.Principal;
 
+/**
+ * Controller that manages the job listing page and job listings queries eg. filters and pagination for jobs
+ */
 @Controller
 public class JobListingController {
     Logger logger = LoggerFactory.getLogger(JobListingController.class);
@@ -22,6 +24,13 @@ public class JobListingController {
     private RenovationRecordService renovationRecordService;
     private UserService userService;
 
+    /**
+     * Constructor for the Job listings controller. This sets up the services used for
+     * fetching and displaying users posted jobs.
+     * @param jobService fetches jobs from the job repo
+     * @param renovationRecordService is used to find the locations of jobs.
+     * @param userService used to find info about the users that own/post jobs
+     */
     @Autowired
     public JobListingController(
             JobService jobService,
@@ -32,10 +41,17 @@ public class JobListingController {
         this.userService = userService;
     }
 
+    /**
+     * This provides the details that are to be displayed on the job listings page.
+     * @param principal the logged-in users info
+     * @param model the model which is passed to the front end to extract info
+     * @return the job listing page template.
+     */
     @GetMapping("/job-listings")
     public String getJobListing(
             Principal principal,
             Model model) {
+        logger.info("get /job-listings");
         if (principal != null) {
             model.addAttribute("loggedIn", true);
             User user = userService.getUser(principal.getName());

@@ -106,7 +106,7 @@
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 <div class="container">
-    <a class="button btn-primary mt-3"
+    <a class="button btn-primary m-3"
        th:href="@{/my-renovations/details(name=${renovationRecord.getName()},id=${renovationRecord.getId()})}">
         Back to renovation record
     </a>
@@ -158,7 +158,7 @@
                 </form>
 
                 <a th:href="@{/my-renovations/edit-job(name=${renovationRecord.getName()},id=${renovationRecord.getId()},jobName=${job.getName()},
-               jobId=${job.getId()})}" class="btn btn-secondary ms-4">
+               jobId=${job.getId()})}" class="btn btn-secondary ms-4 w-auto">
                     <i class="bi bi-x-circle"></i>Edit &#10000
                 </a>
             </div>

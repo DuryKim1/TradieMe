@@ -19,6 +19,9 @@
                     <li class="navbar-nav" th:if="${loggedIn == true}">
                         <a th:href="@{'/search?searchString='}" class="nav-link">Search / Browse Renovations</a>
                     </li>
+                    <li class="navbar-nav" th:if="${loggedIn == true}">
+                        <a th:href="@{'/job-listings'}" class="nav-link">Job Listings</a>
+                    </li>
                 </ul>
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
                     <li class="nav-item dropdown" th:if="${loggedIn == true}">
@@ -70,6 +73,9 @@
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
                     <a th:href="@{'/search'}" class="nav-link">Search</a>
+                </li>
+                <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
+                    <a th:href="@{'/job-listings'}" class="nav-link">Job Listings</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
                     <a th:href="@{'/profile'}" class="nav-link">My Profile</a>

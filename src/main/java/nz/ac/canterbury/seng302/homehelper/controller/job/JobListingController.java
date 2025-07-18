@@ -13,8 +13,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import java.security.Principal;
-import java.util.ArrayList;
-import java.util.List;
 
 @Controller
 public class JobListingController {
@@ -46,10 +44,7 @@ public class JobListingController {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
         }
-        logger.warn("Starting job listing");
-        List<JobCardInfo> jobCardInfoList = jobService.getJobCards(userService);
-        logger.warn("Ending job listing");
-        model.addAttribute("jobs", jobCardInfoList);
+        model.addAttribute("jobs", jobService.getJobCards(userService));
         return "jobListingPage";
     }
 }

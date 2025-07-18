@@ -327,6 +327,12 @@ public class JobService {
         return validationService.pageNumberIsInPageList(pageList, pageNumber);
     }
 
+    /**
+     * Creates a job card which contains info about a job that is to be advertised on
+     * the job listings page. This is done for several jobs and the function gathers them in a list.
+     * @param userService is used to get info about the owner of the job
+     * @return a list of job cards
+     */
     public List<JobCardInfo> getJobCards(UserService userService) {
         List<JobCardInfo> jobCards = new ArrayList<>();
         for (Job job : getJobs()) {
@@ -336,7 +342,9 @@ public class JobService {
                     user.getFirstName() + " " + user.getLastName(),
                     job.getDueDate(),
                     job.getDueDate(),
-                    job.getRenovationRecord().getStreetAddress(),
+                    job.getRenovationRecord().getStreetAddress() + ", "
+                            + job.getRenovationRecord().getSuburb() + ", "
+                            + job.getRenovationRecord().getCity(),
                     "Plumbing, Heating, Computer",
                     "$1"
             ));

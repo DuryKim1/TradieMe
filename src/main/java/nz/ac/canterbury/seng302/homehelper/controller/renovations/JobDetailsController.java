@@ -12,12 +12,22 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.util.List;
 
 @Controller
 public class JobDetailsController {
     private final JobService jobService;
     private final RenovationRecordService renovationRecordService;
     private final UserService userService;
+
+    public static final List<String> ICON_LIST = List.of(
+            "bolt-solid",
+            "broom-solid",
+            "faucet-solid",
+            "hammer-solid",
+            "house-chimney-crack-solid",
+            "paint-roller-solid"
+    );
 
     @Autowired
     public JobDetailsController(JobService jobService, RenovationRecordService renovationRecordService, UserService userService) {
@@ -37,6 +47,7 @@ public class JobDetailsController {
         model.addAttribute("job", job);
         model.addAttribute("renovationRecord", job.getRenovationRecord());
 
+        model.addAttribute("icons", ICON_LIST);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         model.addAttribute("loggedIn", principal != null);
         String email = principal.getName();

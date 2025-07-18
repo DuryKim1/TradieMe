@@ -7,23 +7,166 @@
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <style>
+        /* Circular and larger button */
+        .icon-picker-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s, color 0.3s;
+            border: none;
+        }
+
+        /* Remove Bootstrap's dropdown arrow */
+        .icon-picker-btn::after {
+            display: none !important;
+        }
+
+        /* Default grey plus when no icon is selected */
+        .icon-picker-btn.no-icon {
+            background: #f0f0f0;
+            color: #888;
+        }
+
+        /* Darker grey plus on hover */
+        .icon-picker-btn.no-icon:hover {
+            background: #ddd;
+            color: #555;
+        }
+
+        /* Styling for the remove (X) option */
+        .icon-remove {
+            font-size: 24px;
+            padding: 10px;
+            cursor: pointer;
+            color: red;
+        }
+
+        .icon-remove:hover {
+            color: darkred;
+        }
+
+        /* Dropdown visibility */
+        .dropdown-menu-icons {
+            display: none;
+            position: absolute;
+        }
+
+        .dropdown-menu-icons.show {
+            display: block;
+        }
+
+        /* Style all buttons in the dropdown */
+        .icon-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem; /* Adjust padding to fit icons properly */
+            min-width: 4rem; /* Ensure all buttons have a consistent width */
+            height: 4rem; /* Make sure all buttons are the same height */
+            border: none;
+            font-size: 1.25rem;
+            background-color: transparent; /* Optional: make background transparent */
+        }
+
+        .icon-btn i {
+            font-size: 1.25rem; /* Make sure the icon size is consistent */
+        }
+        /* Dropdown visibility */
+        .dropdown-menu-icons {
+            display: none; /* Hidden by default */
+            width: 80vw; /* Adjust width based on content */
+            max-width: 550px; /* Optional: Set a max width if you want to limit the dropdown size */
+            background-color: white; /* Add a background for visibility */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Add shadow for better appearance */
+            border-radius: 8px; /* Optional: Rounded corners */
+            z-index: 9999; /* Ensure it's above other content */
+        }
+
+        /* When the dropdown is visible, apply flexible horizontal grid layout */
+        .dropdown-menu-icons.show {
+            display: grid; /* Use grid for layout */
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); /* Flexible number of columns */
+            gap: 10px; /* Space between items */
+            justify-items: center; /* Center the icons horizontally */
+        }
+
+        /* Optional: Styling for the dropdown items */
+        .dropdown-item-icons {
+            padding: 10px;
+            cursor: pointer;
+            text-align: center;
+        }
+    </style>
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 <div class="container">
-    <a th:text="'Back to ' + ${renovationRecord.getName()}" class="button btn-primary mt-3"
+    <a class="button btn-primary mt-3"
        th:href="@{/my-renovations/details(name=${renovationRecord.getName()},id=${renovationRecord.getId()})}">
-        Back to search results
+        Back to renovation record
     </a>
 
-    <div class="mt-xxl-3">
+    <div class="mt-xxl-3 mb-3">
         <div class="header-container d-flex flex-column flex-md-row">
-            <h1 class="text-break" th:text="${job.getName()}"></h1>
+            <form th:action="@{/my-renovations/details/update-icon(id=${renovationRecord.getId()}, jobId=${job.getId()}, selectedIcon=${icon})}" method="post" >
+                <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}">
+                    <img class="job-icon"
+                         th:src="@{'/icons/' + ${job.getIcon() ?: 'plus-solid'} + '.svg'}"
+                         alt="icon"
+                         th:data-job-id="${job.getId()}"
+                         th:style="${job.getIcon() != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'"/>
+                </a>
+                <div class="dropdown">
+                    <ul class="dropdown-menu-icons p-2 job-dropdown" th:data-job-id="${job.getId()}">
+                        <button type="submit" name="selectedIcon" th:value="${''}" class="dropdown-item-icons icon-btn">
+                            <img th:src="@{'/icons/xmark-solid.svg'}" class="icon-btn icon-remove m-2" alt="icon" th:data-job-id="${job.getId()}"/>
+                        </button>
+                        <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item-icons icon-btn" th:each="icon : ${icons}">
+                            <img th:src="@{'/icons/' + ${icon} + '.svg'}" class="job-icon icon-btn m-2" th:data-job-id="${job.getId()}"/>
+                        </button>
+                    </ul>
+                </div>
+            </form>
+
+            <h1 class="text-break ms-4" th:text="${job.getName()}"></h1>
+
+            <div class="d-flex justify-content-center ms-4">
+                <form th:action="@{/my-renovations/details/update-job-status(jobId=${job.getId()})}" method="post">
+                    <select id="jobState" th:name="newJobStatus" class="form-select" th:classappend='${job.getStatus().replaceAll(" ", "").toLowerCase()}'
+                            onchange="submit()" style="width: 150px;">
+                        <option th:value="'Not Started'" th:selected="${job.getStatus().equals('Not Started')}">
+                            Not Started
+                        </option>
+                        <option th:value="'In Progress'" th:selected="${job.getStatus().equals('In Progress')}">
+                            In Progress
+                        </option>
+                        <option th:value="'Completed'" th:selected="${job.getStatus().equals('Completed')}">
+                            Completed
+                        </option>
+                        <option th:value="'Cancelled'" th:selected="${job.getStatus().equals('Cancelled')}">
+                            Cancelled
+                        </option>
+                        <option th:value="'Blocked'" th:selected="${job.getStatus().equals('Blocked')}">
+                            Blocked
+                        </option>
+                    </select>
+                </form>
+
+                <a th:href="@{/my-renovations/edit-job(name=${renovationRecord.getName()},id=${renovationRecord.getId()},jobName=${job.getName()},
+               jobId=${job.getId()})}" class="btn btn-secondary ms-4">
+                    <i class="bi bi-x-circle"></i>Edit &#10000
+                </a>
+            </div>
         </div>
     </div>
 
-    <div class="container mb-4 text-break" th:text="${job.getDescription()}"></div>
-    <div class="container mb-4 text-break" th:text="'Start Date: ' + ${job.getStartDate()}"></div>
+    <div class="container mb-2 text-break" th:text="${job.getDescription()}"></div>
+    <div class="container mb-2 text-break" th:text="'Start Date: ' + ${job.getStartDate()}"></div>
     <div class="container mb-4 text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></div>
 
     <h3>Rooms</h3>
@@ -38,6 +181,47 @@
             <h5>No Rooms</h5>
         </div>
     </div>
+
+    <div class="header-container mb-3">
+        <h3>Expense Breakdown</h3>
+        <a th:href="@{/my-renovations/add-expense(name=${renovationRecord.getName()},id=${renovationRecord.getId()},jobName=${job.getName()},
+                    jobId=${job.getId()})}" class="btn btn-primary ms-4">
+            Add Expense
+        </a>
+    </div>
 </div>
+<script>
+    // Job icon buttons
+    document.addEventListener('DOMContentLoaded', function () {
+        const iconPickerBtns = document.querySelectorAll('.icon-picker-btn');
+        iconPickerBtns.forEach(function (btn) {
+            btn.addEventListener('click', function (event) {
+                const jobId = event.target.getAttribute('data-job-id');
+                const dropdown = document.querySelector(`.job-dropdown[data-job-id='${jobId}']`);
+                if (dropdown && !dropdown.classList.contains('show')) {
+                    document.querySelectorAll('.job-dropdown.show').forEach(function (dropdown) {
+                        dropdown.classList.remove('show');
+                    });
+                    dropdown.classList.toggle('show');
+                } else {
+                    document.querySelectorAll('.job-dropdown.show').forEach(function (dropdown) {
+                        dropdown.classList.remove('show');
+                    });
+                }
+                event.preventDefault();
+            });
+        });
+
+
+        document.addEventListener('click', function (event) {
+            const isClickInside = event.target.closest('.dropdown, .icon-picker-btn');
+            if (!isClickInside) {
+                document.querySelectorAll('.job-dropdown.show').forEach(function (dropdown) {
+                    dropdown.classList.remove('show');
+                });
+            }
+        });
+    });
+</script>
 </body>
 </html>

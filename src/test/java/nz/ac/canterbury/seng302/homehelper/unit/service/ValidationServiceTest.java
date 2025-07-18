@@ -8,8 +8,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
+import java.util.stream.Stream;
 
 public class ValidationServiceTest {
 
@@ -559,5 +564,64 @@ public class ValidationServiceTest {
     void checkRenoContainsTag_HasNoTags_ReturnsFalse() {
         RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
         Assertions.assertFalse(validationService.checkRenovationContainsTag(record, "b"));
+    }
+
+    @Test
+    void checkExpenseCost_ValidCost_ReturnsTrue() {
+        Assertions.assertTrue(validationService.correctExpenseCostFormat("10"));
+        Assertions.assertTrue(validationService.correctExpenseCostFormat("10.5"));
+        Assertions.assertTrue(validationService.correctExpenseCostFormat(".5"));
+    }
+
+    @Test
+    void checkExpenseCost_InvalidCost_ReturnsFalse() {
+        Assertions.assertFalse(validationService.correctExpenseCostFormat("1.1.1"));
+        Assertions.assertFalse(validationService.correctExpenseCostFormat("10."));
+    }
+
+    @Test
+    void dateInThePast_PastDates_ReturnsTrue() throws ParseException {
+        Assertions.assertTrue(validationService.dateInThePast("01/01/2025"));
+
+        // Code for getting yesterday's date provided from Stack Overflow:
+        // https://stackoverflow.com/questions/55394546/how-to-get-yesterday-instance-from-calendar/55394637
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.DATE, -1);
+
+        Assertions.assertTrue(validationService.dateInThePast(sdf.format(calendar.getTime())));
+    }
+
+    @Test
+    void dateInThePast_FutureDates_ReturnsFalse() throws ParseException {
+        Assertions.assertFalse(validationService.dateInThePast("01/01/3025"));
+
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        String todayDateString = dateFormat.format(new Date());
+
+        Assertions.assertFalse(validationService.dateInThePast(todayDateString));
+    }
+
+    @Test
+    void dateInTheFuture_FutureDates_ReturnsTrue() throws ParseException {
+        Assertions.assertTrue(validationService.dateInTheFuture("01/01/3025"));
+
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.DATE, +1);
+
+        Assertions.assertTrue(validationService.dateInTheFuture(sdf.format(calendar.getTime())));
+    }
+
+    @Test
+    void dateInTheFuture_PastDates_ReturnsFalse() throws ParseException {
+        Assertions.assertFalse(validationService.dateInTheFuture("01/01/2025"));
+
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        String todayDateString = dateFormat.format(new Date());
+
+        Assertions.assertFalse(validationService.dateInTheFuture(todayDateString));
     }
 }

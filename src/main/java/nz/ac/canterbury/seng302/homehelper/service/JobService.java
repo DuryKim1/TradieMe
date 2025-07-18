@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
@@ -13,7 +12,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 
-
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -23,7 +21,6 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-
 
 /**
  * Service class for Jobs
@@ -35,9 +32,7 @@ public class JobService {
     private final RoomRepository roomRepository;
     private final ValidationService validationService;
 
-
     private Integer numberOfJobs = 5;
-
 
     public static final String TASK_NAME_EMPTY_OR_INVALID = "Job name cannot be empty and must only include " +
             "letters, numbers, spaces, dots, hyphens or apostrophes";
@@ -61,10 +56,8 @@ public class JobService {
         this.validationService = validationService;
     }
 
-
     /**
      * Gets a job by its unique ID number
-     *
      * @param id ID number of the job
      * @return Job with the unique ID number
      */
@@ -72,10 +65,8 @@ public class JobService {
         return jobRepository.findById(id).orElse(null);
     }
 
-
     /**
      * Gets a job and validates if it belongs to a renovation record
-     *
      * @param name   name of the job
      * @param id     ID of the job
      * @param record renovation record the job should belong to
@@ -87,20 +78,16 @@ public class JobService {
         return job;
     }
 
-
     /**
      * Gets all jobs in database storage
-     *
      * @return All jobs currently saved in storage
      */
     public List<Job> getJobs() {
         return jobRepository.findAll();
     }
 
-
     /**
      * Sets empty job due date to null before storing job
-     *
      * @param job job being stored
      */
     public void addJob(Job job) throws IllegalArgumentException {
@@ -112,7 +99,6 @@ public class JobService {
         }
         jobRepository.save(job);
     }
-
 
     /**
      * Adds renovation record rooms to a job if the room names are in the list of selected job rooms
@@ -131,7 +117,6 @@ public class JobService {
             }
         }
     }
-
 
     /**
      * Validates the new name, description and due date entered into the edit job form
@@ -163,11 +148,9 @@ public class JobService {
         jobRepository.save(job);
     }
 
-
     /**
      * Changes the icon of the given job. null values for icon are allowed here as
      * they mean that the user has not chosen an icon yet.
-     *
      * @param jobId the id of the {@link Job} entity that needs its icon changed.
      * @param icon  This is a string that represents a html class item for an icon.
      */
@@ -181,11 +164,9 @@ public class JobService {
         }
     }
 
-
     /**
      * Looks through the room names entered into the edit job form to determine
      * which will be removed from the job rooms and which will be added to the job rooms
-     *
      * @param renovationRecord renovation record where all rooms belong to
      * @param job              job that is being edited
      * @param roomNames        list of room names that the job will be updated to have
@@ -213,15 +194,22 @@ public class JobService {
         }
     }
 
+    /**
+     * Changes the status of a job and saves the change in storage
+     * @param job job whose status is being changed
+     * @param newStatus the new job status the job will be changed to
+     */
+    public void editJobStatus(Job job, String newStatus) {
+        job.setStatus(newStatus);
+        jobRepository.save(job);
+    }
 
     /**
      * Validates the name, description and due date of a job
-     *
      * @param job the job being validated
      */
     public void validateJob(Job job) throws IllegalArgumentException, ParseException {
         List<String> errors = new ArrayList<>();
-
 
         int maxJobNameLength = 255;
         if (validationService.stringEmpty(job.getName()) ||
@@ -230,7 +218,6 @@ public class JobService {
         } else if (job.getName().length() > maxJobNameLength) {
             errors.add(TASK_NAME_OVER_255_CHARS);
         }
-
 
         if (validationService.stringEmpty(job.getDescription())) {
             errors.add(TASK_DESCRIPTION_EMPTY);
@@ -247,19 +234,17 @@ public class JobService {
         Date jobStartDate = null;
         SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
         dateFormat.setLenient(false);
-        Date todayDate = dateFormat.parse(dateFormat.format(new Date()));
         System.out.println("Start date input: " + jobStartDateTrim);
         System.out.println("Due date input: " + jobDueDateTrim);
         if (!validationService.stringEmpty(jobDueDateTrim)) {
-            if (!jobDueDateTrim.matches("[0-9]{2}/[0-9]{2}/[0-9]{4}")) {
+            if (!validationService.correctDateFormat(jobDueDateTrim)) {
                 errors.add(TASK_DUE_DATE_INVALID_FORMAT);
             } else {
                 try {
                     jobDueDate = dateFormat.parse(jobDueDateTrim);
                     isValidDueDate = true;
 
-
-                    if (jobDueDate.before(todayDate)) {
+                    if (validationService.dateInThePast(jobDueDateTrim)) {
                         errors.add(TASK_DUE_DATE_NOT_IN_FUTURE);
                     }
                 } catch (ParseException e) {
@@ -268,20 +253,22 @@ public class JobService {
             }
         }
 
-
         if (!validationService.stringEmpty(jobStartDateTrim)) {
-            if (!jobStartDateTrim.matches("[0-9]{2}/[0-9]{2}/[0-9]{4}")) {
-                errors.add(TASK_START_DATE_INVALID_FORMAT);
+            if (!validationService.correctDateFormat(jobStartDateTrim)) {
+                errors.add(TASK_DUE_DATE_INVALID_FORMAT);
             } else {
                 try {
-                    jobStartDate = dateFormat.parse(jobStartDateTrim);
-                    isValidStart = true;
+                    jobDueDate = dateFormat.parse(jobStartDateTrim);
+                    isValidDueDate = true;
+
+                    if (validationService.dateInThePast(jobStartDateTrim)) {
+                        errors.add(TASK_DUE_DATE_NOT_IN_FUTURE);
+                    }
                 } catch (ParseException e) {
-                    errors.add(TASK_START_DATE_INVALID_DATE);
+                    errors.add(TASK_DUE_DATE_INVALID_DATE);
                 }
             }
         }
-
 
         if (isValidStart && isValidDueDate) {
             if (jobStartDate.after(jobDueDate)) {
@@ -289,9 +276,6 @@ public class JobService {
             }
         }
 
-
-        System.out.println("Errors:");
-        errors.forEach(System.out::println);
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join("\n", errors));
         }
@@ -316,7 +300,6 @@ public class JobService {
             newJobNameErrorMessage = TASK_NAME_OVER_255_CHARS;
         }
 
-
         String jobDescriptionErrorMessage = "";
         if (allErrorMessages.contains(TASK_DESCRIPTION_EMPTY)) {
             jobDescriptionErrorMessage = TASK_DESCRIPTION_EMPTY;
@@ -324,7 +307,6 @@ public class JobService {
         if (allErrorMessages.contains(TASK_DESCRIPTION_OVER_512_CHARS)) {
             jobDescriptionErrorMessage = TASK_DESCRIPTION_OVER_512_CHARS;
         }
-
 
         String jobDueDateErrorMessage = "";
         if (allErrorMessages.contains(TASK_DUE_DATE_INVALID_FORMAT)) {
@@ -359,7 +341,6 @@ public class JobService {
         return List.of(newJobNameErrorMessage, jobDescriptionErrorMessage, jobDueDateErrorMessage, jobStartDateErrorMessage);
     }
 
-
     /**
      * Sets the number of jobs to show in one page.
      * This value is then used in the getNumPages and getJobPages methods and when
@@ -372,11 +353,9 @@ public class JobService {
         this.numberOfJobs = numberOfJobs;
     }
 
-
     /**
      * Gets the total number of pages of jobs when paginating by the set numberOfJobs
      * Uses Math.ceil to round up the result so that the remaining jobs have a page.
-     *
      * @param record The RenovationRecord for which the jobs are being paginated.
      * @return The total number of pages to be displayed.
      */
@@ -386,7 +365,6 @@ public class JobService {
         }
         return (int) Math.ceil((double) (record.getJobs().size()) / numberOfJobs);
     }
-
 
     /**
      * Gets the Slice batch object of Jobs on the given page.
@@ -409,8 +387,7 @@ public class JobService {
      * the list as distinct elements that are filtered to be between the final and 0.
      * Makes the check and creates different lists in order to match the AC3 of UserStory 15
      * Used by the RenovationDetailsController
-     *
-     * @param currentPage      the currently active page to base the others off of.
+     * @param currentPage the currently active page to base the others off of.
      * @param renovationRecord the record for which the jobs are from.
      * @return A list of the visible pagination button pages.
      */
@@ -423,7 +400,6 @@ public class JobService {
             return IntStream.range(1, (numPages + 1)).boxed().toList();
         }
     }
-
 
     /**
      * Checks if a page number falls inside the page numbers for a list of jobs

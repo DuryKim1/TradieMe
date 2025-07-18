@@ -248,11 +248,11 @@ public class JobService {
                 errors.add(TASK_DUE_DATE_INVALID_FORMAT);
             } else {
                 try {
-                    jobDueDate = dateFormat.parse(jobDueDateTrim);
-                    isValidDueDate = true;
-
                     if (validationService.dateInThePast(jobDueDateTrim)) {
                         errors.add(TASK_DUE_DATE_NOT_IN_FUTURE);
+                    } else {
+                        jobDueDate = dateFormat.parse(jobDueDateTrim);
+                        isValidDueDate = true;
                     }
                 } catch (ParseException e) {
                     errors.add(TASK_DUE_DATE_INVALID_DATE);
@@ -265,11 +265,11 @@ public class JobService {
                 errors.add(TASK_START_DATE_INVALID_FORMAT);
             } else {
                 try {
-                    jobDueDate = dateFormat.parse(jobStartDateTrim);
-                    isValidDueDate = true;
-
                     if (validationService.dateInThePast(jobStartDateTrim)) {
                         errors.add(TASK_START_DATE_NOT_IN_FUTURE);
+                    } else {
+                        jobStartDate = dateFormat.parse(jobStartDateTrim);
+                        isValidStart = true;
                     }
                 } catch (ParseException e) {
                     errors.add(TASK_START_DATE_INVALID_DATE);
@@ -277,7 +277,7 @@ public class JobService {
             }
         }
 
-        if (isValidStart && isValidDueDate) {
+        if (isValidDueDate && isValidStart) {
             if (jobStartDate.after(jobDueDate)) {
                 errors.add(TASK_START_DATE_AFTER_DUE);
             }

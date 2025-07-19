@@ -1,0 +1,100 @@
+package nz.ac.canterbury.seng302.homehelper.integration.controller;
+
+import nz.ac.canterbury.seng302.homehelper.controller.renovations.JobDetailsController;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@ActiveProfiles("test")
+public class JobDetailsControllerIntegrationTest {
+    @Autowired
+    private JobDetailsController jobDetailsController;
+    @Autowired
+    private JobService jobService;
+    @Autowired
+    private RenovationRecordService renovationRecordService;
+    @Autowired
+    private UserService userService;
+    @MockBean
+    private JobRepository jobRepository;
+    @MockBean
+    private RenovationRecordRepository renovationRecordRepository;
+    @MockBean
+    private UserRepository userRepository;
+    @MockBean
+    private Principal principal;
+
+    private MockMvc mockMvc;
+    private RenovationRecord renovationRecord;
+    private User user;
+    private Job job;
+
+    @BeforeEach
+    public void setup() {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
+        user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        when(principal.getName()).thenReturn("jane@doe.nz");
+
+        renovationRecord = new RenovationRecord("Record", "Record", new ArrayList<>(), user.getEmail());
+        job = new Job("Job", "Job", null, null);
+        job.setId(1L);
+        job.setRenovationRecord(renovationRecord);
+
+        when(renovationRecordRepository.findRenovationRecordsByEmail(Mockito.anyString())).thenReturn(List.of(renovationRecord));
+    }
+
+    @Test
+    public void getJobDetailsPage_JobExists_JobDetailsPageReturned() throws Exception {
+        when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.ofNullable(job));
+        when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
+
+        mockMvc.perform(get("/my-renovations/job-details")
+                        .param("jobId", job.getId().toString())
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetailsTemplate"))
+                .andExpect(model().attribute("job", job))
+                .andExpect(model().attribute("renovationRecord", renovationRecord))
+                .andExpect(model().attribute("icons", JobService.ICON_LIST))
+                .andExpect(model().attribute("renovationRecords", List.of(renovationRecord)))
+                .andExpect(model().attribute("loggedIn", true));
+    }
+
+    @Test
+    public void getJobDetailsPage_JobDoesNotExist_ErrorPageReturned() throws Exception {
+        when(jobRepository.findById(Mockito.anyLong())).thenReturn(null);
+
+        mockMvc.perform(get("/my-renovations/job-details")
+                        .param("jobId", "1")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("error"))
+                .andExpect(model().attribute("renovationRecords", List.of(renovationRecord)))
+                .andExpect(model().attribute("loggedIn", true));
+    }
+}

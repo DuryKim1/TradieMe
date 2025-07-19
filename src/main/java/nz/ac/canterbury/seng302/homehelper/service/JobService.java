@@ -48,6 +48,14 @@ public class JobService {
     public static final String TASK_START_DATE_INVALID_DATE = "Start date is not a valid date";
     public static final String TASK_START_DATE_AFTER_DUE = "Start date must be before due date";
 
+    public static final List<String> ICON_LIST = List.of(
+            "bolt-solid",
+            "broom-solid",
+            "faucet-solid",
+            "hammer-solid",
+            "house-chimney-crack-solid",
+            "paint-roller-solid"
+    );
 
     @Autowired
     public JobService(JobRepository jobRepository, RoomRepository roomRepository, ValidationService validationService) {
@@ -155,7 +163,7 @@ public class JobService {
      * @param icon  This is a string that represents a html class item for an icon.
      */
     public void editIcon(long jobId, String icon) {
-        if (icon == null || RenovationDetailsController.ICON_LIST.contains(icon)) {
+        if (icon == null || ICON_LIST.contains(icon)) {
             Job job = jobRepository.findById(jobId).isPresent() ? jobRepository.findById(jobId).get() : null;
             if (job != null) {
                 job.setIcon(icon);
@@ -250,11 +258,11 @@ public class JobService {
                 errors.add(TASK_DUE_DATE_INVALID_FORMAT);
             } else {
                 try {
-                    jobDueDate = dateFormat.parse(jobDueDateTrim);
-                    isValidDueDate = true;
-
                     if (validationService.dateInThePast(jobDueDateTrim)) {
                         errors.add(TASK_DUE_DATE_NOT_IN_FUTURE);
+                    } else {
+                        jobDueDate = dateFormat.parse(jobDueDateTrim);
+                        isValidDueDate = true;
                     }
                 } catch (ParseException e) {
                     errors.add(TASK_DUE_DATE_INVALID_DATE);
@@ -267,11 +275,11 @@ public class JobService {
                 errors.add(TASK_START_DATE_INVALID_FORMAT);
             } else {
                 try {
-                    jobDueDate = dateFormat.parse(jobStartDateTrim);
-                    isValidDueDate = true;
-
                     if (validationService.dateInThePast(jobStartDateTrim)) {
                         errors.add(TASK_START_DATE_NOT_IN_FUTURE);
+                    } else {
+                        jobStartDate = dateFormat.parse(jobStartDateTrim);
+                        isValidStart = true;
                     }
                 } catch (ParseException e) {
                     errors.add(TASK_START_DATE_INVALID_DATE);
@@ -279,7 +287,7 @@ public class JobService {
             }
         }
 
-        if (isValidStart && isValidDueDate) {
+        if (isValidDueDate && isValidStart) {
             if (jobStartDate.after(jobDueDate)) {
                 errors.add(TASK_START_DATE_AFTER_DUE);
             }

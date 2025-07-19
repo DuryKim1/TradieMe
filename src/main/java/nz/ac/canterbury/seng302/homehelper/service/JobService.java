@@ -435,7 +435,8 @@ public class JobService {
                             + job.getRenovationRecord().getSuburb() + ", "
                             + job.getRenovationRecord().getCity(),
                     "Plumbing, Heating, Computer",
-                    "$1"
+                    "$1",
+                    job.getId()
             ));
         }
         return jobCards;

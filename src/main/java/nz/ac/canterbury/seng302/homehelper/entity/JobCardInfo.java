@@ -10,6 +10,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
  * @param location of the renovation
  * @param jobType of the job
  * @param budget the owner is expecting to spend on the job
+ * @param jobId id of the job
  */
 public record JobCardInfo(
         String title,
@@ -18,7 +19,8 @@ public record JobCardInfo(
         String endDate,
         String location,
         String jobType,
-        String budget
+        String budget,
+        Long jobId
 ) {
     public String getTitle() {
         return title;
@@ -41,4 +43,5 @@ public record JobCardInfo(
     public String getJobType() {
         return jobType;
     }
+    public Long getJobId() {return jobId;}
 }

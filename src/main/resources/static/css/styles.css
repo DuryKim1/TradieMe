@@ -230,6 +230,7 @@ img {
     list-style-type: none;
     padding: 0;
     margin: 0;
+    height: 600px; overflow-y: auto;
 }
 ul.job-listing-list li {
     margin-bottom: 5px;

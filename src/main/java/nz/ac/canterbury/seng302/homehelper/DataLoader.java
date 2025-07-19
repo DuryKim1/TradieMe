@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -21,13 +18,15 @@ public class DataLoader implements CommandLineRunner {
     private final RenovationRecordService renovationRecordService;
     private final JobService jobService;
     private final TagService tagService;
+    private final ExpenseService expenseService;
 
     public DataLoader(UserService userService, RenovationRecordService renovationRecordService, JobService jobService,
-                      TagService tagService) {
+                      TagService tagService, ExpenseService expenseService) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
         this.jobService = jobService;
         this.tagService = tagService;
+        this.expenseService = expenseService;
     }
 
     @Override
@@ -94,6 +93,13 @@ public class DataLoader implements CommandLineRunner {
                 RenovationRecord exampleRenovationRecord = new RenovationRecord("Example Renovation Record "+i, "Example Renovation Record "+i, exampleRooms, "john@example.com" );
                 exampleRenovationRecord.setIsPublic(true);
                 renovationRecordService.addRenovationRecord(exampleRenovationRecord);
+            }
+
+            Job job = jobService.getJobById(1);
+            for (int i = 1; i <= 10; i++) {
+                Expense expense = new Expense("25", "Example expense description", "Material", "19/07/2025");
+                expense.setJob(job);
+                expenseService.addExpense(expense);
             }
         }
     }

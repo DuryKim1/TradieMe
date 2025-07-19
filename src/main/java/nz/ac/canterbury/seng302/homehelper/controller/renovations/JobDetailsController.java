@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.util.List;
 
 @Controller
 public class JobDetailsController {
@@ -46,12 +48,16 @@ public class JobDetailsController {
 
         try {
             Job job = jobService.getJobById(jobId);
+            List<Expense> expenses = job.getExpenses();
+            double totalCost = expenses.stream().mapToDouble(e -> Double.parseDouble(e.getCost()))
+                            .sum();
 
             model.addAttribute("job", job);
             model.addAttribute("renovationRecord", job.getRenovationRecord());
-
             model.addAttribute("icons", JobService.ICON_LIST);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            model.addAttribute("expenses", expenses);
+            model.addAttribute("totalCost", totalCost);
             model.addAttribute("loggedIn", principal != null);
             String email = principal.getName();
             User user = userService.getUser(email);

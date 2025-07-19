@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -14,7 +13,7 @@
         </div>
         <i th:class="${jobIcon}" style="font-size: 48px; display: block; margin: auto" ></i>
         <form th:action="@{${mode == 'edit' ? '/my-renovations/edit-job?name='+renoName+'&id='+renoId+'&jobName='+jobName+'&jobId='+jobId
-        : '/my-renovations/create-job?name='+renoName+'&id='+renoId}}"
+       : '/my-renovations/create-job?name='+renoName+'&id='+renoId}}"
               method="post" id="jobForm">
             <div class="mb-3">
                 <label for="newJobName" class="form-label">Name</label>
@@ -30,6 +29,12 @@
             </div>
             <div id="descriptionHelpBlock" class="form-text mb-3" th:text="${descriptionLength}">
                 0/512
+            </div>
+            <div class="mb-3">
+                <label for="jobStartDate" class="form-label">Start Date</label>
+                <input type="text" class="form-control" id="jobStartDate" placeholder="DD/MM/YYYY"
+                       th:name="jobStartDate" th:value="${jobStartDate}">
+                <div id="jobStartDateErrorMessage" th:text="${jobStartDateErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
                 <label for="jobDueDate" class="form-label">Due Date</label>
@@ -56,15 +61,17 @@
 </div>
 <script>
     window.onload = function() {
-        const inputFields = ["newJobName", "jobDescription", "jobDueDate"];
+        const inputFields = ["newJobName", "jobDescription", "jobDueDate", "jobStartDate"];
         inputFields.forEach((inputField) => {
             if (document.getElementById(inputField + "ErrorMessage").textContent !== "") {
                 document.getElementById(inputField).classList.add("is-invalid");
             }
         })
 
+
         prepopulateDisplayRoomsList();
     };
+
 
     function prepopulateDisplayRoomsList() {
         let rooms = "[[${renoRooms}]]";
@@ -75,6 +82,7 @@
             }
         }
     }
+
 
     function addDisplayRoom(roomName) {
         let jobRooms = "[[${jobRooms}]]"
@@ -114,20 +122,25 @@
         updateHiddenRoomList();
     }
 
+
     // The following code for getting the list of rooms entered into the form was created with the help of ChatGPT
     function updateHiddenRoomList() {
         let listItems = Array.from(document.querySelectorAll("#displayRoomList li"))
             .map(li => li.textContent.slice(0, li.textContent.length - 6)).join("`");
 
+
         document.getElementById("hiddenRoomsList").value = JSON.stringify(listItems);
     }
+
 
     function updateHiddenSelectedRoomList() {
         let selectedListItems = Array.from(document.querySelectorAll("#selectedRoomList li"))
             .map(li => li.textContent.slice(0, li.textContent.length)).join("`");
 
+
         document.getElementById("hiddenSelectedRoomsList").value = JSON.stringify(selectedListItems);
     }
+
 
     document.getElementById("jobDescription").addEventListener("input", function() {
         const text = document.getElementById("jobDescription").value;

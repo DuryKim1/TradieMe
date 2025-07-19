@@ -12,11 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
-import java.util.regex.Pattern;
+import java.util.*;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -37,9 +33,23 @@ public class JobService {
     public static final String TASK_NAME_OVER_255_CHARS = "Job name must be 255 characters or less";
     public static final String TASK_DESCRIPTION_EMPTY = "Job description cannot be empty";
     public static final String TASK_DESCRIPTION_OVER_512_CHARS = "Job description must be 512 characters or less";
-    public static final String TASK_DUE_DATE_INVALID_FORMAT = "Date is not in valid format, DD/MM/YYYY";
+    public static final String TASK_DUE_DATE_INVALID_FORMAT = "Due date is not in valid format, DD/MM/YYYY";
     public static final String TASK_DUE_DATE_NOT_IN_FUTURE = "Due date must be in the future";
     public static final String TASK_DUE_DATE_INVALID_DATE = "Due date is not a valid date";
+    public static final String TASK_DUE_DATE_BEFORE_START = "Due date must be after start date";
+    public static final String TASK_START_DATE_INVALID_FORMAT = "Start date is not in valid format, DD/MM/YYYY";
+    public static final String TASK_START_DATE_NOT_IN_FUTURE = "Start date must be in the future";
+    public static final String TASK_START_DATE_INVALID_DATE = "Start date is not a valid date";
+    public static final String TASK_START_DATE_AFTER_DUE = "Start date must be before due date";
+
+    public static final List<String> ICON_LIST = List.of(
+            "bolt-solid",
+            "broom-solid",
+            "faucet-solid",
+            "hammer-solid",
+            "house-chimney-crack-solid",
+            "paint-roller-solid"
+    );
 
     @Autowired
     public JobService(JobRepository jobRepository, RoomRepository roomRepository, ValidationService validationService) {
@@ -86,6 +96,9 @@ public class JobService {
         if (validationService.stringEmpty(job.getDueDate())) {
             job.setDueDate(null);
         }
+        if (validationService.stringEmpty(job.getStartDate())) {
+            job.setStartDate(null);
+        }
         jobRepository.save(job);
     }
 
@@ -115,8 +128,9 @@ public class JobService {
      * @param newDescription new description to either be rejected or saved
      * @param newDueDate new due date to either be rejected or saved
      */
-    public void editJob(Job job, String newName, String newDescription, String newDueDate) throws IllegalArgumentException, ParseException {
-        validateJob(new Job(newName, newDescription, newDueDate));
+    public void editJob(Job job, String newName, String newDescription, String newDueDate, String newStartDate) throws IllegalArgumentException, ParseException {
+        validateJob(new Job(newName, newDescription, newDueDate, newStartDate));
+
 
         job.setName(newName);
         job.setDescription(newDescription);
@@ -124,6 +138,11 @@ public class JobService {
             job.setDueDate(null);
         } else {
             job.setDueDate(newDueDate);
+        }
+        if (validationService.stringEmpty(newStartDate)) {
+            job.setStartDate(null);
+        } else {
+            job.setStartDate(newStartDate);
         }
         jobRepository.save(job);
     }
@@ -135,8 +154,8 @@ public class JobService {
      * @param icon This is a string that represents a html class item for an icon.
      */
     public void editIcon(long jobId, String icon) {
-        if (icon == null || RenovationDetailsController.ICON_LIST.contains(icon)) {
-            Job job = jobRepository.findById(jobId).isPresent() ? jobRepository.findById(jobId).get():null;
+        if (icon == null || ICON_LIST.contains(icon)) {
+            Job job = jobRepository.findById(jobId).isPresent() ? jobRepository.findById(jobId).get() : null;
             if (job != null) {
                 job.setIcon(icon);
                 jobRepository.save(job);
@@ -205,13 +224,26 @@ public class JobService {
             errors.add(TASK_DESCRIPTION_OVER_512_CHARS);
         }
 
-        if (!validationService.stringEmpty(job.getDueDate())) {
-            if (!validationService.correctDateFormat(job.getDueDate())) {
+
+        boolean isValidStart = false;
+        boolean isValidDueDate = false;
+        String jobStartDateTrim = job.getStartDate() == null ? "" : job.getStartDate().trim();
+        String jobDueDateTrim = job.getDueDate() == null ? "" : job.getDueDate().trim();
+        Date jobDueDate = null;
+        Date jobStartDate = null;
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+
+        if (!validationService.stringEmpty(jobDueDateTrim)) {
+            if (!validationService.correctDateFormat(jobDueDateTrim)) {
                 errors.add(TASK_DUE_DATE_INVALID_FORMAT);
             } else {
                 try {
-                    if (validationService.dateInThePast(job.getDueDate())) {
+                    if (validationService.dateInThePast(jobDueDateTrim)) {
                         errors.add(TASK_DUE_DATE_NOT_IN_FUTURE);
+                    } else {
+                        jobDueDate = dateFormat.parse(jobDueDateTrim);
+                        isValidDueDate = true;
                     }
                 } catch (ParseException e) {
                     errors.add(TASK_DUE_DATE_INVALID_DATE);
@@ -219,8 +251,31 @@ public class JobService {
             }
         }
 
+        if (!validationService.stringEmpty(jobStartDateTrim)) {
+            if (!validationService.correctDateFormat(jobStartDateTrim)) {
+                errors.add(TASK_START_DATE_INVALID_FORMAT);
+            } else {
+                try {
+                    if (validationService.dateInThePast(jobStartDateTrim)) {
+                        errors.add(TASK_START_DATE_NOT_IN_FUTURE);
+                    } else {
+                        jobStartDate = dateFormat.parse(jobStartDateTrim);
+                        isValidStart = true;
+                    }
+                } catch (ParseException e) {
+                    errors.add(TASK_START_DATE_INVALID_DATE);
+                }
+            }
+        }
+
+        if (isValidDueDate && isValidStart) {
+            if (jobStartDate.after(jobDueDate)) {
+                errors.add(TASK_START_DATE_AFTER_DUE);
+            }
+        }
+
         if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(String.join(" ", errors));
+            throw new IllegalArgumentException(String.join("\n", errors));
         }
     }
 
@@ -259,8 +314,27 @@ public class JobService {
         if (allErrorMessages.contains(TASK_DUE_DATE_INVALID_DATE)) {
             jobDueDateErrorMessage = TASK_DUE_DATE_INVALID_DATE;
         }
+        if (allErrorMessages.contains(TASK_DUE_DATE_BEFORE_START)) {
+            jobDueDateErrorMessage = TASK_DUE_DATE_BEFORE_START;
+        }
 
-        return List.of(newJobNameErrorMessage, jobDescriptionErrorMessage, jobDueDateErrorMessage);
+
+        String jobStartDateErrorMessage = "";
+        if (allErrorMessages.contains(TASK_START_DATE_INVALID_FORMAT)) {
+            jobStartDateErrorMessage = TASK_START_DATE_INVALID_FORMAT;
+        }
+        if (allErrorMessages.contains(TASK_START_DATE_NOT_IN_FUTURE)) {
+            jobStartDateErrorMessage = TASK_START_DATE_NOT_IN_FUTURE;
+        }
+        if (allErrorMessages.contains(TASK_START_DATE_INVALID_DATE)) {
+            jobStartDateErrorMessage = TASK_START_DATE_INVALID_DATE;
+        }
+        if (allErrorMessages.contains(TASK_START_DATE_AFTER_DUE)) {
+            jobStartDateErrorMessage = TASK_START_DATE_AFTER_DUE;
+        }
+
+
+        return List.of(newJobNameErrorMessage, jobDescriptionErrorMessage, jobDueDateErrorMessage, jobStartDateErrorMessage);
     }
 
     /**
@@ -279,11 +353,15 @@ public class JobService {
      * Gets the total number of pages of jobs when paginating by the set numberOfJobs
      * Uses Math.ceil to round up the result so that the remaining jobs have a page.
      * @param record The RenovationRecord for which the jobs are being paginated.
+     * @param filter The filter being applied to the selected jobs
      * @return The total number of pages to be displayed.
      */
-    public int getNumPages(RenovationRecord record) {
+    public int getNumPages(RenovationRecord record, String filter) {
         if (numberOfJobs == 0 || record.getJobs() == null || record.getJobs().isEmpty()) {
             return 0;
+        }
+        if (!Objects.equals(filter, "false")) {
+            return (int)Math.ceil((double) (record.getJobs().stream().filter(j -> Objects.equals(j.getStatus(), filter)).toList().size()) / numberOfJobs);
         }
         return (int)Math.ceil((double) (record.getJobs().size()) / numberOfJobs);
     }
@@ -293,11 +371,16 @@ public class JobService {
      * Uses the set numberOfJobs to determine the number of jobs to be included in the Slice.
      * @param page The page number to select. (Offset for the database query.)
      * @param renovationRecord The RenovationRecord for the jobs to be selected.
+     * @param filter The filter being applied to the jobs being selected.
      * @return The Slice object containing the batch of jobs.
      */
-    public Slice<Job> getJobPages(Integer page, RenovationRecord renovationRecord) {
+    public Slice<Job> getJobPages(Integer page, RenovationRecord renovationRecord, String filter) {
         Integer userInputDifference = 1;
         Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfJobs);
+        List<String> filterList = Arrays.asList("In Progress", "Not Started", "Blocked", "Cancelled", "Completed");
+        if (filterList.contains(filter)) {
+            return jobRepository.findAllFromRenovationRecordFiltered(renovationRecord, pageRequest, filter);
+        }
         return jobRepository.findAllFromRenovationRecord(renovationRecord, pageRequest);
     }
 
@@ -310,15 +393,16 @@ public class JobService {
      * Used by the RenovationDetailsController
      * @param currentPage the currently active page to base the others off of.
      * @param renovationRecord the record for which the jobs are from.
+     * @param filter The filter being applied to the jobs being selected.
      * @return A list of the visible pagination button pages.
      */
-    public List<Integer> getPageList(Integer currentPage, RenovationRecord renovationRecord) {
-        int numPages = getNumPages(renovationRecord);
+    public List<Integer> getPageList(Integer currentPage, RenovationRecord renovationRecord, String filter) {
+        int numPages = getNumPages(renovationRecord, filter);
         if (numPages > 10) {
             return Stream.of(1, currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2, numPages)
                     .filter(num -> num > 0 && num <= numPages).distinct().toList();
         } else {
-            return IntStream.range(1, (numPages+1)).boxed().toList();
+            return IntStream.range(1, (numPages + 1)).boxed().toList();
         }
     }
 
@@ -345,7 +429,7 @@ public class JobService {
             jobCards.add(new JobCardInfo(
                     job.getName(),
                     user.getFirstName() + " " + user.getLastName(),
-                    job.getDueDate(),
+                    job.getStartDate(),
                     job.getDueDate(),
                     job.getRenovationRecord().getStreetAddress() + ", "
                             + job.getRenovationRecord().getSuburb() + ", "

@@ -53,7 +53,7 @@ public class JobListingsControllerIntegrationTest {
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final User testUser = new User("John", "Doe", "john@test.com", passwordEncoder.encode("P4$$word"), null, null);
     private final RenovationRecord testRenovationRecord = new RenovationRecord("test record", "test desc", new ArrayList<>(), testUser.getEmail());
-    private final Job testJob = new Job("Test Job", "Test desc", "01/01/01");
+    private final Job testJob = new Job("Test Job", "Test desc", "01/01/01", "01/01/01");
 
     @BeforeEach
     public void setup() {

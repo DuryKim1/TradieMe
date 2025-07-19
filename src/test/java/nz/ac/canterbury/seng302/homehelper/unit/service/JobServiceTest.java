@@ -42,7 +42,7 @@ public class JobServiceTest {
                 .when(jobRepository)
                 .save(Mockito.any(Job.class));
 
-        jobService.addJob(new Job("Job 1", "First job", "01/01/3025"));
+        jobService.addJob(new Job("Job 1", "First job", "01/01/3025", "01/01/3024"));
 
         ArgumentCaptor<Job> formResultCaptor = ArgumentCaptor.forClass(Job.class);
         Mockito.verify(jobRepository).save(formResultCaptor.capture());
@@ -60,7 +60,7 @@ public class JobServiceTest {
                 .when(jobRepository)
                 .save(Mockito.any(Job.class));
 
-        jobService.addJob(new Job("Job 2", "Second job", null));
+        jobService.addJob(new Job("Job 2", "Second job", null, null));
 
         ArgumentCaptor<Job> formResultCaptor = ArgumentCaptor.forClass(Job.class);
         Mockito.verify(jobRepository).save(formResultCaptor.capture());
@@ -121,10 +121,10 @@ public class JobServiceTest {
 
     private RenovationRecord establishRenovationRecord() {
         RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
-        Job job = new Job("Test", "Test", "05/10/2049");
-        Job job2 = new Job("secondTest", "Test", "05/10/2049");
-        Job job3 = new Job("thirdTest", "Test", "05/10/2049");
-        Job job4 = new Job("fourthTest", "Test", "05/10/2049");
+        Job job = new Job("Test", "Test", "05/10/2049", "01/01/2048");
+        Job job2 = new Job("secondTest", "Test", "05/10/2049", "01/01/2048");
+        Job job3 = new Job("thirdTest", "Test", "05/10/2049", "01/01/2048");
+        Job job4 = new Job("fourthTest", "Test", "05/10/2049", "01/01/2048");
         renovationRecord.setJobs(Arrays.asList(job, job2, job3, job4));
 
         return renovationRecord;
@@ -133,7 +133,7 @@ public class JobServiceTest {
     public void getNumberOfJobPages_DefaultJobAmount_LessJobsThanFullPage() {
         RenovationRecord renovationRecord = establishRenovationRecord();
 
-        Assertions.assertEquals(1, jobService.getNumPages(renovationRecord));
+        Assertions.assertEquals(1, jobService.getNumPages(renovationRecord, "false"));
     }
 
     @Test
@@ -141,29 +141,41 @@ public class JobServiceTest {
         jobService.setNumberOfJobs(1);
         RenovationRecord renovationRecord = establishRenovationRecord();
 
-        Assertions.assertEquals(4, jobService.getNumPages(renovationRecord));
+        Assertions.assertEquals(4, jobService.getNumPages(renovationRecord, "false"));
     }
 
     @Test
     public void getNumberOfJobPages_NoJobs() {
         RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
 
-        Assertions.assertEquals(0, jobService.getNumPages(renovationRecord));
+        Assertions.assertEquals(0, jobService.getNumPages(renovationRecord, "false"));
     }
 
     private RenovationRecord establishRenovationRecordMoreThanTenJobs() {
         RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
-        Job job = new Job("Test", "Test", "05/10/2049");
-        Job job2 = new Job("secondTest", "Test", "05/10/2049");
-        Job job3 = new Job("thirdTest", "Test", "05/10/2049");
-        Job job4 = new Job("fourthTest", "Test", "05/10/2049");
-        Job job5 = new Job("fifthTest", "Test", "05/10/2049");
-        Job job6 = new Job("sixthTest", "Test", "05/10/2049");
-        Job job7 = new Job("seventhTest", "Test", "05/10/2049");
-        Job job8 = new Job("eighthTest", "Test", "05/10/2049");
-        Job job9 = new Job("ninthTest", "Test", "05/10/2049");
-        Job job10 = new Job("tenthTest", "Test", "05/10/2049");
-        Job job11 = new Job("eleventhTest", "Test", "05/10/2049");
+        Job job = new Job("Test", "Test", "05/10/2049", "01/01/2048");
+        Job job2 = new Job("secondTest", "Test", "05/10/2049", "01/01/2048");
+        Job job3 = new Job("thirdTest", "Test", "05/10/2049", "01/01/2048");
+        Job job4 = new Job("fourthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job5 = new Job("fifthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job6 = new Job("sixthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job7 = new Job("seventhTest", "Test", "05/10/2049", "01/01/2048");
+        Job job8 = new Job("eighthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job9 = new Job("ninthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job10 = new Job("tenthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job11 = new Job("eleventhTest", "Test", "05/10/2049", "01/01/2048");
+        job.setStatus("Not Started");
+        job2.setStatus("Not Started");
+        job3.setStatus("In Progress");
+        job4.setStatus("In Progress");
+        job5.setStatus("In Progress");
+        job6.setStatus("In Progress");
+        job7.setStatus("In Progress");
+        job8.setStatus("In Progress");
+        job9.setStatus("In Progress");
+        job10.setStatus("In Progress");
+        job11.setStatus("In Progress");
+
         renovationRecord.setJobs(Arrays.asList(job, job2, job3, job4, job5, job6, job7, job8, job9, job10, job11));
 
         return renovationRecord;
@@ -171,16 +183,16 @@ public class JobServiceTest {
 
     private RenovationRecord establishRenovationRecordTenJobs() {
         RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
-        Job job = new Job("Test", "Test", "05/10/2049");
-        Job job2 = new Job("secondTest", "Test", "05/10/2049");
-        Job job3 = new Job("thirdTest", "Test", "05/10/2049");
-        Job job4 = new Job("fourthTest", "Test", "05/10/2049");
-        Job job5 = new Job("fifthTest", "Test", "05/10/2049");
-        Job job6 = new Job("sixthTest", "Test", "05/10/2049");
-        Job job7 = new Job("seventhTest", "Test", "05/10/2049");
-        Job job8 = new Job("eighthTest", "Test", "05/10/2049");
-        Job job9 = new Job("ninthTest", "Test", "05/10/2049");
-        Job job10 = new Job("tenthTest", "Test", "05/10/2049");
+        Job job = new Job("Test", "Test", "05/10/2049", "01/01/2048");
+        Job job2 = new Job("secondTest", "Test", "05/10/2049", "01/01/2048");
+        Job job3 = new Job("thirdTest", "Test", "05/10/2049", "01/01/2048");
+        Job job4 = new Job("fourthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job5 = new Job("fifthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job6 = new Job("sixthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job7 = new Job("seventhTest", "Test", "05/10/2049", "01/01/2048");
+        Job job8 = new Job("eighthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job9 = new Job("ninthTest", "Test", "05/10/2049", "01/01/2048");
+        Job job10 = new Job("tenthTest", "Test", "05/10/2049", "01/01/2048");
         renovationRecord.setJobs(Arrays.asList(job, job2, job3, job4, job5, job6, job7, job8, job9, job10));
 
         return renovationRecord;
@@ -193,7 +205,7 @@ public class JobServiceTest {
         int currentPage = 11;
         List<Integer> expectedPages = Arrays.asList(1, 9, 10, 11);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -203,7 +215,7 @@ public class JobServiceTest {
         int currentPage = 1;
         List<Integer> expectedPages = Arrays.asList(1, 2, 3, 11);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -213,7 +225,7 @@ public class JobServiceTest {
         int currentPage = 3;
         List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 11);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -223,7 +235,7 @@ public class JobServiceTest {
         int currentPage = 9;
         List<Integer> expectedPages = Arrays.asList(1, 7, 8, 9, 10, 11);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -233,7 +245,7 @@ public class JobServiceTest {
         int currentPage = 6;
         List<Integer> expectedPages = Arrays.asList(1, 4, 5, 6, 7, 8, 11);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -243,7 +255,7 @@ public class JobServiceTest {
         int currentPage = 9;
         List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -253,7 +265,7 @@ public class JobServiceTest {
         int currentPage = 2;
         List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord));
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -394,6 +406,36 @@ public class JobServiceTest {
     }
 
     @Test
+    public void getVisiblePaginationPages_GreaterThan10_Filtered_OnePage() {
+        RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenJobs();
+        jobService.setNumberOfJobs(5);
+        int currentPage = 1;
+        List<Integer> expectedPages = List.of(1);
+
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "Not Started"));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_Filtered_MultiplePages() {
+        RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenJobs();
+        jobService.setNumberOfJobs(5);
+        int currentPage = 1;
+        List<Integer> expectedPages = List.of(1, 2);
+
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "In Progress"));
+    }
+
+    @Test
+    public void getVisiblePaginationPages_GreaterThan10_Filtered_NoPages() {
+        RenovationRecord renovationRecord = establishRenovationRecordMoreThanTenJobs();
+        jobService.setNumberOfJobs(5);
+        int currentPage = 1;
+        List<Integer> expectedPages = List.of();
+
+        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "Completed"));
+    }
+
+    @Test
     public void getJobCards_RepoHasPostedJobs_AllJobsAreMadeIntoCards() {
         UserService userService = Mockito.mock(UserService.class);
         User user = Mockito.mock(User.class);
@@ -410,6 +452,7 @@ public class JobServiceTest {
         when(job.getName()).thenReturn("job");
         when(job.getRenovationRecord()).thenReturn(renovationRecord);
         when(job.getDueDate()).thenReturn("01/01/01");
+        when(job.getStartDate()).thenReturn("01/01/01");
 
         when(jobRepository.findAll()).thenReturn(Arrays.asList(job));
 

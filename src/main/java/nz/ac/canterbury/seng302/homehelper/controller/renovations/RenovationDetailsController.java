@@ -24,15 +24,6 @@ import java.util.Objects;
  */
 @Controller
 public class RenovationDetailsController {
-    public static final List<String> ICON_LIST = List.of(
-            "bolt-solid",
-            "broom-solid",
-            "faucet-solid",
-            "hammer-solid",
-            "house-chimney-crack-solid",
-            "paint-roller-solid"
-    );
-
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
     private final RenovationRecordService renovationRecordService;
@@ -65,6 +56,7 @@ public class RenovationDetailsController {
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
+            @RequestParam(name = "filter", defaultValue = "false", required = false) String filter,
             Model model,
             Principal principal) {
         logger.info("GET /my-renovations/details");
@@ -77,8 +69,9 @@ public class RenovationDetailsController {
                 publicUser = true;
             }
 
-            Slice<Job> jobSlice = jobService.getJobPages(jobPage, record);
-            List<Integer> pages = jobService.getPageList(jobPage, record);
+
+            Slice<Job> jobSlice = jobService.getJobPages(jobPage, record, filter);
+            List<Integer> pages = jobService.getPageList(jobPage, record, filter);
 
             if ((pages.isEmpty() && jobPage > pages.size() + 1) ||
                     (!pages.isEmpty() && jobPage > pages.get(pages.size() - 1))) {
@@ -98,13 +91,14 @@ public class RenovationDetailsController {
             model.addAttribute("jobs", jobSlice.getContent());
             model.addAttribute("pages", pages);
             model.addAttribute("jobPage", jobPage);
-            model.addAttribute("lastPage", jobService.getNumPages(record));
+            model.addAttribute("lastPage", jobService.getNumPages(record, filter));
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            model.addAttribute("icons", ICON_LIST);
+            model.addAttribute("icons", JobService.ICON_LIST);
             model.addAttribute("tags", record.getTags());
             model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
             model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("filter", filter);
 
             String email = principal.getName();
             User user = userService.getUser(email);
@@ -119,6 +113,32 @@ public class RenovationDetailsController {
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
+    }
+
+    @PostMapping("/my-renovations/details/filter-state")
+    public String postFilterJobs(
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "search", defaultValue = "false-0--") String search,
+            @RequestParam(name = "job-page", defaultValue = "1") Integer currentPageNumber,
+            @RequestParam(name = "filter") String filter,
+            Model model,
+            Principal principal
+    ) {
+        try {
+            RenovationRecord record = renovationRecordService.getRecordById(renoId);
+            return "redirect:/my-renovations/details?name="
+                    +new URI(null, null, record.getName(), null).toASCIIString()
+                    +"&id="+renoId
+                    +"&job-page=1"
+                    +"&search="+search
+                    +"&filter="+filter;
+        } catch (Exception e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            return "error";
+        }
+
     }
 
     /**
@@ -137,13 +157,14 @@ public class RenovationDetailsController {
             @RequestParam(name = "job-page", defaultValue = "1") Integer currentPageNumber,
             @RequestParam(name = "pageNumber") Integer newPageNumber,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
+            @RequestParam(name = "filter", defaultValue = "false", required = false) String filter,
             Model model,
             Principal principal) {
         logger.info("POST /my-renovations/details");
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(renoId);
-            List<Integer> pages = jobService.getPageList(currentPageNumber, record);
+            List<Integer> pages = jobService.getPageList(currentPageNumber, record, filter);
 
             if (jobService.pageNumberIsInJobPageList(pages, newPageNumber)) {
                 currentPageNumber = newPageNumber;

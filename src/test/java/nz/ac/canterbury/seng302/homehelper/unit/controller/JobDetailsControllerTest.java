@@ -49,14 +49,14 @@ public class JobDetailsControllerTest {
         job.setId(1L);
         when(jobService.getJobById(1L)).thenReturn(job);
 
-        String viewName = jobDetailsController.getJobDetailsPage(job.getId(), model, principal);
+        String viewName = jobDetailsController.getJobDetailsPage(job.getId(), 1, model, principal);
 
         assertEquals("jobDetailsTemplate", viewName);
     }
 
     @Test
     public void getJobDetailsPage_JobDoesNotExist_ErrorTemplateReturned() {
-        String viewName = jobDetailsController.getJobDetailsPage(1000L, model, principal);
+        String viewName = jobDetailsController.getJobDetailsPage(1000L, 1, model, principal);
         assertEquals("error", viewName);
     }
 }

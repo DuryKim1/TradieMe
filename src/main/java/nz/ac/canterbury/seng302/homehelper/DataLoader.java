@@ -96,8 +96,8 @@ public class DataLoader implements CommandLineRunner {
             }
 
             Job job = jobService.getJobById(1);
-            for (int i = 1; i <= 10; i++) {
-                Expense expense = new Expense("25", "Example expense description", "Material", "19/07/2025");
+            for (int i = 1; i <= 100; i++) {
+                Expense expense = new Expense("25", "Example expense description " + (i), "Material", "19/07/2025");
                 expense.setJob(job);
                 expenseService.addExpense(expense);
             }

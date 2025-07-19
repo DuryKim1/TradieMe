@@ -527,7 +527,7 @@ public class RenovationDetailsControllerIntegrationTest {
         Mockito.when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
 
         RenovationRecord renovationRecord1 = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
-        Job job1 = new Job("job1", "job1", "28/02/2077");
+        Job job1 = new Job("job1", "job1", "28/02/2077", "28/03/2077");
         job1.setStatus("Not Started");
         renovationRecord1.setJobs(List.of(job1));
         renovationRecord1.setId(1L);
@@ -555,9 +555,9 @@ public class RenovationDetailsControllerIntegrationTest {
         Mockito.when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
 
         RenovationRecord renovationRecord1 = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
-        Job job1 = new Job("job1", "job1", "28/02/2077");
+        Job job1 = new Job("job1", "job1", "28/02/2077", "28/03/2077");
         job1.setStatus("Not Started");
-        Job job2 = new Job("job2", "job2", "28/02/2077");
+        Job job2 = new Job("job2", "job2", "28/02/2077", "28/03/2077");
         job1.setStatus("In Progress");
         renovationRecord1.setJobs(List.of(job1, job2));
         renovationRecord1.setId(1L);
@@ -585,7 +585,7 @@ public class RenovationDetailsControllerIntegrationTest {
         Mockito.when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
 
         RenovationRecord renovationRecord1 = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
-        Job job1 = new Job("job1", "job1", "28/02/2077");
+        Job job1 = new Job("job1", "job1", "28/02/2077", "28/03/2077");
         job1.setStatus("Not Started");
         renovationRecord1.setId(1L);
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord1));

@@ -40,23 +40,23 @@ public class JobRepositoryTest {
     void setUp() {
         firstRecord = new RenovationRecord("Kitchen", "blue tiles and black oven", new ArrayList<>(), "user@email.com");
 
-        firstJob = new Job("job1", "job1", "28/02/2077");
+        firstJob = new Job("job1", "job1", "28/02/2077", "28/03/2077");
         firstJob.setRenovationRecord(firstRecord);
         firstJob.setStatus("Not Started");
 
-        secondJob = new Job("job2", "job2", "28/02/2077");
+        secondJob = new Job("job2", "job2", "28/02/2077", "28/03/2077");
         secondJob.setRenovationRecord(firstRecord);
         secondJob.setStatus("In Progress");
 
-        thirdJob = new Job("job3", "job3", "28/02/2077");
+        thirdJob = new Job("job3", "job3", "28/02/2077", "28/03/2077");
         thirdJob.setRenovationRecord(firstRecord);
         thirdJob.setStatus("Completed");
 
-        fourthJob = new Job("job4", "job4", "28/02/2077");
+        fourthJob = new Job("job4", "job4", "28/02/2077", "28/03/2077");
         fourthJob.setRenovationRecord(firstRecord);
         fourthJob.setStatus("Blocked");
 
-        fifthJob = new Job("job5", "job5", "28/02/2077");
+        fifthJob = new Job("job5", "job5", "28/02/2077", "28/03/2077");
         fifthJob.setRenovationRecord(firstRecord);
         fifthJob.setStatus("Cancelled");
 

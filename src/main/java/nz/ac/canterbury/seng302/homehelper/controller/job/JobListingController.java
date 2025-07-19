@@ -52,15 +52,13 @@ public class JobListingController {
             Principal principal,
             Model model) {
         logger.info("get /job-listings");
-        if (principal != null) {
-            model.addAttribute("loggedIn", true);
-            User user = userService.getUser(principal.getName());
-            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            if (user != null && user.getProfilePicture() != null) {
-                model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
-            }
-        }
+        User user = userService.getUser(principal.getName());
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         model.addAttribute("jobs", jobService.getJobCards(userService));
+        if (user != null && user.getProfilePicture() != null) {
+            model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+        }
         return "jobListingPage";
     }
 }

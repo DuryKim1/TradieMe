@@ -3,9 +3,11 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -389,5 +391,28 @@ public class JobServiceTest {
         jobService.editIcon(job.getId(), "fa-solid fa-hammerfa-solid fa-hammer");
 
         verify(jobRepository, times(1)).save(job);
+    }
+
+    @Test
+    public void getJobCards_RepoHasPostedJobs_AllJobsAreMadeIntoCards() {
+        UserService userService = Mockito.mock(UserService.class);
+        User user = Mockito.mock(User.class);
+        RenovationRecord renovationRecord = Mockito.mock(RenovationRecord.class);
+        when(renovationRecord.getStreetAddress()).thenReturn("street address");
+        when(renovationRecord.getCity()).thenReturn("city");
+        when(renovationRecord.getSuburb()).thenReturn("suburb");
+        when(renovationRecord.getUserEmail()).thenReturn("abc@abc.abc");
+        when(user.getFirstName()).thenReturn("John");
+        when(user.getLastName()).thenReturn("Doe");
+        when(userService.getUser("abc@abc.abc")).thenReturn(user);
+
+        Job job = Mockito.mock(Job.class);
+        when(job.getName()).thenReturn("job");
+        when(job.getRenovationRecord()).thenReturn(renovationRecord);
+        when(job.getDueDate()).thenReturn("01/01/01");
+
+        when(jobRepository.findAll()).thenReturn(Arrays.asList(job));
+
+        Assertions.assertTrue(jobService.getJobCards(userService).size() == 1);
     }
 }

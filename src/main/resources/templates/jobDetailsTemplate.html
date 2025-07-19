@@ -173,8 +173,9 @@
     </div>
 
     <div class="container mb-2 text-break" th:text="${job.getDescription()}"></div>
-    <div class="container mb-2 text-break" th:text="'Start Date: ' + ${job.getStartDate()}"></div>
-    <div class="container mb-4 text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></div>
+    <div class="container mb-2 text-break" th:text="${job.getType() == 'No Type' ? 'No Type' : 'Type: ' + job.getType()}"></div>
+    <div th:if="${job.getStartDate() != null}" class="container mb-2 text-break" th:text="'Start Date: ' + ${job.getStartDate()}"></div>
+    <div th:if="${job.getStartDate() != null}" class="container mb-4 text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></div>
 
     <h3>Rooms</h3>
     <div class="container mb-3">

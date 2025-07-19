@@ -72,36 +72,36 @@ public class JobServiceTest {
 
     static Stream<Arguments> expectedErrorMessages() {
         return Stream.of(
-                Arguments.of(JobService.TASK_NAME_EMPTY_OR_INVALID,
-                        JobService.TASK_NAME_EMPTY_OR_INVALID, "", ""),
-                Arguments.of(JobService.TASK_NAME_EMPTY_OR_INVALID +
-                                JobService.TASK_NAME_OVER_255_CHARS,
-                        JobService.TASK_NAME_OVER_255_CHARS, "", ""),
-                Arguments.of(JobService.TASK_NAME_OVER_255_CHARS +
-                                JobService.TASK_DESCRIPTION_EMPTY,
-                        JobService.TASK_NAME_OVER_255_CHARS, JobService.TASK_DESCRIPTION_EMPTY, ""),
-                Arguments.of(JobService.TASK_NAME_OVER_255_CHARS +
-                                JobService.TASK_DESCRIPTION_EMPTY +
-                                JobService.TASK_DESCRIPTION_OVER_512_CHARS,
-                        JobService.TASK_NAME_OVER_255_CHARS, JobService.TASK_DESCRIPTION_OVER_512_CHARS, ""),
-                Arguments.of(JobService.TASK_NAME_OVER_255_CHARS +
-                                JobService.TASK_DESCRIPTION_OVER_512_CHARS +
-                                JobService.TASK_DUE_DATE_INVALID_FORMAT,
-                        JobService.TASK_NAME_OVER_255_CHARS, JobService.TASK_DESCRIPTION_OVER_512_CHARS,
-                        JobService.TASK_DUE_DATE_INVALID_FORMAT),
-                Arguments.of(JobService.TASK_NAME_OVER_255_CHARS +
-                                JobService.TASK_DESCRIPTION_OVER_512_CHARS +
-                                JobService.TASK_DUE_DATE_INVALID_FORMAT +
-                                JobService.TASK_DUE_DATE_NOT_IN_FUTURE,
-                        JobService.TASK_NAME_OVER_255_CHARS, JobService.TASK_DESCRIPTION_OVER_512_CHARS,
-                        JobService.TASK_DUE_DATE_NOT_IN_FUTURE),
-                Arguments.of(JobService.TASK_NAME_OVER_255_CHARS +
-                                JobService.TASK_DESCRIPTION_OVER_512_CHARS +
-                                JobService.TASK_DUE_DATE_INVALID_FORMAT +
-                                JobService.TASK_DUE_DATE_NOT_IN_FUTURE +
-                                JobService.TASK_DUE_DATE_INVALID_DATE,
-                        JobService.TASK_NAME_OVER_255_CHARS, JobService.TASK_DESCRIPTION_OVER_512_CHARS,
-                        JobService.TASK_DUE_DATE_INVALID_DATE)
+                Arguments.of(JobService.JOB_NAME_EMPTY_OR_INVALID,
+                        JobService.JOB_NAME_EMPTY_OR_INVALID, "", ""),
+                Arguments.of(JobService.JOB_NAME_EMPTY_OR_INVALID +
+                                JobService.JOB_NAME_OVER_255_CHARS,
+                        JobService.JOB_NAME_OVER_255_CHARS, "", ""),
+                Arguments.of(JobService.JOB_NAME_OVER_255_CHARS +
+                                JobService.JOB_DESCRIPTION_EMPTY,
+                        JobService.JOB_NAME_OVER_255_CHARS, JobService.JOB_DESCRIPTION_EMPTY, ""),
+                Arguments.of(JobService.JOB_NAME_OVER_255_CHARS +
+                                JobService.JOB_DESCRIPTION_EMPTY +
+                                JobService.JOB_DESCRIPTION_OVER_512_CHARS,
+                        JobService.JOB_NAME_OVER_255_CHARS, JobService.JOB_DESCRIPTION_OVER_512_CHARS, ""),
+                Arguments.of(JobService.JOB_NAME_OVER_255_CHARS +
+                                JobService.JOB_DESCRIPTION_OVER_512_CHARS +
+                                JobService.JOB_DUE_DATE_INVALID_FORMAT,
+                        JobService.JOB_NAME_OVER_255_CHARS, JobService.JOB_DESCRIPTION_OVER_512_CHARS,
+                        JobService.JOB_DUE_DATE_INVALID_FORMAT),
+                Arguments.of(JobService.JOB_NAME_OVER_255_CHARS +
+                                JobService.JOB_DESCRIPTION_OVER_512_CHARS +
+                                JobService.JOB_DUE_DATE_INVALID_FORMAT +
+                                JobService.JOB_DUE_DATE_NOT_IN_FUTURE,
+                        JobService.JOB_NAME_OVER_255_CHARS, JobService.JOB_DESCRIPTION_OVER_512_CHARS,
+                        JobService.JOB_DUE_DATE_NOT_IN_FUTURE),
+                Arguments.of(JobService.JOB_NAME_OVER_255_CHARS +
+                                JobService.JOB_DESCRIPTION_OVER_512_CHARS +
+                                JobService.JOB_DUE_DATE_INVALID_FORMAT +
+                                JobService.JOB_DUE_DATE_NOT_IN_FUTURE +
+                                JobService.JOB_DUE_DATE_INVALID_DATE,
+                        JobService.JOB_NAME_OVER_255_CHARS, JobService.JOB_DESCRIPTION_OVER_512_CHARS,
+                        JobService.JOB_DUE_DATE_INVALID_DATE)
         );
     }
     @ParameterizedTest

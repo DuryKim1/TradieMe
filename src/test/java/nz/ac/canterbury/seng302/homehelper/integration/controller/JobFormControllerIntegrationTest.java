@@ -198,12 +198,12 @@ public class JobFormControllerIntegrationTest {
 
     static Stream<Arguments> invalidNames() {
         return Stream.of(
-                Arguments.of("", JobService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Job !", JobService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Job #", JobService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Job ()", JobService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Job :", JobService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("A".repeat(256), JobService.TASK_NAME_OVER_255_CHARS)
+                Arguments.of("", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job !", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job #", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job ()", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job :", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("A".repeat(256), JobService.JOB_NAME_OVER_255_CHARS)
         );
     }
     @ParameterizedTest
@@ -233,8 +233,8 @@ public class JobFormControllerIntegrationTest {
 
     static Stream<Arguments> invalidDescriptions() {
         return Stream.of(
-                Arguments.of("", JobService.TASK_DESCRIPTION_EMPTY),
-                Arguments.of("A".repeat(513), JobService.TASK_DESCRIPTION_OVER_512_CHARS)
+                Arguments.of("", JobService.JOB_DESCRIPTION_EMPTY),
+                Arguments.of("A".repeat(513), JobService.JOB_DESCRIPTION_OVER_512_CHARS)
         );
     }
     @ParameterizedTest
@@ -267,10 +267,10 @@ public class JobFormControllerIntegrationTest {
         calendar.add(Calendar.DATE, -1);
 
         return Stream.of(
-                Arguments.of("3025/01/01", JobService.TASK_DUE_DATE_INVALID_FORMAT),
-                Arguments.of("01-01-3025", JobService.TASK_DUE_DATE_INVALID_FORMAT),
-                Arguments.of(sdf.format(calendar.getTime()), JobService.TASK_DUE_DATE_NOT_IN_FUTURE),
-                Arguments.of("30/02/3025", JobService.TASK_DUE_DATE_INVALID_DATE)
+                Arguments.of("3025/01/01", JobService.JOB_DUE_DATE_INVALID_FORMAT),
+                Arguments.of("01-01-3025", JobService.JOB_DUE_DATE_INVALID_FORMAT),
+                Arguments.of(sdf.format(calendar.getTime()), JobService.JOB_DUE_DATE_NOT_IN_FUTURE),
+                Arguments.of("30/02/3025", JobService.JOB_DUE_DATE_INVALID_DATE)
         );
     }
     @ParameterizedTest

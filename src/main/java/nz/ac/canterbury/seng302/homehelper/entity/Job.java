@@ -44,6 +44,9 @@ public class Job {
     private String status = "Not Started";
 
     @Column
+    private String type = "No Type";
+
+    @Column
     private boolean isPosted = false;
 
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
@@ -120,6 +123,14 @@ public class Job {
     public void setStatus(String status) {
         this.status = status;
     }
+
+    public String getType() {
+        return type;
+    }
+
+     public void setType(String type) {
+        this.type = type;
+     }
 
     public boolean getIsPosted() {
         return isPosted;

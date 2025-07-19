@@ -33,17 +33,14 @@ import java.util.*;
 public class JobFormController {
     Logger logger = LoggerFactory.getLogger(JobFormController.class);
 
-
     private final RenovationRecordService renovationRecordService;
     private final JobService jobService;
-
 
     @Autowired
     public JobFormController(RenovationRecordService renovationRecordService, JobService jobService) {
         this.renovationRecordService = renovationRecordService;
         this.jobService = jobService;
     }
-
 
     /**
      * Gets the form for creating a new job for a renovation record
@@ -80,12 +77,12 @@ public class JobFormController {
         }
     }
 
-
     /**
      * Posts the name, description, due date and selected renovation record rooms entered into the form
      * and creates a new job using them
      * @param jobName Job name entered into the form
      * @param jobDescription Job description entered into the form
+     * @param jobType Job type entered into the form
      * @param jobDueDate Job due date entered into the form
      * @param jobStartDate Job start date entered into the form
      * @param selectedRooms Room names selected in the form
@@ -99,6 +96,7 @@ public class JobFormController {
     public String postNewJob(
             @RequestParam(name = "newJobName") String jobName,
             @RequestParam(name = "jobDescription") String jobDescription,
+            @RequestParam(name = "jobType") String jobType,
             @RequestParam(name = "jobDueDate") String jobDueDate,
             @RequestParam(name = "jobStartDate") String jobStartDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
@@ -109,10 +107,10 @@ public class JobFormController {
             Model model) {
         logger.info("POST /my-renovations/create-job");
 
-
         RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
         try {
             Job job = new Job(jobName, jobDescription, jobDueDate, jobStartDate);
+            job.setType(jobType);
             jobService.validateJob(job);
 
 
@@ -121,10 +119,8 @@ public class JobFormController {
                 jobService.addJobRooms(record, job, jobRoomNamesList);
             }
 
-
             job.setRenovationRecord(record);
             jobService.addJob(job);
-
 
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
@@ -138,14 +134,13 @@ public class JobFormController {
             model.addAttribute("newJobName", jobName);
             model.addAttribute("jobDescription", jobDescription);
             model.addAttribute("descriptionLength", jobDescription.codePointCount(0, jobDescription.length())  + "/512");
+            model.addAttribute("jobType", jobType);
             model.addAttribute("jobDueDate", jobDueDate);
             model.addAttribute("jobStartDate", jobStartDate);
             model.addAttribute("jobRooms", selectedRooms);
             model.addAttribute("search", search);
 
-
             setErrorMessages(model, e.getMessage());
-
 
             return "jobFormTemplate";
         } catch (NullPointerException e) {
@@ -155,7 +150,6 @@ public class JobFormController {
             return "error";
         }
     }
-
 
     /**
      * Gets the details of a renovation record job and displays them in the input fields of an edit form
@@ -179,11 +173,9 @@ public class JobFormController {
             HttpServletRequest request) {
         logger.info("GET /my-renovations/edit-job");
 
-
         try {
             RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
             Job job = jobService.getAndAuthenticateJob(jobName, jobId, record);
-
 
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
@@ -193,13 +185,13 @@ public class JobFormController {
             model.addAttribute("newJobName", jobName);
             model.addAttribute("jobDescription", job.getDescription());
             model.addAttribute("descriptionLength", job.getDescription().codePointCount(0, job.getDescription().length()) + "/512");
+            model.addAttribute("jobType", job.getType());
             model.addAttribute("jobDueDate", job.getDueDate());
             model.addAttribute("jobStartDate", job.getStartDate());
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("jobRooms", job.getRooms().stream().map(Room::getName).toList());
             model.addAttribute("mode", "edit");
             model.addAttribute("search", search);
-
 
             return "jobFormTemplate";
         } catch (NullPointerException e) {
@@ -210,7 +202,6 @@ public class JobFormController {
         }
     }
 
-
     /**
      * Posts the name, description, due date, and selected rooms entered into the edit form
      * and changes the details of the renovation record job
@@ -220,6 +211,7 @@ public class JobFormController {
      * @param oldJobName Name of the job before being updated
      * @param newJobName Name of the job after being updated
      * @param jobDescription Job description entered into the form
+     * @param jobType Job type entered into the form
      * @param jobDueDate Job due date entered into the form
      * @param jobStartDate Job start date entered into the form
      * @param selectedRooms Room names selected in the form
@@ -235,6 +227,7 @@ public class JobFormController {
             @RequestParam(name = "jobName") String oldJobName,
             @RequestParam(name = "newJobName") String newJobName,
             @RequestParam(name = "jobDescription") String jobDescription,
+            @RequestParam(name = "jobType") String jobType,
             @RequestParam(name = "jobDueDate") String jobDueDate,
             @RequestParam(name = "jobStartDate") String jobStartDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
@@ -243,22 +236,18 @@ public class JobFormController {
             Principal principal) {
         logger.info("POST /my-renovations/edit-job");
 
-
         RenovationRecord record = null;
         Job job = null;
         try {
             record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
             job = jobService.getAndAuthenticateJob(oldJobName, jobId, record);
 
-
-            jobService.editJob(job, newJobName, jobDescription, jobDueDate, jobStartDate);
-
+            jobService.editJob(job, newJobName, jobDescription, jobType, jobDueDate, jobStartDate);
 
             if (selectedRooms != null && !selectedRooms.isEmpty()) {
                 List<String> jobRoomNamesList = splitRoomNamesString(selectedRooms);
                 jobService.editJobRooms(record, job, jobRoomNamesList);
             }
-
 
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
@@ -273,6 +262,7 @@ public class JobFormController {
             model.addAttribute("newJobName", newJobName);
             model.addAttribute("jobDescription", jobDescription);
             model.addAttribute("descriptionLength", jobDescription.codePointCount(0, jobDescription.length()) + "/512");
+            model.addAttribute("jobType", jobType);
             model.addAttribute("jobDueDate", jobDueDate);
             model.addAttribute("jobStartDate", jobStartDate);
             model.addAttribute("renoRooms", "[" + String.join("`",
@@ -281,9 +271,7 @@ public class JobFormController {
             model.addAttribute("mode", "edit");
             model.addAttribute("search", search);
 
-
             setErrorMessages(model, e.getMessage());
-
 
             return "jobFormTemplate";
         } catch (NullPointerException e) {
@@ -293,7 +281,6 @@ public class JobFormController {
             return "error";
         }
     }
-
 
     /**
      * @param jobName Name of the job
@@ -347,7 +334,6 @@ public class JobFormController {
         }
     }
 
-
     /**
      * Splits string of room names into a list
      * @param rooms string of room names
@@ -361,7 +347,6 @@ public class JobFormController {
                 .toList();
         return roomNamesList;
     }
-
 
     /**
      * Sets error messages for the add/edit job form

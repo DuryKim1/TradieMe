@@ -334,7 +334,8 @@
            onmouseout="this.style.transform='scale(1)';">
             <div class="ms-3">
                 <h5 class="text-break" th:text="${job.getName()}"></h5>
-                <p class=" text-break mb-2" th:text="${job.getDescription()}" ></p>
+                <p class="text-break" th:text="${job.getDescription()}"></p>
+                <p class="text-break" th:text="${job.getType() == 'No Type' ? 'No Type' : 'Type: ' + job.getType()}"></p>
                 <p th:if="${job.getStartDate() != null}" class="text-break" th:text="'Start Date: ' + ${job.getStartDate()}"></p>
                 <p th:if="${job.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></p>
             </div>

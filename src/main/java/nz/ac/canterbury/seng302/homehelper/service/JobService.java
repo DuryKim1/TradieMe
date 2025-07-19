@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
@@ -13,12 +12,9 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
-import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -37,12 +33,19 @@ public class JobService {
     public static final String JOB_NAME_EMPTY_OR_INVALID = "Job name cannot be empty and must only include " +
             "letters, numbers, spaces, dots, hyphens or apostrophes";
     public static final String JOB_NAME_OVER_255_CHARS = "Job name must be 255 characters or less";
+
     public static final String JOB_DESCRIPTION_EMPTY = "Job description cannot be empty";
     public static final String JOB_DESCRIPTION_OVER_512_CHARS = "Job description must be 512 characters or less";
+
+    public static final String JOB_TYPE_INVALID = "Job type must be chosen";
+
+    public static final String JOB_DUE_DATE_EMPTY = "Due date cannot be empty";
     public static final String JOB_DUE_DATE_INVALID_FORMAT = "Due date is not in valid format, DD/MM/YYYY";
     public static final String JOB_DUE_DATE_NOT_IN_FUTURE = "Due date must be in the future";
     public static final String JOB_DUE_DATE_INVALID_DATE = "Due date is not a valid date";
     public static final String JOB_DUE_DATE_BEFORE_START = "Due date must be after start date";
+
+    public static final String JOB_START_DATE_EMPTY = "Start date cannot be empty";
     public static final String JOB_START_DATE_INVALID_FORMAT = "Start date is not in valid format, DD/MM/YYYY";
     public static final String JOB_START_DATE_NOT_IN_FUTURE = "Start date must be in the future";
     public static final String JOB_START_DATE_INVALID_DATE = "Start date is not a valid date";
@@ -229,7 +232,7 @@ public class JobService {
      * Validates the name, description and due date of a job
      * @param job the job being validated
      */
-    public void validateJob(Job job) throws IllegalArgumentException, ParseException {
+    public void validateJob(Job job) throws IllegalArgumentException {
         List<String> errors = new ArrayList<>();
 
         int maxJobNameLength = 255;
@@ -250,10 +253,6 @@ public class JobService {
         boolean isValidDueDate = false;
         String jobStartDateTrim = job.getStartDate() == null ? "" : job.getStartDate().trim();
         String jobDueDateTrim = job.getDueDate() == null ? "" : job.getDueDate().trim();
-        Date jobDueDate = null;
-        Date jobStartDate = null;
-        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
-        dateFormat.setLenient(false);
 
         if (!validationService.stringEmpty(jobDueDateTrim)) {
             if (!validationService.correctDateFormat(jobDueDateTrim)) {
@@ -263,7 +262,6 @@ public class JobService {
                     if (validationService.dateInThePast(jobDueDateTrim)) {
                         errors.add(JOB_DUE_DATE_NOT_IN_FUTURE);
                     } else {
-                        jobDueDate = dateFormat.parse(jobDueDateTrim);
                         isValidDueDate = true;
                     }
                 } catch (ParseException e) {
@@ -280,7 +278,6 @@ public class JobService {
                     if (validationService.dateInThePast(jobStartDateTrim)) {
                         errors.add(JOB_START_DATE_NOT_IN_FUTURE);
                     } else {
-                        jobStartDate = dateFormat.parse(jobStartDateTrim);
                         isValidStart = true;
                     }
                 } catch (ParseException e) {
@@ -290,8 +287,12 @@ public class JobService {
         }
 
         if (isValidDueDate && isValidStart) {
-            if (jobStartDate.after(jobDueDate)) {
-                errors.add(JOB_START_DATE_AFTER_DUE);
+            try {
+                if (validationService.dateAfterAnotherDate(jobStartDateTrim, jobDueDateTrim)) {
+                    errors.add(JOB_START_DATE_AFTER_DUE);
+                }
+            } catch (ParseException e) {
+                errors.add("");
             }
         }
 
@@ -299,7 +300,6 @@ public class JobService {
             throw new IllegalArgumentException(String.join("\n", errors));
         }
     }
-
 
     /**
      * Goes through a string of all detected errors from the add job or edit job form
@@ -327,6 +327,11 @@ public class JobService {
             jobDescriptionErrorMessage = JOB_DESCRIPTION_OVER_512_CHARS;
         }
 
+        String jobTypeErrorMessage = "";
+        if (allErrorMessages.contains(JOB_TYPE_INVALID)) {
+            jobTypeErrorMessage = JOB_TYPE_INVALID;
+        }
+
         String jobDueDateErrorMessage = "";
         if (allErrorMessages.contains(JOB_DUE_DATE_INVALID_FORMAT)) {
             jobDueDateErrorMessage = JOB_DUE_DATE_INVALID_FORMAT;
@@ -339,6 +344,9 @@ public class JobService {
         }
         if (allErrorMessages.contains(JOB_DUE_DATE_BEFORE_START)) {
             jobDueDateErrorMessage = JOB_DUE_DATE_BEFORE_START;
+        }
+        if (allErrorMessages.contains(JOB_DUE_DATE_EMPTY)) {
+            jobDueDateErrorMessage = JOB_DUE_DATE_EMPTY;
         }
 
         String jobStartDateErrorMessage = "";
@@ -354,10 +362,36 @@ public class JobService {
         if (allErrorMessages.contains(JOB_START_DATE_AFTER_DUE)) {
             jobStartDateErrorMessage = JOB_START_DATE_AFTER_DUE;
         }
+        if (allErrorMessages.contains(JOB_START_DATE_EMPTY)) {
+            jobStartDateErrorMessage = JOB_START_DATE_EMPTY;
+        }
 
 
-        return List.of(newJobNameErrorMessage, jobDescriptionErrorMessage,
+        return List.of(newJobNameErrorMessage, jobDescriptionErrorMessage, jobTypeErrorMessage,
                 jobDueDateErrorMessage, jobStartDateErrorMessage);
+    }
+
+    public void validateJobBeforePosting(Job job) {
+        List<String> errors = new ArrayList<>();
+
+        try {
+            validateJob(job);
+        } catch (IllegalArgumentException e) {
+            errors = new ArrayList<>(List.of(e.getMessage().split("\n")));
+        }
+
+        if (Objects.equals(job.getType(), "No Type")) {
+            errors.add(JOB_TYPE_INVALID);
+        }
+        if (validationService.stringEmpty(job.getStartDate())) {
+            errors.add(JOB_START_DATE_EMPTY);
+        } else if (validationService.stringEmpty(job.getDueDate())) {
+            errors.add(JOB_DUE_DATE_EMPTY);
+        }
+
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join("\n", errors));
+        }
     }
 
     /**

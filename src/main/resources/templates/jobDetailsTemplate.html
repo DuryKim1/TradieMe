@@ -3,7 +3,7 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${jobName}">Job Details</title>
+    <title th:text="${job.getName()}"></title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
@@ -142,7 +142,7 @@
             </a>
 
             <form th:if="${publicUser == false}"
-                  th:action="@{/my-renovations/details/update-job-status(jobId=${job.getId()})}" method="post"
+                  th:action="@{/my-renovations/update-job-status(jobId=${job.getId()})}" method="post"
                   class="ms-2 mb-2">
                 <select id="jobState" th:name="newJobStatus" class="form-select" th:classappend='${job.getStatus().replaceAll(" ", "").toLowerCase()}'
                         onchange="submit()" style="width: 150px;">
@@ -165,9 +165,10 @@
             </form>
 
             <form th:if="${publicUser == false}"
-                  th:action="@{/my-renovations/details/update-posted-status(jobId=${job.getId()},posted=${!job.getIsPosted()})}"
+                  th:action="@{/my-renovations/update-posted-status(jobId=${job.getId()},posted=${!job.getIsPosted()})}"
                   method="post" class="ms-2 mb-2">
-                <button type="submit" class="btn btn-primary" th:text="${job.getIsPosted() ? 'Retract Job' : 'Post Job'}"></button>
+                <button th:if="${!job.getIsPosted()}" type="submit" class="btn btn-outline-primary">Post Job</button>
+                <button th:if="${job.getIsPosted()}" type="submit" class="btn btn-primary">Retract Job</button>
             </form>
         </div>
     </div>

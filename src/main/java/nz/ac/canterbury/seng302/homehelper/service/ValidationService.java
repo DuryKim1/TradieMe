@@ -396,4 +396,12 @@ public class ValidationService {
         Date todayDate = dateFormat.parse(todayDateString);
         return date.after(todayDate);
     }
+
+    public Boolean dateAfterAnotherDate(String dateString1, String dateString2) throws ParseException {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        Date date1 = dateFormat.parse(dateString1);
+        Date date2 = dateFormat.parse(dateString2);
+        return date1.after(date2);
+    }
 }

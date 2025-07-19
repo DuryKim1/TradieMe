@@ -55,7 +55,7 @@ public class RenovationDetailsControllerTest {
         testRecord = new RenovationRecord("Test", "Test",
                 List.of(new Room("Room1"), new Room("Room2")), "john@example.com");
         testRecord.setId(1L);
-        Job job = new Job("Test", "Test", "01/01/2025");
+        Job job = new Job("Test", "Test", "01/01/2025", "01/01/2024");
         job.setId(1L);
         testRecord.setJobs(List.of(job));
     }

@@ -109,7 +109,7 @@ public class ExpenseFormController {
             expenseService.validateExpense(expense);
 
             expenseService.addExpense(expense);
-            return "redirect:/my-renovations/details?name=" + renoName + "&id=" + renoId;
+            return "redirect:/my-renovations/job-details?jobName=" + jobName + "&jobId=" + jobId;
         } catch (IllegalArgumentException e) {
             model.addAttribute("renoName", renoName);
             model.addAttribute("renoId", renoId);

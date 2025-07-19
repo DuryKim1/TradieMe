@@ -142,3 +142,37 @@ img {
 .suggestion:hover {
     background-color: #f0f0f0;
 }
+.notstarted {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    color: #fff;
+    text-align: center;
+}
+
+.inprogress {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: #fff;
+    text-align: center;
+}
+
+.completed {
+    background-color: #198754;
+    border-color: #198754;
+    color: #ffffff;
+    text-align: center;
+}
+
+.cancelled {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    color: #ffffff;
+    text-align: center;
+}
+
+.blocked {
+    background-color: #ffc107;
+    border-color: #ffc107;
+    color: #000000;
+    text-align: center;
+}

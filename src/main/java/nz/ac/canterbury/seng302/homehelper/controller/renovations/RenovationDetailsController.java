@@ -24,15 +24,6 @@ import java.util.Objects;
  */
 @Controller
 public class RenovationDetailsController {
-    public static final List<String> ICON_LIST = List.of(
-            "bolt-solid",
-            "broom-solid",
-            "faucet-solid",
-            "hammer-solid",
-            "house-chimney-crack-solid",
-            "paint-roller-solid"
-    );
-
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
     private final RenovationRecordService renovationRecordService;
@@ -102,7 +93,7 @@ public class RenovationDetailsController {
             model.addAttribute("jobPage", jobPage);
             model.addAttribute("lastPage", jobService.getNumPages(record, filter));
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            model.addAttribute("icons", ICON_LIST);
+            model.addAttribute("icons", JobService.ICON_LIST);
             model.addAttribute("tags", record.getTags());
             model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
             model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
@@ -360,6 +351,25 @@ public class RenovationDetailsController {
                 renovationRecordService.addRenovationRecord(record);
             }
         }
+        return "redirect:" + request.getHeader("Referer");
+    }
+
+    /**
+     * This post is used to update the status of a job
+     * @param jobId ID of the job
+     * @param newJobStatus new status the job will be set to
+     * @param request HttpServletRequest of session
+     * @return the redirect back to the users last page
+     */
+    @PostMapping("/my-renovations/details/update-job-status")
+    public String updateJobStatus(@RequestParam(name = "jobId") long jobId,
+                                 @RequestParam(name = "newJobStatus") String newJobStatus,
+                                 HttpServletRequest request) {
+        logger.info("POST /my-renovations/details/change-job-state");
+
+        Job job = jobService.getJobById(jobId);
+        jobService.editJobStatus(job, newJobStatus);
+
         return "redirect:" + request.getHeader("Referer");
     }
 }

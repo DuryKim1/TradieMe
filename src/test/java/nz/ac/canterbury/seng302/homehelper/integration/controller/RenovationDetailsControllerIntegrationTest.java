@@ -169,7 +169,7 @@ public class RenovationDetailsControllerIntegrationTest {
         RenovationRecord renovationRecord = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
         renovationRecord.setId(1L);
         renovationRecord.setIsPublic(true);
-        renovationRecord.setJobs(List.of(new Job("Job", "Job", "")));
+        renovationRecord.setJobs(List.of(new Job("Job", "Job", "", "")));
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
 
         mockMvc.perform(get("/my-renovations/details")
@@ -191,7 +191,7 @@ public class RenovationDetailsControllerIntegrationTest {
         renovationRecord.setIsPublic(true);
         List<Job> jobs = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
-            jobs.add(new Job("Job", "Job", ""));
+            jobs.add(new Job("Job", "Job", "", ""));
         }
         renovationRecord.setJobs(jobs);
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
@@ -487,6 +487,37 @@ public class RenovationDetailsControllerIntegrationTest {
         Mockito.verify(renovationRecordRepository).save(recordCaptor.capture());
         RenovationRecord record = recordCaptor.getValue();
         Assertions.assertTrue(record.getIsPublic());
+    }
+
+    static Stream<Arguments> jobStatuses() {
+        return Stream.of(
+                Arguments.of("Not Started"),
+                Arguments.of("In Progress"),
+                Arguments.of("Completed"),
+                Arguments.of("Cancelled"),
+                Arguments.of("Blocked")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("jobStatuses")
+    public void updateJobStatus_NewStatusSet_JobStatusChangedToNewStatus(String jobStatus) throws Exception {
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), "john@example.com");
+        record.setId(1L);
+        Job job = new Job("Job", "Job", "No Category", null);
+        job.setId(1L);
+        job.setRenovationRecord(record);
+        record.setJobs(List.of(job));
+        Mockito.when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
+
+        mockMvc.perform(post("/my-renovations/details/update-job-status")
+                        .param("jobId", "1")
+                        .param("newJobStatus", jobStatus))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
+        Mockito.verify(jobRepository).save(jobCaptor.capture());
+        job = jobCaptor.getValue();
+        Assertions.assertEquals(jobStatus, job.getStatus());
     }
 
     @Test

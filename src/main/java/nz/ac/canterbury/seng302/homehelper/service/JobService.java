@@ -12,9 +12,7 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -78,8 +76,8 @@ public class JobService {
 
     /**
      * Gets a job and validates if it belongs to a renovation record
-     * @param name   name of the job
-     * @param id     ID of the job
+     * @param name name of the job
+     * @param id ID of the job
      * @param record renovation record the job should belong to
      * @return The job if it exists and belongs to the renovation record, otherwise null is returned
      */
@@ -113,9 +111,8 @@ public class JobService {
 
     /**
      * Adds renovation record rooms to a job if the room names are in the list of selected job rooms
-     *
-     * @param record       renovation record the rooms belong to
-     * @param job          new job which rooms will be added to
+     * @param record renovation record the rooms belong to
+     * @param job new job which rooms will be added to
      * @param jobRoomNames list of record room names which will be added to the job
      */
     public void addJobRooms(RenovationRecord record, Job job, List<String> jobRoomNames) {
@@ -133,13 +130,12 @@ public class JobService {
      * Validates the new name, description and due date entered into the edit job form
      * If all values are correct, then job is saved with new values
      * Otherwise, throws an exception and displays all failed validations
-     *
-     * @param job            job that is being edited
-     * @param newName        new name to either be rejected or saved
+     * @param job job that is being edited
+     * @param newName new name to either be rejected or saved
      * @param newDescription new description to either be rejected or saved
-     * @param newType        new type to either be rejected or saved
-     * @param newDueDate     new due date to either be rejected or saved
-     * @param newStartDate   new start date to either be rejected or saved
+     * @param newType new type to either be rejected or saved
+     * @param newDueDate new due date to either be rejected or saved
+     * @param newStartDate new start date to either be rejected or saved
      */
     public void editJob(Job job, String newName, String newDescription, String newType, String newDueDate, String newStartDate) throws IllegalArgumentException, ParseException {
         Job validatejob = new Job(newName, newDescription, newDueDate, newStartDate);
@@ -166,7 +162,7 @@ public class JobService {
      * Changes the icon of the given job. null values for icon are allowed here as
      * they mean that the user has not chosen an icon yet.
      * @param jobId the id of the {@link Job} entity that needs its icon changed.
-     * @param icon  This is a string that represents a html class item for an icon.
+     * @param icon This is a string that represents a html class item for an icon.
      */
     public void editIcon(long jobId, String icon) {
         if (icon == null || ICON_LIST.contains(icon)) {
@@ -182,8 +178,8 @@ public class JobService {
      * Looks through the room names entered into the edit job form to determine
      * which will be removed from the job rooms and which will be added to the job rooms
      * @param renovationRecord renovation record where all rooms belong to
-     * @param job              job that is being edited
-     * @param roomNames        list of room names that the job will be updated to have
+     * @param job job that is being edited
+     * @param roomNames list of room names that the job will be updated to have
      */
     public void editJobRooms(RenovationRecord renovationRecord, Job job, List<String> roomNames) {
         List<Room> roomsToRemove = new ArrayList<>();
@@ -305,7 +301,6 @@ public class JobService {
      * Goes through a string of all detected errors from the add job or edit job form
      * and assigns an error message from the string to be displayed for each
      * field of the form
-     *
      * @param allErrorMessages String of all errors detected from the add job or edit job form
      * @return List of error messages (one for each input field of the form) that will
      * be displayed on the form
@@ -366,7 +361,6 @@ public class JobService {
             jobStartDateErrorMessage = JOB_START_DATE_EMPTY;
         }
 
-
         return List.of(newJobNameErrorMessage, jobDescriptionErrorMessage, jobTypeErrorMessage,
                 jobDueDateErrorMessage, jobStartDateErrorMessage);
     }
@@ -410,26 +404,34 @@ public class JobService {
      * Gets the total number of pages of jobs when paginating by the set numberOfJobs
      * Uses Math.ceil to round up the result so that the remaining jobs have a page.
      * @param record The RenovationRecord for which the jobs are being paginated.
+     * @param filter The filter being applied to the selected jobs
      * @return The total number of pages to be displayed.
      */
-    public int getNumPages(RenovationRecord record) {
+    public int getNumPages(RenovationRecord record, String filter) {
         if (numberOfJobs == 0 || record.getJobs() == null || record.getJobs().isEmpty()) {
             return 0;
         }
-        return (int) Math.ceil((double) (record.getJobs().size()) / numberOfJobs);
+        if (!Objects.equals(filter, "false")) {
+            return (int)Math.ceil((double) (record.getJobs().stream().filter(j -> Objects.equals(j.getStatus(), filter)).toList().size()) / numberOfJobs);
+        }
+        return (int)Math.ceil((double) (record.getJobs().size()) / numberOfJobs);
     }
 
     /**
      * Gets the Slice batch object of Jobs on the given page.
      * Uses the set numberOfJobs to determine the number of jobs to be included in the Slice.
-     *
-     * @param page             The page number to select. (Offset for the database query.)
+     * @param page The page number to select. (Offset for the database query.)
      * @param renovationRecord The RenovationRecord for the jobs to be selected.
+     * @param filter The filter being applied to the jobs being selected.
      * @return The Slice object containing the batch of jobs.
      */
-    public Slice<Job> getJobPages(Integer page, RenovationRecord renovationRecord) {
+    public Slice<Job> getJobPages(Integer page, RenovationRecord renovationRecord, String filter) {
         Integer userInputDifference = 1;
-        Pageable pageRequest = PageRequest.of(page - userInputDifference, numberOfJobs);
+        Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfJobs);
+        List<String> filterList = Arrays.asList("In Progress", "Not Started", "Blocked", "Cancelled", "Completed");
+        if (filterList.contains(filter)) {
+            return jobRepository.findAllFromRenovationRecordFiltered(renovationRecord, pageRequest, filter);
+        }
         return jobRepository.findAllFromRenovationRecord(renovationRecord, pageRequest);
     }
 
@@ -442,10 +444,11 @@ public class JobService {
      * Used by the RenovationDetailsController
      * @param currentPage the currently active page to base the others off of.
      * @param renovationRecord the record for which the jobs are from.
+     * @param filter The filter being applied to the jobs being selected.
      * @return A list of the visible pagination button pages.
      */
-    public List<Integer> getPageList(Integer currentPage, RenovationRecord renovationRecord) {
-        int numPages = getNumPages(renovationRecord);
+    public List<Integer> getPageList(Integer currentPage, RenovationRecord renovationRecord, String filter) {
+        int numPages = getNumPages(renovationRecord, filter);
         if (numPages > 10) {
             return Stream.of(1, currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2, numPages)
                     .filter(num -> num > 0 && num <= numPages).distinct().toList();
@@ -456,8 +459,7 @@ public class JobService {
 
     /**
      * Checks if a page number falls inside the page numbers for a list of jobs
-     *
-     * @param pageList   list of page numbers
+     * @param pageList list of page numbers
      * @param pageNumber page number being validation
      * @return true if page number in page list, false otherwise
      */

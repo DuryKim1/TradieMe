@@ -17,13 +17,13 @@
           method="post" id="jobForm">
       <div class="mb-3">
         <label for="jobName" class="form-label">Name</label>
-        <input type="text" class="form-control" id="jobName"
+        <input type="text" class="form-control" id="jobName" autocomplete="off"
                th:name="jobName" th:value="${jobName}">
-        <div id="newJobNameErrorMessage" th:text="${newJobNameErrorMessage}" class="invalid-feedback"></div>
+        <div id="jobNameErrorMessage" th:text="${jobNameErrorMessage}" class="invalid-feedback"></div>
       </div>
       <div>
         <label for="jobDescription" class="form-label">Description</label>
-        <input type="text" class="form-control" id="jobDescription"
+        <input type="text" class="form-control" id="jobDescription" autocomplete="off"
                th:name="jobDescription" th:value="${jobDescription}">
         <div id="jobDescriptionErrorMessage" th:text="${jobDescriptionErrorMessage}" class="invalid-feedback"></div>
       </div>
@@ -45,13 +45,13 @@
       </div>
       <div class="mb-3">
         <label for="jobStartDate" class="form-label">Start Date</label>
-        <input type="text" class="form-control" id="jobStartDate" placeholder="DD/MM/YYYY"
+        <input type="text" class="form-control" id="jobStartDate" placeholder="DD/MM/YYYY" autocomplete="off"
                th:name="jobStartDate" th:value="${jobStartDate}">
         <div id="jobStartDateErrorMessage" th:text="${jobStartDateErrorMessage}" class="invalid-feedback"></div>
       </div>
       <div class="mb-3">
         <label for="jobDueDate" class="form-label">Due Date</label>
-        <input type="text" class="form-control" id="jobDueDate" placeholder="DD/MM/YYYY"
+        <input type="text" class="form-control" id="jobDueDate" placeholder="DD/MM/YYYY" autocomplete="off"
                th:name="jobDueDate" th:value="${jobDueDate}">
         <div id="jobDueDateErrorMessage" th:text="${jobDueDateErrorMessage}" class="invalid-feedback"></div>
       </div>
@@ -64,7 +64,7 @@
   </div>
 </div>
 <script>
-  window.onload = () => {
+  window.onload = function() {
     const inputFields = ["jobName", "jobDescription", "jobType", "jobDueDate", "jobStartDate"];
     inputFields.forEach((inputField) => {
       if (document.getElementById(inputField + "ErrorMessage").textContent !== "") {
@@ -76,7 +76,13 @@
     document.querySelectorAll("option").forEach(option => {
       option.selected = (option.value === type);
     })
-  }
+  };
+
+  document.getElementById("jobDescription").addEventListener("input", function() {
+    const text = document.getElementById("jobDescription").value;
+    const length = [...text].length; // Spread into an array of code points
+    document.getElementById("descriptionHelpBlock").textContent = length + "/512";
+  })
 </script>
 </body>
 </html>

@@ -16,8 +16,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.security.Principal;
 import java.text.ParseException;
 import java.util.List;
-import java.util.Objects;
 
+/**
+ * Controller for the post job form
+ */
 @Controller
 public class PostJobFormController {
     Logger logger = LoggerFactory.getLogger(JobFormController.class);
@@ -31,11 +33,18 @@ public class PostJobFormController {
         this.jobService = jobService;
     }
 
+    /**
+     * Gets the post job form for a job that is wanted to be posted but cannot because of invalid job details
+     * @param jobId ID of the job
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the currently authenticated user
+     * @return thymeleaf template for the post job form or error page if job not found
+     */
     @GetMapping("/my-renovations/post-job")
     public String getPostJobForm(
             @RequestParam(name = "jobId") long jobId,
-            Principal principal,
-            Model model) {
+            Model model,
+            Principal principal) {
         logger.info("GET /my-renovations/post-job");
 
         try {
@@ -50,8 +59,10 @@ public class PostJobFormController {
             model.addAttribute("jobStartDate", job.getStartDate());
             model.addAttribute("renovationRecord", job.getRenovationRecord());
 
-            if (job.getType() == "No Type") {
-                model.addAttribute("jobTypeErrorMessage", JobService.JOB_TYPE_INVALID);
+            try {
+                jobService.validateJobBeforePosting(job);
+            } catch (IllegalArgumentException e) {
+                setErrorMessages(model, e.getMessage());
             }
 
             return "postJobTemplate";
@@ -63,6 +74,19 @@ public class PostJobFormController {
         }
     }
 
+    /**
+     * Gets the values posted in the post job form and validates them to determine if they meet the criteria for the job
+     * to be posted. If so, the job posted status is set to true
+     * @param jobId ID of the job
+     * @param jobName Job name entered into the form
+     * @param jobDescription Job description entered into the form
+     * @param jobType Job type entered into the form
+     * @param jobDueDate Job due date entered into the form
+     * @param jobStartDate Job start date entered into the form
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the currently authenticated user
+     * @return redirect to job details page if values are valid, otherwise redirected to the post job form
+     */
     @PostMapping("/my-renovations/post-job")
     public String editAndPostJob(
             @RequestParam(name = "jobId") long jobId,
@@ -121,15 +145,27 @@ public class PostJobFormController {
     public String updateJobPostedStatus(
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "posted") boolean isPosted,
+            Model model,
+            Principal principal,
             HttpServletRequest request) {
         logger.info("POST /my-renovations/update-posted-status");
 
-        Job job = jobService.getJobById(jobId);
-        if (Objects.equals(job.getType(), "No Type")) {
-            return "redirect:/my-renovations/post-job?jobId=" + jobId;
-        } else {
+        try {
+            Job job = jobService.getJobById(jobId);
+
+            if (isPosted) {
+                jobService.validateJobBeforePosting(job);
+            }
+
             jobService.editJobPostStatus(job, isPosted);
             return "redirect:" + request.getHeader("Referer");
+        } catch (IllegalArgumentException e) {
+            return "redirect:/my-renovations/post-job?jobId=" + jobId;
+        } catch (NullPointerException e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            return "error";
         }
     }
 
@@ -140,7 +176,7 @@ public class PostJobFormController {
      */
     private void setErrorMessages(Model model, String allErrorMessages) {
         List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
-        model.addAttribute("newJobNameErrorMessage", errorMessages.get(0));
+        model.addAttribute("jobNameErrorMessage", errorMessages.get(0));
         model.addAttribute("jobDescriptionErrorMessage", errorMessages.get(1));
         model.addAttribute("jobTypeErrorMessage", errorMessages.get(2));
         model.addAttribute("jobDueDateErrorMessage", errorMessages.get(3));

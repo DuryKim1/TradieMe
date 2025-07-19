@@ -372,7 +372,7 @@
             </div>
         </a>
         <div class="container" th:if="${publicUser == false}">
-            <div class="row mb-4">
+            <div class="row mb-3">
                 <div class="w-auto">
                     <a th:href="@{/my-renovations/edit-job(name=${renoName},id=${renoId},jobName=${job.getName()},
                         jobId=${job.getId()},search=${searched} + '-' + ${searchPage} + '-'+ ${search} + '-' + ${searchTags})}" class="btn btn-secondary">
@@ -380,7 +380,7 @@
                     </a>
                 </div>
             </div>
-            <div class="row mb-4">
+            <div class="row mb-3">
                 <form th:action="@{/my-renovations/update-job-status(jobId=${job.getId()})}" method="post">
                     <select id="jobState" th:name="newJobStatus" class="form-select" th:classappend='${job.getStatus().replaceAll(" ", "").toLowerCase()}'
                             onchange="submit()" style="width: 150px;">
@@ -402,7 +402,7 @@
                     </select>
                 </form>
             </div>
-            <div class="row mb-4">
+            <div class="row mb-3">
                 <div class="w-auto">
                     <form th:action="@{/my-renovations/update-posted-status(jobId=${job.getId()},posted=${!job.getIsPosted()})}"
                           method="post">

@@ -3,7 +3,7 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${jobName}">Job Details</title>
+    <title th:text="${job.getName()}"></title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
@@ -113,8 +113,8 @@
 
     <div class="mt-xxl-3 mb-3">
         <div class="header-container d-flex flex-column flex-md-row">
-            <form th:action="@{/my-renovations/details/update-icon(id=${renovationRecord.getId()}, jobId=${job.getId()}, selectedIcon=${icon})}" method="post" >
-                <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}">
+            <form th:action="@{/my-renovations/update-icon(id=${renovationRecord.getId()}, jobId=${job.getId()}, selectedIcon=${icon})}" method="post">
+                <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
                     <img class="job-icon"
                          th:src="@{'/icons/' + ${job.getIcon() ?: 'plus-solid'} + '.svg'}"
                          alt="icon"
@@ -133,41 +133,50 @@
                 </div>
             </form>
 
-            <h1 class="text-break ms-4" th:text="${job.getName()}"></h1>
+            <h1 class="text-break ms-4 me-4" th:text="${job.getName()}"></h1>
 
-            <div class="d-flex justify-content-center ms-4">
-                <form th:action="@{/my-renovations/details/update-job-status(jobId=${job.getId()})}" method="post">
-                    <select id="jobState" th:name="newJobStatus" class="form-select" th:classappend='${job.getStatus().replaceAll(" ", "").toLowerCase()}'
-                            onchange="submit()" style="width: 150px;">
-                        <option th:value="'Not Started'" th:selected="${job.getStatus().equals('Not Started')}">
-                            Not Started
-                        </option>
-                        <option th:value="'In Progress'" th:selected="${job.getStatus().equals('In Progress')}">
-                            In Progress
-                        </option>
-                        <option th:value="'Completed'" th:selected="${job.getStatus().equals('Completed')}">
-                            Completed
-                        </option>
-                        <option th:value="'Cancelled'" th:selected="${job.getStatus().equals('Cancelled')}">
-                            Cancelled
-                        </option>
-                        <option th:value="'Blocked'" th:selected="${job.getStatus().equals('Blocked')}">
-                            Blocked
-                        </option>
-                    </select>
-                </form>
+            <a th:if="${publicUser == false}"
+               th:href="@{/my-renovations/edit-job(name=${renovationRecord.getName()},id=${renovationRecord.getId()},jobName=${job.getName()},
+               jobId=${job.getId()})}" class="btn btn-secondary ms-2 mb-2 w-auto">
+                <i class="bi bi-x-circle"></i>Edit &#10000
+            </a>
 
-                <a th:href="@{/my-renovations/edit-job(name=${renovationRecord.getName()},id=${renovationRecord.getId()},jobName=${job.getName()},
-               jobId=${job.getId()})}" class="btn btn-secondary ms-4 w-auto">
-                    <i class="bi bi-x-circle"></i>Edit &#10000
-                </a>
-            </div>
+            <form th:if="${publicUser == false}"
+                  th:action="@{/my-renovations/update-job-status(jobId=${job.getId()})}" method="post"
+                  class="ms-2 mb-2">
+                <select id="jobState" th:name="newJobStatus" class="form-select" th:classappend='${job.getStatus().replaceAll(" ", "").toLowerCase()}'
+                        onchange="submit()" style="width: 150px;">
+                    <option th:value="'Not Started'" th:selected="${job.getStatus().equals('Not Started')}">
+                        Not Started
+                    </option>
+                    <option th:value="'In Progress'" th:selected="${job.getStatus().equals('In Progress')}">
+                        In Progress
+                    </option>
+                    <option th:value="'Completed'" th:selected="${job.getStatus().equals('Completed')}">
+                        Completed
+                    </option>
+                    <option th:value="'Cancelled'" th:selected="${job.getStatus().equals('Cancelled')}">
+                        Cancelled
+                    </option>
+                    <option th:value="'Blocked'" th:selected="${job.getStatus().equals('Blocked')}">
+                        Blocked
+                    </option>
+                </select>
+            </form>
+
+            <form th:if="${publicUser == false}"
+                  th:action="@{/my-renovations/update-posted-status(jobId=${job.getId()},posted=${!job.getIsPosted()})}"
+                  method="post" class="ms-2 mb-2">
+                <button th:if="${!job.getIsPosted()}" type="submit" class="btn btn-outline-primary">Post Job</button>
+                <button th:if="${job.getIsPosted()}" type="submit" class="btn btn-primary">Retract Job</button>
+            </form>
         </div>
     </div>
 
     <div class="container mb-2 text-break" th:text="${job.getDescription()}"></div>
-    <div class="container mb-2 text-break" th:text="'Start Date: ' + ${job.getStartDate()}"></div>
-    <div class="container mb-4 text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></div>
+    <div class="container mb-2 text-break" th:text="${job.getType() == 'No Type' ? 'No Type' : 'Type: ' + job.getType()}"></div>
+    <div th:if="${job.getStartDate() != null}" class="container mb-2 text-break" th:text="'Start Date: ' + ${job.getStartDate()}"></div>
+    <div th:if="${job.getStartDate() != null}" class="container mb-4 text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></div>
 
     <h3>Rooms</h3>
     <div class="container mb-3">
@@ -184,8 +193,9 @@
 
     <div class="header-container d-flex flex-content mb-3">
         <h3>Expense Breakdown</h3>
-        <a th:href="@{/my-renovations/add-expense(name=${renovationRecord.getName()},id=${renovationRecord.getId()},jobName=${job.getName()},
-                    jobId=${job.getId()})}" class="btn btn-primary ms-4">
+        <a th:if="${publicUser == false}"
+           th:href="@{/my-renovations/add-expense(name=${renovationRecord.getName()},id=${renovationRecord.getId()},jobName=${job.getName()},
+           jobId=${job.getId()})}" class="btn btn-primary ms-4">
             Add Expense
         </a>
     </div>

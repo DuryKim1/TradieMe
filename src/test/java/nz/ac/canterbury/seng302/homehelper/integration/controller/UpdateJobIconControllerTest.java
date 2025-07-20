@@ -1,17 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
+import nz.ac.canterbury.seng302.homehelper.controller.renovations.JobDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -27,8 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 public class UpdateJobIconControllerTest {
-
-    private RenovationDetailsController renovationDetailsController;
+    private JobDetailsController jobDetailsController;
     private JobService jobService;
     private RenovationRecordService renovationRecordService;
     private ValidationService validationService;
@@ -36,25 +33,16 @@ public class UpdateJobIconControllerTest {
     private JobRepository jobRepository;
     private MockMvc mockMvc;
     private LocationService locationService;
-    private ModerationService moderationService;
-    @Autowired
-    private TagService tagService;
-    @Autowired
-    private TagRepository tagRepository;
 
     @PostConstruct
     public void setup() {
         jobRepository = Mockito.mock(JobRepository.class);
-        tagRepository = Mockito.mock(TagRepository.class);
         renovationRecordRepository = Mockito.mock(RenovationRecordRepository.class);
         renovationRecordService = new RenovationRecordService(renovationRecordRepository, Mockito.mock(RoomRepository.class), locationService);
         validationService = new ValidationService();
-        moderationService = new ModerationService();
         jobService = new JobService(jobRepository, Mockito.mock(RoomRepository.class), validationService);
-        tagService = new TagService(tagRepository, validationService, moderationService);
-        moderationService = Mockito.mock(ModerationService.class);
-        renovationDetailsController = new RenovationDetailsController(renovationRecordService, Mockito.mock(UserService.class), jobService, tagService);
-        mockMvc = MockMvcBuilders.standaloneSetup(renovationDetailsController).build();
+        jobDetailsController = new JobDetailsController(jobService, renovationRecordService, Mockito.mock(UserService.class));
+        mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
     }
 
 
@@ -79,7 +67,7 @@ public class UpdateJobIconControllerTest {
         Principal principal = Mockito.mock(Principal.class);
         when(principal.getName()).thenReturn("jane@example.com");
 
-        mockMvc.perform(post("/my-renovations/details/update-icon")
+        mockMvc.perform(post("/my-renovations/update-icon")
                         .param("id", renovationRecord1.getId().toString())
                         .param("jobId", job.getId().toString())
                         .param("selectedIcon", "")
@@ -105,7 +93,7 @@ public class UpdateJobIconControllerTest {
         Principal principal = Mockito.mock(Principal.class);
         when(principal.getName()).thenReturn("jane@example.com");
 
-        mockMvc.perform(post("/my-renovations/details/update-icon")
+        mockMvc.perform(post("/my-renovations/update-icon")
                         .param("id", String.valueOf(renovationRecord1.getId().intValue()))
                         .param("jobId", String.valueOf(job.getId().intValue()))
                         .param("selectedIcon", "")
@@ -131,7 +119,7 @@ public class UpdateJobIconControllerTest {
         Principal principal = Mockito.mock(Principal.class);
         when(principal.getName()).thenReturn("jane@example.com");
 
-        mockMvc.perform(post("/my-renovations/details/update-icon")
+        mockMvc.perform(post("/my-renovations/update-icon")
                 .param("id", String.valueOf(renovationRecord1.getId().intValue()))
                 .param("jobId", String.valueOf(job.getId().intValue()))
                 .param("selectedIcon", "not an icon") // input not an icon

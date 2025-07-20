@@ -426,16 +426,17 @@ public class JobService {
         List<JobCardInfo> jobCards = new ArrayList<>();
         for (Job job : getJobs()) {
             User user = userService.getUser(job.getRenovationRecord().getUserEmail());
+            String location = job.getRenovationRecord().getCity() == null ? "location not set by poster" : job.getRenovationRecord().getStreetAddress() + ", "
+                    + job.getRenovationRecord().getSuburb() + ", "
+                    + job.getRenovationRecord().getCity();
             jobCards.add(new JobCardInfo(
                     job.getName(),
                     user.getFirstName() + " " + user.getLastName(),
                     job.getStartDate(),
                     job.getDueDate(),
-                    job.getRenovationRecord().getStreetAddress() + ", "
-                            + job.getRenovationRecord().getSuburb() + ", "
-                            + job.getRenovationRecord().getCity(),
+                    location,
                     "Plumbing, Heating, Computer",
-                    "$1",
+                    "Budget not set", // this is because there is no budget yet
                     job.getId()
             ));
         }

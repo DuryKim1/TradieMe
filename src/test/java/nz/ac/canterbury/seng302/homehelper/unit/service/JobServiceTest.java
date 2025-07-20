@@ -72,51 +72,110 @@ public class JobServiceTest {
         Assertions.assertNull(capturedJob.getDueDate());
     }
 
-    static Stream<Arguments> expectedErrorMessages() {
+    static Stream<Arguments> jobNameErrorMessages() {
         return Stream.of(
-                Arguments.of(JobService.TASK_NAME_EMPTY_OR_INVALID,
-                        JobService.TASK_NAME_EMPTY_OR_INVALID, "", ""),
-                Arguments.of(JobService.TASK_NAME_EMPTY_OR_INVALID +
-                                JobService.TASK_NAME_OVER_255_CHARS,
-                        JobService.TASK_NAME_OVER_255_CHARS, "", ""),
-                Arguments.of(JobService.TASK_NAME_OVER_255_CHARS +
-                                JobService.TASK_DESCRIPTION_EMPTY,
-                        JobService.TASK_NAME_OVER_255_CHARS, JobService.TASK_DESCRIPTION_EMPTY, ""),
-                Arguments.of(JobService.TASK_NAME_OVER_255_CHARS +
-                                JobService.TASK_DESCRIPTION_EMPTY +
-                                JobService.TASK_DESCRIPTION_OVER_512_CHARS,
-                        JobService.TASK_NAME_OVER_255_CHARS, JobService.TASK_DESCRIPTION_OVER_512_CHARS, ""),
-                Arguments.of(JobService.TASK_NAME_OVER_255_CHARS +
-                                JobService.TASK_DESCRIPTION_OVER_512_CHARS +
-                                JobService.TASK_DUE_DATE_INVALID_FORMAT,
-                        JobService.TASK_NAME_OVER_255_CHARS, JobService.TASK_DESCRIPTION_OVER_512_CHARS,
-                        JobService.TASK_DUE_DATE_INVALID_FORMAT),
-                Arguments.of(JobService.TASK_NAME_OVER_255_CHARS +
-                                JobService.TASK_DESCRIPTION_OVER_512_CHARS +
-                                JobService.TASK_DUE_DATE_INVALID_FORMAT +
-                                JobService.TASK_DUE_DATE_NOT_IN_FUTURE,
-                        JobService.TASK_NAME_OVER_255_CHARS, JobService.TASK_DESCRIPTION_OVER_512_CHARS,
-                        JobService.TASK_DUE_DATE_NOT_IN_FUTURE),
-                Arguments.of(JobService.TASK_NAME_OVER_255_CHARS +
-                                JobService.TASK_DESCRIPTION_OVER_512_CHARS +
-                                JobService.TASK_DUE_DATE_INVALID_FORMAT +
-                                JobService.TASK_DUE_DATE_NOT_IN_FUTURE +
-                                JobService.TASK_DUE_DATE_INVALID_DATE,
-                        JobService.TASK_NAME_OVER_255_CHARS, JobService.TASK_DESCRIPTION_OVER_512_CHARS,
-                        JobService.TASK_DUE_DATE_INVALID_DATE)
+                Arguments.of(JobService.JOB_NAME_EMPTY_OR_INVALID,
+                        JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of(JobService.JOB_NAME_EMPTY_OR_INVALID + JobService.JOB_NAME_OVER_255_CHARS,
+                        JobService.JOB_NAME_OVER_255_CHARS)
         );
     }
     @ParameterizedTest
-    @MethodSource("expectedErrorMessages")
-    public void getErrorMessages_AllErrorMessagesStringProvided_CorrectSeparateErrorMessagesReturned
-            (String allErrorMessages, String jobNameErrorMessage, String jobDescriptionErrorMessage,
-             String jobDueDateErrorMessage) {
+    @MethodSource("jobNameErrorMessages")
+    public void getErrorMessages_jobNameErrorMessageStringProvided_CorrectSeparateErrorMessageReturned
+            (String allErrorMessages, String jobNameErrorMessage) {
 
         List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
 
         Assertions.assertEquals(jobNameErrorMessage, errorMessages.get(0));
+    }
+
+    static Stream<Arguments> jobDescriptionErrorMessages() {
+        return Stream.of(
+                Arguments.of(JobService.JOB_DESCRIPTION_EMPTY,
+                        JobService.JOB_DESCRIPTION_EMPTY),
+                Arguments.of(JobService.JOB_DESCRIPTION_EMPTY + JobService.JOB_DESCRIPTION_OVER_512_CHARS,
+                        JobService.JOB_DESCRIPTION_OVER_512_CHARS)
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("jobDescriptionErrorMessages")
+    public void getErrorMessages_jobDescriptionErrorMessageStringProvided_CorrectSeparateErrorMessageReturned
+            (String allErrorMessages, String jobDescriptionErrorMessage) {
+
+        List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
+
         Assertions.assertEquals(jobDescriptionErrorMessage, errorMessages.get(1));
-        Assertions.assertEquals(jobDueDateErrorMessage, errorMessages.get(2));
+    }
+
+    static Stream<Arguments> jobTypeErrorMessages() {
+        return Stream.of(
+                Arguments.of(JobService.JOB_TYPE_INVALID,
+                        JobService.JOB_TYPE_INVALID)
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("jobTypeErrorMessages")
+    public void getErrorMessages_jobTypeErrorMessageStringProvided_CorrectSeparateErrorMessageReturned
+            (String allErrorMessages, String jobTypeErrorMessage) {
+
+        List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
+
+        Assertions.assertEquals(jobTypeErrorMessage, errorMessages.get(2));
+    }
+
+    static Stream<Arguments> jobDueDateErrorMessages() {
+        return Stream.of(
+                Arguments.of(JobService.JOB_DUE_DATE_INVALID_FORMAT,
+                        JobService.JOB_DUE_DATE_INVALID_FORMAT),
+                Arguments.of(JobService.JOB_DUE_DATE_INVALID_FORMAT + JobService.JOB_DUE_DATE_NOT_IN_FUTURE,
+                        JobService.JOB_DUE_DATE_NOT_IN_FUTURE),
+                Arguments.of(JobService.JOB_DUE_DATE_INVALID_FORMAT + JobService.JOB_DUE_DATE_NOT_IN_FUTURE
+                        + JobService.JOB_DUE_DATE_INVALID_DATE,
+                        JobService.JOB_DUE_DATE_INVALID_DATE),
+                Arguments.of(JobService.JOB_DUE_DATE_INVALID_FORMAT + JobService.JOB_DUE_DATE_NOT_IN_FUTURE
+                                + JobService.JOB_DUE_DATE_INVALID_DATE + JobService.JOB_DUE_DATE_BEFORE_START,
+                        JobService.JOB_DUE_DATE_BEFORE_START),
+                Arguments.of(JobService.JOB_DUE_DATE_INVALID_FORMAT + JobService.JOB_DUE_DATE_NOT_IN_FUTURE
+                                + JobService.JOB_DUE_DATE_INVALID_DATE + JobService.JOB_DUE_DATE_BEFORE_START + JobService.JOB_DUE_DATE_EMPTY,
+                        JobService.JOB_DUE_DATE_EMPTY)
+                );
+    }
+    @ParameterizedTest
+    @MethodSource("jobDueDateErrorMessages")
+    public void getErrorMessages_jobDueDateErrorMessageStringProvided_CorrectSeparateErrorMessageReturned
+            (String allErrorMessages, String jobDueDateErrorMessage) {
+
+        List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
+
+        Assertions.assertEquals(jobDueDateErrorMessage, errorMessages.get(3));
+    }
+
+    static Stream<Arguments> jobStartDateErrorMessages() {
+        return Stream.of(
+                Arguments.of(JobService.JOB_START_DATE_INVALID_FORMAT,
+                        JobService.JOB_START_DATE_INVALID_FORMAT),
+                Arguments.of(JobService.JOB_START_DATE_INVALID_FORMAT + JobService.JOB_START_DATE_NOT_IN_FUTURE,
+                        JobService.JOB_START_DATE_NOT_IN_FUTURE),
+                Arguments.of(JobService.JOB_START_DATE_INVALID_FORMAT + JobService.JOB_START_DATE_NOT_IN_FUTURE
+                                + JobService.JOB_START_DATE_INVALID_DATE,
+                        JobService.JOB_START_DATE_INVALID_DATE),
+                Arguments.of(JobService.JOB_START_DATE_INVALID_FORMAT + JobService.JOB_START_DATE_NOT_IN_FUTURE
+                                + JobService.JOB_START_DATE_INVALID_DATE + JobService.JOB_START_DATE_AFTER_DUE,
+                        JobService.JOB_START_DATE_AFTER_DUE),
+                Arguments.of(JobService.JOB_START_DATE_INVALID_FORMAT + JobService.JOB_START_DATE_NOT_IN_FUTURE
+                                + JobService.JOB_START_DATE_INVALID_DATE + JobService.JOB_START_DATE_AFTER_DUE + JobService.JOB_START_DATE_EMPTY,
+                        JobService.JOB_START_DATE_EMPTY)
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("jobStartDateErrorMessages")
+    public void getErrorMessages_jobStartDateErrorMessageStringProvided_CorrectSeparateErrorMessageReturned
+            (String allErrorMessages, String jobStartDateErrorMessage) {
+
+        List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
+
+        Assertions.assertEquals(jobStartDateErrorMessage, errorMessages.get(4));
     }
 
     private RenovationRecord establishRenovationRecord() {
@@ -453,6 +512,7 @@ public class JobServiceTest {
         when(job.getRenovationRecord()).thenReturn(renovationRecord);
         when(job.getDueDate()).thenReturn("01/01/01");
         when(job.getStartDate()).thenReturn("01/01/01");
+        when(job.getIsPosted()).thenReturn(true);
 
         when(jobRepository.findAll()).thenReturn(Arrays.asList(job));
 

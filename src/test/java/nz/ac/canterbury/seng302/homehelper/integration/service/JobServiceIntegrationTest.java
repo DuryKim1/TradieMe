@@ -22,8 +22,6 @@ import static org.mockito.Mockito.never;
 public class JobServiceIntegrationTest {
     @MockBean
     private JobRepository jobRepository;
-    @MockBean
-    private RoomRepository roomRepository;
     @Autowired
     private ValidationService validationService;
     @Autowired
@@ -77,5 +75,42 @@ public class JobServiceIntegrationTest {
                 jobService.validateJob(new Job(name , description , dueDate, startDate)));
 
         Mockito.verify(jobRepository, never()).findAll();
+    }
+
+    static Stream<Arguments> validPostedJobDetails() {
+        return Stream.of(
+                Arguments.of("Carpentry"),
+                Arguments.of("Electrical"),
+                Arguments.of("Plumbing"),
+                Arguments.of("Insulating"),
+                Arguments.of("Plastering"),
+                Arguments.of("Painting")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("validPostedJobDetails")
+    public void validateJobBeforePosting_validJobDetails_ExceptionNotThrown(String type) {
+        Job job = new Job("Job 1", "First job", "01/01/3025", "01/01/3024");
+        job.setType(type);
+
+        Assertions.assertDoesNotThrow(() ->
+                jobService.validateJobBeforePosting(job));
+    }
+
+    static Stream<Arguments> invalidPostedJobDetails() {
+        return Stream.of(
+                Arguments.of("No Type", "01/01/3025", "01/01/3024"),
+                Arguments.of("Carpentry", null, "01/01/3024"),
+                Arguments.of("Carpentry", "01/01/3025", null)
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidPostedJobDetails")
+    public void validateJobAfterPosting_invalidJobDetails_ExceptionThrown(String type, String dueDate, String startDate) {
+        Job job = new Job("Job 1", "First job", dueDate, startDate);
+        job.setType(type);
+
+        Assertions.assertThrows(IllegalArgumentException.class, () ->
+                jobService.validateJobBeforePosting(job));
     }
 }

@@ -60,6 +60,7 @@ public class JobListingsControllerIntegrationTest {
         mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();
         testUser.grantAuthority("ROLE_USER");
         testUser.setId(9999L);
+        testJob.setIsPosted(true);
         principal = new UsernamePasswordAuthenticationToken(testUser.getEmail(), null, testUser.getAuthorities());
 
         testJob.setRenovationRecord(testRenovationRecord);

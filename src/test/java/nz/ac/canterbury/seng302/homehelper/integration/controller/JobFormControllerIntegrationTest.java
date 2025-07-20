@@ -107,6 +107,7 @@ public class JobFormControllerIntegrationTest {
                         .param("id", Long.toString(2L))
                         .param("newJobName", "Job 1")
                         .param("jobDescription", "Job 1 Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
                         .param("jobStartDate", "01/01/3024")
                         .param("selectedRooms", "")
@@ -131,6 +132,7 @@ public class JobFormControllerIntegrationTest {
                         .param("id", Long.toString(record.getId()))
                         .param("newJobName", "Job 1")
                         .param("jobDescription", "Job 1 Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
                         .param("jobStartDate", "01/01/3024")
                         .param("selectedRooms", "")
@@ -173,6 +175,7 @@ public class JobFormControllerIntegrationTest {
                         .param("id", Long.toString(record.getId()))
                         .param("newJobName", "Job 1")
                         .param("jobDescription", "Job 1 Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
                         .param("jobStartDate", "01/01/3024")
                         .param("selectedRooms", "Kitchen, Laundry")
@@ -198,12 +201,12 @@ public class JobFormControllerIntegrationTest {
 
     static Stream<Arguments> invalidNames() {
         return Stream.of(
-                Arguments.of("", JobService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Job !", JobService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Job #", JobService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Job ()", JobService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Job :", JobService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("A".repeat(256), JobService.TASK_NAME_OVER_255_CHARS)
+                Arguments.of("", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job !", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job #", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job ()", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job :", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("A".repeat(256), JobService.JOB_NAME_OVER_255_CHARS)
         );
     }
     @ParameterizedTest
@@ -223,6 +226,7 @@ public class JobFormControllerIntegrationTest {
                         .param("id", Long.toString(record.getId()))
                         .param("newJobName", invalidName)
                         .param("jobDescription", "Job 1 Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
                         .param("jobStartDate", "01/01/3024")
                         .param("search", "false")
@@ -233,8 +237,8 @@ public class JobFormControllerIntegrationTest {
 
     static Stream<Arguments> invalidDescriptions() {
         return Stream.of(
-                Arguments.of("", JobService.TASK_DESCRIPTION_EMPTY),
-                Arguments.of("A".repeat(513), JobService.TASK_DESCRIPTION_OVER_512_CHARS)
+                Arguments.of("", JobService.JOB_DESCRIPTION_EMPTY),
+                Arguments.of("A".repeat(513), JobService.JOB_DESCRIPTION_OVER_512_CHARS)
         );
     }
     @ParameterizedTest
@@ -253,6 +257,7 @@ public class JobFormControllerIntegrationTest {
                         .param("id", Long.toString(record.getId()))
                         .param("newJobName", "Job")
                         .param("jobDescription", invalidDescription)
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
                         .param("jobStartDate", "")
                         .principal(mockPrincipal))
@@ -267,10 +272,10 @@ public class JobFormControllerIntegrationTest {
         calendar.add(Calendar.DATE, -1);
 
         return Stream.of(
-                Arguments.of("3025/01/01", JobService.TASK_DUE_DATE_INVALID_FORMAT),
-                Arguments.of("01-01-3025", JobService.TASK_DUE_DATE_INVALID_FORMAT),
-                Arguments.of(sdf.format(calendar.getTime()), JobService.TASK_DUE_DATE_NOT_IN_FUTURE),
-                Arguments.of("30/02/3025", JobService.TASK_DUE_DATE_INVALID_DATE)
+                Arguments.of("3025/01/01", JobService.JOB_DUE_DATE_INVALID_FORMAT),
+                Arguments.of("01-01-3025", JobService.JOB_DUE_DATE_INVALID_FORMAT),
+                Arguments.of(sdf.format(calendar.getTime()), JobService.JOB_DUE_DATE_NOT_IN_FUTURE),
+                Arguments.of("30/02/3025", JobService.JOB_DUE_DATE_INVALID_DATE)
         );
     }
     @ParameterizedTest
@@ -289,6 +294,7 @@ public class JobFormControllerIntegrationTest {
                         .param("id", Long.toString(record.getId()))
                         .param("newJobName", "Job")
                         .param("jobDescription", "Job 1 Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", invalidDueDate)
                         .param("jobStartDate", "")
                         .principal(mockPrincipal))
@@ -374,6 +380,7 @@ public class JobFormControllerIntegrationTest {
                         .param("jobName", job.getName())
                         .param("newJobName", "New Job Name")
                         .param("jobDescription", "New Job Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
                         .param("jobStartDate", "01/01/3024")
                         .param("selectedRooms", "")
@@ -403,6 +410,7 @@ public class JobFormControllerIntegrationTest {
                         .param("jobName", job.getName())
                         .param("newJobName", "New Job Name")
                         .param("jobDescription", "New Job Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
                         .param("jobStartDate", "")
                         .param("selectedRooms", "")
@@ -450,6 +458,7 @@ public class JobFormControllerIntegrationTest {
                         .param("jobName", job.getName())
                         .param("newJobName", "New Job Name")
                         .param("jobDescription", "New Job Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
                         .param("jobStartDate", "01/01/3024")
                         .param("selectedRooms", "Kitchen,Laundry")
@@ -495,6 +504,7 @@ public class JobFormControllerIntegrationTest {
                         .param("jobName", job.getName())
                         .param("newJobName", invalidName)
                         .param("jobDescription", "New Job Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
                         .param("jobStartDate", "")
                         .param("selectedRooms", "")
@@ -527,6 +537,7 @@ public class JobFormControllerIntegrationTest {
                         .param("jobName", job.getName())
                         .param("newJobName", "New Job Name")
                         .param("jobDescription", invalidDescription)
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
                         .param("jobStartDate", "01/01/3024")
                         .param("selectedRooms", "")
@@ -559,6 +570,7 @@ public class JobFormControllerIntegrationTest {
                         .param("jobName", job.getName())
                         .param("newJobName", "New Job Name")
                         .param("jobDescription", "New Job Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", invalidDueDate)
                         .param("jobStartDate", "20/12/2024")
                         .param("selectedRooms", "")
@@ -567,5 +579,4 @@ public class JobFormControllerIntegrationTest {
                 .andExpect(view().name("jobFormTemplate"))
                 .andExpect(model().attribute("jobDueDateErrorMessage", expectedErrorMessage));
     }
-
 }

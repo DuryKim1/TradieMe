@@ -122,7 +122,6 @@ public class PostJobFormController {
             model.addAttribute("jobStartDate", jobStartDate);
             model.addAttribute("renovationRecord", job.getRenovationRecord());
 
-            System.out.println(e.getMessage());
             setErrorMessages(model, e.getMessage());
 
             return "postJobTemplate";

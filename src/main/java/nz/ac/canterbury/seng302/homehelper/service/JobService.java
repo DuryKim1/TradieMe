@@ -379,7 +379,8 @@ public class JobService {
         }
         if (validationService.stringEmpty(job.getStartDate())) {
             errors.add(JOB_START_DATE_EMPTY);
-        } else if (validationService.stringEmpty(job.getDueDate())) {
+        }
+        if (validationService.stringEmpty(job.getDueDate())) {
             errors.add(JOB_DUE_DATE_EMPTY);
         }
 

@@ -113,7 +113,6 @@ public class JobFormController {
             job.setType(jobType);
             jobService.validateJob(job);
 
-
             if (selectedRooms != null && !selectedRooms.isEmpty()) {
                 List<String> jobRoomNamesList = splitRoomNamesString(selectedRooms);
                 jobService.addJobRooms(record, job, jobRoomNamesList);
@@ -280,25 +279,6 @@ public class JobFormController {
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
-    }
-
-    /**
-     * This post is used to update the status of a job
-     * @param jobId ID of the job
-     * @param newJobStatus new status the job will be set to
-     * @param request HttpServletRequest of session
-     * @return the redirect back to the users last page
-     */
-    @PostMapping("/my-renovations/update-job-status")
-    public String updateJobStatus(@RequestParam(name = "jobId") long jobId,
-                                  @RequestParam(name = "newJobStatus") String newJobStatus,
-                                  HttpServletRequest request) {
-        logger.info("POST /my-renovations/details/update-job-state");
-
-        Job job = jobService.getJobById(jobId);
-        jobService.editJobStatus(job, newJobStatus);
-
-        return "redirect:" + request.getHeader("Referer");
     }
 
     /**

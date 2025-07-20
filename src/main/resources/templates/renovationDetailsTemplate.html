@@ -337,7 +337,7 @@
         </div>
     </div>
     <div th:each="job : ${jobs}" class="d-flex flex-column flex-md-row align-items-start mb-3">
-        <form th:action="@{/my-renovations/details/update-icon(id=${renoId}, jobId=${job.id}, selectedIcon=${icon})}" method="post"
+        <form th:action="@{/my-renovations/update-icon(id=${renoId}, jobId=${job.id}, selectedIcon=${icon})}" method="post"
               class="mb-2 me-2">
             <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
                 <img class="job-icon"

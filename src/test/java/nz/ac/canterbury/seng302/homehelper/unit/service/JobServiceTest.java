@@ -517,5 +517,6 @@ public class JobServiceTest {
         when(jobRepository.findAll()).thenReturn(Arrays.asList(job));
 
         Assertions.assertTrue(jobService.getJobCards(userService).size() == 1);
+        Assertions.assertTrue(jobService.getJobCards(userService).get(0).getTitle().equals("job"));
     }
 }

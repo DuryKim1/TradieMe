@@ -15,6 +15,8 @@ import java.util.*;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import static nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService.writeLocationString;
+
 /**
  * Service class for Jobs
  * This class links automatically with @link{JobRepository}
@@ -477,15 +479,12 @@ public class JobService {
         List<JobCardInfo> jobCards = new ArrayList<>();
         for (Job job : getJobs().stream().filter(job -> job.getIsPosted()).toList()) {
             User user = userService.getUser(job.getRenovationRecord().getUserEmail());
-            String location = job.getRenovationRecord().getCity() == null ? "location not set by poster" : job.getRenovationRecord().getStreetAddress() + ", "
-                    + job.getRenovationRecord().getSuburb() + ", "
-                    + job.getRenovationRecord().getCity();
             jobCards.add(new JobCardInfo(
                     job.getName(),
                     user.getFirstName() + " " + user.getLastName(),
                     job.getStartDate(),
                     job.getDueDate(),
-                    location,
+                    writeLocationString(job.getRenovationRecord()),
                     job.getType(),
                     "Budget not set", // this is because there is no budget yet
                     job.getId()

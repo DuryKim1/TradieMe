@@ -373,4 +373,17 @@ public class RenovationRecordService {
     public Boolean pageNumberIsInRecordPageList(List<Integer> pageList, Integer pageNumber) {
         return validationService.pageNumberIsInPageList(pageList, pageNumber);
     }
+
+    /**
+     * Writes a string to represent a renovation records location. If the location is
+     * not set, the string returned is "location not set by owner".
+     * @param renovationRecord the record that is being used to write thr location
+     * @return a location string
+     */
+    public static String writeLocationString(RenovationRecord renovationRecord) {
+        return renovationRecord.getCity() == null ? "location not set by owner" :
+                renovationRecord.getStreetAddress() + ", "
+                        + renovationRecord.getSuburb() + ", "
+                        + renovationRecord.getCity();
+    }
 }

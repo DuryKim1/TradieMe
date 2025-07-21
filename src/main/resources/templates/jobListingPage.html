@@ -67,12 +67,12 @@
       <h2>Available Jobs</h2>
       <ul class="job-listing-list">
         <li th:each="job : ${jobs}">
-          <a class="job-listing-card d-block" style="color: black; padding-bottom: 16px; text-decoration: none;" th:href="'/my-renovations/job-details?jobId=' + ${job.getJobId()}">
+          <a class="job-listing-card d-block" style="color: black; padding-bottom: 16px; text-decoration: none;" th:href="@{/my-renovations/job-details(jobId=${job.getJobId()})}">
             <div class="d-flex">
               <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
               <div class="d-block">
                 <p class="job-title cut-text" th:text="${job.getTitle()}"></p>
-                <p class="job-small-text cut-text" th:text="'Posted by:' + ${job.getUserFullName()}"></p>
+                <p class="job-small-text cut-text" th:text="'Posted by: ' + ${job.getUserFullName()}"></p>
                 <p class="job-small-text cut-text" th:text="'Starts: ' + ${job.getStartDate()}"></p>
                 <p class="job-small-text cut-text" th:text="'Ends: ' + ${job.getEndDate()}"></p>
               </div>
@@ -114,12 +114,12 @@
     <h2>Available Jobs</h2>
     <ul class="job-listing-list">
       <li th:each="job : ${jobs}">
-        <a class="job-listing-card d-block" style="color: black; padding-bottom: 16px; text-decoration: none;" th:href="'/my-renovations/job-details?jobId=' + ${job.getJobId()}">
+        <a class="job-listing-card d-block" style="color: black; padding-bottom: 16px; text-decoration: none;" th:href="@{/my-renovations/job-details(jobId=${job.getJobId()})}">
           <div class="d-flex">
             <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
             <div class="d-block">
               <p class="job-title cut-text" th:text="${job.getTitle()}"></p>
-              <p class="job-small-text cut-text" th:text="'Posted by:' + ${job.getUserFullName()}"></p>
+              <p class="job-small-text cut-text" th:text="'Posted by: ' + ${job.getUserFullName()}"></p>
               <p class="job-small-text cut-text" th:text="'Starts: ' + ${job.getStartDate()}"></p>
               <p class="job-small-text cut-text" th:text="'Ends: ' + ${job.getEndDate()}"></p>
             </div>

@@ -87,10 +87,11 @@ public class DataLoader implements CommandLineRunner {
             renovationRecordService.addRenovationRecord(erRenovationRecord);
             renovationRecordService.addRenovationRecord(jERenovationRecord);
 
-            for (int i = 1; i <= 60; i++) {
+            for (int i = 1; i <= 65; i++) {
                 Job job = new Job("Example Job "+i, "Example Job "+i,
                         "31/12/2025", "13/10/2025");
                 job.setRenovationRecord(persistedRecord);
+                job.setIsPosted(true);
                 jobService.addJob(job);
             }
             for (int i = 1; i <= 100; i++) {

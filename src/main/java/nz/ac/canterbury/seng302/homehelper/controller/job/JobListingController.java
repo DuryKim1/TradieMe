@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.job;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -7,11 +9,16 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import java.net.URI;
 import java.security.Principal;
+import java.util.List;
 
 /**
  * Controller that manages the job listing page and job listings queries eg. filters and pagination for jobs
@@ -49,16 +56,61 @@ public class JobListingController {
      */
     @GetMapping("/job-listings")
     public String getJobListing(
+            @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
             Principal principal,
             Model model) {
         logger.info("get /job-listings");
         User user = userService.getUser(principal.getName());
+
+        jobService.setNumberOfJobs(6);
+        Slice<Job> jobSlice = jobService.getJobPagesPosted(jobPage);
+        List<Integer> pages = jobService.getPageListPosted(jobPage);
+
+        if ((pages.isEmpty() && jobPage > pages.size() + 1) ||
+                (!pages.isEmpty() && jobPage > pages.get(pages.size() - 1))) {
+            throw new NullPointerException("Page number is above the range of available pages");
+        }
         model.addAttribute("loggedIn", true);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-        model.addAttribute("jobs", jobService.getJobCards(userService));
+        model.addAttribute("jobs", jobService.getJobCards(userService, jobSlice));
+        model.addAttribute("pages", pages);
+        model.addAttribute("jobPage", jobPage);
+        model.addAttribute("lastPage", jobService.getNumPagesPosted());
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
         return "jobListingPage";
+    }
+
+    /**
+     * Posts the job page number the user has inputted, validates the number
+     * then redirects to the corresponding job page
+     * @param currentPageNumber Current job page the user is on
+     * @param newPageNumber Job page number the user wants to go to
+     * @param principal The currently authenticated user
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @return thymeleaf renovationDetailsTemplate
+     */
+    @PostMapping("/job-listings")
+    public String postJobPageNumber(
+            @RequestParam(name = "job-page", defaultValue = "1") Integer currentPageNumber,
+            @RequestParam(name = "pageNumber") Integer newPageNumber,
+            Model model,
+            Principal principal) {
+        logger.info("POST /my-renovations/details");
+
+        try {
+
+            List<Integer> pages = jobService.getPageListPosted(currentPageNumber);
+
+            if (jobService.pageNumberIsInJobPageList(pages, newPageNumber)) {
+                currentPageNumber = newPageNumber;
+            }
+
+            return "redirect:/job-listings?job-page=" + currentPageNumber;
+        } catch (Exception e) {
+            logger.warn(e.getMessage());
+            return "error";
+        }
     }
 }

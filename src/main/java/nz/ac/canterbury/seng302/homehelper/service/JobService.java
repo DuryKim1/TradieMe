@@ -460,6 +460,50 @@ public class JobService {
     }
 
     /**
+     * Gets the total number of pages of jobs which have been posted when paginating by the set numberOfJobs
+     * Uses Math.ceil to round up the result so that the remaining jobs have a page.
+     * @return The total number of pages to be displayed.
+     */
+    public int getNumPagesPosted() {
+        List<Job> postedJobs = jobRepository.findAllPosted();
+        if (numberOfJobs == 0 || postedJobs == null || postedJobs.isEmpty()) {
+            return 0;
+        }
+        return (int)Math.ceil((double) (postedJobs.size()) / numberOfJobs);
+    }
+
+    /**
+     * Gets the Slice batch object of Jobs which are posted on the given page.
+     * Uses the set numberOfJobs to determine the number of jobs to be included in the Slice.
+     * @param page The page number to select. (Offset for the database query.)
+     * @return The Slice object containing the batch of jobs.
+     */
+    public Slice<Job> getJobPagesPosted(Integer page) {
+        Integer userInputDifference = 1;
+        Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfJobs);
+        return jobRepository.findAllPostedSlice(pageRequest);
+    }
+
+
+    /**
+     * Gets a list of the pages to be displayed for posted job pagination.
+     * If the list is more than 10 then it gets the 4 pages surrounding the current page and the final and first page and returns
+     * the list as distinct elements that are filtered to be between the final and 0.
+     * Makes the check and creates different lists in order to match the AC3 of UserStory 15
+     * Used by the RenovationDetailsController
+     * @param currentPage the currently active page to base the others off of.
+     * @return A list of the visible pagination button pages.
+     */
+    public List<Integer> getPageListPosted(Integer currentPage) {
+        int numPages = getNumPagesPosted();
+        if (numPages > 10) {
+            return Stream.of(1, currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2, numPages)
+                    .filter(num -> num > 0 && num <= numPages).distinct().toList();
+        } else {
+            return IntStream.range(1, (numPages + 1)).boxed().toList();
+        }
+    }
+    /**
      * Checks if a page number falls inside the page numbers for a list of jobs
      * @param pageList list of page numbers
      * @param pageNumber page number being validation
@@ -475,9 +519,9 @@ public class JobService {
      * @param userService is used to get info about the owner of the job
      * @return a list of job cards
      */
-    public List<JobCardInfo> getJobCards(UserService userService) {
+    public List<JobCardInfo> getJobCards(UserService userService, Slice<Job> jobs) {
         List<JobCardInfo> jobCards = new ArrayList<>();
-        for (Job job : getJobs().stream().filter(job -> job.getIsPosted()).toList()) {
+        for (Job job : jobs.stream().filter(job -> job.getIsPosted()).toList()) {
             User user = userService.getUser(job.getRenovationRecord().getUserEmail());
             jobCards.add(new JobCardInfo(
                     job.getName(),

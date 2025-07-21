@@ -217,48 +217,6 @@ public class RenovationDetailsController {
     }
 
     /**
-     * This post is used to update an icon of a job. After the icon is updated then
-     * the user is sent back to the page they were on.
-     * @param id the renovation that has the job. the job is not updated if the
-     *               job does not belong to this reno.
-     * @param jobId the id of the job.
-     * @param selectedIcon string representing the html icon class
-     * @param model (map-like) representation of data to be used in thymeleaf display
-     * @param principal the users authentication
-     * @param request link requester to find the prev link
-     * @return thymeleaf template
-     */
-    @PostMapping("/my-renovations/details/update-icon")
-    public String updateJobIcon(
-            @RequestParam(name = "id") long id,
-            @RequestParam("jobId") Long jobId,
-            @RequestParam("selectedIcon") String selectedIcon,
-            Principal principal,
-            Model model,
-            HttpServletRequest request) {
-        logger.info("POST /my-renovations/details/update-icon");
-
-        try {
-            RenovationRecord record = renovationRecordService.getRecordById(id);
-            record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
-
-            if (record.getJobs().stream().filter(t -> Objects.equals(t.getId(), jobId)).findFirst().orElse(null) == null) {
-                throw new NullPointerException("No job found with id " + jobId);
-            }
-
-            selectedIcon = selectedIcon.isEmpty() ? "" : selectedIcon.substring(1);
-            jobService.editIcon(jobId, selectedIcon.isEmpty() ? null : selectedIcon);
-
-            return "redirect:" + request.getHeader("Referer");
-        } catch (NullPointerException e) {
-            logger.warn(e.getMessage());
-            model.addAttribute("loggedIn", principal != null);
-            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            return "error";
-        }
-    }
-
-    /**
      * This post is used to add a tag to a renovation record.
      * If the tag name is invalid, an error message is displayed when the page is redirected.
      * Otherwise, the tag gets added to the record
@@ -351,25 +309,6 @@ public class RenovationDetailsController {
                 renovationRecordService.addRenovationRecord(record);
             }
         }
-        return "redirect:" + request.getHeader("Referer");
-    }
-
-    /**
-     * This post is used to update the status of a job
-     * @param jobId ID of the job
-     * @param newJobStatus new status the job will be set to
-     * @param request HttpServletRequest of session
-     * @return the redirect back to the users last page
-     */
-    @PostMapping("/my-renovations/details/update-job-status")
-    public String updateJobStatus(@RequestParam(name = "jobId") long jobId,
-                                 @RequestParam(name = "newJobStatus") String newJobStatus,
-                                 HttpServletRequest request) {
-        logger.info("POST /my-renovations/details/change-job-state");
-
-        Job job = jobService.getJobById(jobId);
-        jobService.editJobStatus(job, newJobStatus);
-
         return "redirect:" + request.getHeader("Referer");
     }
 }

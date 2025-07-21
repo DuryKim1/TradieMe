@@ -12,8 +12,13 @@ import nz.ac.canterbury.seng302.homehelper.service.ExpenseService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -26,6 +31,7 @@ import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -60,8 +66,6 @@ public class JobDetailsControllerIntegrationTest {
     private User user;
     private Job job;
 
-
-
     @BeforeEach
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
@@ -72,6 +76,7 @@ public class JobDetailsControllerIntegrationTest {
         job = new Job("Job", "Job", null, null);
         job.setId(1L);
         job.setRenovationRecord(renovationRecord);
+        renovationRecord.setJobs(List.of(job));
 
         for (int i = 1; i <= 150; i++) {
             Expense expense = new Expense("25", "Example expense description " + (i), "Material", "19/07/2025");
@@ -137,4 +142,29 @@ public class JobDetailsControllerIntegrationTest {
                 .andExpect(view().name("redirect:/my-renovations/job-details?jobId=1&expense-page=3"));
     }
 
+
+    static Stream<Arguments> jobStatuses() {
+        return Stream.of(
+                Arguments.of("Not Started"),
+                Arguments.of("In Progress"),
+                Arguments.of("Completed"),
+                Arguments.of("Cancelled"),
+                Arguments.of("Blocked")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("jobStatuses")
+    public void updateJobStatus_NewStatusSet_JobStatusChangedToNewStatus(String jobStatus) throws Exception {
+        Mockito.when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
+
+        mockMvc.perform(post("/my-renovations/update-job-status")
+                        .param("jobId", "1")
+                        .param("newJobStatus", jobStatus))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
+        Mockito.verify(jobRepository).save(jobCaptor.capture());
+        job = jobCaptor.getValue();
+        Assertions.assertEquals(jobStatus, job.getStatus());
+    }
 }

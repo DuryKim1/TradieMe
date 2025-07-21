@@ -31,6 +31,18 @@
                 0/512
             </div>
             <div class="mb-3">
+                <label for="jobType" class="form-label">Job Type</label>
+                <select class="form-select" id="jobType" th:name="jobType">
+                    <option th:value="'No Type'" selected>No Type</option>
+                    <option th:value="Carpentry">Carpentry</option>
+                    <option th:value="Electrical">Electrical</option>
+                    <option th:value="Plumbing">Plumbing</option>
+                    <option th:value="Insulating">Insulating</option>
+                    <option th:value="Plastering">Plastering</option>
+                    <option th:value="Painting">Painting</option>
+                </select>
+            </div>
+            <div class="mb-3">
                 <label for="jobStartDate" class="form-label">Start Date</label>
                 <input type="text" class="form-control" id="jobStartDate" placeholder="DD/MM/YYYY"
                        th:name="jobStartDate" th:value="${jobStartDate}">
@@ -68,6 +80,10 @@
             }
         })
 
+        const type = `[[${jobType}]]`;
+        document.querySelectorAll("option").forEach(option => {
+            option.selected = (option.value === type);
+        })
 
         prepopulateDisplayRoomsList();
     };

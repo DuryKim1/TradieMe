@@ -381,7 +381,7 @@ public class RenovationRecordService {
      * @return a location string
      */
     public static String writeLocationString(RenovationRecord renovationRecord) {
-        return renovationRecord.getCity() == null ? "location not set by owner" :
+        return renovationRecord.getCity() == null ? "Location not set by owner" :
                 renovationRecord.getStreetAddress() + ", "
                         + renovationRecord.getSuburb() + ", "
                         + renovationRecord.getCity();

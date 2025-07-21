@@ -175,7 +175,7 @@ public class RenovationDetailsController {
      * then redirects to the corresponding job page
      * @param renoId ID of the renovation record
      * @param currentPageNumber Current job page the user is on
-     * @param newPageNumber Job page number the user wants to go to
+     * @param newJobPageNumber Job page number the user wants to go to
      * @param principal The currently authenticated user
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf renovationDetailsTemplate
@@ -184,7 +184,7 @@ public class RenovationDetailsController {
     public String postJobPageNumber(
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "job-page", defaultValue = "1") Integer currentPageNumber,
-            @RequestParam(name = "pageNumber") Integer newPageNumber,
+            @RequestParam(name = "jobPageNumber") Integer newJobPageNumber,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
             @RequestParam(name = "filter", defaultValue = "false", required = false) String filter,
             Model model,
@@ -195,8 +195,8 @@ public class RenovationDetailsController {
             RenovationRecord record = renovationRecordService.getRecordById(renoId);
             List<Integer> pages = jobService.getPageList(currentPageNumber, record, filter);
 
-            if (jobService.pageNumberIsInJobPageList(pages, newPageNumber)) {
-                currentPageNumber = newPageNumber;
+            if (jobService.pageNumberIsInJobPageList(pages, newJobPageNumber)) {
+                currentPageNumber = newJobPageNumber;
             }
 
             return "redirect:/my-renovations/details?name="

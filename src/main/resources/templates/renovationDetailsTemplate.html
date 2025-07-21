@@ -257,7 +257,7 @@
     <div class="tab-content" id="nav-tabContent">
         <div class="tab-pane fade show active" id="nav-details" role="tabpanel" aria-labelledby="nav-details-tab">
 
-            <div class="d-flex justify-content-start mb-3">
+            <div class="header-container d-flex flex-content mb-3 mt-3">
                 <h3 class="me-4">Tags</h3>
                 <div th:if="${publicUser == false}">
                     <button class="btn btn-primary" th:if="${tags.size() < 5}" onclick="showAddTag()" id="showTagInput">Add new tag</button>
@@ -310,7 +310,7 @@
         </div>
 
         <div class="tab-pane fade" id="nav-jobs" role="tabpanel" aria-labelledby="nav-jobs-tab">
-            <div class="header-container mb-3">
+            <div class="header-container d-flex flex-content mb-3 mt-3">
                 <h3 class="me-4">Jobs</h3>
                 <a th:href="@{/my-renovations/create-job(name=${renoName},id=${renoId},search=${searched} + '-' + ${searchPage}
            + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-primary" th:if="${publicUser == false}">
@@ -378,7 +378,6 @@
                     <div class="ms-3">
                         <h5 class="text-break" th:text="${job.getName()}"></h5>
                         <p class=" text-break mb-2" th:text="${job.getDescription()}" ></p>
-                        <p th:if="${job.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></p>
                         <p class="text-break "  th:text="${job.getStatus()}" th:classappend='${job.getStatus().replaceAll(" ", "").toLowerCase()}'></p>
                         <p th:if="${job.getStartDate() != null}" class="text-break" th:text="'Start Date: ' + ${job.getStartDate()}"></p>
                         <p th:if="${job.getDueDate() != null}" class="text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></p>
@@ -463,11 +462,11 @@
                             <form th:action="@{/my-renovations/details(id=${renoId},job-page=${jobPage},
                             search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags}, filter=${filter})}" method="post">
                                 <div class="input-group">
-                                    <input type="text" class="form-control w-25" placeholder="Enter page number" id="pageNumber"
+                                    <input type="text" class="form-control w-25" placeholder="Enter page number" id="jobPageNumber"
                                            th:name="pageNumber" th:value="${pageNumber}">
-                                    <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
+                                    <button id="jobPageNumberBtn" class="btn btn-primary" type="submit">Go</button>
                                 </div>
-                                <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
+                                <div id="jobPageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
                             </form>
                         </div>
                     </div>
@@ -481,10 +480,6 @@
             <div class="container mb-3">
                 <div class="header-container d-flex flex-content mb-3 mt-3">
                     <h3>Expense Breakdown</h3>
-                    <a th:href="@{/my-renovations/add-expense(name=${renovationRecord.getName()},id=${renovationRecord.getId()},jobName=${job.getName()},
-                            jobId=${job.getId()})}" class="btn btn-primary ms-4">
-                        Add Expense
-                    </a>
                 </div>
                 <div class="container mb-2 text-break" th:text="'Total Cost: $' + ${totalCost}"></div>
                 <div class="container mb-2 text-break" th:text="'Number of Expenses: ' + ${totalExpenses}"></div>
@@ -538,72 +533,19 @@
                         <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3 d-flex justify-content-center">
                             <form th:action="@{/my-renovations/job-details(jobId=${job.getId()},expense-page=${expensePage})}  + '#nav-expenses'" method="post">
                                 <div class="input-group">
-                                    <input type="text" class="form-control w-25" placeholder="Enter page number" id="pageNumber"
-                                           th:name="pageNumber" th:value="${pageNumber}">
-                                    <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
+                                    <input type="text" class="form-control w-25" placeholder="Enter page number" id="ExpensesPageNumber"
+                                           th:name="pageNumber" th:value="${ExpensesPageNumber}">
+                                    <button id="ExpensesPageNumberBtn" class="btn btn-primary" type="submit">Go</button>
                                 </div>
-                                <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
+                                <div id="ExpensesPageNumberErrorMessage" th:text="${ExpensesPageNumberErrorMessage}" class="invalid-feedback d-block"></div>
                             </form>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
-
-
-<!--&lt;!&ndash; Pagination &ndash;&gt;-->
-<!--<div class="d-flex container justify-content-center">-->
-<!--    <div class="d-block">-->
-<!--        <div th:if="${pages.size() > 1}">-->
-<!--            <div class="d-flex flex-column flex-md-row justify-content-center">-->
-<!--                <ul class="pagination mb-1 d-flex justify-content-center">-->
-<!--                    &lt;!&ndash; First &ndash;&gt;-->
-<!--                    <li class="page-item" th:classappend="${jobPage == 1} ? 'disabled'">-->
-<!--                        <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${1},-->
-<!--                              search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">First</a>-->
-<!--                    </li>-->
-<!--                    &lt;!&ndash; Prev &ndash;&gt;-->
-<!--                    <li class="page-item" th:classappend="${jobPage == 1} ? 'disabled'">-->
-<!--                        <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${jobPage -1},-->
-<!--                              search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">Prev</a>-->
-<!--                    </li>-->
-<!--                </ul>-->
-<!--                <ul class="pagination mb-1 d-flex justify-content-center">-->
-<!--                    &lt;!&ndash; pages: -2,-1,+0,+1,+2 &ndash;&gt;-->
-<!--                    <li class="page-item" th:each="page : ${pages}" th:if="${jobPage -2 == page ||jobPage -1 == page || jobPage == page || jobPage +1 == page || jobPage +2 == page}" th:classappend="${page == jobPage} ? ' active'">-->
-<!--                        <a class="page-link" th:text="${page}" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${page},-->
-<!--                              search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}"></a>-->
-<!--                    </li>-->
-<!--                </ul>-->
-<!--                <ul class="pagination d-flex justify-content-center">-->
-<!--                    &lt;!&ndash; Next &ndash;&gt;-->
-<!--                    <li class="page-item" th:classappend="${jobPage == lastPage} ? 'disabled'">-->
-<!--                        <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${jobPage +1},-->
-<!--                              search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">Next</a>-->
-<!--                    </li>-->
-<!--                    &lt;!&ndash; Last &ndash;&gt;-->
-<!--                    <li class="page-item" th:classappend="${jobPage == lastPage} ? 'disabled'">-->
-<!--                        <a class="page-link" th:href="@{/my-renovations/details(name=${renoName},id=${renoId},job-page=${lastPage},-->
-<!--                              search=${searched} + '-' + ${jobPage} + '-' + ${search} + '-' + ${searchTags})}">Last</a>-->
-<!--                    </li>-->
-<!--                </ul>-->
-<!--            </div>-->
-<!--            &lt;!&ndash; Enter page field and go button &ndash;&gt;-->
-<!--            <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3 d-flex justify-content-center">-->
-<!--                <form th:action="@{/my-renovations/details(id=${renoId},job-page=${jobPage},-->
-<!--                       search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" method="post">-->
-<!--                    <div class="input-group">-->
-<!--                        <input type="text" class="form-control w-25" placeholder="Enter page number" id="pageNumber"-->
-<!--                               th:name="pageNumber" th:value="${pageNumber}">-->
-<!--                        <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>-->
-<!--                    </div>-->
-<!--                    <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>-->
-<!--                </form>-->
-<!--            </div>-->
-<!--        </div>-->
-<!--    </div>-->
-<!--</div>-->
+    </div>
+</div>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>
     window.onload = function() {

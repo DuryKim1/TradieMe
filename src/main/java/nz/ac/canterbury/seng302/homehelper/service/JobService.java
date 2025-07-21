@@ -1,8 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +14,8 @@ import java.text.ParseException;
 import java.util.*;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+
+import static nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService.writeLocationString;
 
 /**
  * Service class for Jobs
@@ -466,5 +467,29 @@ public class JobService {
      */
     public Boolean pageNumberIsInJobPageList(List<Integer> pageList, Integer pageNumber) {
         return validationService.pageNumberIsInPageList(pageList, pageNumber);
+    }
+
+    /**
+     * Creates a job card which contains info about a job that is to be advertised on
+     * the job listings page. This is done for several jobs and the function gathers them in a list.
+     * @param userService is used to get info about the owner of the job
+     * @return a list of job cards
+     */
+    public List<JobCardInfo> getJobCards(UserService userService) {
+        List<JobCardInfo> jobCards = new ArrayList<>();
+        for (Job job : getJobs().stream().filter(job -> job.getIsPosted()).toList()) {
+            User user = userService.getUser(job.getRenovationRecord().getUserEmail());
+            jobCards.add(new JobCardInfo(
+                    job.getName(),
+                    user.getFirstName() + " " + user.getLastName(),
+                    job.getStartDate(),
+                    job.getDueDate(),
+                    writeLocationString(job.getRenovationRecord()),
+                    job.getType(),
+                    "Budget not set", // this is because there is no budget yet
+                    job.getId()
+            ));
+        }
+        return jobCards;
     }
 }

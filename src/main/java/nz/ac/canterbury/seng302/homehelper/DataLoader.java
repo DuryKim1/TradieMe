@@ -47,6 +47,11 @@ public class DataLoader implements CommandLineRunner {
         if (renovationRecordService.getRenovationRecordsByOwner("john@example.com").isEmpty()) {
             List<Room> rooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Bedroom"));
             RenovationRecord renovationRecord = new RenovationRecord("Example Renovation Record", "Example Renovation Record", rooms, "john@example.com" );
+            renovationRecord.setStreetAddress("90 Ilam Road");
+            renovationRecord.setSuburb("Ilam");
+            renovationRecord.setCity("Christchurch");
+            renovationRecord.setPostcode("8041");
+            renovationRecord.setCountry("New Zealand");
             RenovationRecord persistedRecord = renovationRecordService.addRenovationRecord(renovationRecord);
 
             List<Room> jERooms = List.of(new Room("031"), new Room("101"), new Room("110"), new Room("201"));

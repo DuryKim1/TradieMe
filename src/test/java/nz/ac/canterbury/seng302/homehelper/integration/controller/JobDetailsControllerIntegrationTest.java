@@ -1,12 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.JobDetailsController;
+import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.ExpenseService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -31,6 +33,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -47,6 +50,8 @@ public class JobDetailsControllerIntegrationTest {
     private RenovationRecordService renovationRecordService;
     @Autowired
     private UserService userService;
+    @Autowired
+    private ExpenseService expenseService;
     @MockBean
     private JobRepository jobRepository;
     @MockBean
@@ -73,7 +78,13 @@ public class JobDetailsControllerIntegrationTest {
         job.setRenovationRecord(renovationRecord);
         renovationRecord.setJobs(List.of(job));
 
+        for (int i = 1; i <= 150; i++) {
+            Expense expense = new Expense("25", "Example expense description " + (i), "Material", "19/07/2025");
+            job.addExpense(expense);
+        }
+
         when(renovationRecordRepository.findRenovationRecordsByEmail(Mockito.anyString())).thenReturn(List.of(renovationRecord));
+        when(jobRepository.findById(job.getId())).thenReturn(Optional.of(job));
     }
 
     @Test
@@ -105,6 +116,32 @@ public class JobDetailsControllerIntegrationTest {
                 .andExpect(model().attribute("renovationRecords", List.of(renovationRecord)))
                 .andExpect(model().attribute("loggedIn", true));
     }
+
+    @Test
+    public void getJobDetailsPage_PageDoesNotExist_ErrorPageReturned() throws Exception {
+        when(jobRepository.findById(Mockito.anyLong())).thenReturn(null);
+
+        mockMvc.perform(get("/my-renovations/job-details")
+                        .param("jobId", "1")
+                        .param("expense-page", "25")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("error"))
+                .andExpect(model().attribute("renovationRecords", List.of(renovationRecord)))
+                .andExpect(model().attribute("loggedIn", true));
+    }
+
+    @Test
+    public void userInputtedPage_ValidInput_RedirectsToPaginatedPage() throws Exception {
+        mockMvc.perform(post("/my-renovations/job-details")
+                        .param("jobId", "1")
+                        .param("expense-page", "1")
+                        .param("pageNumber", "3")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=1&expense-page=3"));
+    }
+
 
     static Stream<Arguments> jobStatuses() {
         return Stream.of(

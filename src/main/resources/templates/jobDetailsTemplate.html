@@ -110,28 +110,35 @@
        th:href="@{/my-renovations/details(name=${renovationRecord.getName()},id=${renovationRecord.getId()})}">
         Back to renovation record
     </a>
-
-    <div class="mt-xxl-3 mb-3">
-        <div class="header-container d-flex flex-column flex-md-row">
-            <form th:action="@{/my-renovations/update-icon(id=${renovationRecord.getId()}, jobId=${job.getId()}, selectedIcon=${icon})}" method="post">
-                <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
-                    <img class="job-icon"
-                         th:src="@{'/icons/' + ${job.getIcon() ?: 'plus-solid'} + '.svg'}"
-                         alt="icon"
-                         th:data-job-id="${job.getId()}"
-                         th:style="${job.getIcon() != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'"/>
-                </a>
-                <div class="dropdown">
-                    <ul class="dropdown-menu-icons p-2 job-dropdown" th:data-job-id="${job.getId()}">
-                        <button type="submit" name="selectedIcon" th:value="${''}" class="dropdown-item-icons icon-btn">
-                            <img th:src="@{'/icons/xmark-solid.svg'}" class="icon-btn icon-remove m-2" alt="icon" th:data-job-id="${job.getId()}"/>
-                        </button>
-                        <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item-icons icon-btn" th:each="icon : ${icons}">
-                            <img th:src="@{'/icons/' + ${icon} + '.svg'}" class="job-icon icon-btn m-2" th:data-job-id="${job.getId()}"/>
-                        </button>
-                    </ul>
-                </div>
-            </form>
+    <nav>
+        <div class="nav nav-tabs" id="nav-tab" role="tablist">
+            <a class="nav-link active" id="nav-details-tab" data-bs-toggle="tab" href="#nav-details" type="button" role="tab" aria-controls="nav-details" aria-selected="true">Details</a>
+            <a class="nav-link" id="nav-expenses-tab" data-bs-toggle="tab" href="#nav-expenses" type="button" role="tab" aria-controls="nav-expenses" aria-selected="false">Expenses</a>
+        </div>
+    </nav>
+    <div class="tab-content" id="nav-tabContent">
+        <div class="tab-pane fade show active" id="nav-details" role="tabpanel" aria-labelledby="nav-details-tab">
+            <div class="mt-xxl-3 mb-3">
+                <div class="header-container d-flex flex-column flex-md-row">
+                    <form th:action="@{/my-renovations/details/update-icon(id=${renovationRecord.getId()}, jobId=${job.getId()}, selectedIcon=${icon})}" method="post" >
+                        <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
+                            <img class="job-icon"
+                                 th:src="@{'/icons/' + ${job.getIcon() ?: 'plus-solid'} + '.svg'}"
+                                 alt="icon"
+                                 th:data-job-id="${job.getId()}"
+                                 th:style="${job.getIcon() != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'"/>
+                        </a>
+                        <div class="dropdown">
+                            <ul class="dropdown-menu-icons p-2 job-dropdown" th:data-job-id="${job.getId()}">
+                                <button type="submit" name="selectedIcon" th:value="${''}" class="dropdown-item-icons icon-btn">
+                                    <img th:src="@{'/icons/xmark-solid.svg'}" class="icon-btn icon-remove m-2" alt="icon" th:data-job-id="${job.getId()}"/>
+                                </button>
+                                <button type="submit" name="selectedIcon" th:value="${icon}" class="dropdown-item-icons icon-btn" th:each="icon : ${icons}">
+                                    <img th:src="@{'/icons/' + ${icon} + '.svg'}" class="job-icon icon-btn m-2" th:data-job-id="${job.getId()}"/>
+                                </button>
+                            </ul>
+                        </div>
+                    </form>
 
             <h1 class="text-break ms-4 me-4" th:text="${job.getName()}"></h1>
 
@@ -173,36 +180,109 @@
         </div>
     </div>
 
-    <div class="container mb-2 text-break" th:text="${job.getDescription()}"></div>
+            <div class="container mb-2 text-break" th:text="${job.getDescription()}"></div>
     <div class="container mb-2 text-break" th:text="${job.getType() == 'No Type' ? 'No Type' : 'Type: ' + job.getType()}"></div>
     <div th:if="${job.getStartDate() != null}" class="container mb-2 text-break" th:text="'Start Date: ' + ${job.getStartDate()}"></div>
     <div th:if="${job.getStartDate() != null}" class="container mb-4 text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></div>
-
-    <h3>Rooms</h3>
-    <div class="container mb-3">
-        <div th:if="${!job.getRooms().isEmpty()}" class="row">
-            <div class="card" th:each="room : ${job.getRooms()}">
-                <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy">
-                <h5 class="text-break" th:text="${room.getName()}"></h5>
+        <h3>Rooms</h3>
+        <div class="container mb-3">
+            <div th:if="${!job.getRooms().isEmpty()}" class="row">
+                <div class="card" th:each="room : ${job.getRooms()}">
+                    <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy">
+                    <h5 class="text-break" th:text="${room.getName()}"></h5>
+                </div>
+            </div>
+            <div th:if="${job.getRooms().isEmpty()}">
+                <h5>No Rooms</h5>
+            </div>
             </div>
         </div>
-        <div th:if="${job.getRooms().isEmpty()}">
-            <h5>No Rooms</h5>
+    <div class="tab-pane fade" id="nav-expenses" role="tabpanel" aria-labelledby="nav-expenses-tab">
+        <div class="container mb-3">
+            <div class="header-container d-flex flex-content mb-3 mt-3">
+                <h3>Expense Breakdown</h3>
+                <a th:if="${publicUser == false}"
+                   th:href="@{/my-renovations/add-expense(name=${renovationRecord.getName()},id=${renovationRecord.getId()},jobName=${job.getName()},
+                            jobId=${job.getId()})}" class="btn btn-primary ms-4">
+                    Add Expense
+                </a>
+            </div>
+            <div class="container mb-2 text-break" th:text="'Total Cost: $' + ${totalCost}"></div>
+            <div class="container mb-2 text-break" th:text="'Number of Expenses: ' + ${totalExpenses}"></div>
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                <div class="col" th:each="expense : ${expenses}">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title" th:text="${expense.getDescription()}"></h5>
+                            <h6 class="card-subtitle mb-2" th:text="'$' + ${expense.getCost()}"></h6>
+                            <p class="card-text">
+                                <strong>Category:</strong> <span th:text="${expense.getCategory()}"></span><br>
+                                <strong>Date:</strong> <span th:text="${expense.getDate()}"></span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex container justify-content-center">
+            <div class="d-block">
+                <div th:if="${pages.size() > 1}">
+                    <div class="d-flex flex-column flex-md-row justify-content-center">
+                        <ul class="pagination mb-1 d-flex justify-content-center">
+                            <!-- First -->
+                            <li class="page-item" th:classappend="${expensePage == 1} ? 'disabled'">
+                                <a class="page-link" th:href="@{/my-renovations/job-details(jobId=${job.getId()},expense-page=${1})} + '#nav-expenses'">First</a>
+                            </li>
+                            <!-- Prev -->
+                            <li class="page-item" th:classappend="${expensePage == 1} ? 'disabled'">
+                                <a class="page-link" th:href="@{/my-renovations/job-details(jobId=${job.getId()},expense-page=${expensePage -1})} + '#nav-expenses'">Prev</a>
+                            </li>
+                        </ul>
+                        <ul class="pagination mb-1 d-flex justify-content-center">
+                            <!-- pages: -2,-1,+0,+1,+2 -->
+                            <li class="page-item" th:each="page : ${pages}" th:if="${expensePage -2 == page ||expensePage -1 == page || expensePage == page || expensePage +1 == page || expensePage +2 == page}" th:classappend="${page == expensePage} ? ' active'">
+                                <a class="page-link" th:text="${page}" th:href="@{/my-renovations/job-details(jobId=${job.getId()},expense-page=${page})} + '#nav-expenses'"></a>
+                            </li>
+                        </ul>
+                        <ul class="pagination d-flex justify-content-center">
+                            <!-- Next -->
+                            <li class="page-item" th:classappend="${expensePage == lastPage} ? 'disabled'">
+                                <a class="page-link" th:href="@{/my-renovations/job-details(jobId=${job.getId()},expense-page=${expensePage +1})} + '#nav-expenses'">Next</a>
+                            </li>
+                            <!-- Last -->
+                            <li class="page-item" th:classappend="${expensePage == lastPage} ? 'disabled'">
+                                <a class="page-link" th:href="@{/my-renovations/job-details(jobId=${job.getId()},expense-page=${lastPage})} + '#nav-expenses'">Last</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <!-- Enter page field and go button -->
+                    <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3 d-flex justify-content-center">
+                        <form th:action="@{/my-renovations/job-details(jobId=${job.getId()},expense-page=${expensePage})}  + '#nav-expenses'" method="post">
+                            <div class="input-group">
+                                <input type="text" class="form-control w-25" placeholder="Enter page number" id="pageNumber"
+                                       th:name="pageNumber" th:value="${pageNumber}">
+                                <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
+                            </div>
+                            <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-
-    <div class="header-container d-flex flex-content mb-3">
-        <h3>Expense Breakdown</h3>
-        <a th:if="${publicUser == false}"
-           th:href="@{/my-renovations/add-expense(name=${renovationRecord.getName()},id=${renovationRecord.getId()},jobName=${job.getName()},
-           jobId=${job.getId()})}" class="btn btn-primary ms-4">
-            Add Expense
-        </a>
     </div>
 </div>
 <script>
     // Job icon buttons
     document.addEventListener('DOMContentLoaded', function () {
+        const hash = window.location.hash;
+        if (hash) {
+            const trigger = document.querySelector(`a[href="${hash}"]`);
+            if (trigger) {
+                new bootstrap.Tab(trigger).show();
+            }
+        }
+
         const iconPickerBtns = document.querySelectorAll('.icon-picker-btn');
         iconPickerBtns.forEach(function (btn) {
             btn.addEventListener('click', function (event) {
@@ -231,6 +311,24 @@
                 });
             }
         });
+
+        if (document.getElementById("pageNumberBtn") !== null) {
+            document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
+                const pageNumber = document.getElementById("pageNumber").value.trim();
+                let pages = "[[${pages}]]";
+                pages = pages.slice(1, -1).split(", ").map(Number);
+                if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
+                    event.preventDefault();
+                    document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
+                    document.getElementById("pageNumber").classList.add("is-invalid");
+                } else if (!(pages[0] <= pageNumber) || !(pageNumber <= pages[pages.length - 1])) {
+                    event.preventDefault();
+                    document.getElementById("pageNumberErrorMessage").textContent =
+                        "The page number is outside the range of available pages";
+                    document.getElementById("pageNumber").classList.add("is-invalid");
+                }
+            })
+        }
     });
 </script>
 </body>

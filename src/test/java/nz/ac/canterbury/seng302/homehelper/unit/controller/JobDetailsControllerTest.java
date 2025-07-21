@@ -2,9 +2,12 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.JobDetailsController;
+import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
+import nz.ac.canterbury.seng302.homehelper.service.ExpenseService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -16,12 +19,17 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
 import org.springframework.ui.Model;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -35,6 +43,8 @@ public class JobDetailsControllerTest {
     private UserService userService;
     @InjectMocks
     private JobDetailsController jobDetailsController;
+    @Mock
+    private ExpenseService expenseService;
 
     private Model model;
     private Principal principal;
@@ -63,14 +73,15 @@ public class JobDetailsControllerTest {
 
         when(jobService.getJobById(1L)).thenReturn(testJob);
 
-        String viewName = jobDetailsController.getJobDetailsPage(testJob.getId(), model, principal);
+        when(expenseService.getExpensePages(any(), any(Job.class))).thenReturn(new SliceImpl<>(new ArrayList<>()));
+        String viewName = jobDetailsController.getJobDetailsPage(testJob.getId(), 1, model, principal);
 
         assertEquals("jobDetailsTemplate", viewName);
     }
 
     @Test
     public void getJobDetailsPage_JobDoesNotExist_ErrorTemplateReturned() {
-        String viewName = jobDetailsController.getJobDetailsPage(1000L, model, principal);
+        String viewName = jobDetailsController.getJobDetailsPage(1000L, 1, model, principal);
         assertEquals("error", viewName);
     }
 

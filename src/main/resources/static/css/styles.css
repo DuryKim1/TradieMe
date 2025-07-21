@@ -48,25 +48,14 @@ img {
     height: auto;
 }
 
-.row{
-    align-items: stretch;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    overflow-x: scroll;
-    overflow-y: hidden;
-}
-
-.card {
-    border-radius: 10px;
-    max-width: 30%;
-    padding: .75rem;
-    margin-bottom: -1rem;
-    border: 0;
-    flex-basis: 33.333%;
-    flex-grow: 0;
-    flex-shrink: 0;
-}
+/*.row{*/
+/*    align-items: stretch;*/
+/*    display: flex;*/
+/*    flex-direction: row;*/
+/*    flex-wrap: nowrap;*/
+/*    overflow-x: scroll;*/
+/*    overflow-y: hidden;*/
+/*}*/
 
 /* Use grid layout for the icons */
 .icon-grid {

@@ -1,13 +1,22 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Service class for expenses
@@ -16,6 +25,8 @@ import java.util.List;
 public class ExpenseService {
     private final ExpenseRepository expenseRepository;
     private final ValidationService validationService = new ValidationService();
+
+    private int numberOfExpenses = 9;
 
     public static final String EXPENSE_COST_EMPTY = "Expense cost cannot be empty";
     public static final String EXPENSE_COST_INVALID = "Expense cost must be a positive number";
@@ -110,5 +121,64 @@ public class ExpenseService {
         }
 
         return List.of(expenseCostErrorMessage, expenseDescriptionErrorMessage, expenseDateErrorMessage);
+    }
+
+    public void setNumberOfExpenses(int numberOfExpenses) { this.numberOfExpenses = numberOfExpenses; }
+
+    /**
+     * Gets the total number of pages of expenses when paginating by the set numberOfExpenses
+     * Uses Math.ceil to round up the result so that the remaining expenses have a page.
+     * @param job The job for which the expenses are being paginated.
+     * @return The total number of pages to be displayed.
+     */
+    public int getNumPages(Job job) {
+        if (numberOfExpenses == 0 || job.getExpenses() == null || job.getExpenses().isEmpty()) {
+            return 0;
+        }
+        return (int)Math.ceil((double) (job.getExpenses().size()) / numberOfExpenses);
+    }
+
+    /**
+     * Gets the Slice batch object of expenses on the given page.
+     * Uses the set numberOfExpenses to determine the number of jobs to be included in the Slice.
+     * @param page The page number to select. (Offset for the database query.)
+     * @param job The job for the expenses to be selected.
+     * @return The Slice object containing the batch of expenses.
+     */
+    public Slice<Expense> getExpensePages(Integer page, Job job) {
+        Integer userInputDifference = 1;
+        Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfExpenses);
+        return expenseRepository.findAllFromJob(job, pageRequest);
+    }
+
+
+    /**
+     * Gets a list of the pages to be displayed for expense pagination.
+     * If the list is more than 10 then it gets the 4 pages surrounding the current page and the final and first page and returns
+     * the list as distinct elements that are filtered to be between the final and 0.
+     * Makes the check and creates different lists in order to match the AC3 of UserStory 15
+     * Used by the JobDetailsPageController
+     * @param currentPage the currently active page to base the others off of.
+     * @param job the job for which the expenses are from.
+     * @return A list of the visible pagination button pages.
+     */
+    public List<Integer> getPageList(Integer currentPage, Job job) {
+        int numPages = getNumPages(job);
+        if (numPages > 10) {
+            return Stream.of(1, currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2, numPages)
+                    .filter(num -> num > 0 && num <= numPages).distinct().toList();
+        } else {
+            return IntStream.range(1, (numPages + 1)).boxed().toList();
+        }
+    }
+
+    /**
+     * Checks if a page number falls inside the page numbers for a list of expenses
+     * @param pageList list of page numbers
+     * @param pageNumber page number being validation
+     * @return true if page number in page list, false otherwise
+     */
+    public Boolean pageNumberIsInExpensePageList(List<Integer> pageList, Integer pageNumber) {
+        return validationService.pageNumberIsInPageList(pageList, pageNumber);
     }
 }

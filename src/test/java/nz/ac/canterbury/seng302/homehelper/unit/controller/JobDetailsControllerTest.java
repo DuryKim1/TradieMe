@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ExpenseService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
@@ -43,7 +44,7 @@ public class JobDetailsControllerTest {
     @InjectMocks
     private JobDetailsController jobDetailsController;
     @Mock
-    ExpenseService expenseService;
+    private ExpenseService expenseService;
 
     private Model model;
     private Principal principal;
@@ -72,6 +73,7 @@ public class JobDetailsControllerTest {
 
         when(jobService.getJobById(1L)).thenReturn(testJob);
 
+        when(expenseService.getExpensePages(any(), any(Job.class))).thenReturn(new SliceImpl<>(new ArrayList<>()));
         String viewName = jobDetailsController.getJobDetailsPage(testJob.getId(), 1, model, principal);
 
         assertEquals("jobDetailsTemplate", viewName);

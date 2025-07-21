@@ -4,6 +4,7 @@ import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.JobDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
@@ -30,18 +31,22 @@ public class UpdateJobIconControllerTest {
     private RenovationRecordService renovationRecordService;
     private ValidationService validationService;
     private RenovationRecordRepository renovationRecordRepository;
+    private ExpenseRepository expenseRepository;
     private JobRepository jobRepository;
     private MockMvc mockMvc;
     private LocationService locationService;
+    private ExpenseService expenseService;
 
     @PostConstruct
     public void setup() {
         jobRepository = Mockito.mock(JobRepository.class);
         renovationRecordRepository = Mockito.mock(RenovationRecordRepository.class);
+        expenseRepository = Mockito.mock(ExpenseRepository.class);
         renovationRecordService = new RenovationRecordService(renovationRecordRepository, Mockito.mock(RoomRepository.class), locationService);
         validationService = new ValidationService();
+        expenseService = new ExpenseService(expenseRepository);
         jobService = new JobService(jobRepository, Mockito.mock(RoomRepository.class), validationService);
-        jobDetailsController = new JobDetailsController(jobService, renovationRecordService, Mockito.mock(UserService.class));
+        jobDetailsController = new JobDetailsController(jobService, renovationRecordService, Mockito.mock(UserService.class), expenseService);
         mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
     }
 

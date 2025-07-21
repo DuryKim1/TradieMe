@@ -193,7 +193,7 @@ img {
 }
 .job-listing-card {
     padding: 10px 5px;
-    max-width: 400px;
+    max-width: 420px;
     border-radius: 5px;
     border: 1px solid #939393;
     background: #ffffff;
@@ -219,10 +219,11 @@ img {
     font-size: clamp(12px, 2vw, 16px);
 }
 .job-med-text {
-    margin: -8px 0;
+    margin: -6px 0;
     width: 320px;
     padding-left: 4px;
-    font-size: 16px
+    font-size: 16px;
+    line-height: normal;
 }
 .rounded {
     background-color: #f0f0f0;
@@ -230,7 +231,7 @@ img {
     border: 1px solid #939393;
     padding: 20px;
     margin: 20px auto;
-    box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.175)
+    box-shadow: 6px 6px 6px rgba(0, 0, 0, 0.175)
 }
 .job-listing-list {
     display: flex;

@@ -423,7 +423,7 @@
             <!-- Pagination -->
             <div class="d-flex container justify-content-center">
                 <div class="d-block">
-                    <div th:if="${pages.size() > 1}">
+                    <div th:if="${jobPages.size() > 1}">
                         <div class="d-flex flex-column flex-md-row justify-content-center">
                             <ul class="pagination mb-1 d-flex justify-content-center">
                                 <!-- First -->
@@ -458,7 +458,7 @@
                             </ul>
                         </div>
                         <!-- Enter page field and go button -->
-                        <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3 d-flex justify-content-center">
+                        <div th:if="${jobPages.size() > 1 && jobPages.get(jobPages.size() - 1) > 10}" class="ms-2 mb-3 d-flex justify-content-center">
                             <form th:action="@{/my-renovations/details(id=${renoId},job-page=${jobPage},
                             search=${searched} + '-' + ${searchPage} + '-' + ${search} + '-' + ${searchTags}, filter=${filter})}" method="post">
                                 <div class="input-group">
@@ -477,7 +477,6 @@
         <!--- expenses--->
 
         <div class="tab-pane fade" id="nav-expenses" role="tabpanel" aria-labelledby="nav-expenses-tab">
-            <p style="color: red;">DEBUG: This should always render</p>
             <div class="container mb-3">
                 <div class="header-container d-flex flex-content mb-3 mt-3">
                     <h3>Expense Breakdown</h3>

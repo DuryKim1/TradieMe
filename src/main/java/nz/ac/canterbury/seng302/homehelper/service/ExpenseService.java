@@ -131,11 +131,11 @@ public class ExpenseService {
      * @param job The job for which the expenses are being paginated.
      * @return The total number of pages to be displayed.
      */
-    public int getNumPages(Job job) {
-        if (numberOfExpenses == 0 || job.getExpenses() == null || job.getExpenses().isEmpty()) {
+    public int getNumPages(List<Expense> expenses) {
+        if (numberOfExpenses == 0 || expenses == null || expenses.isEmpty()) {
             return 0;
         }
-        return (int)Math.ceil((double) (job.getExpenses().size()) / numberOfExpenses);
+        return (int)Math.ceil((double) (expenses.size()) / numberOfExpenses);
     }
 
     /**
@@ -151,6 +151,12 @@ public class ExpenseService {
         return expenseRepository.findAllFromJob(job, pageRequest);
     }
 
+    public Slice<Expense> getExpensePagesFromRecord(Integer page, RenovationRecord record) {
+        Integer userInputDifference = 1;
+        Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfExpenses);
+        return expenseRepository.findAllFromRecord(record, pageRequest);
+    }
+
 
     /**
      * Gets a list of the pages to be displayed for expense pagination.
@@ -159,11 +165,11 @@ public class ExpenseService {
      * Makes the check and creates different lists in order to match the AC3 of UserStory 15
      * Used by the JobDetailsPageController
      * @param currentPage the currently active page to base the others off of.
-     * @param job the job for which the expenses are from.
+     * @param expenses list of expenses to page through.
      * @return A list of the visible pagination button pages.
      */
-    public List<Integer> getPageList(Integer currentPage, Job job) {
-        int numPages = getNumPages(job);
+    public List<Integer> getPageList(Integer currentPage, List<Expense> expenses) {
+        int numPages = getNumPages(expenses);
         if (numPages > 10) {
             return Stream.of(1, currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2, numPages)
                     .filter(num -> num > 0 && num <= numPages).distinct().toList();

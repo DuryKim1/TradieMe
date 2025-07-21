@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.net.URI;
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -30,14 +31,16 @@ public class RenovationDetailsController {
     private final JobService jobService;
     private final UserService userService;
     private final TagService tagService;
+    private final ExpenseService expenseService;
 
     @Autowired
     public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService,
-                                       JobService jobService, TagService tagService) {
+                                       JobService jobService, TagService tagService, ExpenseService expenseService) {
         this.renovationRecordService = renovationRecordService;
         this.jobService = jobService;
         this.userService = userService;
         this.tagService = tagService;
+        this.expenseService = expenseService;
     }
 
     /**
@@ -55,6 +58,7 @@ public class RenovationDetailsController {
             @RequestParam(name = "name") String renoName,
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
+            @RequestParam(name = "expense-page", defaultValue = "1") Integer expensePage,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
             @RequestParam(name = "filter", defaultValue = "false", required = false) String filter,
             Model model,
@@ -71,34 +75,59 @@ public class RenovationDetailsController {
 
 
             Slice<Job> jobSlice = jobService.getJobPages(jobPage, record, filter);
-            List<Integer> pages = jobService.getPageList(jobPage, record, filter);
+            List<Integer> jobPages = jobService.getPageList(jobPage, record, filter);
 
-            if ((pages.isEmpty() && jobPage > pages.size() + 1) ||
-                    (!pages.isEmpty() && jobPage > pages.get(pages.size() - 1))) {
+            if ((jobPages.isEmpty() && jobPage > jobPages.size() + 1) ||
+                    (!jobPages.isEmpty() && jobPage > jobPages.get(jobPages.size() - 1))) {
                 throw new NullPointerException("Page number is above the range of available pages");
             }
+            List<Expense> expenses = new ArrayList<>();
+            record.getJobs().forEach(job -> expenses.addAll(job.getExpenses()));
+            double totalCost = expenses.stream().mapToDouble(e -> Double.parseDouble(e.getCost()))
+                    .sum();
 
+            Slice<Expense> expenseSlice = expenseService.getExpensePagesFromRecord(expensePage, record);
+            List<Integer> expensePages = expenseService.getPageList(expensePage, expenses);
+
+            if ((expensePages.isEmpty() && expensePage > expensePages.size() + 1) ||
+                    (!expensePages.isEmpty() && expensePage > expensePages.get(expensePages.size() - 1))) {
+                throw new NullPointerException("Page number is above the range of available pages");
+            }
+            logger.info(expenses.toString());
+
+//            back button
             model.addAttribute("publicUser", publicUser);
             model.addAttribute("searched", search.split("-", 4)[0]);
             model.addAttribute("searchPage", search.split("-", 4)[1]);
             model.addAttribute("search", ((Objects.equals(search.split("-", 4)[2], "null"))) ? "" : search.split("-", 4)[2]);
             model.addAttribute("searchTags", search.split("-", 4)[3]);
+//            reno info
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());
             model.addAttribute("isPublic", record.getIsPublic());
             model.addAttribute("rooms", record.getRooms());
-            model.addAttribute("jobs", jobSlice.getContent());
-            model.addAttribute("pages", pages);
-            model.addAttribute("jobPage", jobPage);
-            model.addAttribute("lastPage", jobService.getNumPages(record, filter));
-            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            model.addAttribute("icons", JobService.ICON_LIST);
             model.addAttribute("tags", record.getTags());
             model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
             model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
             model.addAttribute("loggedIn", principal != null);
+
+//            job info
+            model.addAttribute("jobs", jobSlice.getContent());
+            model.addAttribute("jobPages", jobPages);
+            model.addAttribute("jobPage", jobPage);
+            model.addAttribute("lastJobPage", jobService.getNumPages(record, filter));
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            model.addAttribute("icons", JobService.ICON_LIST);
             model.addAttribute("filter", filter);
+//            expenses info
+            model.addAttribute("totalExpenses", expenses.size());
+            model.addAttribute("totalCost", totalCost);
+            model.addAttribute("expenses", expenseSlice);
+            model.addAttribute("expensePages", expensePages);
+            model.addAttribute("expensePage", expensePage);
+            model.addAttribute("lastExpensePage", expenseService.getNumPages(expenses));
+
 
             String email = principal.getName();
             User user = userService.getUser(email);

@@ -1,6 +1,7 @@
-package nz.ac.canterbury.seng302.homehelper.controller.renovations;
+package nz.ac.canterbury.seng302.homehelper.controller.job;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;

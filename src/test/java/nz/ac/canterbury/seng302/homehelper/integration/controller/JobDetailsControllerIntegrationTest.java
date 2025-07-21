@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.JobDetailsController;
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;

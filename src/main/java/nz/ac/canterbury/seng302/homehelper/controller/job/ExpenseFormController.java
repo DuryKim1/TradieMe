@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.controller;
+package nz.ac.canterbury.seng302.homehelper.controller.job;
 
 import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
@@ -17,11 +17,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 
 @Controller
 public class ExpenseFormController {

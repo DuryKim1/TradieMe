@@ -17,6 +17,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
 
 import java.util.Arrays;
 import java.util.List;
@@ -514,9 +516,10 @@ public class JobServiceTest {
         when(job.getStartDate()).thenReturn("01/01/01");
         when(job.getIsPosted()).thenReturn(true);
 
-        when(jobRepository.findAll()).thenReturn(Arrays.asList(job));
+        when(jobRepository.findAllPostedSlice(any())).thenReturn((new SliceImpl<>(List.of(job))));
+        Slice<Job> jobSlice = jobRepository.findAllPostedSlice(any());
 
-        Assertions.assertTrue(jobService.getJobCards(userService).size() == 1);
-        Assertions.assertTrue(jobService.getJobCards(userService).get(0).getTitle().equals("job"));
+        Assertions.assertTrue(jobService.getJobCards(userService, jobSlice).size() == 1);
+        Assertions.assertTrue(jobService.getJobCards(userService, jobSlice).get(0).getTitle().equals("job"));
     }
 }

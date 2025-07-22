@@ -25,4 +25,11 @@ public interface JobRepository extends JpaRepository<Job, Long> {
 
     @Query("SELECT t FROM Job t WHERE t.renovationRecord = :renovationRecord AND t.status = :filter")
     Slice<Job> findAllFromRenovationRecordFiltered(RenovationRecord renovationRecord, Pageable pageable, String filter);
+
+    @Query("SELECT t FROM Job t WHERE t.isPosted")
+    List<Job> findAllPosted();
+
+    @Query("SELECT t FROM Job t WHERE t.isPosted")
+    Slice<Job> findAllPostedSlice(Pageable pageable);
+
 }

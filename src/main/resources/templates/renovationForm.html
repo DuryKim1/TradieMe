@@ -25,82 +25,97 @@
 <body>
 <div class="container mt-3 mb-3">
   <div class="card p-5">
-      <div class="jumbotron text-center">
-        <h3 class="display-3" th:text="${mode == 'edit' ? 'Edit Renovation' : 'Add Renovation'}"></h3>
-      </div>
-      <form id="renovationForm" th:action="@{${mode == 'edit' ? '/my-renovations/edit-renovation?name=' + oldName + '&id=' + renoId : '/my-renovations/create-renovation'}}" method="post" class="d-block">
-        <div class="mb-3">
-          <label for="renovationTitle" class="form-label">Name</label>
-          <input type="text" class="form-control" id="renovationTitle"
-                 th:name="title" th:value="${renoName}" data-cy="title">
-          <div id="renovationTitleErrorMessage" th:text="${renovationTitleErrorMessage}" class="invalid-feedback"></div>
-        </div>
-        <div>
-          <label for="renovationDescription" class="form-label">Description</label>
-          <input type="text" class="form-control" id="renovationDescription"
-                 th:name="description" th:value="${renoDescription}" data-cy="description" >
-          <div id="renovationDescriptionErrorMessage" th:text="${renovationDescriptionErrorMessage}" class="invalid-feedback"></div>
-        </div>
-        <div id="descriptionHelpBlock" class="form-text mb-3" th:text="${descLen}">
-          0/512
-        </div>
-        <div class="row">
-          <div class="mb-3 position-relative col-md-6">
-            <label for="streetAddress" class="form-label">Street Address</label>
-            <input type="text" class="form-control" id="streetAddress" placeholder="Street Address" autocomplete="off"
-                   th:name="streetAddress" th:value="*{streetAddress}">
-            <div id="suggestions" class="position-absolute"></div>
-            <div id="streetAddressErrorMessage" th:text="${addressErrorMessage}" class="invalid-feedback"></div>
-          </div>
-          <div class="mb-3 col-md-6">
-            <label for="suburb" class="form-label">Suburb</label>
-            <input type="text" class="form-control" id="suburb" placeholder="Suburb"
-                   th:name="suburb" th:value="${suburb}">
-            <div id="suburbErrorMessage" th:text="${suburbErrorMessage}" class="invalid-feedback"></div>
-          </div>
-        </div>
-        <div class="row">
-          <div class="mb-3 col-md-4">
-            <label for="city" class="form-label">City</label>
-            <input type="text" class="form-control" id="city" placeholder="City"
-                   th:name="city" th:value="${city}">
-            <div id="cityErrorMessage" th:text="${cityErrorMessage}" class="invalid-feedback"></div>
-          </div>
-          <div class="mb-3 col-md-4">
-            <label for="postcode" class="form-label">Postcode</label>
-            <input type="text" class="form-control" id="postcode" placeholder="Postcode"
-                   th:name="postcode" th:value="${postcode}">
-            <div id="postcodeErrorMessage" th:text="${postcodeErrorMessage}" class="invalid-feedback"></div>
-          </div>
-          <div class="mb-3 col-md-4">
-            <label for="country" class="form-label">Country</label>
-            <input type="text" class="form-control" id="country" placeholder="Country"
-                   th:name="country" th:value="${country}">
-            <div id="countryErrorMessage" th:text="${countryErrorMessage}" class="invalid-feedback"></div>
-          </div>
-        </div>
-        <div class="text-center">
-          <h4 class="display-4">Rooms</h4>
-        </div>
-        <div class="d-flex align-items-start mb-3">
-          <div class="flex-grow-1 me-3">
-            <input type="text" id="renovationRoom" class="form-control me-5" placeholder="Enter Room Name" autocomplete="off">
-            <div id="renovationRoomErrorMessage" th:text="${renovationRoomErrorMessage}" class="invalid-feedback"></div>
-          </div>
-          <button class="btn btn-primary" type="button" id="addRoomBtn">Add Room</button>
-        </div>
-        <ul id="displayRoomList" class="list-group"></ul>
-        <input type="hidden" th:name="rooms" id="hiddenRoomsList">
-        <div class="mt-3 d-block">
-          <button id="createRecordBtn" type="submit" class="btn btn-primary" style="display: block; width: 75%; margin: 4px auto" th:text="${mode == 'edit' ? 'Submit' : 'Create'}"></button>
-          <a th:href="@{${prevPage}}" class="btn btn-secondary" style="display: block; width: 75%; margin: 4px auto;">Cancel</a>
-        </div>
-        <input type="hidden" th:name="oldName" th:value="${oldName}">
-        <input type="hidden" th:name="id" th:value="${renoId}">
-        <input type="hidden" th:name="prevPage" th:value="${prevPage}">
-        <input type="hidden" th:name="search" th:value="${searched} + '-' + ${search}">
-      </form>
+    <div class="jumbotron text-center">
+      <h3 class="display-3" th:text="${mode == 'edit' ? 'Edit Renovation' : 'Add Renovation'}"></h3>
     </div>
+    <form id="renovationForm" th:action="@{${mode == 'edit' ? '/my-renovations/edit-renovation?name=' + oldName + '&id=' + renoId : '/my-renovations/create-renovation'}}" method="post" class="d-block">
+      <div class="mb-3">
+        <label for="renovationTitle" class="form-label">Name</label>
+        <input type="text" class="form-control" id="renovationTitle"
+               th:name="title" th:value="${renoName}" data-cy="title">
+        <div id="renovationTitleErrorMessage" th:text="${renovationTitleErrorMessage}" class="invalid-feedback"></div>
+      </div>
+      <div>
+        <label for="renovationDescription" class="form-label">Description</label>
+        <input type="text" class="form-control" id="renovationDescription"
+               th:name="description" th:value="${renoDescription}" data-cy="description" >
+        <div id="renovationDescriptionErrorMessage" th:text="${renovationDescriptionErrorMessage}" class="invalid-feedback"></div>
+      </div>
+      <div id="descriptionHelpBlock" class="form-text mb-3" th:text="${descLen}">
+        0/512
+      </div>
+      <div class="row">
+        <div class="mb-3 position-relative col-md-6">
+          <div class="d-flex">
+            <label for="streetAddress" class="form-label">Street Address</label>
+            <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
+          </div>
+          <input type="text" class="form-control" id="streetAddress" placeholder="Street Address" autocomplete="off"
+                 th:name="streetAddress" th:value="*{streetAddress}">
+          <div id="suggestions" class="position-absolute"></div>
+          <div id="streetAddressErrorMessage" th:text="${addressErrorMessage}" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3 col-md-6">
+          <div class="d-flex">
+            <label for="suburb" class="form-label">Suburb</label>
+            <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
+          </div>
+          <input type="text" class="form-control" id="suburb" placeholder="Suburb"
+                 th:name="suburb" th:value="${suburb}">
+          <div id="suburbErrorMessage" th:text="${suburbErrorMessage}" class="invalid-feedback"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="mb-3 col-md-4">
+          <div class="d-flex">
+            <label for="city" class="form-label">City</label>
+            <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
+          </div>
+          <input type="text" class="form-control" id="city" placeholder="City"
+                 th:name="city" th:value="${city}">
+          <div id="cityErrorMessage" th:text="${cityErrorMessage}" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3 col-md-4">
+          <div class="d-flex">
+            <label for="postcode" class="form-label">Postcode</label>
+            <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
+          </div>
+          <input type="text" class="form-control" id="postcode" placeholder="Postcode"
+                 th:name="postcode" th:value="${postcode}">
+          <div id="postcodeErrorMessage" th:text="${postcodeErrorMessage}" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3 col-md-4">
+          <div class="d-flex">
+            <label for="country" class="form-label">Country</label>
+            <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
+          </div>
+          <input type="text" class="form-control" id="country" placeholder="Country"
+                 th:name="country" th:value="${country}">
+          <div id="countryErrorMessage" th:text="${countryErrorMessage}" class="invalid-feedback"></div>
+        </div>
+      </div>
+      <div class="text-center">
+        <h4 class="display-4">Rooms</h4>
+      </div>
+      <div class="d-flex align-items-start mb-3">
+        <div class="flex-grow-1 me-3">
+          <input type="text" id="renovationRoom" class="form-control me-5" placeholder="Enter Room Name" autocomplete="off">
+          <div id="renovationRoomErrorMessage" th:text="${renovationRoomErrorMessage}" class="invalid-feedback"></div>
+        </div>
+        <button class="btn btn-primary" type="button" id="addRoomBtn">Add Room</button>
+      </div>
+      <ul id="displayRoomList" class="list-group"></ul>
+      <input type="hidden" th:name="rooms" id="hiddenRoomsList">
+      <div class="mt-3 d-block">
+        <button id="createRecordBtn" type="submit" class="btn btn-primary" style="display: block; width: 75%; margin: 4px auto" th:text="${mode == 'edit' ? 'Submit' : 'Create'}"></button>
+        <a th:href="@{${prevPage}}" class="btn btn-secondary" style="display: block; width: 75%; margin: 4px auto;">Cancel</a>
+      </div>
+      <input type="hidden" th:name="oldName" th:value="${oldName}">
+      <input type="hidden" th:name="id" th:value="${renoId}">
+      <input type="hidden" th:name="prevPage" th:value="${prevPage}">
+      <input type="hidden" th:name="search" th:value="${searched} + '-' + ${search}">
+    </form>
+  </div>
 </div>
 </body>
 
@@ -191,7 +206,7 @@
   // Updates the list of room names the form will submit
   function updateHiddenRoomList() {
     let listItems = Array.from(document.querySelectorAll("#displayRoomList li"))
-      .map(li => li.textContent.slice(0, li.textContent.length - 6)).join("`");
+            .map(li => li.textContent.slice(0, li.textContent.length - 6)).join("`");
 
     document.getElementById("hiddenRoomsList").value = JSON.stringify(listItems);
   }

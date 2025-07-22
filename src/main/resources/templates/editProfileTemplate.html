@@ -61,35 +61,50 @@
         <div id="emailErrorMessage" th:text="${emailErrorMessage}" class="invalid-feedback"></div>
       </div>
       <div class="row">
-          <div class="mb-3 position-relative col-md-6">
-              <label for="streetAddress" class="form-label">Street Address</label>
-              <input type="text" class="form-control" id="streetAddress" placeholder="Street Address" autocomplete="off"
-                      th:name="streetAddress" th:value="*{streetAddress}">
-              <div id="suggestions" class="position-absolute"></div>
-              <div id="streetAddressErrorMessage" th:text="${addressErrorMessage}" class="invalid-feedback"></div>
+        <div class="mb-3 position-relative col-md-6">
+          <div class="d-flex">
+            <label for="streetAddress" class="form-label">Street Address</label>
+            <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
           </div>
-          <div class="mb-3 col-md-6">
-              <label for="suburb" class="form-label">Suburb</label>
-              <input type="text" class="form-control" id="suburb" placeholder="Suburb"
-                  th:name="suburb" th:value="${suburb}">
-              <div id="suburbErrorMessage" th:text="${suburbErrorMessage}" class="invalid-feedback"></div>
+          <input type="text" class="form-control" id="streetAddress" placeholder="Street Address" autocomplete="off"
+                 th:name="streetAddress" th:value="*{streetAddress}">
+          <div id="suggestions" class="position-absolute"></div>
+          <div id="streetAddressErrorMessage" th:text="${addressErrorMessage}" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3 col-md-6">
+          <div class="d-flex">
+            <label for="suburb" class="form-label">Suburb</label>
+            <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
           </div>
+          <input type="text" class="form-control" id="suburb" placeholder="Suburb"
+                 th:name="suburb" th:value="${suburb}">
+          <div id="suburbErrorMessage" th:text="${suburbErrorMessage}" class="invalid-feedback"></div>
+        </div>
       </div>
       <div class="row">
         <div class="mb-3 col-md-4">
-          <label for="city" class="form-label">City</label>
+          <div class="d-flex">
+            <label for="city" class="form-label">City</label>
+            <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
+          </div>
           <input type="text" class="form-control" id="city" placeholder="City"
                  th:name="city" th:value="${city}">
           <div id="cityErrorMessage" th:text="${cityErrorMessage}" class="invalid-feedback"></div>
         </div>
         <div class="mb-3 col-md-4">
-          <label for="postcode" class="form-label">Postcode</label>
+          <div class="d-flex">
+            <label for="postcode" class="form-label">Postcode</label>
+            <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
+          </div>
           <input type="text" class="form-control" id="postcode" placeholder="Postcode"
                  th:name="postcode" th:value="${postcode}">
           <div id="postcodeErrorMessage" th:text="${postcodeErrorMessage}" class="invalid-feedback"></div>
         </div>
         <div class="mb-3 col-md-4">
-          <label for="country" class="form-label">Country</label>
+          <div class="d-flex">
+            <label for="country" class="form-label">Country</label>
+            <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
+          </div>
           <input type="text" class="form-control" id="country" placeholder="Country"
                  th:name="country" th:value="${country}">
           <div id="countryErrorMessage" th:text="${countryErrorMessage}" class="invalid-feedback"></div>
@@ -98,7 +113,7 @@
       <button type="submit" class="btn btn-primary d-block col-6 mx-auto m-1">Submit</button>
     </form>
     <a class="btn btn-secondary col-6 mx-auto m-1" th:href="@{profile}" role="button">Cancel</a>
-</div>
+  </div>
 </div>
 <div class="modal fade" id="uploadImageModal" tabindex="-1" data-bs-keyboard="false">
   <div class="modal-dialog">

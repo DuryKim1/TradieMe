@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
-import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
@@ -151,38 +150,6 @@ public class RenovationDetailsControllerTest {
 
         String viewName = renovationDetailsController.postJobPageNumber(2L,
                 1, 1, 1, 1, "false-0-", "false", model, principal);
-
-        Assertions.assertEquals("error", viewName);
-    }
-
-    @Test
-    public void updateJobIcon_RenovationRecordExistsAndJobExists_RedirectedToRenovationDetailsPage() {
-        Mockito.when(renovationRecordService.getRecordById(testRecord.getId())).thenReturn(testRecord);
-        Mockito.when(principal.getName()).thenReturn(testUser.getEmail());
-
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        String viewName = renovationDetailsController.updateJobIcon(testRecord.getId(), 1L, "", principal, model, request);
-
-        Assertions.assertEquals("redirect:null", viewName);
-    }
-
-    @Test
-    public void updateJobIcon_RenovationRecordDoesNotExist_ErrorTemplateShown() {
-        Mockito.when(renovationRecordService.getRecordById(2L)).thenReturn(null);
-
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        String viewName = renovationDetailsController.updateJobIcon(2L, 1L, "", principal, model, request);
-
-        Assertions.assertEquals("error", viewName);
-    }
-
-    @Test
-    public void updateJobIcon_RenovationRecordExistsAndJobDoesNotExist_ErrorTemplateShown() {
-        Mockito.when(renovationRecordService.getRecordById(testRecord.getId())).thenReturn(testRecord);
-        Mockito.when(principal.getName()).thenReturn(testUser.getEmail());
-
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        String viewName = renovationDetailsController.updateJobIcon(testRecord.getId(), 2L, "", principal, model, request);
 
         Assertions.assertEquals("error", viewName);
     }

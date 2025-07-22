@@ -1,5 +1,8 @@
-package nz.ac.canterbury.seng302.homehelper.controller.renovations;
+package nz.ac.canterbury.seng302.homehelper.controller.job;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
@@ -20,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.net.URI;
 import java.security.Principal;
+import java.util.Objects;
 import java.util.List;
 
 @Controller
@@ -50,11 +54,15 @@ public class JobDetailsController {
     public String getJobDetailsPage(
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "expense-page", defaultValue = "1") Integer expensePage,
+            @RequestParam(name = "fromSearch", required = false) boolean fromSearch,
+            HttpSession session,
+            HttpServletRequest request,
             Model model,
             Principal principal) {
         logger.info("GET /my-renovations/job-details");
 
         try {
+            boolean publicUser = false;
             Job job = jobService.getJobById(jobId);
             List<Expense> allExpenses = job.getExpenses();
             double totalCost = allExpenses.stream().mapToDouble(e -> Double.parseDouble(e.getCost()))
@@ -67,9 +75,15 @@ public class JobDetailsController {
                     (!pages.isEmpty() && expensePage > pages.get(pages.size() - 1))) {
                 throw new NullPointerException("Page number is above the range of available pages");
             }
-
+            if (!job.getRenovationRecord().getUserEmail().equals(principal.getName())) {
+                publicUser = true;
+            }
+            if (session.getAttribute("jobListingPageUrl") == null) {
+                session.setAttribute("jobListingPageUrl", request.getHeader("Referer"));
+            }
             model.addAttribute("job", job);
             model.addAttribute("renovationRecord", job.getRenovationRecord());
+            model.addAttribute("publicUser", publicUser);
             model.addAttribute("icons", JobService.ICON_LIST);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("totalExpenses", allExpenses.size());
@@ -79,12 +93,12 @@ public class JobDetailsController {
             model.addAttribute("expensePage", expensePage);
             model.addAttribute("lastPage", expenseService.getNumPages(allExpenses));
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("fromSearch", fromSearch);
             String email = principal.getName();
             User user = userService.getUser(email);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
-
             return "jobDetailsTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
@@ -92,6 +106,67 @@ public class JobDetailsController {
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
+    }
+
+    /**
+     * This post is used to update an icon of a job. After the icon is updated then
+     * the user is sent back to the page they were on.
+     * @param id the renovation that has the job. the job is not updated if the
+     *               job does not belong to this reno.
+     * @param jobId the id of the job.
+     * @param selectedIcon string representing the html icon class
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the users authentication
+     * @param request link requester to find the prev link
+     * @return thymeleaf template
+     */
+    @PostMapping("/my-renovations/update-icon")
+    public String updateJobIcon(
+            @RequestParam(name = "id") long id,
+            @RequestParam("jobId") Long jobId,
+            @RequestParam("selectedIcon") String selectedIcon,
+            Principal principal,
+            Model model,
+            HttpServletRequest request) {
+        logger.info("POST /my-renovations/update-icon");
+
+        try {
+            RenovationRecord record = renovationRecordService.getRecordById(id);
+            record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
+
+            if (record.getJobs().stream().filter(t -> Objects.equals(t.getId(), jobId)).findFirst().orElse(null) == null) {
+                throw new NullPointerException("No job found with id " + jobId);
+            }
+
+            selectedIcon = selectedIcon.isEmpty() ? "" : selectedIcon.substring(1);
+            jobService.editIcon(jobId, selectedIcon.isEmpty() ? null : selectedIcon);
+
+            return "redirect:" + request.getHeader("Referer");
+        } catch (NullPointerException e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            return "error";
+        }
+    }
+
+    /**
+     * This post is used to update the status of a job
+     * @param jobId ID of the job
+     * @param newJobStatus new status the job will be set to
+     * @param request HttpServletRequest of session
+     * @return the redirect back to the users last page
+     */
+    @PostMapping("/my-renovations/update-job-status")
+    public String updateJobStatus(@RequestParam(name = "jobId") long jobId,
+                                  @RequestParam(name = "newJobStatus") String newJobStatus,
+                                  HttpServletRequest request) {
+        logger.info("POST /my-renovations/update-job-state");
+
+        Job job = jobService.getJobById(jobId);
+        jobService.editJobStatus(job, newJobStatus);
+
+        return "redirect:" + request.getHeader("Referer");
     }
 
     /**
@@ -109,6 +184,7 @@ public class JobDetailsController {
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "expense-page", defaultValue = "1") Integer currentPageNumber,
             @RequestParam(name = "pageNumber") Integer newPageNumber,
+            @RequestParam(name = "fromSearch") boolean fromSearch,
             Model model,
             Principal principal) {
         logger.info("POST /my-renovations/job-details");
@@ -123,7 +199,7 @@ public class JobDetailsController {
 
             return "redirect:/my-renovations/job-details?jobId="
                     +new URI(null, null, job.getId().toString(), null).toASCIIString()
-                    +"&expense-page="+currentPageNumber;
+                    +"&expense-page="+currentPageNumber +"&fromSearch=" +fromSearch;
         } catch (Exception e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);

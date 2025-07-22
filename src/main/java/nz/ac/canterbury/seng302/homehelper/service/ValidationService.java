@@ -353,9 +353,21 @@ public class ValidationService {
      */
     public Boolean correctExpenseCostFormat(String expenseCost) {
         String costRegex = "^([0-9]*[.])?[0-9]+$";
-        Pattern pattern = Pattern.compile(costRegex);
-        Matcher matcher = pattern.matcher(expenseCost);
-        return matcher.matches();
+        Pattern costPattern = Pattern.compile(costRegex);
+        Matcher costMatcher = costPattern.matcher(expenseCost);
+        String zeroRegex = "^([0]*[.])?[0]+$";
+        Pattern zeroPattern = Pattern.compile(zeroRegex);
+        Matcher zeroMatcher = zeroPattern.matcher(expenseCost);
+        return costMatcher.matches() && !zeroMatcher.matches();
+    }
+
+    /**
+     * Checks if the expense cost is at most 15 characters long
+     * @param expenseCost string of the expense cost
+     * @return trye if expense cost length is at most 15, false otherwise
+     */
+    public Boolean correctExpenseCostLength(String expenseCost) {
+        return expenseCost.length() <= 15;
     }
 
     /**
@@ -395,5 +407,13 @@ public class ValidationService {
         String todayDateString = dateFormat.format(new Date());
         Date todayDate = dateFormat.parse(todayDateString);
         return date.after(todayDate);
+    }
+
+    public Boolean dateAfterAnotherDate(String dateString1, String dateString2) throws ParseException {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        Date date1 = dateFormat.parse(dateString1);
+        Date date2 = dateFormat.parse(dateString2);
+        return date1.after(date2);
     }
 }

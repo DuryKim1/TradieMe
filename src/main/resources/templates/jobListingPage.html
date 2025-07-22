@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Available Jobs</title>
+  <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+  <link th:href="@{/css/styles.css}" rel="stylesheet">
+  <style>
+    .sidepanel {
+      margin-top: auto;
+      height: 100%;
+      width: 0;
+      position: fixed;
+      z-index: 1;
+      top: 0;
+      left: 0;
+      background-color: #efefef;
+      overflow-x: hidden;
+      padding-top: 80px;
+      transition: 0.25s;
+    }
+    .sidepanel a {
+      padding: 8px 8px 8px 32px;
+      text-decoration: none;
+      font-size: 15px;
+      color: #000000;
+      display: block;
+      transition: 0.15s;
+    }
+    .sidepanel .closebtn {
+      padding-top: 80px;
+      position: absolute;
+      top: 0;
+      right: 25px;
+      font-size: 36px;
+      margin-left: 50px;
+    }
+    .openbtn {
+      font-size: 17px;
+      cursor: pointer;
+      background-color: #007bff;
+      color: white;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+
+<div class="container mt-5">
+  <!-- DESKTOP VIEW-->
+  <div style="gap: 20px; display: none; margin-left: -10%; margin-right: 7%" id="desktop-view">
+<!--    inconsistent: ADD WITH UI OVERHAUL-->
+<!--    <div class="rounded" style="min-width: 250px">-->
+<!--      <h2>Filter</h2>-->
+<!--    </div>-->
+    <div class="rounded" style="min-width: 100%; translate: 120px">
+<!--      inconsistent: ADD WITH UI OVERHAUL-->
+<!--      <div class="directory">-->
+<!--        <a href="home">Home</a>-->
+<!--        <span class="separator">&gt;</span>-->
+<!--        <a href="">Available Jobs</a>-->
+<!--      </div>-->
+      <h2>Available Jobs</h2>
+      <ul class="job-listing-list">
+        <li th:each="job : ${jobs}">
+          <a class="job-listing-card d-block" style="color: black; padding-bottom: 16px; text-decoration: none;" th:href="@{/my-renovations/job-details(jobId=${job.getJobId()},fromSearch=true)}">
+            <div class="d-flex">
+              <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
+              <div class="d-block">
+                <p class="job-title cut-text" th:text="${job.getTitle()}"></p>
+                <p class="job-small-text cut-text" th:text="'Posted by: ' + ${job.getUserFullName()}"></p>
+                <p class="job-small-text cut-text" th:text="'Starts: ' + ${job.getStartDate()}"></p>
+                <p class="job-small-text cut-text" th:text="'Ends: ' + ${job.getEndDate()}"></p>
+              </div>
+            </div>
+            <div class="d-block">
+              <hr>
+              <p class="job-med-text cut-text" th:text="'Location: ' + ${job.getLocation()}"></p>
+              <hr>
+              <p class="job-med-text cut-text" th:text="'Expertise: ' + ${job.getJobType()}"></p>
+              <hr>
+              <p class="job-med-text cut-text" th:text="'Budget/Salary: ' + ${job.getBudget()}"></p>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- MOBILE VIEW-->
+  <div class="rounded" id="mobile-view" style="display: none;">
+    <div class="d-flex">
+<!--      inconsistent: ADD WITH UI OVERHAUL-->
+<!--      <div class="directory">-->
+<!--        <a href="home">Home</a>-->
+<!--        <span class="separator">&gt;</span>-->
+<!--        <a href="">Available Jobs</a>-->
+<!--      </div>-->
+<!--      <div style="padding-left: 60px" >-->
+<!--        <button class="openbtn" onclick="openNav()">&#9776; Filter</button>-->
+<!--      </div>-->
+    </div>
+    <div id="mySidepanel" class="sidepanel">
+      <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+      <a href="#">Location</a>
+      <a href="#">Pay-rate</a>
+      <a href="#">Skills</a>
+      <a href="#">Requirements</a>
+    </div>
+    <h2>Available Jobs</h2>
+    <ul class="job-listing-list">
+      <li th:each="job : ${jobs}">
+        <a class="job-listing-card d-block" style="color: black; padding-bottom: 16px; text-decoration: none;" th:href="@{/my-renovations/job-details(jobId=${job.getJobId()},fromSearch=true)}">
+          <div class="d-flex">
+            <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width: 55%; border: 3px solid #c7c7c7; border-radius: 5px">
+            <div class="d-block">
+              <p class="job-title cut-text" th:text="${job.getTitle()}"></p>
+              <p class="job-small-text cut-text" th:text="'Posted by: ' + ${job.getUserFullName()}"></p>
+              <p class="job-small-text cut-text" th:text="'Starts: ' + ${job.getStartDate()}"></p>
+              <p class="job-small-text cut-text" th:text="'Ends: ' + ${job.getEndDate()}"></p>
+            </div>
+          </div>
+          <div class="d-block">
+            <hr>
+            <p class="job-med-text cut-text" th:text="'Location: ' + ${job.getLocation()}"></p>
+            <hr>
+            <p class="job-med-text cut-text" th:text="'Expertise: ' + ${job.getJobType()}"></p>
+            <hr>
+            <p class="job-med-text cut-text" th:text="'Budget/Salary: ' + ${job.getBudget()}" style="line-height: normal;"></p>
+          </div>
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+  function openNav() {
+    document.getElementById("mySidepanel").style.width = "250px";
+  }
+  function closeNav() {
+    document.getElementById("mySidepanel").style.width = "0";
+  }
+  function isTouchDevice() {
+    return (('ontouchstart' in window) ||
+            (navigator.maxTouchPoints > 0));
+  }
+
+  window.addEventListener('load', function() {
+    toggleView();
+  });
+  window.addEventListener('resize', function() {
+    toggleView();
+  });
+
+  function toggleView() {
+    let desktopView = document.getElementById("desktop-view")
+    let mobileView = document.getElementById("mobile-view")
+    if (window.innerWidth <= 992 || isTouchDevice()) {
+      desktopView.style.display = "none";
+      mobileView.style.display = "block";
+    } else {
+      desktopView.style.display = "flex";
+      mobileView.style.display = "none";
+    }
+  }
+</script>
+</body>
+</html>

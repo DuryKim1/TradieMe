@@ -1,7 +1,15 @@
 # SENG302 Team 1000 project
-basic project using ```gradle```, ```Spring Boot```, ```Thymeleaf```, and ```GitLab CI```.
+A website using ```gradle```, ```Spring Boot```, ```Thymeleaf```, and ```GitLab CI```.
 
-## How to run
+This is a website that allows renovators to manage their own home renovations.
+Records can be made that contain all details about their ongoing renovations, including the rooms being renovated and jobs that need to be done.
+These records can be shared so renovators can share their progress on their renovations.
+Renovators can also post renovation jobs they are wanting help with, allowing tradies to find work.
+
+## Using the application
+The deployed website can be found [here](https://csse-seng302-team1000.canterbury.ac.nz/prod/)
+
+## How to run locally
 ### 1 - Running the project
 From the root directory ...
 
@@ -17,16 +25,16 @@ gradlew bootRun
 
 By default, the application will run on local port 8080 [http://localhost:8080](http://localhost:8080)
 
-### 2 - Using the application
-the home page can be found at [http://localhost:8080](http://localhost:8080)
-
-## How to run tests, integration tests
+### 2 - Running unit, integration and acceptance tests
 On Linux:
 ```
 ./gradlew test
 ```
 ```
 ./gradlew integration
+```
+```
+./gradlew cucumber
 ```
 
 On Windows:
@@ -36,9 +44,12 @@ gradlew test
 ```
 gradlew integration
 ```
+```
+gradlew cucumber
+```
 
 ## Licence
-our full licence can be found at Team-1000-licence.md
+Our full licence can be found at LICENCE.md
 
 ## Contributors
 
@@ -49,10 +60,3 @@ our full licence can be found at Team-1000-licence.md
 - Fergus Ord
 - Luke Burton
 - Morgan Lee
-
-## References
-
-- [Spring Boot Docs](https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/)
-- [Spring JPA docs](https://docs.spring.io/spring-data/jpa/docs/current/reference/html/)
-- [Thymeleaf Docs](https://www.thymeleaf.org/documentation.html)
-- [Learn resources](https://learn.canterbury.ac.nz/course/view.php?id=17797&section=8)

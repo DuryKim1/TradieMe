@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.job;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
@@ -53,6 +54,9 @@ public class JobDetailsController {
     public String getJobDetailsPage(
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "expense-page", defaultValue = "1") Integer expensePage,
+            @RequestParam(name = "fromSearch", required = false) boolean fromSearch,
+            HttpSession session,
+            HttpServletRequest request,
             Model model,
             Principal principal) {
         logger.info("GET /my-renovations/job-details");
@@ -74,7 +78,9 @@ public class JobDetailsController {
             if (!job.getRenovationRecord().getUserEmail().equals(principal.getName())) {
                 publicUser = true;
             }
-
+            if (session.getAttribute("jobListingPageUrl") == null) {
+                session.setAttribute("jobListingPageUrl", request.getHeader("Referer"));
+            }
             model.addAttribute("job", job);
             model.addAttribute("renovationRecord", job.getRenovationRecord());
             model.addAttribute("publicUser", publicUser);
@@ -87,12 +93,12 @@ public class JobDetailsController {
             model.addAttribute("expensePage", expensePage);
             model.addAttribute("lastPage", expenseService.getNumPages(job));
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("fromSearch", fromSearch);
             String email = principal.getName();
             User user = userService.getUser(email);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
-
             return "jobDetailsTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
@@ -178,6 +184,7 @@ public class JobDetailsController {
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "expense-page", defaultValue = "1") Integer currentPageNumber,
             @RequestParam(name = "pageNumber") Integer newPageNumber,
+            @RequestParam(name = "fromSearch") boolean fromSearch,
             Model model,
             Principal principal) {
         logger.info("POST /my-renovations/job-details");
@@ -192,7 +199,7 @@ public class JobDetailsController {
 
             return "redirect:/my-renovations/job-details?jobId="
                     +new URI(null, null, job.getId().toString(), null).toASCIIString()
-                    +"&expense-page="+currentPageNumber;
+                    +"&expense-page="+currentPageNumber +"&fromSearch=" +fromSearch;
         } catch (Exception e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);

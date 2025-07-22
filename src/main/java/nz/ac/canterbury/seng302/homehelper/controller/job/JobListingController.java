@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.job;
 
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -50,9 +51,11 @@ public class JobListingController {
     @GetMapping("/job-listings")
     public String getJobListing(
             Principal principal,
+            HttpSession session,
             Model model) {
         logger.info("get /job-listings");
         User user = userService.getUser(principal.getName());
+        session.removeAttribute("jobListingPageUrl");
         model.addAttribute("loggedIn", true);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         model.addAttribute("jobs", jobService.getJobCards(userService));

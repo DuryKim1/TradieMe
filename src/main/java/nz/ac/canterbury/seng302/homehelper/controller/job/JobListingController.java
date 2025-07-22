@@ -106,7 +106,6 @@ public class JobListingController {
             if (jobService.pageNumberIsInJobPageList(pages, newPageNumber)) {
                 currentPageNumber = newPageNumber;
             }
-
             return "redirect:/job-listings?job-page=" + currentPageNumber;
         } catch (Exception e) {
             logger.warn(e.getMessage());

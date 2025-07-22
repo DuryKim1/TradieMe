@@ -414,20 +414,20 @@
                             </select>
                         </form>
                     </div>
-                </div>
-                <div class="row mb-3">
-                    <div class="w-auto">
-                        <form th:action="@{/my-renovations/update-posted-status(jobId=${job.getId()},posted=${!job.getIsPosted()})}"
-                              method="post">
-                            <button th:if="${!job.getIsPosted()}" type="submit" class="btn btn-outline-primary">Post Job</button>
-                            <button th:if="${job.getIsPosted()}" type="submit" class="btn btn-primary">Retract Job</button>
-                        </form>
+                    <div class="row mb-3 mt-3">
+                        <div class="w-auto">
+                            <form th:action="@{/my-renovations/update-posted-status(jobId=${job.getId()},posted=${!job.getIsPosted()})}"
+                                  method="post">
+                                <button th:if="${!job.getIsPosted()}" type="submit" class="btn btn-outline-primary">Post Job</button>
+                                <button th:if="${job.getIsPosted()}" type="submit" class="btn btn-primary">Retract Job</button>
+                            </form>
+                        </div>
                     </div>
                 </div>
+
             </div>
             <div th:if="${jobs.isEmpty()}">
-                    <h5>No Jobs</h5>
-                </div>
+                <h5>No Jobs</h5>
             </div>
 
             <!-- Pagination -->

@@ -29,7 +29,8 @@ public class ExpenseService {
     private int numberOfExpenses = 9;
 
     public static final String EXPENSE_COST_EMPTY = "Expense cost cannot be empty";
-    public static final String EXPENSE_COST_INVALID = "Expense cost must be a positive number";
+    public static final String EXPENSE_COST_INVALID = "Expense cost must only include positive numbers, including decimal point numbers";
+    public static final String EXPENSE_COST_TOO_LONG = "Expense cost must be 15 characters or less";
     public static final String EXPENSE_DESCRIPTION_EMPTY = "Expense description cannot be empty";
     public static final String EXPENSE_DESCRIPTION_TOO_LONG = "Expense description must be 512 characters or less";
     public static final String EXPENSE_DATE_INVALID_FORMAT = "Date is not in valid format, DD/MM/YYYY";
@@ -62,7 +63,10 @@ public class ExpenseService {
             errors.add(EXPENSE_COST_EMPTY);
         } else if (!validationService.correctExpenseCostFormat(expense.getCost())) {
             errors.add(EXPENSE_COST_INVALID);
+        } else if (!validationService.correctExpenseCostLength(expense.getCost())) {
+            errors.add(EXPENSE_COST_TOO_LONG);
         }
+
         if (validationService.stringEmpty(expense.getDescription())) {
             errors.add(EXPENSE_DESCRIPTION_EMPTY);
         } else if (!validationService.correctDescriptionLength(expense.getDescription())) {
@@ -100,6 +104,8 @@ public class ExpenseService {
             expenseCostErrorMessage = EXPENSE_COST_EMPTY;
         } else if (allErrorMessages.contains(EXPENSE_COST_INVALID)) {
             expenseCostErrorMessage = EXPENSE_COST_INVALID;
+        } else if (allErrorMessages.contains(EXPENSE_COST_TOO_LONG)) {
+            expenseCostErrorMessage = EXPENSE_COST_TOO_LONG;
         }
 
         String expenseDescriptionErrorMessage = "";
@@ -123,7 +129,9 @@ public class ExpenseService {
         return List.of(expenseCostErrorMessage, expenseDescriptionErrorMessage, expenseDateErrorMessage);
     }
 
-    public void setNumberOfExpenses(int numberOfExpenses) { this.numberOfExpenses = numberOfExpenses; }
+    public void setNumberOfExpenses(int numberOfExpenses) {
+        this.numberOfExpenses = numberOfExpenses;
+    }
 
     /**
      * Gets the total number of pages of expenses when paginating by the set numberOfExpenses

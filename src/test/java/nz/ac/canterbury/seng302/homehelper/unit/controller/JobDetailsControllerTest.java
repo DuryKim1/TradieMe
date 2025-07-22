@@ -1,7 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.JobDetailsController;
+import jakarta.servlet.http.HttpSession;
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
@@ -51,12 +52,17 @@ public class JobDetailsControllerTest {
     private RenovationRecord testRecord;
     private Job testJob;
     private User testUser;
+    private HttpServletRequest servletRequest;
+    private HttpSession session;
+
 
     @BeforeEach
     public void setup() {
         model = mock(Model.class);
         principal = mock(Principal.class);
         when(principal.getName()).thenReturn("jane@doe.nz");
+        session = mock(HttpSession.class);
+        servletRequest = mock(HttpServletRequest.class);
 
         testRecord = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
         testRecord.setId(1L);
@@ -74,14 +80,14 @@ public class JobDetailsControllerTest {
         when(jobService.getJobById(1L)).thenReturn(testJob);
 
         when(expenseService.getExpensePages(any(), any(Job.class))).thenReturn(new SliceImpl<>(new ArrayList<>()));
-        String viewName = jobDetailsController.getJobDetailsPage(testJob.getId(), 1, model, principal);
+        String viewName = jobDetailsController.getJobDetailsPage(testJob.getId(), 1, false, session, servletRequest, model, principal);
 
         assertEquals("jobDetailsTemplate", viewName);
     }
 
     @Test
     public void getJobDetailsPage_JobDoesNotExist_ErrorTemplateReturned() {
-        String viewName = jobDetailsController.getJobDetailsPage(1000L, 1, model, principal);
+        String viewName = jobDetailsController.getJobDetailsPage(1000L, 1, false, session, servletRequest, model, principal);
         assertEquals("error", viewName);
     }
 

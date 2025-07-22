@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.job;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -58,10 +59,10 @@ public class JobListingController {
     public String getJobListing(
             @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
             Principal principal,
+            HttpSession session,
             Model model) {
         logger.info("get /job-listings");
         User user = userService.getUser(principal.getName());
-
         jobService.setNumberOfJobs(6);
         Slice<Job> jobSlice = jobService.getJobPagesPosted(jobPage);
         List<Integer> pages = jobService.getPageListPosted(jobPage);
@@ -70,6 +71,7 @@ public class JobListingController {
                 (!pages.isEmpty() && jobPage > pages.get(pages.size() - 1))) {
             throw new NullPointerException("Page number is above the range of available pages");
         }
+        session.removeAttribute("jobListingPageUrl");
         model.addAttribute("loggedIn", true);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         model.addAttribute("jobs", jobService.getJobCards(userService, jobSlice));

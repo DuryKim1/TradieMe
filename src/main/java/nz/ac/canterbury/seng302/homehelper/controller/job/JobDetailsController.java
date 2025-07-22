@@ -69,7 +69,7 @@ public class JobDetailsController {
                             .sum();
 
             Slice<Expense> expenseSlice = expenseService.getExpensePages(expensePage, job);
-            List<Integer> pages = expenseService.getPageList(expensePage, job);
+            List<Integer> pages = expenseService.getPageList(expensePage, allExpenses);
 
             if ((pages.isEmpty() && expensePage > pages.size() + 1) ||
                     (!pages.isEmpty() && expensePage > pages.get(pages.size() - 1))) {
@@ -91,7 +91,7 @@ public class JobDetailsController {
             model.addAttribute("expenses", expenseSlice.getContent());
             model.addAttribute("pages", pages);
             model.addAttribute("expensePage", expensePage);
-            model.addAttribute("lastPage", expenseService.getNumPages(job));
+            model.addAttribute("lastPage", expenseService.getNumPages(allExpenses));
             model.addAttribute("loggedIn", principal != null);
             model.addAttribute("fromSearch", fromSearch);
             String email = principal.getName();
@@ -191,7 +191,7 @@ public class JobDetailsController {
 
         try {
             Job job = jobService.getJobById(jobId);
-            List<Integer> pages = expenseService.getPageList(currentPageNumber, job);
+            List<Integer> pages = expenseService.getPageList(currentPageNumber, job.getExpenses());
 
             if (expenseService.pageNumberIsInExpensePageList(pages, newPageNumber)) {
                 currentPageNumber = newPageNumber;

@@ -46,6 +46,7 @@ public class UpdateJobIconControllerTest {
         validationService = new ValidationService();
         expenseService = new ExpenseService(expenseRepository);
         jobService = new JobService(jobRepository, Mockito.mock(RoomRepository.class), validationService);
+        expenseService = Mockito.mock(ExpenseService.class);
         jobDetailsController = new JobDetailsController(jobService, renovationRecordService, Mockito.mock(UserService.class), expenseService);
         mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
     }

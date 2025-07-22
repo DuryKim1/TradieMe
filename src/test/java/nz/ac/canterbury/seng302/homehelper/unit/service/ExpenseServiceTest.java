@@ -29,13 +29,13 @@ public class ExpenseServiceTest {
             Expense expense = new Expense("10", "cool", "Material", "19/07/2025");
             job.addExpense(expense);
         }
-        Assertions.assertEquals(12, expenseService.getNumPages(job));
+        Assertions.assertEquals(12, expenseService.getNumPages(job.getExpenses()));
     }
 
     @Test
     public void getNumPages_JobHasNoExpenses_ReturnsNoPages() {
         Job job = new Job("Job", "cool", "19/07/2025", "20/07/2025");
-        Assertions.assertEquals(0, expenseService.getNumPages(job));
+        Assertions.assertEquals(0, expenseService.getNumPages(job.getExpenses()));
     }
 
     @Test
@@ -45,7 +45,7 @@ public class ExpenseServiceTest {
             Expense expense = new Expense("10", "cool", "Material", "19/07/2025");
             job.addExpense(expense);
         }
-        Assertions.assertEquals(List.of(1, 2, 3, 12), expenseService.getPageList(1, job));
+        Assertions.assertEquals(List.of(1, 2, 3, 12), expenseService.getPageList(1, job.getExpenses()));
 
     }
 
@@ -56,7 +56,7 @@ public class ExpenseServiceTest {
             Expense expense = new Expense("10", "cool", "Material", "19/07/2025");
             job.addExpense(expense);
         }
-        Assertions.assertEquals(List.of(1, 2, 3, 4, 5, 12), expenseService.getPageList(3, job));
+        Assertions.assertEquals(List.of(1, 2, 3, 4, 5, 12), expenseService.getPageList(3, job.getExpenses()));
     }
 
     @Test
@@ -66,7 +66,7 @@ public class ExpenseServiceTest {
             Expense expense = new Expense("10", "cool", "Material", "19/07/2025");
             job.addExpense(expense);
         }
-        Assertions.assertEquals(List.of(1, 2, 3), expenseService.getPageList(3, job));
+        Assertions.assertEquals(List.of(1, 2, 3), expenseService.getPageList(3, job.getExpenses()));
     }
 
     @Test
@@ -76,7 +76,7 @@ public class ExpenseServiceTest {
             Expense expense = new Expense("10", "cool", "Material", "19/07/2025");
             job.addExpense(expense);
         }
-        Assertions.assertEquals(List.of(1, 2, 3), expenseService.getPageList(1, job));
+        Assertions.assertEquals(List.of(1, 2, 3), expenseService.getPageList(1, job.getExpenses()));
     }
 
     @Test
@@ -86,6 +86,6 @@ public class ExpenseServiceTest {
             Expense expense = new Expense("10", "cool", "Material", "19/07/2025");
             job.addExpense(expense);
         }
-        Assertions.assertEquals(List.of(1), expenseService.getPageList(1, job));
+        Assertions.assertEquals(List.of(1), expenseService.getPageList(1, job.getExpenses()));
     }
 }

@@ -2,14 +2,13 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.JobFormController;
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

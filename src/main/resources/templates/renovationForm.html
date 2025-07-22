@@ -28,7 +28,7 @@
       <div class="jumbotron text-center">
         <h3 class="display-3" th:text="${mode == 'edit' ? 'Edit Renovation' : 'Add Renovation'}"></h3>
       </div>
-      <form th:action="@{${mode == 'edit' ? '/my-renovations/edit-renovation?name=' + oldName + '&id=' + renoId : '/my-renovations/create-renovation'}}" method="post" class="d-block">
+      <form id="renovationForm" th:action="@{${mode == 'edit' ? '/my-renovations/edit-renovation?name=' + oldName + '&id=' + renoId : '/my-renovations/create-renovation'}}" method="post" class="d-block">
         <div class="mb-3">
           <label for="renovationTitle" class="form-label">Name</label>
           <input type="text" class="form-control" id="renovationTitle"
@@ -84,7 +84,7 @@
         </div>
         <div class="d-flex align-items-start mb-3">
           <div class="flex-grow-1 me-3">
-            <input type="text" id="renovationRoom" class="form-control me-5" placeholder="Enter Room Name">
+            <input type="text" id="renovationRoom" class="form-control me-5" placeholder="Enter Room Name" autocomplete="off">
             <div id="renovationRoomErrorMessage" th:text="${renovationRoomErrorMessage}" class="invalid-feedback"></div>
           </div>
           <button class="btn btn-primary" type="button" id="addRoomBtn">Add Room</button>
@@ -115,6 +115,7 @@
     })
   }
 
+  // Adds all current renovation record rooms to the form
   function prepopulateDisplayRoomsList() {
     let rooms = "[[${renoRooms}]]";
     rooms = rooms.slice(1, -1)
@@ -126,7 +127,7 @@
     }
   }
 
-
+  // Adds a new room to the form
   function addDisplayRoom(roomName) {
     const roomList = document.getElementById("displayRoomList")
     const roomItem = document.createElement("li");
@@ -144,6 +145,21 @@
     updateHiddenRoomList();
   }
 
+  // Defining what each input field should do if the Enter key is pressed
+  document.querySelectorAll("input").forEach((input) => {
+    input.addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        if (input.id === "renovationRoom") {
+          document.getElementById("addRoomBtn").click();
+        } else {
+          document.getElementById("renovationForm").submit();
+        }
+      }
+    });
+  });
+
+  // Displays error message for invalid room name
   document.getElementById("addRoomBtn").addEventListener("click", function (){
     const roomName = document.getElementById("renovationRoom").value.trim()
     const roomNameList = Array.from(document.querySelectorAll("#displayRoomList li"))
@@ -171,7 +187,8 @@
     }
   });
 
-  //The following code for getting the list of rooms entered into the form was created with the help of ChatGPT
+  // The following code for getting the list of rooms entered into the form was created with the help of ChatGPT
+  // Updates the list of room names the form will submit
   function updateHiddenRoomList() {
     let listItems = Array.from(document.querySelectorAll("#displayRoomList li"))
       .map(li => li.textContent.slice(0, li.textContent.length - 6)).join("`");
@@ -179,12 +196,14 @@
     document.getElementById("hiddenRoomsList").value = JSON.stringify(listItems);
   }
 
+  // Gets the length of the renovation description
   document.getElementById("renovationDescription").addEventListener("input", function() {
     const text = document.getElementById("renovationDescription").value;
     const length = [...text].length; // Spread into an array of code points
     document.getElementById("descriptionHelpBlock").textContent = length + "/512";
   })
 
+  // Location autocomplete
   const input = document.getElementById('streetAddress');
   const suggestionsBox = document.getElementById('suggestions');
   const suburbField = document.getElementById('suburb');

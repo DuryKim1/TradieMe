@@ -567,16 +567,32 @@ public class ValidationServiceTest {
     }
 
     @Test
-    void checkExpenseCost_ValidCost_ReturnsTrue() {
+    void correctExpenseCostFormat_ValidCost_ReturnsTrue() {
         Assertions.assertTrue(validationService.correctExpenseCostFormat("10"));
         Assertions.assertTrue(validationService.correctExpenseCostFormat("10.5"));
         Assertions.assertTrue(validationService.correctExpenseCostFormat(".5"));
     }
 
     @Test
-    void checkExpenseCost_InvalidCost_ReturnsFalse() {
+    void correctExpenseCostFormat_InvalidCost_ReturnsFalse() {
         Assertions.assertFalse(validationService.correctExpenseCostFormat("1.1.1"));
         Assertions.assertFalse(validationService.correctExpenseCostFormat("10."));
+        Assertions.assertFalse(validationService.correctExpenseCostFormat("0"));
+        Assertions.assertFalse(validationService.correctExpenseCostFormat("0.0"));
+        Assertions.assertFalse(validationService.correctExpenseCostFormat("000000.000000"));
+    }
+
+    @Test
+    void correctExpenseCostLength_ValidLength_ReturnsTrue() {
+        Assertions.assertTrue(validationService.correctExpenseCostLength("1"));
+        Assertions.assertTrue(validationService.correctExpenseCostLength("123456789012345"));
+        Assertions.assertTrue(validationService.correctExpenseCostLength("1234567890123.4"));
+    }
+
+    @Test
+    void correctExpenseCostLength_InvalidLength_ReturnsFalse() {
+        Assertions.assertFalse(validationService.correctExpenseCostLength("1234567890123456"));
+        Assertions.assertFalse(validationService.correctExpenseCostLength("12345678901234.5"));
     }
 
     @Test

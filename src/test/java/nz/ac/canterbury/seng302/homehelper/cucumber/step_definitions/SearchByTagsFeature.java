@@ -4,12 +4,9 @@ import io.cucumber.java.BeforeAll;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import nz.ac.canterbury.seng302.homehelper.controller.SearchPageController;
+import nz.ac.canterbury.seng302.homehelper.controller.renovations.SearchPageController;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.Mockito;
@@ -29,6 +26,7 @@ public class SearchByTagsFeature {
     private static Principal principal;
     private static TagRepository tagRepository;
     private static ValidationService validationService;
+    private static ModerationService moderationService;
     private static RenovationRecordService renovationRecordService;
     private static TagService tagService;
     private static UserService userService;
@@ -40,10 +38,11 @@ public class SearchByTagsFeature {
     public static void beforeAll() {
         principal = Mockito.mock(Principal.class);
         validationService = new ValidationService();
+        moderationService = new ModerationService();
         renovationRecordService = Mockito.mock(RenovationRecordService.class);
         userService = Mockito.mock(UserService.class);
         tagRepository = Mockito.mock(TagRepository.class);
-        tagService = new TagService(tagRepository, validationService);
+        tagService = new TagService(tagRepository, validationService, moderationService);
         searchPageController = new SearchPageController(renovationRecordService, userService, tagService);
         mockMvc = MockMvcBuilders.standaloneSetup(searchPageController).build();
     }
@@ -149,5 +148,41 @@ public class SearchByTagsFeature {
                         .principal(principal))
                 .andExpect(view().name("redirect:./search?searchString=" + searchString + "&searchTags=" +
                         tag1+";"+tag3 + "&results-page=1&clearSearch=false"));
+    }
+
+    // AC5
+    @Given("I have added five tags to the search bar")
+    public void i_have_added_five_tags_to_the_search_bar() throws Exception {
+        searchTags = "Tag 1;Tag 2;Tag 3;Tag 4;Tag 5";
+        mockMvc.perform(get("/search")
+                        .param("searchString", "")
+                        .param("searchTags", searchTags)
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("searchResultsTemplate"))
+                .andExpect(model().attribute("searchString", ""))
+                .andExpect(model().attribute("searchTags", searchTags));
+    }
+
+    // AC5
+    @When("I try to add a new tag to the search bar")
+    public void i_try_to_add_a_new_tag_to_the_search_bar() throws Exception {
+        mockMvc.perform(post("/search-add-tag")
+                        .param("searchString", "")
+                        .param("searchTags", searchTags)
+                        .param("newTag", "Tag 6")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    // AC5
+    @Then("I get an error message saying you cannot add more than five tags")
+    public void i_get_an_error_message_saying_you_cannot_add_more_than_five_tags() throws Exception {
+        mockMvc.perform(post("/search-add-tag")
+                        .param("searchString", "")
+                        .param("searchTags", searchTags)
+                        .param("newTag", "Tag 6")
+                        .principal(principal))
+                .andExpect(flash().attribute("tagErrorMessage", TagService.FIVE_TAGS_ALREADY_EXIST));
     }
 }

@@ -20,13 +20,12 @@ import java.util.stream.Stream;
  */
 @Service
 public class RenovationRecordService {
-
     Logger logger = LoggerFactory.getLogger(RenovationRecordService.class);
 
     private final RenovationRecordRepository renovationRecordRepository;
     private final RoomRepository roomRepository;
-    private final ValidationService validationService;
     private final LocationService locationService;
+    private final ValidationService validationService = new ValidationService();
 
     private final Integer numberOfRecords = 6;
 
@@ -42,7 +41,6 @@ public class RenovationRecordService {
     public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository, LocationService locationService) {
         this.renovationRecordRepository = renovationRecordRepository;
         this.roomRepository = roomRepository;
-        this.validationService = new ValidationService();
         this.locationService = locationService;
     }
 
@@ -67,10 +65,23 @@ public class RenovationRecordService {
     /**
      * Gets the renovation record with the given id.
      * @param id unique id of a renovation record.
-     * @return All renovation records currently saved in storage
+     * @return The renovation record with the unique id
      */
     public RenovationRecord getRecordById(long id) {
         return renovationRecordRepository.findById(id).orElse(null);
+    }
+
+    /**
+     * Gets the renovation record and validates it belongs to a user
+     * @param name name of the renovation record
+     * @param id unique id of the renovation record
+     * @param email email address of user who owns the renovation record
+     * @return The renovation record if it exists and belongs to the user, otherwise null is returned
+     */
+    public RenovationRecord getAndAuthenticateRecord(String name, long id, String email) {
+        RenovationRecord record = getRecordById(id);
+        record = (record != null && record.authenticatePage(name, id, email)) ? record : null;
+        return record;
     }
 
     /**
@@ -105,10 +116,8 @@ public class RenovationRecordService {
     }
 
     /**
-     * Validates attribute values of a renovation record.
-     * If all values are correct, then record is added to storage.
-     * Otherwise, throws an exception and displays all failed validations
-     * @param renovationRecord Renovation record being validated and saved
+     * Adds a renovation record to database storage
+     * @param renovationRecord Renovation record being added
      */
     public RenovationRecord addRenovationRecord(RenovationRecord renovationRecord) {
         return renovationRecordRepository.save(renovationRecord);
@@ -124,15 +133,8 @@ public class RenovationRecordService {
      * @param rooms new rooms list to be either saved or rejected
      */
     public void editRenovationRecord(RenovationRecord renovationRecord, String name, String description, List<Room> rooms) {
-        if (!renovationRecord.getName().equals(name)) {
-            renovationRecord.setName(name);
-            renovationRecordRepository.save(renovationRecord);
-        }
-
-        if (!renovationRecord.getDescription().equals(description)) {
-            renovationRecord.setDescription(description);
-            renovationRecordRepository.save(renovationRecord);
-        }
+        renovationRecord.setName(name);
+        renovationRecord.setDescription(description);
 
         List<Room> roomsToDelete = new ArrayList<>();
         for (Room room : renovationRecord.getRooms()) {
@@ -150,6 +152,8 @@ public class RenovationRecordService {
                 roomRepository.save(room);
             }
         }
+
+        renovationRecordRepository.save(renovationRecord);
     }
 
     /**
@@ -306,10 +310,9 @@ public class RenovationRecordService {
         }
     }
 
-
     /**
      * Gets the total number of pages of records when paginating
-     * Uses Math.ceil to round up the result so that the remaining tasks have a page.
+     * Uses Math.ceil to round up the result so that the remaining jobs have a page.
      * @param records The RenovationRecords for which are returned by a search.
      * @return The total number of pages to be displayed.
      */
@@ -322,7 +325,7 @@ public class RenovationRecordService {
 
     /**
      * Gets the sublist of records for the given page.
-     * Uses the set numberOfRecords to determine the number of records to be included in the sublist.
+     * Uses the numberOfRecords constant to determine the number of records to be included in the sublist.
      * @param page The page number to select.
      * @param records The list of renovation records from the search query.
      * @return The sublist of the list containing the records to show on the page.
@@ -330,6 +333,10 @@ public class RenovationRecordService {
     public List<RenovationRecord> getRenovationRecordPages(Integer page, List<RenovationRecord> records) {
         int pageIndex = page - 1;
         int startIndex = pageIndex * numberOfRecords;
+        if (records.size() <= numberOfRecords) {
+            startIndex = 0;
+        }
+
         int endIndex = (pageIndex + 1) * numberOfRecords;
         if (endIndex > records.size()) {
             endIndex = records.size();
@@ -338,13 +345,13 @@ public class RenovationRecordService {
     }
 
     /**
-     * Gets a list of the pages to be displayed for task pagination.
+     * Gets a list of the pages to be displayed for job pagination.
      * If the list is more than 10 then it gets the 4 pages surrounding the current page and the final and first page and returns
      * the list as distinct elements that are filtered to be between the final and 0.
      * Makes the check and creates different lists in order to match the AC3 of UserStory 15
      * Used by the RenovationDetailsController
      * @param currentPage the currently active page to base the others off of.
-     * @param records the record for which the tasks are from.
+     * @param records the record for which the jobs are from.
      * @return A list of the visible pagination button pages.
      */
     public List<Integer> getPageList(Integer currentPage, List<RenovationRecord> records) {
@@ -355,5 +362,28 @@ public class RenovationRecordService {
         } else {
             return IntStream.range(1, (numPages+1)).boxed().toList();
         }
+    }
+
+    /**
+     * Checks if a page number falls inside the page numbers for a list of renovation records
+     * @param pageList list of page numbers
+     * @param pageNumber page number being validation
+     * @return true if page number in page list, false otherwise
+     */
+    public Boolean pageNumberIsInRecordPageList(List<Integer> pageList, Integer pageNumber) {
+        return validationService.pageNumberIsInPageList(pageList, pageNumber);
+    }
+
+    /**
+     * Writes a string to represent a renovation records location. If the location is
+     * not set, the string returned is "location not set by owner".
+     * @param renovationRecord the record that is being used to write thr location
+     * @return a location string
+     */
+    public static String writeLocationString(RenovationRecord renovationRecord) {
+        return renovationRecord.getCity() == null ? "Location not set by owner" :
+                renovationRecord.getStreetAddress() + ", "
+                        + renovationRecord.getSuburb() + ", "
+                        + renovationRecord.getCity();
     }
 }

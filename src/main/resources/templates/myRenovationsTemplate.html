@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-  <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Renovations</title>
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
@@ -11,13 +11,13 @@
 <div th:replace="~{fragments/header :: header}"></div>
 
 <div class="container">
-    <a th:href="@{/my-renovations/create-renovation}" class="btn btn-primary m-3">Create new renovation record</a>
+    <a th:href="@{/my-renovations/create-renovation}" class="btn btn-primary mt-3 mb-3">Create new renovation record</a>
     <div class="list-group" th:each="record : ${renovationRecords}">
-      <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between">
+      <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between align-items-center">
         <a th:href="@{/my-renovations/details?name={name}&id={id}(id=${record.id},name=${record.name})}" class="list-group-item-action text-decoration-none text-black">
           <div th:text="${record.getName()}"></div>
         </a>
-        <button type="button" class="btn btn-danger fs-6" data-bs-toggle="modal" data-bs-target="#confirmationPrompt" th:data-record-id="${record.getId()}">
+        <button type="button" class="btn btn-danger fs-6 h-25" data-bs-toggle="modal" data-bs-target="#confirmationPrompt" th:data-record-id="${record.getId()}">
           Delete
         </button>
       </div>

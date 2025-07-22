@@ -27,7 +27,6 @@ public class ResetPasswordFormController {
 
     Logger logger = LoggerFactory.getLogger(ResetPasswordFormController.class);
 
-    private final ValidationService validationService;
     private final UserService userService;
     private final ResetPasswordService resetPasswordService;
     private final EmailService emailService;
@@ -35,12 +34,10 @@ public class ResetPasswordFormController {
 
     @Autowired
     public ResetPasswordFormController(
-            ValidationService validationService,
             UserService userService,
             ResetPasswordService resetPasswordService,
             EmailService emailService,
             TaskScheduler taskScheduler) {
-        this.validationService = validationService;
         this.userService = userService;
         this.resetPasswordService = resetPasswordService;
         this.emailService = emailService;

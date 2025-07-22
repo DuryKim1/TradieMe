@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -19,15 +16,17 @@ public class DataLoader implements CommandLineRunner {
     private final UserService userService;
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final RenovationRecordService renovationRecordService;
-    private final TaskService taskService;
+    private final JobService jobService;
     private final TagService tagService;
+    private final ExpenseService expenseService;
 
-    public DataLoader(UserService userService, RenovationRecordService renovationRecordService, TaskService taskService,
-                      TagService tagService) {
+    public DataLoader(UserService userService, RenovationRecordService renovationRecordService, JobService jobService,
+                      TagService tagService, ExpenseService expenseService) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
-        this.taskService = taskService;
+        this.jobService = jobService;
         this.tagService = tagService;
+        this.expenseService = expenseService;
     }
 
     @Override
@@ -48,6 +47,11 @@ public class DataLoader implements CommandLineRunner {
         if (renovationRecordService.getRenovationRecordsByOwner("john@example.com").isEmpty()) {
             List<Room> rooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Bedroom"));
             RenovationRecord renovationRecord = new RenovationRecord("Example Renovation Record", "Example Renovation Record", rooms, "john@example.com" );
+            renovationRecord.setStreetAddress("90 Ilam Road");
+            renovationRecord.setSuburb("Ilam");
+            renovationRecord.setCity("Christchurch");
+            renovationRecord.setPostcode("8041");
+            renovationRecord.setCountry("New Zealand");
             RenovationRecord persistedRecord = renovationRecordService.addRenovationRecord(renovationRecord);
 
             List<Room> jERooms = List.of(new Room("031"), new Room("101"), new Room("110"), new Room("201"));
@@ -83,16 +87,25 @@ public class DataLoader implements CommandLineRunner {
             renovationRecordService.addRenovationRecord(erRenovationRecord);
             renovationRecordService.addRenovationRecord(jERenovationRecord);
 
-            for (int i = 1; i <= 60; i++) {
-                Task task = new Task("Example Task "+i, "Example Task "+i, "31/12/2025");
-                task.setRenovationRecord(persistedRecord);
-                taskService.addTask(task);
+            for (int i = 1; i <= 65; i++) {
+                Job job = new Job("Example Job "+i, "Example Job "+i,
+                        "31/12/2025", "13/10/2025");
+                job.setRenovationRecord(persistedRecord);
+                job.setIsPosted(true);
+                jobService.addJob(job);
             }
             for (int i = 1; i <= 100; i++) {
                 List<Room> exampleRooms = List.of(new Room("Example Room 1"), new Room("Example Room 2"), new Room("Example Room 3"));
                 RenovationRecord exampleRenovationRecord = new RenovationRecord("Example Renovation Record "+i, "Example Renovation Record "+i, exampleRooms, "john@example.com" );
                 exampleRenovationRecord.setIsPublic(true);
                 renovationRecordService.addRenovationRecord(exampleRenovationRecord);
+            }
+
+            Job job = jobService.getJobById(1);
+            for (int i = 1; i <= 100; i++) {
+                Expense expense = new Expense("25", "Example expense description " + (i), "Material", "19/07/2025");
+                expense.setJob(job);
+                expenseService.addExpense(expense);
             }
         }
     }

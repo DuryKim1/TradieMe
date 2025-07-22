@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
@@ -9,8 +8,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
+import java.util.stream.Stream;
 
 public class ValidationServiceTest {
 
@@ -453,55 +457,55 @@ public class ValidationServiceTest {
     @Test
     void checkTagFormat_TagContainsOnlyLetters_ReturnsNoErrors() {
         String tag = "Tag";
-        Assertions.assertEquals("", validationService.checkTagFormat(tag));
+        Assertions.assertTrue(validationService.tagNameContainsLetters(tag));
     }
 
     @Test
     void checkTagFormat_TagContainsLettersAndNumbers_ReturnsNoErrors() {
         String tag = "Tag1";
-        Assertions.assertEquals("", validationService.checkTagFormat(tag));
+        Assertions.assertTrue(validationService.tagNameContainsLetters(tag));
     }
 
     @Test
     void checkTagFormat_TagContainsLettersAndSymbols_ReturnsNoErrors() {
         String tag = "Tag!";
-        Assertions.assertEquals("", validationService.checkTagFormat(tag));
+        Assertions.assertTrue(validationService.tagNameContainsLetters(tag));
     }
 
     @Test
     void checkTagFormat_TagContainsOnlyNumbers_ReturnsErrors() {
         String tag = "123";
-        Assertions.assertEquals("LETTER", validationService.checkTagFormat(tag).trim());
+        Assertions.assertFalse(validationService.tagNameContainsLetters(tag));
     }
 
     @Test
     void checkTagFormat_TagContainsOnlySymbols_ReturnsErrors() {
         String tag = "!$#";
-        Assertions.assertEquals("LETTER", validationService.checkTagFormat(tag).trim());
+        Assertions.assertFalse(validationService.tagNameContainsLetters(tag));
     }
 
     @Test
     void checkTagFormat_TagContainsNumbersAndSymbols_ReturnsErrors() {
         String tag = "!$#662";
-        Assertions.assertEquals("LETTER", validationService.checkTagFormat(tag).trim());
+        Assertions.assertFalse(validationService.tagNameContainsLetters(tag));
     }
 
     @Test
     void checkTagFormat_TagLength15_ReturnsNoErrors() {
         String tag = "TagTagTagTagTag";
-        Assertions.assertEquals("", validationService.checkTagFormat(tag));
+        Assertions.assertTrue(validationService.correctTagNameLength(tag));
     }
 
     @Test
     void checkTagFormat_TagLengthGreater15_ReturnsErrors() {
         String tag = "TagTagTagTagTagT";
-        Assertions.assertEquals("LENGTH", validationService.checkTagFormat(tag));
+        Assertions.assertFalse(validationService.correctTagNameLength(tag));
     }
 
     @Test
     void checkTagFormat_TagLengthZero_ReturnsErrors() {
         String tag = "";
-        Assertions.assertEquals("LETTER", validationService.checkTagFormat(tag).trim());
+        Assertions.assertFalse(validationService.tagNameContainsLetters(tag));
     }
 
     @Test
@@ -563,89 +567,77 @@ public class ValidationServiceTest {
     }
 
     @Test
-    void checkTagErrors_RecordNoTagsTagEmptyString_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        Assertions.assertEquals("LETTER", validationService.tagErrors(record, "").trim());
+    void correctExpenseCostFormat_ValidCost_ReturnsTrue() {
+        Assertions.assertTrue(validationService.correctExpenseCostFormat("10"));
+        Assertions.assertTrue(validationService.correctExpenseCostFormat("10.5"));
+        Assertions.assertTrue(validationService.correctExpenseCostFormat(".5"));
     }
 
     @Test
-    void checkTagErrors_RecordNoTagsTagNameLengthGreaterThan15_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        Assertions.assertEquals("LENGTH", validationService.tagErrors(record, "TAGTAGTAGTAGTAGT").trim());
+    void correctExpenseCostFormat_InvalidCost_ReturnsFalse() {
+        Assertions.assertFalse(validationService.correctExpenseCostFormat("1.1.1"));
+        Assertions.assertFalse(validationService.correctExpenseCostFormat("10."));
+        Assertions.assertFalse(validationService.correctExpenseCostFormat("0"));
+        Assertions.assertFalse(validationService.correctExpenseCostFormat("0.0"));
+        Assertions.assertFalse(validationService.correctExpenseCostFormat("000000.000000"));
     }
 
     @Test
-    void checkTagErrors_RecordNoTagsTagNameNoLetters_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        Assertions.assertEquals("LETTER", validationService.tagErrors(record, "123!@").trim());
+    void correctExpenseCostLength_ValidLength_ReturnsTrue() {
+        Assertions.assertTrue(validationService.correctExpenseCostLength("1"));
+        Assertions.assertTrue(validationService.correctExpenseCostLength("123456789012345"));
+        Assertions.assertTrue(validationService.correctExpenseCostLength("1234567890123.4"));
     }
 
     @Test
-    void checkTagErrors_RecordNoTagsTagNameValid_ReturnsNoErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        Assertions.assertEquals("", validationService.tagErrors(record, "Tag123").trim());
+    void correctExpenseCostLength_InvalidLength_ReturnsFalse() {
+        Assertions.assertFalse(validationService.correctExpenseCostLength("1234567890123456"));
+        Assertions.assertFalse(validationService.correctExpenseCostLength("12345678901234.5"));
     }
 
     @Test
-    void checkTagErrors_RecordFiveTagsTagNameValid_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        record.addTag(new Tag("a"));
-        record.addTag(new Tag("b"));
-        record.addTag(new Tag("c"));
-        record.addTag(new Tag("d"));
-        record.addTag(new Tag("e"));
-        Assertions.assertEquals("TAG-NUM", validationService.tagErrors(record, "Tag123").trim());
+    void dateInThePast_PastDates_ReturnsTrue() throws ParseException {
+        Assertions.assertTrue(validationService.dateInThePast("01/01/2025"));
+
+        // Code for getting yesterday's date provided from Stack Overflow:
+        // https://stackoverflow.com/questions/55394546/how-to-get-yesterday-instance-from-calendar/55394637
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.DATE, -1);
+
+        Assertions.assertTrue(validationService.dateInThePast(sdf.format(calendar.getTime())));
     }
 
     @Test
-    void checkTagErrors_RecordFiveTagsTagNameNoLetters_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        record.addTag(new Tag("a"));
-        record.addTag(new Tag("b"));
-        record.addTag(new Tag("c"));
-        record.addTag(new Tag("d"));
-        record.addTag(new Tag("e"));
-        Assertions.assertEquals("LETTER TAG-NUM", validationService.tagErrors(record, "123!@#").trim());
+    void dateInThePast_FutureDates_ReturnsFalse() throws ParseException {
+        Assertions.assertFalse(validationService.dateInThePast("01/01/3025"));
+
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        String todayDateString = dateFormat.format(new Date());
+
+        Assertions.assertFalse(validationService.dateInThePast(todayDateString));
     }
 
     @Test
-    void checkTagErrors_RecordFiveTagsTagNameEmptyString_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        record.addTag(new Tag("a"));
-        record.addTag(new Tag("b"));
-        record.addTag(new Tag("c"));
-        record.addTag(new Tag("d"));
-        record.addTag(new Tag("e"));
-        Assertions.assertEquals("LETTER TAG-NUM", validationService.tagErrors(record, "").trim());
+    void dateInTheFuture_FutureDates_ReturnsTrue() throws ParseException {
+        Assertions.assertTrue(validationService.dateInTheFuture("01/01/3025"));
+
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.DATE, +1);
+
+        Assertions.assertTrue(validationService.dateInTheFuture(sdf.format(calendar.getTime())));
     }
 
     @Test
-    void checkTagErrors_RecordFiveTagsTagNameGreaterThan15_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        record.addTag(new Tag("a"));
-        record.addTag(new Tag("b"));
-        record.addTag(new Tag("c"));
-        record.addTag(new Tag("d"));
-        record.addTag(new Tag("e"));
-        Assertions.assertEquals("LENGTH TAG-NUM", validationService.tagErrors(record, "TAGTAGTAGTAGTAGT").trim());
-    }
+    void dateInTheFuture_PastDates_ReturnsFalse() throws ParseException {
+        Assertions.assertFalse(validationService.dateInTheFuture("01/01/2025"));
 
-    @Test
-    void checkTagErrors_RecordOneTagTagAlreadyExists_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        record.addTag(new Tag("a"));
-        Assertions.assertEquals("TAG-EXISTS", validationService.tagErrors(record, "a").trim());
-    }
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        String todayDateString = dateFormat.format(new Date());
 
-    @Test
-    void checkTagErrors_RecordFiveTagsTagAlreadyExists_ReturnsErrors() {
-        RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
-        record.addTag(new Tag("a"));
-        record.addTag(new Tag("b"));
-        record.addTag(new Tag("c"));
-        record.addTag(new Tag("d"));
-        record.addTag(new Tag("e"));
-        Assertions.assertEquals("TAG-NUM TAG-EXISTS", validationService.tagErrors(record, "a").trim());
+        Assertions.assertFalse(validationService.dateInTheFuture(todayDateString));
     }
-
 }

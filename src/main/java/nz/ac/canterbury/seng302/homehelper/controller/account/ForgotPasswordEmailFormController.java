@@ -14,6 +14,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.time.Instant;
 
@@ -43,11 +44,10 @@ public class ForgotPasswordEmailFormController {
 
     /***
      * Sets up the page for entering email to reset password
-     * @param model representation of data which will be displayed
      * @return thymeleaf forgot password form
      */
     @GetMapping("/forgot-password")
-    public String getTemplate(Model model) {
+    public String getTemplate() {
         logger.info("GET /forgot-password");
         return "forgotPasswordEmailTemplate";
     }
@@ -73,7 +73,18 @@ public class ForgotPasswordEmailFormController {
             if (userService.getUser(email) != null) {
                 ResetPasswordToken token = new ResetPasswordToken(email, resetPasswordService.generateRandomCode());
                 resetPasswordService.addResetPasswordToken(token);
-                String url = "http://localhost:8080/reset-password?token=" + token.getToken();
+
+                String baseURL = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
+                if (!baseURL.contains("localhost:8080")) {
+                    String newBaseURL = "https://csse-seng302-team1000.canterbury.ac.nz";
+                    if (baseURL.contains("/test")) {
+                        newBaseURL = newBaseURL.concat("/test");
+                    } else if (baseURL.contains("/prod")) {
+                        newBaseURL = newBaseURL.concat("/prod");
+                    }
+                    baseURL = newBaseURL;
+                }
+                String url = baseURL + "/reset-password?token=" + token.getToken();
 
                 taskScheduler.schedule(
                         () -> emailService.sendResetPasswordLinkEmail(email, url),

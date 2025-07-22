@@ -11,6 +11,7 @@
             max-width: 400px;
             position: absolute;
             background: white;
+            z-index: 1;
         }
         .suggestion {
             padding: 5px;
@@ -64,38 +65,51 @@
                     <div id="secondPasswordErrorMessage" th:text="${secondPasswordErrorMessage}" class="invalid-feedback"></div>
                 </div>
             </div>
-
             <div class="row">
                 <div class="mb-3 col-md-6 position-relative">
-                    <label for="streetAddress" class="form-label">Street Address</label>
+                    <div class="d-flex">
+                        <label for="streetAddress" class="form-label">Street Address</label>
+                        <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
+                    </div>
                     <input type="text" class="form-control" id="streetAddress" placeholder="Street Address" autocomplete="off"
                            th:name="streetAddress" th:value="*{streetAddress}">
                     <div id="suggestions" class="position-absolute"></div>
                     <div id="streetAddressErrorMessage" th:text="${addressErrorMessage}" class="invalid-feedback"></div>
                 </div>
                 <div class="mb-3 col-md-6">
-                    <label for="suburb" class="form-label">Suburb</label>
+                    <div class="d-flex">
+                        <label for="suburb" class="form-label">Suburb</label>
+                        <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
+                    </div>
                     <input type="text" class="form-control" id="suburb" placeholder="Suburb"
                            th:name="suburb" th:value="*{suburb}">
                     <div id="suburbErrorMessage" th:text="${suburbErrorMessage}" class="invalid-feedback"></div>
                 </div>
             </div>
-
             <div class="row">
                 <div class="mb-3 col-md-4">
-                    <label for="city" class="form-label">City</label>
+                    <div class="d-flex">
+                        <label for="city" class="form-label">City</label>
+                        <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
+                    </div>
                     <input type="text" class="form-control" id="city" placeholder="City"
                            th:name="city" th:value="*{city}">
                     <div id="cityErrorMessage" th:text="${cityErrorMessage}" class="invalid-feedback"></div>
                 </div>
                 <div class="mb-3 col-md-4">
-                    <label for="postcode" class="form-label">Postcode</label>
+                    <div class="d-flex">
+                        <label for="postcode" class="form-label">Postcode</label>
+                        <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
+                    </div>
                     <input type="text" class="form-control" id="postcode" placeholder="Postcode"
                            th:name="postcode" th:value="*{postcode}">
                     <div id="postcodeErrorMessage" th:text="${postcodeErrorMessage}" class="invalid-feedback"></div>
                 </div>
                 <div class="mb-3 col-md-4">
-                    <label for="country" class="form-label">Country</label>
+                    <div class="d-flex">
+                        <label for="country" class="form-label">Country</label>
+                        <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
+                    </div>
                     <input type="text" class="form-control" id="country" placeholder="Country"
                            th:name="country" th:value="*{country}">
                     <div id="countryErrorMessage" th:text="${countryErrorMessage}" class="invalid-feedback"></div>
@@ -137,7 +151,7 @@
         }
 
         timeoutId = setTimeout(async () => {
-            const fullUrl = `suggest?q=${encodeURIComponent(query)}`;
+            const fullUrl = `./suggest?q=${encodeURIComponent(query)}`;
             const response = await fetch(fullUrl);
             const suggestions = await response.json();
 

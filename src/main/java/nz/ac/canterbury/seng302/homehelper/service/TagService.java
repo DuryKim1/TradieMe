@@ -1,28 +1,35 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.ui.Model;
 
-import java.util.ArrayList;
+import java.io.IOException;
 import java.util.List;
 
 /**
  * Service class for tags
- * This class links automatically with @link{TagRepository}
  */
 @Service
 public class TagService {
     private final TagRepository tagRepository;
     private final ValidationService validationService;
-    private List<String> searchTags = new ArrayList<>();
+    private final ModerationService moderationService;
+
+    public static final String TAG_NAME_TOO_LONG = "The tags must be less than 15 characters long";
+    public static final String TAG_NAME_NO_LETTERS = "The tag must contain at least one letter";
+    public static final String TAG_NAME_INVALID_CHARS = "The tag must not contain any & or ; characters";
+    public static final String TAG_ALREADY_EXISTS = "There is already a tag with that name";
+    public static final String FIVE_TAGS_ALREADY_EXIST = "You cannot add more than 5 tags";
+    public static final String TAG_NAME_CONTAINS_PROFANITY = "Tag is not following the system language standards";
 
     @Autowired
-    public TagService(TagRepository tagRepository, ValidationService validationService) {
+    public TagService(TagRepository tagRepository, ValidationService validationService, ModerationService moderationService) {
         this.tagRepository = tagRepository;
         this.validationService = validationService;
+        this.moderationService = moderationService;
     }
 
     /**
@@ -51,31 +58,66 @@ public class TagService {
     }
 
     /**
-     * Sets the error message for an invalid tag names
-     * @param model (map-like) representation of data to be used in thymeleaf display
-     * @param errorMessage the error message being assigned to the tag error message attribute
+     * Validates the name of a new tag.
+     * If invalid, the correct error message is returned. Otherwise, an empty string is returned
+     * @param record renovation record the tag will be added to
+     * @param tagName tag name being validated
+     * @return string containing any error messages
+     * @throws IOException exception thrown by moderation service when checking profanity
      */
-    public void setTagErrorMessages(Model model, String errorMessage) {
-        if (errorMessage.contains("TAG-NUM")) {
-            model.addAttribute("tagErrorMessage", "There is already five tags for this renovation record.");
-            model.addAttribute("showAddTagField", true);
+    public String validateTag(RenovationRecord record, String tagName) throws IOException {
+        String error = "";
 
-        } else if (errorMessage.contains("TAG-EXISTS")) {
-            model.addAttribute("tagErrorMessage", "There is already a tag with that name.");
-            model.addAttribute("showAddTagField", true);
-
-        } else if (errorMessage.contains("LENGTH")) {
-            model.addAttribute("tagErrorMessage", "The tags must be less than 15 characters long.");
-            model.addAttribute("showAddTagField", true);
-
-        } else if (errorMessage.contains("LETTER")) {
-            model.addAttribute("tagErrorMessage", "The tag must contain at least one letter.");
-            model.addAttribute("showAddTagField", true);
-
-        } else if (errorMessage.contains("BAD-CHARACTERS")) {
-            model.addAttribute("tagErrorMessage", "The tag must not contain any & or ; characters.");
-            model.addAttribute("showAddTagField", true);
+        if (!validationService.tagNameContainsLetters(tagName)) {
+            error = TAG_NAME_NO_LETTERS;
+        } else if (!validationService.correctTagNameLength(tagName)) {
+            error = TAG_NAME_TOO_LONG;
+        } else if (validationService.tagNameContainsInvalidCharacters(tagName)) {
+            error = TAG_NAME_INVALID_CHARS;
+        } else if (!validationService.checkTagsLessThanFive(record)) {
+            error = FIVE_TAGS_ALREADY_EXIST;
+        } else if (validationService.checkRenovationContainsTag(record, tagName)) {
+            error = TAG_ALREADY_EXISTS;
+        } else if (moderationService.isProfanity(tagName)) {
+            error = TAG_NAME_CONTAINS_PROFANITY;
         }
+
+        return error;
+    }
+
+    /**
+     * Validates a new search tag being added to the string of current search tags
+     * If invalid, the correct error message is returned. Otherwise, an empty string is returned
+     * @param currentSearchTags String of search tags currently in the search bar
+     * @param newSearchTag New tag wanting to be added
+     * @return String containing any error messages
+     */
+    public String validateSearchTag(String currentSearchTags, String newSearchTag) {
+        String error = "";
+
+        List<String> tagList = List.of(currentSearchTags.split(";"));
+        if (tagList.size() == 5) {
+            error = FIVE_TAGS_ALREADY_EXIST;
+        } else if (tagList.contains(newSearchTag)) {
+            error = TAG_ALREADY_EXISTS;
+        }
+
+        return error;
+    }
+
+    /**
+     * Adds a new search tag to the string of search tags in the search bar
+     * @param currentSearchTags string of current search tags
+     * @param newSearchTag new search tag being added
+     * @return new string of search tags with new search tag added
+     */
+    public String addNewSearchTag(String currentSearchTags, String newSearchTag) {
+        if (currentSearchTags == null || currentSearchTags.isEmpty()) {
+            currentSearchTags = newSearchTag;
+        } else {
+            currentSearchTags = currentSearchTags.concat(";" + newSearchTag);
+        }
+        return currentSearchTags;
     }
 
     /**

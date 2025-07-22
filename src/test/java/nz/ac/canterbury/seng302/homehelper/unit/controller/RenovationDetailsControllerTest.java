@@ -1,15 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
-import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,7 +28,9 @@ public class RenovationDetailsControllerTest {
     @Mock
     private RenovationRecordService renovationRecordService;
     @Mock
-    private TaskService taskService;
+    private JobService jobService;
+    @Mock
+    private ExpenseService expenseService;
     @Mock
     private UserService userService;
     @Mock
@@ -55,9 +53,9 @@ public class RenovationDetailsControllerTest {
         testRecord = new RenovationRecord("Test", "Test",
                 List.of(new Room("Room1"), new Room("Room2")), "john@example.com");
         testRecord.setId(1L);
-        Task task = new Task("Test", "Test", "01/01/2025");
-        task.setId(1L);
-        testRecord.setTasks(List.of(task));
+        Job job = new Job("Test", "Test", "01/01/2025", "01/01/2024");
+        job.setId(1L);
+        testRecord.setJobs(List.of(job));
     }
 
     @Test
@@ -67,26 +65,26 @@ public class RenovationDetailsControllerTest {
         Mockito.when(principal.getName()).thenReturn(testUser.getEmail());
 
         // Creating an empty Slice object was provided by ChatGPT
-        Slice<Task> emptySlice = new SliceImpl<>(
+        Slice<Job> emptySlice = new SliceImpl<>(
                 Collections.emptyList(),
                 PageRequest.of(0, 10),
                 false
         );
-        Mockito.when(taskService.getTaskPages(1, testRecord)).thenReturn(emptySlice);
+        Mockito.when(jobService.getJobPages(1, testRecord, "false")).thenReturn(emptySlice);
 
-        Mockito.when(taskService.getPageList(1, testRecord)).thenReturn(List.of(1));
+        Mockito.when(jobService.getPageList(1, testRecord, "false")).thenReturn(List.of(1));
         Mockito.when(userService.getUser(testUser.getEmail())).thenReturn(testUser);
 
         String viewName = renovationDetailsController.getRenovationDetails(testRecord.getName(), testRecord.getId(),
-                1,"false-0--", principal, model);
+                1, 1,"false-0--", "false", model, principal);
 
         Assertions.assertEquals("renovationDetailsTemplate", viewName);
         Mockito.verify(model).addAttribute("renoName", testRecord.getName());
         Mockito.verify(model).addAttribute("renoId", testRecord.getId());
         Mockito.verify(model).addAttribute("renoDescription", testRecord.getDescription());
         Mockito.verify(model).addAttribute("rooms", testRecord.getRooms());
-        Mockito.verify(model).addAttribute("pages", List.of(1));
-        Mockito.verify(model).addAttribute("taskPage", 1);
+        Mockito.verify(model).addAttribute("jobPages", List.of(1));
+        Mockito.verify(model).addAttribute("jobPage", 1);
     }
 
     @Test
@@ -94,102 +92,64 @@ public class RenovationDetailsControllerTest {
         Mockito.when(renovationRecordService.getRecordById(2L)).thenReturn(null);
 
         String viewName = renovationDetailsController.getRenovationDetails(testRecord.getName(), 2L,
-                1, "", principal, model);
+                1, 1, "", "false", model, principal);
 
         Assertions.assertEquals("error", viewName);
     }
 
     @Test
-    public void postTaskPageNumber_RenovationRecordExistsAndValidPageNumber_RedirectedToNewPage() {
+    public void postJobPageNumber_RenovationRecordExistsAndValidPageNumber_RedirectedToNewPage() {
         Mockito.when(renovationRecordService.getRecordById(testRecord.getId())).thenReturn(testRecord);
-        Mockito.when(principal.getName()).thenReturn(testUser.getEmail());
 
         // Creating an empty Slice object was provided by ChatGPT
-        Slice<Task> emptySlice = new SliceImpl<>(
+        Slice<Job> emptySlice = new SliceImpl<>(
                 Collections.emptyList(),
                 PageRequest.of(0, 10),
                 false
         );
-        Mockito.when(taskService.getTaskPages(1, testRecord)).thenReturn(emptySlice);
+        Mockito.when(jobService.getPageList(1, testRecord, "false")).thenReturn(List.of(1));
+        Mockito.when(expenseService.getPageList(Mockito.any(), Mockito.anyList())).thenReturn(List.of(1));
 
-        Mockito.when(taskService.getPageList(1, testRecord)).thenReturn(List.of(1));
-
-        String viewName = renovationDetailsController.postTaskPageNumber(testRecord.getName(), testRecord.getId(),
-                1, "1", "false-0-", principal, model);
+        String viewName = renovationDetailsController.postJobPageNumber(testRecord.getId(),
+                1, 1, 1, 1, "false-0-", "false", model, principal);
 
         Assertions.assertEquals("redirect:/my-renovations/details?name="
                 +testRecord.getName()
                 +"&id="+testRecord.getId()
-                +"&task-page=1"
+                +"&job-page=1"
+                +"&expense-page=1"
                 +"&search=false-0-", viewName);
     }
 
     @Test
-    public void postTaskPageNumber_RenovationRecordExistsAndInvalidPageNumber_RenovationDetailsTemplateShown() {
+    public void postJobPageNumber_RenovationRecordExistsAndInvalidPageNumber_RenovationDetailsTemplateShown() {
         Mockito.when(renovationRecordService.getRecordById(testRecord.getId())).thenReturn(testRecord);
-        Mockito.when(principal.getName()).thenReturn(testUser.getEmail());
 
         // Creating an empty Slice object was provided by ChatGPT
-        Slice<Task> emptySlice = new SliceImpl<>(
+        Slice<Job> emptySlice = new SliceImpl<>(
                 Collections.emptyList(),
                 PageRequest.of(0, 10),
                 false
         );
-        Mockito.when(taskService.getTaskPages(1, testRecord)).thenReturn(emptySlice);
+        Mockito.when(jobService.getPageList(1, testRecord, "false")).thenReturn(List.of(1));
 
-        Mockito.when(taskService.getPageList(1, testRecord)).thenReturn(List.of(1));
-        Mockito.when(userService.getUser(testUser.getEmail())).thenReturn(testUser);
+        String viewName = renovationDetailsController.postJobPageNumber(testRecord.getId(),
+                1, 2, 1, 1, "false-0--", "false", model, principal);
 
-        String viewName = renovationDetailsController.postTaskPageNumber(testRecord.getName(), testRecord.getId(),
-                1, "2", "false-0--", principal, model);
-
-        Assertions.assertEquals("renovationDetailsTemplate", viewName);
-        Mockito.verify(model).addAttribute("renoName", testRecord.getName());
-        Mockito.verify(model).addAttribute("renoId", testRecord.getId());
-        Mockito.verify(model).addAttribute("renoDescription", testRecord.getDescription());
-        Mockito.verify(model).addAttribute("rooms", testRecord.getRooms());
-        Mockito.verify(model).addAttribute("pages", List.of(1));
-        Mockito.verify(model).addAttribute("taskPage", 1);
+        Assertions.assertEquals("redirect:/my-renovations/details?name="
+                +testRecord.getName()
+                +"&id="+testRecord.getId()
+                +"&job-page=1"
+                +"&expense-page=1"
+                +"&search=false-0--", viewName);
     }
 
     @Test
-    public void postTaskPageNumber_RenovationRecordDoesNotExist_ErrorTemplateShown() {
+    public void postJobPageNumber_RenovationRecordDoesNotExist_ErrorTemplateShown() {
         Mockito.when(renovationRecordService.getRecordById(2L)).thenReturn(null);
 
-        String viewName = renovationDetailsController.postTaskPageNumber(testRecord.getName(), 2L,
-                1, "1", "false-0-", principal, model);
-
-        Assertions.assertEquals("error", viewName);
-    }
-
-    @Test
-    public void updateTaskIcon_RenovationRecordExistsAndTaskExists_RedirectedToRenovationDetailsPage() {
-        Mockito.when(renovationRecordService.getRecordById(testRecord.getId())).thenReturn(testRecord);
-        Mockito.when(principal.getName()).thenReturn(testUser.getEmail());
-
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        String viewName = renovationDetailsController.updateTaskIcon(testRecord.getId(), 1L, "", principal, model, request);
-
-        Assertions.assertEquals("redirect:null", viewName);
-    }
-
-    @Test
-    public void updateTaskIcon_RenovationRecordDoesNotExist_ErrorTemplateShown() {
-        Mockito.when(renovationRecordService.getRecordById(2L)).thenReturn(null);
-
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        String viewName = renovationDetailsController.updateTaskIcon(2L, 1L, "", principal, model, request);
-
-        Assertions.assertEquals("error", viewName);
-    }
-
-    @Test
-    public void updateTaskIcon_RenovationRecordExistsAndTaskDoesNotExist_ErrorTemplateShown() {
-        Mockito.when(renovationRecordService.getRecordById(testRecord.getId())).thenReturn(testRecord);
-        Mockito.when(principal.getName()).thenReturn(testUser.getEmail());
-
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        String viewName = renovationDetailsController.updateTaskIcon(testRecord.getId(), 2L, "", principal, model, request);
+        String viewName = renovationDetailsController.postJobPageNumber(2L,
+                1, 1, 1, 1, "false-0-", "false", model, principal);
 
         Assertions.assertEquals("error", viewName);
     }

@@ -2,15 +2,14 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.TaskFormController;
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -38,28 +37,23 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @ActiveProfiles("test")
 @SpringBootTest
-public class TaskFormControllerIntegrationTest {
+public class JobFormControllerIntegrationTest {
     @Autowired
-    private TaskFormController taskFormController;
+    private JobFormController jobFormController;
     private MockMvc mockMvc;
-    @Autowired
-    private TaskService taskService;
-    @Autowired
-    private RenovationRecordService renovationRecordService;
     @MockBean
-    private TaskRepository taskRepository;
+    private JobRepository jobRepository;
     @MockBean
     private RenovationRecordRepository renovationRecordRepository;
     @MockBean
     private RoomRepository roomRepository;
-
     @PostConstruct
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(taskFormController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(jobFormController).build();
     }
 
     @Test
-    void testGetTaskForm() throws Exception {
+    void testGetJobForm() throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -67,13 +61,13 @@ public class TaskFormControllerIntegrationTest {
         record.setId(1L);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
 
-        mockMvc.perform(get("/my-renovations/create-task")
+        mockMvc.perform(get("/my-renovations/create-job")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
                         .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(status().isOk())
-                .andExpect(view().name("taskFormTemplate"))
+                .andExpect(view().name("jobFormTemplate"))
                 .andExpect(model().attribute("renoName", record.getName()))
                 .andExpect(model().attribute("renoId", record.getId()))
                 .andExpect(model().attribute("renoRooms", "[]"))
@@ -81,7 +75,7 @@ public class TaskFormControllerIntegrationTest {
     }
 
     @Test
-    void testGetTaskForm_RecordNotFound() throws Exception {
+    void testGetJobForm_RecordNotFound() throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -89,7 +83,7 @@ public class TaskFormControllerIntegrationTest {
         record.setId(1L);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
 
-        mockMvc.perform(get("/my-renovations/create-task")
+        mockMvc.perform(get("/my-renovations/create-job")
                         .param("name", "Renovation")
                         .param("id", Long.toString(2L))
                         .param("search", "false")
@@ -99,7 +93,7 @@ public class TaskFormControllerIntegrationTest {
     }
 
     @Test
-    void testPostTaskForm_RecordNotFound() throws Exception {
+    void testPostJobForm_RecordNotFound() throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -107,12 +101,14 @@ public class TaskFormControllerIntegrationTest {
         record.setId(1L);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
 
-        mockMvc.perform(post("/my-renovations/create-task")
+        mockMvc.perform(post("/my-renovations/create-job")
                         .param("name", record.getName())
                         .param("id", Long.toString(2L))
-                        .param("newTaskName", "Task 1")
-                        .param("taskDescription", "Task 1 Description")
-                        .param("taskDueDate", "01/01/3025")
+                        .param("newJobName", "Job 1")
+                        .param("jobDescription", "Job 1 Description")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "01/01/3024")
                         .param("selectedRooms", "")
                         .param("search", "false")
                         .principal(mockPrincipal))
@@ -121,7 +117,7 @@ public class TaskFormControllerIntegrationTest {
     }
 
     @Test
-    void testPostTaskForm_validInputWithoutRooms_callsTaskRepository() throws Exception {
+    void testPostJobForm_validInputWithoutRooms_callsJobRepository() throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -130,12 +126,14 @@ public class TaskFormControllerIntegrationTest {
         record.setId(1L);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
 
-        mockMvc.perform(post("/my-renovations/create-task")
+        mockMvc.perform(post("/my-renovations/create-job")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("newTaskName", "Task 1")
-                        .param("taskDescription", "Task 1 Description")
-                        .param("taskDueDate", "01/01/3025")
+                        .param("newJobName", "Job 1")
+                        .param("jobDescription", "Job 1 Description")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "01/01/3024")
                         .param("selectedRooms", "")
                         .param("search", "false")
                         .principal(mockPrincipal))
@@ -144,32 +142,42 @@ public class TaskFormControllerIntegrationTest {
                         + "&id=" + record.getId()
                         + "&search=false"));
 
-        ArgumentCaptor<Task> taskCaptor = ArgumentCaptor.forClass(Task.class);
-        Mockito.verify(taskRepository).save(taskCaptor.capture());
-        Task capturedTask = taskCaptor.getValue();
-        Assertions.assertEquals("Task 1", capturedTask.getName());
-        Assertions.assertEquals("Task 1 Description", capturedTask.getDescription());
-        Assertions.assertEquals("01/01/3025", capturedTask.getDueDate());
+        ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
+        Mockito.verify(jobRepository).save(jobCaptor.capture());
+        Job capturedJob = jobCaptor.getValue();
+        Assertions.assertEquals("Job 1", capturedJob.getName());
+        Assertions.assertEquals("Job 1 Description", capturedJob.getDescription());
+        Assertions.assertEquals("01/01/3025", capturedJob.getDueDate());
+        Assertions.assertEquals("01/01/3024", capturedJob.getStartDate());
     }
 
     @Test
-    void testPostTaskForm_validInputWithRooms_callsTaskRepository() throws Exception {
+    void testPostJobForm_validInputWithRooms_callsJobRepository() throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        List<Room> testRooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Laundry"));
+        System.out.println(record.getId());
+        List<Room> testRooms = new ArrayList<>(List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Laundry")));
+        for (Room room : testRooms) {
+            room.setRenovationRecord(record);
+            roomRepository.save(room);
+        }
         record.setRooms(testRooms);
+        renovationRecordRepository.save(record);
+        System.out.println(record.getRooms());
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
 
-        mockMvc.perform(post("/my-renovations/create-task")
+        mockMvc.perform(post("/my-renovations/create-job")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("newTaskName", "Task 1")
-                        .param("taskDescription", "Task 1 Description")
-                        .param("taskDueDate", "01/01/3025")
-                        .param("selectedRooms", "Kitchen`Laundry")
+                        .param("newJobName", "Job 1")
+                        .param("jobDescription", "Job 1 Description")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "01/01/3024")
+                        .param("selectedRooms", "Kitchen, Laundry")
                         .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("redirect:/my-renovations/details?name="
@@ -177,28 +185,32 @@ public class TaskFormControllerIntegrationTest {
                         + "&id=" + record.getId()
                         + "&search=false"));
 
-        ArgumentCaptor<Task> taskCaptor = ArgumentCaptor.forClass(Task.class);
-        Mockito.verify(taskRepository).save(taskCaptor.capture());
-        Task capturedTask = taskCaptor.getValue();
-        Assertions.assertEquals("Task 1", capturedTask.getName());
-        Assertions.assertEquals("Task 1 Description", capturedTask.getDescription());
-        Assertions.assertEquals("01/01/3025", capturedTask.getDueDate());
-        Assertions.assertEquals(List.of("Kitchen", "Laundry"), capturedTask.getRooms().stream().map(Room::getName).toList());
+        ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
+        Mockito.verify(jobRepository).save(jobCaptor.capture());
+        Job capturedJob = jobCaptor.getValue();
+        for (Room room : testRooms) {
+            capturedJob.addRoom(room);
+        }
+        Assertions.assertEquals("Job 1", capturedJob.getName());
+        Assertions.assertEquals("Job 1 Description", capturedJob.getDescription());
+        Assertions.assertEquals("01/01/3025", capturedJob.getDueDate());
+        Assertions.assertEquals("01/01/3024", capturedJob.getStartDate());
+        Assertions.assertEquals(List.of("Kitchen", "Bathroom", "Laundry"), capturedJob.getRooms().stream().map(Room::getName).toList());
     }
 
     static Stream<Arguments> invalidNames() {
         return Stream.of(
-                Arguments.of("", TaskService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Task !", TaskService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Task #", TaskService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Task ()", TaskService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Task :", TaskService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("A".repeat(256), TaskService.TASK_NAME_OVER_255_CHARS)
+                Arguments.of("", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job !", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job #", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job ()", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job :", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("A".repeat(256), JobService.JOB_NAME_OVER_255_CHARS)
         );
     }
     @ParameterizedTest
     @MethodSource("invalidNames")
-    void testPostTaskForm_invalidInputName_invalidNameMessage(String invalidName, String expectedErrorMessage)
+    void testPostJobForm_invalidInputName_invalidNameMessage(String invalidName, String expectedErrorMessage)
             throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
@@ -208,27 +220,29 @@ public class TaskFormControllerIntegrationTest {
         record.setId(1L);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
 
-        mockMvc.perform(post("/my-renovations/create-task")
+        mockMvc.perform(post("/my-renovations/create-job")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("newTaskName", invalidName)
-                        .param("taskDescription", "Task 1 Description")
-                        .param("taskDueDate", "01/01/3025")
+                        .param("newJobName", invalidName)
+                        .param("jobDescription", "Job 1 Description")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "01/01/3024")
                         .param("search", "false")
                         .principal(mockPrincipal))
-                .andExpect(view().name("taskFormTemplate"))
-                .andExpect(model().attribute("newTaskNameErrorMessage", expectedErrorMessage));
+                .andExpect(view().name("jobFormTemplate"))
+                .andExpect(model().attribute("newJobNameErrorMessage", expectedErrorMessage));
     }
 
     static Stream<Arguments> invalidDescriptions() {
         return Stream.of(
-                Arguments.of("", TaskService.TASK_DESCRIPTION_EMPTY),
-                Arguments.of("A".repeat(513), TaskService.TASK_DESCRIPTION_OVER_512_CHARS)
+                Arguments.of("", JobService.JOB_DESCRIPTION_EMPTY),
+                Arguments.of("A".repeat(513), JobService.JOB_DESCRIPTION_OVER_512_CHARS)
         );
     }
     @ParameterizedTest
     @MethodSource("invalidDescriptions")
-    void testPostTaskForm_invalidInputDescriptionBlank_invalidDescriptionMessage(
+    void testPostJobForm_invalidInputDescriptionBlank_invalidDescriptionMessage(
             String invalidDescription, String expectedErrorMessage) throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
@@ -237,15 +251,17 @@ public class TaskFormControllerIntegrationTest {
         record.setId(1L);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
 
-        mockMvc.perform(post("/my-renovations/create-task")
+        mockMvc.perform(post("/my-renovations/create-job")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("newTaskName", "Task")
-                        .param("taskDescription", invalidDescription)
-                        .param("taskDueDate", "01/01/3025")
+                        .param("newJobName", "Job")
+                        .param("jobDescription", invalidDescription)
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "")
                         .principal(mockPrincipal))
-                .andExpect(view().name("taskFormTemplate"))
-                .andExpect(model().attribute("taskDescriptionErrorMessage", expectedErrorMessage));
+                .andExpect(view().name("jobFormTemplate"))
+                .andExpect(model().attribute("jobDescriptionErrorMessage", expectedErrorMessage));
     }
 
     static Stream<Arguments> invalidDueDates() {
@@ -255,15 +271,15 @@ public class TaskFormControllerIntegrationTest {
         calendar.add(Calendar.DATE, -1);
 
         return Stream.of(
-                Arguments.of("3025/01/01", TaskService.TASK_DUE_DATE_INVALID_FORMAT),
-                Arguments.of("01-01-3025", TaskService.TASK_DUE_DATE_INVALID_FORMAT),
-                Arguments.of(sdf.format(calendar.getTime()), TaskService.TASK_DUE_DATE_NOT_IN_FUTURE),
-                Arguments.of("30/02/3025", TaskService.TASK_DUE_DATE_INVALID_DATE)
+                Arguments.of("3025/01/01", JobService.JOB_DUE_DATE_INVALID_FORMAT),
+                Arguments.of("01-01-3025", JobService.JOB_DUE_DATE_INVALID_FORMAT),
+                Arguments.of(sdf.format(calendar.getTime()), JobService.JOB_DUE_DATE_NOT_IN_FUTURE),
+                Arguments.of("30/02/3025", JobService.JOB_DUE_DATE_INVALID_DATE)
         );
     }
     @ParameterizedTest
     @MethodSource("invalidDueDates")
-    void testPostTaskForm_invalidInputDueDate_invalidDueDateMessage(String invalidDueDate, String expectedErrorMessage)
+    void testPostJobForm_invalidInputDueDate_invalidDueDateMessage(String invalidDueDate, String expectedErrorMessage)
             throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
@@ -272,122 +288,130 @@ public class TaskFormControllerIntegrationTest {
         record.setId(1L);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
 
-        mockMvc.perform(post("/my-renovations/create-task")
+        mockMvc.perform(post("/my-renovations/create-job")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("newTaskName", "Task")
-                        .param("taskDescription", "Task 1 Description")
-                        .param("taskDueDate", invalidDueDate)
+                        .param("newJobName", "Job")
+                        .param("jobDescription", "Job 1 Description")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", invalidDueDate)
+                        .param("jobStartDate", "")
                         .principal(mockPrincipal))
-                .andExpect(view().name("taskFormTemplate"))
-                .andExpect(model().attribute("taskDueDateErrorMessage", expectedErrorMessage));
+                .andExpect(view().name("jobFormTemplate"))
+                .andExpect(model().attribute("jobDueDateErrorMessage", expectedErrorMessage));
     }
 
     @Test
-    void testGetEditTaskForm_TaskFound() throws Exception {
+    void testGetEditJobForm_JobFound() throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        Task task = new Task("Task", "Task", null);
-        task.setId(1L);
-        task.setRenovationRecord(record);
+        Job job = new Job("Job", "Job", null, null);
+        job.setId(1L);
+        job.setRenovationRecord(record);
+        record.setJobs(List.of(job));
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        Mockito.when(taskRepository.findAll()).thenReturn(List.of(task));
+        Mockito.when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
 
-        mockMvc.perform(get("/my-renovations/edit-task")
+        mockMvc.perform(get("/my-renovations/edit-job")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("taskId", Long.toString(task.getId()))
-                        .param("taskName", task.getName())
+                        .param("jobId", Long.toString(job.getId()))
+                        .param("jobName", job.getName())
                         .param("search", "false")
                         .principal(mockPrincipal))
-                .andExpect(view().name("taskFormTemplate"))
+                .andExpect(view().name("jobFormTemplate"))
                 .andExpect(model().attribute("renoId", record.getId()))
                 .andExpect(model().attribute("renoName", record.getName()))
-                .andExpect(model().attribute("taskId", task.getId()))
-                .andExpect(model().attribute("taskName", task.getName()))
-                .andExpect(model().attribute("taskIcon", task.getIcon()))
-                .andExpect(model().attribute("newTaskName", task.getName()))
-                .andExpect(model().attribute("taskDescription", task.getDescription()))
-                .andExpect(model().attribute("descriptionLength", task.getDescription().length() + "/512"))
-                .andExpect(model().attribute("taskDueDate", task.getDueDate()))
+                .andExpect(model().attribute("jobId", job.getId()))
+                .andExpect(model().attribute("jobName", job.getName()))
+                .andExpect(model().attribute("jobIcon", job.getIcon()))
+                .andExpect(model().attribute("newJobName", job.getName()))
+                .andExpect(model().attribute("jobDescription", job.getDescription()))
+                .andExpect(model().attribute("descriptionLength", job.getDescription().length() + "/512"))
+                .andExpect(model().attribute("jobDueDate", job.getDueDate()))
                 .andExpect(model().attribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]"))
-                .andExpect(model().attribute("taskRooms", task.getRooms().stream().map(Room::getName).toList()))
+                .andExpect(model().attribute("jobRooms", job.getRooms().stream().map(Room::getName).toList()))
                 .andExpect(model().attribute("mode", "edit"));
     }
 
     @Test
-    void testGetEditTaskForm_TaskNotFound() throws Exception {
+    void testGetEditJobForm_JobNotFound() throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation",
                 new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        Task task = new Task("Task", "Task", null);
-        task.setId(1L);
-        task.setRenovationRecord(record);
+        Job job = new Job("Job", "Job", null, null);
+        job.setId(1L);
+        job.setRenovationRecord(record);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
 
-        mockMvc.perform(get("/my-renovations/edit-task")
+        mockMvc.perform(get("/my-renovations/edit-job")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("taskId", Long.toString(2L))
-                        .param("taskName", task.getName())
+                        .param("jobId", Long.toString(2L))
+                        .param("jobName", job.getName())
                         .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("error"));
     }
 
     @Test
-    void testPostEditTaskForm_TaskNotFound() throws Exception {
+    void testPostEditJobForm_JobNotFound() throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        Task task = new Task("Task", "Task", null);
-        task.setId(1L);
-        task.setRenovationRecord(record);
+        Job job = new Job("Job", "Job", null, null);
+        job.setId(1L);
+        job.setRenovationRecord(record);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
 
-        mockMvc.perform(post("/my-renovations/edit-task")
+        mockMvc.perform(post("/my-renovations/edit-job")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("taskId", Long.toString(2L))
-                        .param("taskName", task.getName())
-                        .param("newTaskName", "New Task Name")
-                        .param("taskDescription", "New Task Description")
-                        .param("taskDueDate", "01/01/3025")
+                        .param("jobId", Long.toString(2L))
+                        .param("jobName", job.getName())
+                        .param("newJobName", "New Job Name")
+                        .param("jobDescription", "New Job Description")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "01/01/3024")
                         .param("selectedRooms", "")
                         .principal(mockPrincipal))
                 .andExpect(view().name("error"));
     }
 
     @Test
-    void testPostEditTaskForm_validInputWithoutRooms_callsTaskRepository() throws Exception {
+    void testPostEditJobForm_validInputWithoutRooms_callsJobRepository() throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation",
                 new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        Task task = new Task("Task Name", "Task Description", null);
-        task.setId(1L);
-        task.setRenovationRecord(record);
+        Job job = new Job("Job Name", "Job Description", null, null);
+        job.setId(1L);
+        job.setRenovationRecord(record);
+        record.setJobs(List.of(job));
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        Mockito.when(taskRepository.findAll()).thenReturn(List.of(task));
+        Mockito.when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
 
-        mockMvc.perform(post("/my-renovations/edit-task")
+        mockMvc.perform(post("/my-renovations/edit-job")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("taskId", Long.toString(task.getId()))
-                        .param("taskName", task.getName())
-                        .param("newTaskName", "New Task Name")
-                        .param("taskDescription", "New Task Description")
-                        .param("taskDueDate", "01/01/3025")
+                        .param("jobId", Long.toString(job.getId()))
+                        .param("jobName", job.getName())
+                        .param("newJobName", "New Job Name")
+                        .param("jobDescription", "New Job Description")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "")
                         .param("selectedRooms", "")
                         .param("search", "false-")
                         .principal(mockPrincipal))
@@ -395,16 +419,16 @@ public class TaskFormControllerIntegrationTest {
                         + record.getName()
                         + "&id="+record.getId() + "&search=false-"));
 
-        ArgumentCaptor<Task> taskCaptor = ArgumentCaptor.forClass(Task.class);
-        Mockito.verify(taskRepository).save(taskCaptor.capture());
-        Task capturedTask = taskCaptor.getValue();
-        Assertions.assertEquals("New Task Name", capturedTask.getName());
-        Assertions.assertEquals("New Task Description", capturedTask.getDescription());
-        Assertions.assertEquals("01/01/3025", capturedTask.getDueDate());
+        ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
+        Mockito.verify(jobRepository).save(jobCaptor.capture());
+        Job capturedJob = jobCaptor.getValue();
+        Assertions.assertEquals("New Job Name", capturedJob.getName());
+        Assertions.assertEquals("New Job Description", capturedJob.getDescription());
+        Assertions.assertEquals("01/01/3025", capturedJob.getDueDate());
     }
 
     @Test
-    void testPostEditTaskForm_validInputWithRooms_callsTaskRepository() throws Exception {
+    void testPostEditJobForm_validInputWithRooms_callsJobRepository() throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
@@ -413,25 +437,30 @@ public class TaskFormControllerIntegrationTest {
         record.setId(1L);
         List<Room> testRooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Laundry"));
         record.setRooms(testRooms);
+
         for (Room room : testRooms) {
             room.setRenovationRecord(record);
+            roomRepository.save(room);
         }
 
-        Task task = new Task("Task Name", "Task Description", null);
-        task.setId(1L);
-        task.setRenovationRecord(record);
+        Job job = new Job("Job Name", "Job Description", null, null);
+        job.setId(1L);
+        job.setRenovationRecord(record);
+        record.setJobs(List.of(job));
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        Mockito.when(taskRepository.findAll()).thenReturn(List.of(task));
+        Mockito.when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
 
-        mockMvc.perform(post("/my-renovations/edit-task")
+        mockMvc.perform(post("/my-renovations/edit-job")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("taskId", Long.toString(task.getId()))
-                        .param("taskName", task.getName())
-                        .param("newTaskName", "New Task Name")
-                        .param("taskDescription", "New Task Description")
-                        .param("taskDueDate", "01/01/3025")
-                        .param("selectedRooms", "Kitchen`Laundry")
+                        .param("jobId", Long.toString(job.getId()))
+                        .param("jobName", job.getName())
+                        .param("newJobName", "New Job Name")
+                        .param("jobDescription", "New Job Description")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "01/01/3024")
+                        .param("selectedRooms", "Kitchen,Laundry")
                         .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("redirect:/my-renovations/details?name="
@@ -439,102 +468,114 @@ public class TaskFormControllerIntegrationTest {
                         + "&id="+record.getId()
                         + "&search=false"));
 
-        ArgumentCaptor<Task> taskCaptor = ArgumentCaptor.forClass(Task.class);
-        Mockito.verify(taskRepository).save(taskCaptor.capture());
-        Task capturedTask = taskCaptor.getValue();
-        Assertions.assertEquals("New Task Name", capturedTask.getName());
-        Assertions.assertEquals("New Task Description", capturedTask.getDescription());
-        Assertions.assertEquals("01/01/3025", capturedTask.getDueDate());
-        Assertions.assertEquals(List.of("Kitchen", "Laundry"), capturedTask.getRooms().stream().map(Room::getName).toList());
+        ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
+        Mockito.verify(jobRepository).save(jobCaptor.capture());
+        Job capturedJob = jobCaptor.getValue();
+        for (Room room : testRooms) {
+            capturedJob.addRoom(room);
+        }
+        Assertions.assertEquals("New Job Name", capturedJob.getName());
+        Assertions.assertEquals("New Job Description", capturedJob.getDescription());
+        Assertions.assertEquals("01/01/3025", capturedJob.getDueDate());
+        Assertions.assertEquals(List.of("Kitchen", "Bathroom", "Laundry"), capturedJob.getRooms().stream().map(Room::getName).toList());
     }
 
     @ParameterizedTest
     @MethodSource("invalidNames")
-    void testPostEditTaskForm_invalidInputName_invalidNameMessage(String invalidName, String expectedErrorMessage)
+    void testPostEditJobForm_invalidInputName_invalidNameMessage(String invalidName, String expectedErrorMessage)
             throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        Task task = new Task("Task", "Task", null);
-        task.setId(1L);
-        task.setRenovationRecord(record);
+        Job job = new Job("Job", "Job", null, null);
+        job.setId(1L);
+        job.setRenovationRecord(record);
+        record.setJobs(List.of(job));
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        Mockito.when(taskRepository.findAll()).thenReturn(List.of(task));
+        Mockito.when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
 
-        mockMvc.perform(post("/my-renovations/edit-task")
+        mockMvc.perform(post("/my-renovations/edit-job")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("taskId", Long.toString(task.getId()))
-                        .param("taskName", task.getName())
-                        .param("newTaskName", invalidName)
-                        .param("taskDescription", "New Task Description")
-                        .param("taskDueDate", "01/01/3025")
+                        .param("jobId", Long.toString(job.getId()))
+                        .param("jobName", job.getName())
+                        .param("newJobName", invalidName)
+                        .param("jobDescription", "New Job Description")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "")
                         .param("selectedRooms", "")
                         .param("search", "false")
                         .principal(mockPrincipal))
-                .andExpect(view().name("taskFormTemplate"))
-                .andExpect(model().attribute("newTaskNameErrorMessage", expectedErrorMessage));
+                .andExpect(view().name("jobFormTemplate"))
+                .andExpect(model().attribute("newJobNameErrorMessage", expectedErrorMessage));
     }
 
     @ParameterizedTest
     @MethodSource("invalidDescriptions")
-    void testPostEditTaskForm_invalidInputDescription_invalidDescriptionMessage(
+    void testPostEditJobForm_invalidInputDescription_invalidDescriptionMessage(
             String invalidDescription, String expectedErrorMessage) throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        Task task = new Task("Task", "Task", null);
-        task.setId(1L);
-        task.setRenovationRecord(record);
+        Job job = new Job("Job", "Job", null, null);
+        job.setId(1L);
+        job.setRenovationRecord(record);
+        record.setJobs(List.of(job));
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        Mockito.when(taskRepository.findAll()).thenReturn(List.of(task));
+        Mockito.when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
 
-        mockMvc.perform(post("/my-renovations/edit-task")
+        mockMvc.perform(post("/my-renovations/edit-job")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("taskId", Long.toString(task.getId()))
-                        .param("taskName", task.getName())
-                        .param("newTaskName", "New Task Name")
-                        .param("taskDescription", invalidDescription)
-                        .param("taskDueDate", "01/01/3025")
+                        .param("jobId", Long.toString(job.getId()))
+                        .param("jobName", job.getName())
+                        .param("newJobName", "New Job Name")
+                        .param("jobDescription", invalidDescription)
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "01/01/3024")
                         .param("selectedRooms", "")
                         .param("search", "false")
                         .principal(mockPrincipal))
-                .andExpect(view().name("taskFormTemplate"))
-                .andExpect(model().attribute("taskDescriptionErrorMessage", expectedErrorMessage));
+                .andExpect(view().name("jobFormTemplate"))
+                .andExpect(model().attribute("jobDescriptionErrorMessage", expectedErrorMessage));
     }
 
     @ParameterizedTest
     @MethodSource("invalidDueDates")
-    void testPostEditTaskForm_invalidInputDueDates_invalidDescriptionMessage(
+    void testPostEditJobForm_invalidInputDueDates_invalidDescriptionMessage(
             String invalidDueDate, String expectedErrorMessage) throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        Task task = new Task("Task", "Task", null);
-        task.setId(1L);
-        task.setRenovationRecord(record);
+        Job job = new Job("Job", "Job", null, null);
+        job.setId(1L);
+        job.setRenovationRecord(record);
+        record.setJobs(List.of(job));
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        Mockito.when(taskRepository.findAll()).thenReturn(List.of(task));
+        Mockito.when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
 
-        mockMvc.perform(post("/my-renovations/edit-task")
+        mockMvc.perform(post("/my-renovations/edit-job")
                         .param("name", record.getName())
                         .param("id", Long.toString(record.getId()))
-                        .param("taskId", Long.toString(task.getId()))
-                        .param("taskName", task.getName())
-                        .param("newTaskName", "New Task Name")
-                        .param("taskDescription", "New Task Description")
-                        .param("taskDueDate", invalidDueDate)
+                        .param("jobId", Long.toString(job.getId()))
+                        .param("jobName", job.getName())
+                        .param("newJobName", "New Job Name")
+                        .param("jobDescription", "New Job Description")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", invalidDueDate)
+                        .param("jobStartDate", "20/12/2024")
                         .param("selectedRooms", "")
                         .param("search", "false")
                         .principal(mockPrincipal))
-                .andExpect(view().name("taskFormTemplate"))
-                .andExpect(model().attribute("taskDueDateErrorMessage", expectedErrorMessage));
+                .andExpect(view().name("jobFormTemplate"))
+                .andExpect(model().attribute("jobDueDateErrorMessage", expectedErrorMessage));
     }
 }

@@ -23,7 +23,7 @@ public class RenovationRecord {
     @Column(nullable = false)
     private String userEmail;
 
-    @Column(nullable = false, length = 512)
+    @Column(nullable = false, length = 1024) // Was 512, but needed to be larger to allow emojis
     private String description;
 
     @Column
@@ -47,7 +47,7 @@ public class RenovationRecord {
 
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "renovation_record_id")
-    private List<Task> tasks;
+    private List<Job> jobs;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -79,6 +79,7 @@ public class RenovationRecord {
         this.rooms = rooms;
         this.userEmail = userEmail;
         this.createdTimestamp = LocalDateTime.now();
+        this.jobs = new ArrayList<>();
     }
 
     public LocalDateTime getCreatedTimestamp() {
@@ -109,8 +110,8 @@ public class RenovationRecord {
         return rooms;
     }
 
-    public List<Task> getTasks() {
-        return tasks;
+    public List<Job> getJobs() {
+        return jobs;
     }
 
     public void setPublic(){
@@ -179,8 +180,8 @@ public class RenovationRecord {
         this.rooms = rooms;
     }
 
-    public void setTasks(List<Task> tasks) {
-        this.tasks = tasks;
+    public void setJobs(List<Job> jobs) {
+        this.jobs = jobs;
     }
 
     public void setIsPublic(boolean isPublic) {

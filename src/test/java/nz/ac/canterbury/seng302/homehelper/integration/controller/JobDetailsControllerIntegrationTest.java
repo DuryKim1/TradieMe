@@ -1,0 +1,170 @@
+package nz.ac.canterbury.seng302.homehelper.integration.controller;
+
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
+import nz.ac.canterbury.seng302.homehelper.entity.Expense;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.ExpenseService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@ActiveProfiles("test")
+public class JobDetailsControllerIntegrationTest {
+    @Autowired
+    private JobDetailsController jobDetailsController;
+    @Autowired
+    private JobService jobService;
+    @Autowired
+    private RenovationRecordService renovationRecordService;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private ExpenseService expenseService;
+    @MockBean
+    private JobRepository jobRepository;
+    @MockBean
+    private RenovationRecordRepository renovationRecordRepository;
+    @MockBean
+    private UserRepository userRepository;
+    @MockBean
+    private Principal principal;
+
+    private MockMvc mockMvc;
+    private RenovationRecord renovationRecord;
+    private User user;
+    private Job job;
+
+    @BeforeEach
+    public void setup() {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
+        user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        when(principal.getName()).thenReturn("jane@doe.nz");
+
+        renovationRecord = new RenovationRecord("Record", "Record", new ArrayList<>(), user.getEmail());
+        job = new Job("Job", "Job", null, null);
+        job.setId(1L);
+        job.setRenovationRecord(renovationRecord);
+        renovationRecord.setJobs(List.of(job));
+
+        for (int i = 1; i <= 150; i++) {
+            Expense expense = new Expense("25", "Example expense description " + (i), "Material", "19/07/2025");
+            job.addExpense(expense);
+        }
+
+        when(renovationRecordRepository.findRenovationRecordsByEmail(Mockito.anyString())).thenReturn(List.of(renovationRecord));
+        when(jobRepository.findById(job.getId())).thenReturn(Optional.of(job));
+    }
+
+    @Test
+    public void getJobDetailsPage_JobExists_JobDetailsPageReturned() throws Exception {
+        when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.ofNullable(job));
+        when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
+
+        mockMvc.perform(get("/my-renovations/job-details")
+                        .param("jobId", job.getId().toString())
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jobDetailsTemplate"))
+                .andExpect(model().attribute("job", job))
+                .andExpect(model().attribute("renovationRecord", renovationRecord))
+                .andExpect(model().attribute("icons", JobService.ICON_LIST))
+                .andExpect(model().attribute("renovationRecords", List.of(renovationRecord)))
+                .andExpect(model().attribute("loggedIn", true));
+    }
+
+    @Test
+    public void getJobDetailsPage_JobDoesNotExist_ErrorPageReturned() throws Exception {
+        when(jobRepository.findById(Mockito.anyLong())).thenReturn(null);
+
+        mockMvc.perform(get("/my-renovations/job-details")
+                        .param("jobId", "1")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("error"))
+                .andExpect(model().attribute("renovationRecords", List.of(renovationRecord)))
+                .andExpect(model().attribute("loggedIn", true));
+    }
+
+    @Test
+    public void getJobDetailsPage_PageDoesNotExist_ErrorPageReturned() throws Exception {
+        when(jobRepository.findById(Mockito.anyLong())).thenReturn(null);
+
+        mockMvc.perform(get("/my-renovations/job-details")
+                        .param("jobId", "1")
+                        .param("expense-page", "25")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("error"))
+                .andExpect(model().attribute("renovationRecords", List.of(renovationRecord)))
+                .andExpect(model().attribute("loggedIn", true));
+    }
+
+    @Test
+    public void userInputtedPage_ValidInput_RedirectsToPaginatedPage() throws Exception {
+        mockMvc.perform(post("/my-renovations/job-details")
+                        .param("jobId", "1")
+                        .param("expense-page", "1")
+                        .param("pageNumber", "3")
+                        .param("fromSearch", String.valueOf(false))
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=1&expense-page=3&fromSearch=false"));
+    }
+
+
+    static Stream<Arguments> jobStatuses() {
+        return Stream.of(
+                Arguments.of("Not Started"),
+                Arguments.of("In Progress"),
+                Arguments.of("Completed"),
+                Arguments.of("Cancelled"),
+                Arguments.of("Blocked")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("jobStatuses")
+    public void updateJobStatus_NewStatusSet_JobStatusChangedToNewStatus(String jobStatus) throws Exception {
+        Mockito.when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
+
+        mockMvc.perform(post("/my-renovations/update-job-status")
+                        .param("jobId", "1")
+                        .param("newJobStatus", jobStatus))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
+        Mockito.verify(jobRepository).save(jobCaptor.capture());
+        job = jobCaptor.getValue();
+        Assertions.assertEquals(jobStatus, job.getStatus());
+    }
+}

@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-import nz.ac.canterbury.seng302.homehelper.entity.LocationQuery;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.*;
@@ -21,6 +20,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
 import java.security.Principal;
@@ -36,10 +36,8 @@ public class EditProfileController {
     private final LocationQueryService locationQueryService;
 
     @Autowired
-    public EditProfileController(UserService userService,
-                                 RenovationRecordService renovationRecordService,
-                                 ImageService imageService,
-                                 LocationService locationService,
+    public EditProfileController(UserService userService, RenovationRecordService renovationRecordService,
+                                 ImageService imageService, LocationService locationService,
                                  LocationQueryService locationQueryService) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
@@ -56,18 +54,14 @@ public class EditProfileController {
      * @return the editProfileTemplate to display to the user.
      */
     @GetMapping("/edit-profile")
-    public String editProfile(Model model, Principal principal, HttpServletRequest request, HttpSession session){
+    public String editProfile(Model model, Principal principal, HttpServletRequest request, HttpSession session) {
+        logger.info("GET /edit-profile");
+
         if (principal == null) {
             return "redirect:/login";
         }
-        String ipAddress = request.getHeader("X-Forwarded-For");
-        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
-            ipAddress = request.getRemoteAddr();
-        } else {
-            ipAddress = ipAddress.split(",")[0];
-        }
-        LocationQuery query = new LocationQuery("", locationQueryService.getBoundingBoxFromIp(ipAddress), null);
-        session.setAttribute("locationQuery", query);
+
+        locationQueryService.setLocationQuerySessionAttribute(request, session);
 
         String email = principal.getName();
         User user = userService.getUser(email);
@@ -89,23 +83,23 @@ public class EditProfileController {
     /**
      * Updates user profile with new details
      * updates old principal with new one by re-authenticating
-     *
      * @param userId    user id (does not change)
      * @param firstName user first name
      * @param lastName  user lastname
      * @param email     user email
      */
     @PostMapping("/edit-profile")
-    public String updateProfile(@RequestParam(name = "userId") Long userId,
-                              @RequestParam(name = "firstName") String firstName,
-                              @RequestParam(name = "lastName") String lastName,
-                              @RequestParam(name = "email") String email,
-                              @RequestParam(name = "streetAddress") String streetAddress,
-                              @RequestParam(name = "suburb") String suburb,
-                              @RequestParam(name = "city") String city,
-                              @RequestParam(name = "postcode") String postcode,
-                              @RequestParam(name = "country") String country,
-                              Model model) {
+    public String updateProfile(
+            @RequestParam(name = "userId") Long userId,
+            @RequestParam(name = "firstName") String firstName,
+            @RequestParam(name = "lastName") String lastName,
+            @RequestParam(name = "email") String email,
+            @RequestParam(name = "streetAddress") String streetAddress,
+            @RequestParam(name = "suburb") String suburb,
+            @RequestParam(name = "city") String city,
+            @RequestParam(name = "postcode") String postcode,
+            @RequestParam(name = "country") String country,
+            Model model) {
         logger.info("POST /edit-profile");
 
         try {
@@ -120,6 +114,17 @@ public class EditProfileController {
             }
             userService.updateDetails(userId, email, firstName, lastName, user.getProfilePicture());
             userService.updateLocation(userId, locationInfo);
+
+            User updatedUser = userService.getUserById(userId);
+            try {
+                Authentication authentication = new UsernamePasswordAuthenticationToken(email, updatedUser.getPassword(), updatedUser.getAuthorities());
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+            } catch(Exception e) {
+                logger.info(e.getMessage());
+            }
+
+            logger.info("Updated Authentication: " + SecurityContextHolder.getContext().getAuthentication().getPrincipal());
+            return "redirect:./profile";
         } catch (IllegalArgumentException e) {
             logger.info("Exception caught");
             model.addAttribute("userId", userId);
@@ -142,46 +147,28 @@ public class EditProfileController {
 
             return "editProfileTemplate";
         }
-
-        User updatedUser = userService.getUserById(userId);
-        try {
-            Authentication authentication = new UsernamePasswordAuthenticationToken(email, updatedUser.getPassword(), updatedUser.getAuthorities());
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-        } catch(Exception e) {
-            logger.info(e.getMessage());
-        }
-
-        logger.info("Updated Authentication: " + SecurityContextHolder.getContext().getAuthentication().getPrincipal());
-        return "redirect:./profile";
     }
 
     /**
      * Updates the user profile picture
      * @param userId The users ID stored in a hidden input in the form
      * @param submittedFile The file which the user has submitted
-     * @param model The representation of data for the thymeleaf display
      * @return The edit profile template
      */
     @PostMapping("/update-image")
-    public String updateUserImage(@RequestParam(name = "userId") Long userId,
-                                  @RequestParam(name = "submittedFile") MultipartFile submittedFile,
-                                  Model model) {
+    public String updateUserImage(
+            @RequestParam(name = "userId") Long userId,
+            @RequestParam(name = "submittedFile") MultipartFile submittedFile,
+            RedirectAttributes redirectAttributes) {
+        logger.info("POST /update-image");
+
         try {
             imageService.validateImage(submittedFile);
             User user = userService.getUserById(userId);
             imageService.saveImage(submittedFile, user);
-            return "redirect:/edit-profile";
         } catch (IOException | IllegalArgumentException e) {
-            User user = userService.getUserById(userId);
-            model.addAttribute("userId", user.getId());
-            model.addAttribute("firstName", user.getFirstName().trim());
-            model.addAttribute("lastName", user.getLastName().trim());
-            model.addAttribute("email", user.getEmail().trim());
-            model.addAttribute("fileErrorMessage", e.getMessage());
-            if (user.getProfilePicture() != null) {
-                model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
-            }
-            return "editProfileTemplate";
+            redirectAttributes.addFlashAttribute("fileErrorMessage", e.getMessage());
         }
+        return "redirect:/edit-profile";
     }
 }

@@ -5,17 +5,19 @@ import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDeta
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ModerationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,10 +30,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -53,7 +53,7 @@ public class RenovationDetailsControllerIntegrationTest {
     @MockBean
     private RenovationRecordRepository renovationRecordRepository;
     @MockBean
-    private TaskRepository taskRepository;
+    private JobRepository jobRepository;
 
     @MockBean
     private UserRepository userRepository;
@@ -90,7 +90,7 @@ public class RenovationDetailsControllerIntegrationTest {
         mockMvc.perform(post("/my-renovations/details/add-tag")
                         .param("id", "1")
                         .param("newTag", "Chic")
-                        .param("task-page", "1")
+                        .param("job-page", "1")
                         .principal(principal))
                 .andExpect(model().attributeDoesNotExist("tagErrorMessage"));
         ArgumentCaptor<Tag> tagArgumentCaptor = ArgumentCaptor.forClass(Tag.class);
@@ -108,13 +108,13 @@ public class RenovationDetailsControllerIntegrationTest {
         RenovationRecord renovationRecord1 = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
         renovationRecord1.setId(1L);
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord1));
-        Mockito.when(taskRepository.findAllFromRenovationRecord(eq(renovationRecord1), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
+        Mockito.when(jobRepository.findAllFromRenovationRecord(eq(renovationRecord1), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
 
 
         mockMvc.perform(get("/my-renovations/details")
                         .param("name", "Record")
                         .param("id", "1")
-                        .param("task-page", "1")
+                        .param("job-page", "1")
                         .principal(principal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("renovationDetailsTemplate"))
@@ -149,7 +149,7 @@ public class RenovationDetailsControllerIntegrationTest {
         renovationRecord.setId(1L);
         renovationRecord.setIsPublic(true);
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
-        Mockito.when(taskRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
+        Mockito.when(jobRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
 
 
         mockMvc.perform(get("/my-renovations/details")
@@ -162,44 +162,44 @@ public class RenovationDetailsControllerIntegrationTest {
     }
 
     @Test
-    public void getRenovationDetails_InvalidPageNumberForNonPaginatedTasks_ReturnsErrorPage() throws Exception {
+    public void getRenovationDetails_InvalidPageNumberForNonPaginatedJobs_ReturnsErrorPage() throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
         RenovationRecord renovationRecord = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
         renovationRecord.setId(1L);
         renovationRecord.setIsPublic(true);
-        renovationRecord.setTasks(List.of(new Task("Task", "Task", "")));
+        renovationRecord.setJobs(List.of(new Job("Job", "Job", "", "")));
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
 
         mockMvc.perform(get("/my-renovations/details")
                         .param("name", "Record")
                         .param("id", "1")
-                        .param("task-page", "1000")
+                        .param("job-page", "1000")
                         .principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("error"));
     }
 
     @Test
-    public void getRenovationDetails_InvalidPageNumberForPaginatedTasks_ReturnsErrorPage() throws Exception {
+    public void getRenovationDetails_InvalidPageNumberForPaginatedJobs_ReturnsErrorPage() throws Exception {
         Principal mockPrincipal = Mockito.mock(Principal.class);
         Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
 
         RenovationRecord renovationRecord = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
         renovationRecord.setId(1L);
         renovationRecord.setIsPublic(true);
-        List<Task> tasks = new ArrayList<>();
+        List<Job> jobs = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
-            tasks.add(new Task("Task", "Task", ""));
+            jobs.add(new Job("Job", "Job", "", ""));
         }
-        renovationRecord.setTasks(tasks);
+        renovationRecord.setJobs(jobs);
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
 
         mockMvc.perform(get("/my-renovations/details")
                         .param("name", "Record")
                         .param("id", "1")
-                        .param("task-page", "1000")
+                        .param("job-page", "1000")
                         .principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("error"));
@@ -217,27 +217,52 @@ public class RenovationDetailsControllerIntegrationTest {
         mockMvc.perform(post("/my-renovations/details/add-tag")
                 .param("id", "1")
                 .param("newTag", "Chic")
-                .param("task-page", "1")
+                .param("job-page", "1")
                 .principal(principal));
         Tag tag = renovationRecord.getTags().get(0);
         Assertions.assertEquals("chic", tag.getName());
     }
 
-    @Test
-    void testAddingTag_RecordNoTagsTagNameLengthGreaterThan15_ThrowsError() throws Exception {
-
+    static Stream<Arguments> invalidTags() {
+        return Stream.of(
+                Arguments.of("Tag;Tag"),
+                Arguments.of("Tag&Tag")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidTags")
+    void testAddingTag_RecordNoTagsTagContainsInvalidCharacters_ThrowsError(String invalidTag) throws Exception {
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
         Mockito.when(principal.getName()).thenReturn("john@cena.com");
-        Mockito.when(taskRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
+        Mockito.when(jobRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
+        Mockito.when(userRepository.findByEmailContainingIgnoreCase("john@cena.com")).thenReturn(user);
+
+        mockMvc.perform(post("/my-renovations/details/add-tag")
+                        .param("id", "1")
+                        .param("newTag", invalidTag)
+                        .param("job-page", "1")
+                        .param("search", "false-0--")
+                        .principal(principal))
+                .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_NAME_INVALID_CHARS));
+
+        ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
+        Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
+    }
+
+    @Test
+    void testAddingTag_RecordNoTagsTagNameLengthGreaterThan15_ThrowsError() throws Exception {
+        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
+        Mockito.when(principal.getName()).thenReturn("john@cena.com");
+        Mockito.when(jobRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
         Mockito.when(userRepository.findByEmailContainingIgnoreCase("john@cena.com")).thenReturn(user);
 
         mockMvc.perform(post("/my-renovations/details/add-tag")
                         .param("id", "1")
                         .param("newTag", "TagTagTagTagTagT")
-                        .param("task-page", "1")
+                        .param("job-page", "1")
                         .param("search", "false-0--")
                         .principal(principal))
-                .andExpect(model().attribute("tagErrorMessage", "The tags must be less than 15 characters long."));
+                .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_NAME_TOO_LONG));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
         Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
@@ -247,15 +272,15 @@ public class RenovationDetailsControllerIntegrationTest {
     void testAddingTag_RecordNoTagsTagNameNoLetters_ThrowsError() throws Exception {
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
         Mockito.when(principal.getName()).thenReturn("john@cena.com");
-        Mockito.when(taskRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
+        Mockito.when(jobRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
         Mockito.when(userRepository.findByEmailContainingIgnoreCase("john@cena.com")).thenReturn(user);
         mockMvc.perform(post("/my-renovations/details/add-tag")
                         .param("id", "1")
                         .param("newTag", "12345")
-                        .param("task-page", "1")
+                        .param("job-page", "1")
                         .param("search", "false-0--")
                         .principal(principal))
-                .andExpect(model().attribute("tagErrorMessage", "The tag must contain at least one letter."));
+                .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_NAME_NO_LETTERS));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
         Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
@@ -270,16 +295,16 @@ public class RenovationDetailsControllerIntegrationTest {
         renovationRecord.addTag(new Tag("e"));
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
         Mockito.when(principal.getName()).thenReturn("john@cena.com");
-        Mockito.when(taskRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
+        Mockito.when(jobRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
         Mockito.when(userRepository.findByEmailContainingIgnoreCase("john@cena.com")).thenReturn(user);
 
         mockMvc.perform(post("/my-renovations/details/add-tag")
                         .param("id", "1")
                         .param("newTag", "tag")
-                        .param("task-page", "1")
+                        .param("job-page", "1")
                         .param("search", "false-0--")
                         .principal(principal))
-                .andExpect(model().attribute("tagErrorMessage", "There is already five tags for this renovation record."));
+                .andExpect(flash().attribute("tagErrorMessage", TagService.FIVE_TAGS_ALREADY_EXIST));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
         Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
@@ -290,16 +315,16 @@ public class RenovationDetailsControllerIntegrationTest {
         renovationRecord.addTag(new Tag("a"));
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
         Mockito.when(principal.getName()).thenReturn("john@cena.com");
-        Mockito.when(taskRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
+        Mockito.when(jobRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
         Mockito.when(userRepository.findByEmailContainingIgnoreCase("john@cena.com")).thenReturn(user);
 
         mockMvc.perform(post("/my-renovations/details/add-tag")
                         .param("id", "1")
                         .param("newTag", "a")
-                        .param("task-page", "1")
+                        .param("job-page", "1")
                         .param("search", "false-0--")
                         .principal(principal))
-                .andExpect(model().attribute("tagErrorMessage", "There is already a tag with that name."));
+                .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_ALREADY_EXISTS));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
         Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
@@ -309,17 +334,17 @@ public class RenovationDetailsControllerIntegrationTest {
     void testAddingTag_RecordNoTagsTagContainsProfanity_ThrowsError() throws Exception {
         Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
         Mockito.when(principal.getName()).thenReturn("john@cena.com");
-        Mockito.when(taskRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
+        Mockito.when(jobRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
         Mockito.when(userRepository.findByEmailContainingIgnoreCase("john@cena.com")).thenReturn(user);
         Mockito.when(moderationService.isProfanity("fuck")).thenReturn(Boolean.TRUE);
 
         mockMvc.perform(post("/my-renovations/details/add-tag")
                         .param("id", "1")
                         .param("newTag", "fuck")
-                        .param("task-page", "1")
+                        .param("job-page", "1")
                         .param("search", "false-0--")
                         .principal(principal))
-                .andExpect(model().attribute("tagErrorMessage", "Tag is not following the system language standards."));
+                .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_NAME_CONTAINS_PROFANITY));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
         Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
@@ -462,5 +487,90 @@ public class RenovationDetailsControllerIntegrationTest {
         Mockito.verify(renovationRecordRepository).save(recordCaptor.capture());
         RenovationRecord record = recordCaptor.getValue();
         Assertions.assertTrue(record.getIsPublic());
+    }
+
+    @Test
+    public void getRenovationDetails_FilteredJobs_NoFilter() throws Exception {
+        Mockito.when(principal.getName()).thenReturn("john@example.com");
+        User user = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
+        Mockito.when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
+
+        RenovationRecord renovationRecord1 = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
+        Job job1 = new Job("job1", "job1", "28/02/2077", "28/03/2077");
+        job1.setStatus("Not Started");
+        renovationRecord1.setJobs(List.of(job1));
+        renovationRecord1.setId(1L);
+        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord1));
+        Mockito.when(jobRepository.findAllFromRenovationRecord(eq(renovationRecord1), any(Pageable.class))).thenReturn(new SliceImpl<>(List.of(job1)));
+
+
+        mockMvc.perform(get("/my-renovations/details")
+                        .param("name", "Record")
+                        .param("id", "1")
+                        .param("job-page", "1")
+                        .param("filter", "false")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("renovationDetailsTemplate"))
+                .andExpect(model().attribute("publicUser", false))
+                .andExpect(model().attribute("jobs", List.of(job1)))
+                .andExpect(model().attribute("jobPages", Collections.singletonList(1)));
+    }
+
+    @Test
+    public void getRenovationDetails_FilteredJobs_FilteredWithResult() throws Exception {
+        Mockito.when(principal.getName()).thenReturn("john@example.com");
+        User user = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
+        Mockito.when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
+
+        RenovationRecord renovationRecord1 = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
+        Job job1 = new Job("job1", "job1", "28/02/2077", "28/03/2077");
+        job1.setStatus("Not Started");
+        Job job2 = new Job("job2", "job2", "28/02/2077", "28/03/2077");
+        job1.setStatus("In Progress");
+        renovationRecord1.setJobs(List.of(job1, job2));
+        renovationRecord1.setId(1L);
+        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord1));
+        Mockito.when(jobRepository.findAllFromRenovationRecordFiltered(eq(renovationRecord1), any(Pageable.class), eq("Not Started"))).thenReturn(new SliceImpl<>(List.of(job1)));
+
+
+        mockMvc.perform(get("/my-renovations/details")
+                        .param("name", "Record")
+                        .param("id", "1")
+                        .param("job-page", "1")
+                        .param("filter", "Not Started")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("renovationDetailsTemplate"))
+                .andExpect(model().attribute("publicUser", false))
+                .andExpect(model().attribute("jobs", List.of(job1)))
+                .andExpect(model().attribute("jobPages", Collections.singletonList(1)));
+    }
+
+    @Test
+    public void getRenovationDetails_FilteredJobs_NoResults() throws Exception {
+        Mockito.when(principal.getName()).thenReturn("john@example.com");
+        User user = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
+        Mockito.when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
+
+        RenovationRecord renovationRecord1 = new RenovationRecord("Record", "Record", List.of(), "john@example.com");
+        Job job1 = new Job("job1", "job1", "28/02/2077", "28/03/2077");
+        job1.setStatus("Not Started");
+        renovationRecord1.setId(1L);
+        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord1));
+        Mockito.when(jobRepository.findAllFromRenovationRecordFiltered(eq(renovationRecord1), any(Pageable.class), eq("Blocked"))).thenReturn(new SliceImpl<>(Collections.emptyList()));
+
+
+        mockMvc.perform(get("/my-renovations/details")
+                        .param("name", "Record")
+                        .param("id", "1")
+                        .param("job-page", "1")
+                        .param("filter", "Blocked")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("renovationDetailsTemplate"))
+                .andExpect(model().attribute("publicUser", false))
+                .andExpect(model().attribute("jobs", Collections.emptyList()))
+                .andExpect(model().attribute("jobPages", Collections.emptyList()));
     }
 }

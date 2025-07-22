@@ -6,7 +6,10 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.time.LocalDate;
 import java.util.Objects;
@@ -20,7 +23,7 @@ public class ValidationService {
     public ValidationService() {}
 
     /**
-     * Takes a password string and checks that it is not weak i.e checks it is longer than 8 characters,
+     * Takes a password string and checks that it is not weak i.e. checks it is longer than 8 characters,
      * contains a capital letter, contains a lower case letter, and a special character.
      * @param password the password string to be checked.
      * @return true if the password passes all checks, false if the password is weak.
@@ -80,7 +83,6 @@ public class ValidationService {
      * @param name the string to be checked.
      * @return true if the name meets the checks, false if the name contains any other characters.
      */
-    //TODO: regex??
     public boolean checkName(String name){
         char character;
         for (int i = 0; i < name.length(); i++) {
@@ -104,7 +106,7 @@ public class ValidationService {
     /**
      * Checks that a given name string is 64 characters long or less.
      * @param name the string to be checked.
-     * @return true if the name is 64 or less characters long, false if the string is longer than 64 characters.
+     * @return true if the name is 64 or fewer characters long, false if the string is longer than 64 characters.
      */
     public boolean correctNameLength(String name) {
         return name.length() <= 64;
@@ -116,7 +118,7 @@ public class ValidationService {
      * @return true if the description is 512 characters long or less, false if the string is longer than 512 characters
      */
     public boolean correctDescriptionLength(String description) {
-        return description.length() <= 512;
+        return description.codePointCount(0, description.length()) <= 512;
     }
 
     /**
@@ -143,7 +145,7 @@ public class ValidationService {
     /**
      * Checks if a given file is a valid file type for a user image
      * @param file a file submitted by the user
-     * @return true if image is valid type and fasle if not
+     * @return true if image is valid type and false if not
      */
     public boolean checkImageType(MultipartFile file) {
         List<String> validTypes = new ArrayList<>();
@@ -285,28 +287,33 @@ public class ValidationService {
     }
 
     /**
-     * Checks that the tag string contains a letter and that it is of a valid length.
-     * @param tag the tag string to be checked.
-     * @return a string containing the errors with the checked tag.
-     *          'LETTER' is contained in the error string if the tag does not contain any letters.
-     *          'LENGTH' is contained if the length of the tag is too long (i.e. greater than 256)
+     * Checks if a tag name contains at least one letter
+     * @param tagName tag name being checked
+     * @return true if tag name contains at least one letter, false otherwise
      */
-    public String checkTagFormat(String tag) {
-        String error = "";
-
+    public Boolean tagNameContainsLetters(String tagName) {
         String tagRegex = "^.*[\\p{L}].*$";
         Pattern pattern = Pattern.compile(tagRegex);
-        Matcher matcher = pattern.matcher(tag);
-        if (!matcher.matches()) {
-            error += "LETTER";
-        }
-        if (tag.length() > 15) {
-            error += "LENGTH";
-        }
-        if (tag.contains("&") || tag.contains(";")) {
-            error += " BAD-CHARACTERS";
-        }
-        return error;
+        Matcher matcher = pattern.matcher(tagName);
+        return matcher.matches();
+    }
+
+    /**
+     * Checks if a tag name is at most 15 characters
+     * @param tagName tag name being checked
+     * @return true if tag name length at most 15, false otherwise
+     */
+    public Boolean correctTagNameLength(String tagName) {
+        return tagName.length() <= 15;
+    }
+
+    /**
+     * Checks if a tag name contains invalid characters
+     * @param tagName tag name being checked
+     * @return true if tag name contains invalid characters, false otherwise
+     */
+    public Boolean tagNameContainsInvalidCharacters(String tagName) {
+        return tagName.contains("&") || tagName.contains(";");
     }
 
     /**
@@ -316,41 +323,97 @@ public class ValidationService {
      * @return true if the record has less than 5 tags, false otherwise.
      */
     public Boolean checkTagsLessThanFive(RenovationRecord record) {
-        return (record.getTags().size() < 5);
+        return record.getTags().size() < 5;
     }
 
     /**
      * Checks if a renovation record already contains a tag
      * @param record the renovation to check
-     * @param tag the tag to check
+     * @param tagName the tag name to check
      * @return true if the renovation record contains the tag, false otherwise.
      */
-    public Boolean checkRenovationContainsTag(RenovationRecord record, String tag) {
-        return (record.getTags().stream().map(Tag::getName).toList().contains(tag));
+    public Boolean checkRenovationContainsTag(RenovationRecord record, String tagName) {
+        return record.getTags().stream().map(Tag::getName).toList().contains(tagName);
     }
 
     /**
-     * Checks a tag and gets all the errors associated with that tag.
-     * @param record (RenovationRecord) the renovation record the tag is being added to.
-     * @param tag (String) the tag being added
-     * @return a string containing the errors for the tag.
-     *          'LETTER' is contained in the error string if the tag does not contain any letters.
-     *          'LENGTH' is contained if the length of the tag is too long (i.e. greater than 256)
-     *          'TAG-NUM' is contained if the renovation record already has 5 tags.
-     *          'TAG_EXISTS' is contained if the renovation record already has the tag.
+     * Checks if a page number falls inside a list of page numbers
+     * @param pageList list of page numbers
+     * @param pageNumber page number being validation
+     * @return true if page number in page list, false otherwise
      */
-    public String tagErrors(RenovationRecord record, String tag) {
-        String error = "";
-        error += checkTagFormat(tag);
-
-        if (!checkTagsLessThanFive(record)) {
-            error += " TAG-NUM";
-        }
-
-        if (checkRenovationContainsTag(record, tag)) {
-            error += " TAG-EXISTS";
-        }
-        return error;
+    public Boolean pageNumberIsInPageList(List<Integer> pageList, Integer pageNumber) {
+        return (pageList.get(0) <= pageNumber) && (pageNumber <= pageList.get(pageList.size() - 1));
     }
 
+    /**
+     * Checks if the expense cost matches the form of a floating point number
+     * @param expenseCost string of the expense cost
+     * @return true if cost matches floating point number form, false otherwise
+     */
+    public Boolean correctExpenseCostFormat(String expenseCost) {
+        String costRegex = "^([0-9]*[.])?[0-9]+$";
+        Pattern costPattern = Pattern.compile(costRegex);
+        Matcher costMatcher = costPattern.matcher(expenseCost);
+        String zeroRegex = "^([0]*[.])?[0]+$";
+        Pattern zeroPattern = Pattern.compile(zeroRegex);
+        Matcher zeroMatcher = zeroPattern.matcher(expenseCost);
+        return costMatcher.matches() && !zeroMatcher.matches();
+    }
+
+    /**
+     * Checks if the expense cost is at most 15 characters long
+     * @param expenseCost string of the expense cost
+     * @return trye if expense cost length is at most 15, false otherwise
+     */
+    public Boolean correctExpenseCostLength(String expenseCost) {
+        return expenseCost.length() <= 15;
+    }
+
+    /**
+     * Checks if a date string is in the right date format
+     * @param date date string being checked
+     * @return true if date string matches format, false otherwise
+     */
+    public Boolean correctDateFormat(String date) {
+        return Pattern.matches("[0-9]{2}/[0-9]{2}/[0-9]{4}", date);
+    }
+
+    /**
+     * Checks if a date string is before today's date
+     * @param dateString date string being checked
+     * @return true if date string is in the past, false otherwise
+     * @throws ParseException thrown if date is not a valid date
+     */
+    public Boolean dateInThePast(String dateString) throws ParseException {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        Date date = dateFormat.parse(dateString);
+        String todayDateString = dateFormat.format(new Date());
+        Date todayDate = dateFormat.parse(todayDateString);
+        return date.before(todayDate);
+    }
+
+    /**
+     * Checks if a date string is after today's date
+     * @param dateString date string being checked
+     * @return true if date string is in the future, false otherwise
+     * @throws ParseException thrown if date is not a valid date
+     */
+    public Boolean dateInTheFuture(String dateString) throws ParseException {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        Date date = dateFormat.parse(dateString);
+        String todayDateString = dateFormat.format(new Date());
+        Date todayDate = dateFormat.parse(todayDateString);
+        return date.after(todayDate);
+    }
+
+    public Boolean dateAfterAnotherDate(String dateString1, String dateString2) throws ParseException {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        Date date1 = dateFormat.parse(dateString1);
+        Date date2 = dateFormat.parse(dateString2);
+        return date1.after(date2);
+    }
 }

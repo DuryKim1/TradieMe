@@ -2,6 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 public class Room {
     @Id
@@ -16,14 +19,19 @@ public class Room {
     @JoinColumn(name = "renovation_record_id")
     private RenovationRecord renovationRecord;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "task_id")
-    private Task task;
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "room_job",
+            joinColumns = @JoinColumn(name = "room_id"),
+            inverseJoinColumns = @JoinColumn(name = "job_id")
+    )
+    private List<Job> jobs;
 
     public Room() {}
 
     public Room(String name) {
         this.name = name;
+        this.jobs = new ArrayList<>();
     }
 
     public Long getId() {
@@ -34,7 +42,7 @@ public class Room {
 
     public RenovationRecord getRenovationRecord() {return renovationRecord;}
 
-    public Task getTask() {return task;}
+    public List<Job> getJobs() {return jobs;}
 
     public void setId(Long id) {this.id = id;}
 
@@ -42,6 +50,10 @@ public class Room {
 
     public void setRenovationRecord(RenovationRecord renovationRecord) {this.renovationRecord = renovationRecord;}
 
-    public void setTask(Task task) {this.task = task;}
+    public void setJobs(List<Job> jobs) {this.jobs = jobs;}
+
+    public void addJob(Job job) {this.jobs.add(job);}
+
+    public void removeJob(Job job) {this.jobs.remove(job);}
 }
 

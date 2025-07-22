@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
@@ -136,7 +135,8 @@ public class LocationSupportFeature {
         renovationRecord.setCountry("");
 
         Mockito.when(principal.getName()).thenReturn("john@example.com");
-        Mockito.when(renovationRecordService.getRecordById(Mockito.anyLong())).thenReturn(renovationRecord);
+        Mockito.when(renovationRecordService.getAndAuthenticateRecord(Mockito.anyString(), Mockito.anyLong(), Mockito.anyString()))
+                .thenReturn(renovationRecord);
 
         RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService, locationService, locationQueryService);
         model = Mockito.mock(Model.class);

@@ -1,0 +1,168 @@
+package nz.ac.canterbury.seng302.homehelper.integration.controller;
+
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobListingController;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.SliceImpl;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.servlet.view.InternalResourceViewResolver;
+
+import java.security.Principal;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+public class JobListingsControllerIntegrationTest {
+    @Autowired
+    private UserService userService;
+    @MockBean
+    private UserRepository userRepository;
+    @Autowired
+    private JobService jobService;
+    @MockBean
+    private JobRepository jobRepository;
+    @Autowired
+    private RenovationRecordService renovationRecordService;
+    @MockBean
+    private RenovationRecordRepository renovationRecordRepository;
+    @Autowired
+    private JobListingController jobListingController;
+
+    private MockMvc mockMvc;
+    private Principal principal;
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final User testUser = new User("John", "Doe", "john@test.com", passwordEncoder.encode("P4$$word"), null, null);
+    private final RenovationRecord testRenovationRecord = new RenovationRecord("test record", "test desc", new ArrayList<>(), testUser.getEmail());
+    private final Job testJob = new Job("Test Job", "Test desc", "01/01/01", "01/01/01");
+    private List<Job> jobs;
+    private Integer pageNumbers;
+
+    @BeforeEach
+    public void setup() {
+
+        jobs = IntStream.range(0, 70)
+                .mapToObj(i -> {
+                    Job job = new Job("Test Job " + (i + 1), "Test desc", "01/01/01", "01/01/01");
+                    job.setRenovationRecord(testRenovationRecord);
+                    job.setIsPosted(true);
+                    job.setRenovationRecord(testRenovationRecord);
+                    return job;
+                })
+                .collect(Collectors.toList());
+
+        testRenovationRecord.setJobs(jobs);
+        pageNumbers = jobs.size()/6;
+
+        mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).setViewResolvers(new InternalResourceViewResolver()).build();
+        testUser.grantAuthority("ROLE_USER");
+        testUser.setId(9999L);
+        principal = new UsernamePasswordAuthenticationToken(testUser.getEmail(), null, testUser.getAuthorities());
+
+
+
+        when(renovationRecordRepository.findAll()).thenReturn(List.of(testRenovationRecord));
+        when(jobRepository.findAllPostedSlice(any())).thenReturn(new SliceImpl<>(jobs));
+        when(jobRepository.findById(testJob.getId())).thenReturn(Optional.of(testJob));
+        when(userRepository.findByEmailContainingIgnoreCase(testUser.getEmail())).thenReturn(testUser);
+
+
+
+    }
+
+
+    @Test
+    void getJobListing_RepoHasJobs_JobsAreDisplayed() throws Exception {
+        mockMvc.perform(get("/job-listings").param("job-page", "1")
+                        .principal(principal))
+                .andExpect(model().attributeDoesNotExist("tagErrorMessage"))
+                .andExpect(model().attributeExists("jobs"));
+    }
+
+    @Test
+    void userInputtedPage_ValidInput() throws Exception {
+        when(jobRepository.findAllPosted()).thenReturn(jobs);
+        mockMvc.perform(post("/job-listings").param("job-page", "1")
+                        .param("pageNumber", "4")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/job-listings?job-page=4"));
+
+    }
+
+    @Test
+    void userInputtedPage_InputTooLarge() throws Exception {
+        mockMvc.perform(post("/job-listings").param("job-page", "1")
+                        .param("pageNumber", "1234512345123451234512345123451234512345123451234512" +
+                                "12345123451234512345345123451234512345123451234512345123451234512345123451234512345")
+        .principal(principal))
+                .andExpect(status().is4xxClientError());
+    }
+    @Test
+    void userInputtedPage_NegativeInput() throws Exception {
+        mockMvc.perform(post("/job-listings").param("job-page", "1")
+                        .param("pageNumber", "-1")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(view().name("error"));
+    }
+
+    @Test
+    void userInputtedPage_InvalidInput() throws Exception {
+        mockMvc.perform(post("/job-listings").param("job-page", "1")
+                        .param("pageNumber", "a")
+                        .principal(principal))
+                .andExpect(status().is4xxClientError());
+    }
+
+
+    @Test
+    void userInputtedPage_LastPage() throws Exception {
+        when(jobRepository.findAllPosted()).thenReturn(jobs);
+        String last = String.valueOf(pageNumbers);
+        mockMvc.perform(post("/job-listings").param("job-page", "1")
+                        .param("pageNumber", last)
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/job-listings?job-page=" + last));
+    }
+
+    @Test
+    void userInputtedPage_FirstPage() throws Exception {
+        when(jobRepository.findAllPosted()).thenReturn(jobs);
+        mockMvc.perform(post("/job-listings").param("job-page", "5")
+                        .param("pageNumber", "1")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/job-listings?job-page=1"));
+    }
+
+}

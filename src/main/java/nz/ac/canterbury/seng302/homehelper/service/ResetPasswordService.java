@@ -35,7 +35,7 @@ public class ResetPasswordService {
     /**
      * Constructor for the resetPasswordService.
      * @param resetPasswordTokenRepository repo for the {@link ResetPasswordToken} entity.
-     * @param taskScheduler spring boot task scheduler.
+     * @param taskScheduler spring boot job scheduler.
      */
     @Autowired
     public ResetPasswordService(ResetPasswordTokenRepository resetPasswordTokenRepository,
@@ -61,7 +61,7 @@ public class ResetPasswordService {
     }
 
     /**
-     * Adds a resetPasswordToken to the repo and schedules a task to delete the token
+     * Adds a resetPasswordToken to the repo and schedules a job to delete the token
      * from the repo ten minutes later.
      * @param resetPasswordToken the token being added to the repo
      */

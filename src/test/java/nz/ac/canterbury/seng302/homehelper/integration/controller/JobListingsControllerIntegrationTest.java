@@ -98,6 +98,7 @@ public class JobListingsControllerIntegrationTest {
 
     }
 
+
     @Test
     void getJobListing_RepoHasJobs_JobsAreDisplayed() throws Exception {
         mockMvc.perform(get("/job-listings").param("job-page", "1")

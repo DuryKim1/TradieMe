@@ -112,6 +112,15 @@
             flex-grow: 0;
             flex-shrink: 0;
         }
+
+        .row-rooms{
+            align-items: stretch;
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            overflow-x: scroll;
+            overflow-y: hidden;
+        }
     </style>
 </head>
 <body>
@@ -199,7 +208,7 @@
     <div th:if="${job.getStartDate() != null}" class="container mb-4 text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></div>
         <h3>Rooms</h3>
         <div class="container mb-3">
-            <div th:if="${!job.getRooms().isEmpty()}" class="row">
+            <div th:if="${!job.getRooms().isEmpty()}" class="row-rooms">
                 <div class="card-room" th:each="room : ${job.getRooms()}">
                     <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" width="20%" height="auto">
                     <h5 class="text-break" th:text="${room.getName()}"></h5>

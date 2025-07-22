@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.PostJobFormController;
+import nz.ac.canterbury.seng302.homehelper.controller.job.PostJobFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;

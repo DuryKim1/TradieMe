@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.controller.renovations;
+package nz.ac.canterbury.seng302.homehelper.controller.job;
 
 
 import jakarta.servlet.http.HttpServletRequest;

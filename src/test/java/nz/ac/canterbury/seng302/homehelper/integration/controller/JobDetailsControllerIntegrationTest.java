@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.JobDetailsController;
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
@@ -33,7 +33,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -137,9 +136,10 @@ public class JobDetailsControllerIntegrationTest {
                         .param("jobId", "1")
                         .param("expense-page", "1")
                         .param("pageNumber", "3")
+                        .param("fromSearch", String.valueOf(false))
                         .principal(principal))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=1&expense-page=3"));
+                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=1&expense-page=3&fromSearch=false"));
     }
 
 

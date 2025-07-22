@@ -58,7 +58,7 @@ public class JobDetailsControllerTest {
         job.setId(1L);
         when(jobService.getJobById(1L)).thenReturn(job);
         when(expenseService.getExpensePages(1, job)).thenReturn(new SliceImpl<>(Collections.emptyList()));
-        when(expenseService.getPageList(1, job)).thenReturn(new ArrayList<Integer>());
+        when(expenseService.getPageList(1, job.getExpenses())).thenReturn(new ArrayList<Integer>());
 
         String viewName = jobDetailsController.getJobDetailsPage(job.getId(), 1, model, principal);
 

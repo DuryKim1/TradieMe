@@ -6,10 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,6 +30,8 @@ public class RenovationDetailsControllerTest {
     private RenovationRecordService renovationRecordService;
     @Mock
     private JobService jobService;
+    @Mock
+    private ExpenseService expenseService;
     @Mock
     private UserService userService;
     @Mock
@@ -78,14 +77,14 @@ public class RenovationDetailsControllerTest {
         Mockito.when(userService.getUser(testUser.getEmail())).thenReturn(testUser);
 
         String viewName = renovationDetailsController.getRenovationDetails(testRecord.getName(), testRecord.getId(),
-                1,"false-0--", "false", model, principal);
+                1, 1,"false-0--", "false", model, principal);
 
         Assertions.assertEquals("renovationDetailsTemplate", viewName);
         Mockito.verify(model).addAttribute("renoName", testRecord.getName());
         Mockito.verify(model).addAttribute("renoId", testRecord.getId());
         Mockito.verify(model).addAttribute("renoDescription", testRecord.getDescription());
         Mockito.verify(model).addAttribute("rooms", testRecord.getRooms());
-        Mockito.verify(model).addAttribute("pages", List.of(1));
+        Mockito.verify(model).addAttribute("jobPages", List.of(1));
         Mockito.verify(model).addAttribute("jobPage", 1);
     }
 
@@ -94,7 +93,7 @@ public class RenovationDetailsControllerTest {
         Mockito.when(renovationRecordService.getRecordById(2L)).thenReturn(null);
 
         String viewName = renovationDetailsController.getRenovationDetails(testRecord.getName(), 2L,
-                1, "", "false", model, principal);
+                1, 1, "", "false", model, principal);
 
         Assertions.assertEquals("error", viewName);
     }
@@ -110,14 +109,16 @@ public class RenovationDetailsControllerTest {
                 false
         );
         Mockito.when(jobService.getPageList(1, testRecord, "false")).thenReturn(List.of(1));
+        Mockito.when(expenseService.getPageList(Mockito.any(), Mockito.anyList())).thenReturn(List.of(1));
 
         String viewName = renovationDetailsController.postJobPageNumber(testRecord.getId(),
-                1, 1, "false-0-", "false", model, principal);
+                1, 1, 1, 1, "false-0-", "false", model, principal);
 
         Assertions.assertEquals("redirect:/my-renovations/details?name="
                 +testRecord.getName()
                 +"&id="+testRecord.getId()
                 +"&job-page=1"
+                +"&expense-page=1"
                 +"&search=false-0-", viewName);
     }
 
@@ -134,12 +135,13 @@ public class RenovationDetailsControllerTest {
         Mockito.when(jobService.getPageList(1, testRecord, "false")).thenReturn(List.of(1));
 
         String viewName = renovationDetailsController.postJobPageNumber(testRecord.getId(),
-                1, 2, "false-0--", "false", model, principal);
+                1, 2, 1, 1, "false-0--", "false", model, principal);
 
         Assertions.assertEquals("redirect:/my-renovations/details?name="
                 +testRecord.getName()
                 +"&id="+testRecord.getId()
                 +"&job-page=1"
+                +"&expense-page=1"
                 +"&search=false-0--", viewName);
     }
 
@@ -148,7 +150,7 @@ public class RenovationDetailsControllerTest {
         Mockito.when(renovationRecordService.getRecordById(2L)).thenReturn(null);
 
         String viewName = renovationDetailsController.postJobPageNumber(2L,
-                1, 1, "false-0-", "false", model, principal);
+                1, 1, 1, 1, "false-0-", "false", model, principal);
 
         Assertions.assertEquals("error", viewName);
     }

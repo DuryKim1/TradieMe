@@ -49,6 +49,7 @@ public class SearchPageFeature {
     private static RoomRepository roomRepository;
     private static RenovationRecord renovationRecord;
     private static List<RenovationRecord> records;
+    private static ExpenseService expenseService;
 
     @BeforeAll
     public static void beforeAll() {
@@ -63,7 +64,8 @@ public class SearchPageFeature {
         jobService = Mockito.mock(JobService.class);
         searchPageController = new SearchPageController(renovationRecordService, userService, tagService);
         homePageController = new HomePageController(renovationRecordService, userService);
-        renovationDetailsController = new RenovationDetailsController(renovationRecordService, userService, jobService, tagService);
+        expenseService = Mockito.mock(ExpenseService.class);
+        renovationDetailsController = new RenovationDetailsController(renovationRecordService, userService, jobService, tagService, expenseService);
 
         User user = new User("first", "last", "john@example.com", "P4$$word",
                 null, null);

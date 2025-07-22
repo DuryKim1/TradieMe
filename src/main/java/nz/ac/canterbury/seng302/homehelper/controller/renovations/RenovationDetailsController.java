@@ -174,8 +174,12 @@ public class RenovationDetailsController {
      * Posts the job page number the user has inputted, validates the number
      * then redirects to the corresponding job page
      * @param renoId ID of the renovation record
-     * @param currentPageNumber Current job page the user is on
+     * @param currentJobPageNumber Current job page the user is on
      * @param newJobPageNumber Job page number the user wants to go to
+     * @param currentExpensePageNumber Current expense page the user is on
+     * @param newExpensePageNumber expense page number the user wants to go to
+     * @param search whether the user came to this page from the search page
+     * @param filter any filters the user has on while looking at the jobs
      * @param principal The currently authenticated user
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf renovationDetailsTemplate
@@ -183,8 +187,10 @@ public class RenovationDetailsController {
     @PostMapping("/my-renovations/details")
     public String postJobPageNumber(
             @RequestParam(name = "id") long renoId,
-            @RequestParam(name = "job-page", defaultValue = "1") Integer currentPageNumber,
+            @RequestParam(name = "job-page", defaultValue = "1") Integer currentJobPageNumber,
             @RequestParam(name = "jobPageNumber") Integer newJobPageNumber,
+            @RequestParam(name = "expense-page", defaultValue = "1") Integer currentExpensePageNumber,
+            @RequestParam(name = "expensePageNumber") Integer newExpensePageNumber,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
             @RequestParam(name = "filter", defaultValue = "false", required = false) String filter,
             Model model,
@@ -193,16 +199,26 @@ public class RenovationDetailsController {
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(renoId);
-            List<Integer> pages = jobService.getPageList(currentPageNumber, record, filter);
+            List<Integer> pages = jobService.getPageList(currentJobPageNumber, record, filter);
 
             if (jobService.pageNumberIsInJobPageList(pages, newJobPageNumber)) {
-                currentPageNumber = newJobPageNumber;
+                currentJobPageNumber = newJobPageNumber;
             }
+
+            List<Expense> expenses = new ArrayList<>();
+            record.getJobs().forEach(job -> expenses.addAll(job.getExpenses()));
+            List<Integer> expensePages = expenseService.getPageList(currentExpensePageNumber, expenses);
+
+            if (expenseService.pageNumberIsInExpensePageList(expensePages, newExpensePageNumber)) {
+                currentExpensePageNumber = newExpensePageNumber;
+            }
+
 
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
                     +"&id="+record.getId()
-                    +"&job-page="+currentPageNumber
+                    +"&job-page="+currentJobPageNumber
+                    +"&expense-page="+currentExpensePageNumber
                     +"&search="+search;
         } catch (Exception e) {
             logger.warn(e.getMessage());

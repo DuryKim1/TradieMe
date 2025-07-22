@@ -545,7 +545,7 @@ public class RenovationDetailsControllerIntegrationTest {
                 .andExpect(view().name("renovationDetailsTemplate"))
                 .andExpect(model().attribute("publicUser", false))
                 .andExpect(model().attribute("jobs", List.of(job1)))
-                .andExpect(model().attribute("pages", Collections.singletonList(1)));
+                .andExpect(model().attribute("jobPages", Collections.singletonList(1)));
     }
 
     @Test
@@ -575,7 +575,7 @@ public class RenovationDetailsControllerIntegrationTest {
                 .andExpect(view().name("renovationDetailsTemplate"))
                 .andExpect(model().attribute("publicUser", false))
                 .andExpect(model().attribute("jobs", List.of(job1)))
-                .andExpect(model().attribute("pages", Collections.singletonList(1)));
+                .andExpect(model().attribute("jobPages", Collections.singletonList(1)));
     }
 
     @Test
@@ -602,6 +602,6 @@ public class RenovationDetailsControllerIntegrationTest {
                 .andExpect(view().name("renovationDetailsTemplate"))
                 .andExpect(model().attribute("publicUser", false))
                 .andExpect(model().attribute("jobs", Collections.emptyList()))
-                .andExpect(model().attribute("pages", Collections.emptyList()));
+                .andExpect(model().attribute("jobPages", Collections.emptyList()));
     }
 }

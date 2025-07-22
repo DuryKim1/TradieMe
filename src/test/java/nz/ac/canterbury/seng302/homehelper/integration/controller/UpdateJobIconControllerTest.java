@@ -41,6 +41,7 @@ public class UpdateJobIconControllerTest {
     private TagService tagService;
     @Autowired
     private TagRepository tagRepository;
+    private static ExpenseService expenseService;
 
     @PostConstruct
     public void setup() {
@@ -51,9 +52,10 @@ public class UpdateJobIconControllerTest {
         validationService = new ValidationService();
         moderationService = new ModerationService();
         jobService = new JobService(jobRepository, Mockito.mock(RoomRepository.class), validationService);
+        expenseService = Mockito.mock(ExpenseService.class);
         tagService = new TagService(tagRepository, validationService, moderationService);
         moderationService = Mockito.mock(ModerationService.class);
-        renovationDetailsController = new RenovationDetailsController(renovationRecordService, Mockito.mock(UserService.class), jobService, tagService);
+        renovationDetailsController = new RenovationDetailsController(renovationRecordService, Mockito.mock(UserService.class), jobService, tagService, expenseService);
         mockMvc = MockMvcBuilders.standaloneSetup(renovationDetailsController).build();
     }
 

@@ -122,7 +122,7 @@
         <div class="tab-pane fade show active" id="nav-details" role="tabpanel" aria-labelledby="nav-details-tab">
             <div class="mt-xxl-3 mb-3">
                 <div class="header-container d-flex flex-column flex-md-row">
-                    <form th:action="@{/my-renovations/details/update-icon(id=${renovationRecord.getId()}, jobId=${job.getId()}, selectedIcon=${icon})}" method="post" >
+                    <form th:action="@{/my-renovations/update-icon(id=${renovationRecord.getId()}, jobId=${job.getId()}, selectedIcon=${icon})}" method="post" >
                         <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
                             <img class="job-icon"
                                  th:src="@{'/icons/' + ${job.getIcon() ?: 'plus-solid'} + '.svg'}"

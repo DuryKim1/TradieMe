@@ -196,7 +196,7 @@ public class JobService {
         }
         for (String roomName : roomNames) {
             for (Room room : renovationRecord.getRooms()) {
-                if (room.getName().equals(roomName)) {
+                if (room.getName().equals(roomName) && !job.getRooms().contains(room)) {
                     room.addJob(job);
                     job.addRoom(room);
                     roomRepository.save(room);

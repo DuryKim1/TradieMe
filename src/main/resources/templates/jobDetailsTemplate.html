@@ -101,6 +101,17 @@
             cursor: pointer;
             text-align: center;
         }
+
+        .card-room {
+            border-radius: 10px;
+            max-width: 30%;
+            padding: .75rem;
+            margin-bottom: -1rem;
+            border: 0;
+            flex-basis: 33.333%;
+            flex-grow: 0;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body>
@@ -189,8 +200,8 @@
         <h3>Rooms</h3>
         <div class="container mb-3">
             <div th:if="${!job.getRooms().isEmpty()}" class="row">
-                <div class="card" th:each="room : ${job.getRooms()}">
-                    <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy">
+                <div class="card-room" th:each="room : ${job.getRooms()}">
+                    <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" width="20%" height="auto">
                     <h5 class="text-break" th:text="${room.getName()}"></h5>
                 </div>
             </div>

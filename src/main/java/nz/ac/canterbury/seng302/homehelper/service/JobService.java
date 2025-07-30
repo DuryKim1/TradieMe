@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
@@ -535,5 +536,13 @@ public class JobService {
             ));
         }
         return jobCards;
+    }
+
+
+
+    Slice<Job> getJobPostedFilterSlice(List<Job> jobs) {
+        Pageable pageRequest = PageRequest.of(0, numberOfJobs);
+        Slice<Job> jobSlice = new SliceImpl<>(jobs, pageRequest, true);
+        return jobSlice;
     }
 }

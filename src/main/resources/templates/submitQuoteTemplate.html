@@ -12,21 +12,34 @@
         <div class="jumbotron text-center">
             <h3 class="display-3">Submit Quote</h3>
         </div>
-        <form id="renovationForm" th:action="@{/submit-quote}" method="post" class="d-block">
+        <form id="renovationForm" th:action="@{/submit-quote(jobId=${jobId})}" method="post" class="d-block">
             <div class="row">
                 <div class="mb-3 position-relative col-md-6">
                     <label for="price" class="form-label">Price</label>
-                    <input type="text" class="form-control" id="price"
-                           th:name="price" th:value="${price}" data-cy="title">
-                    <div id="priceErrorMessage" th:text="${priceErrorMessage}" class="invalid-feedback"></div>
+                    <div class="input-group mb-3">
+                        <span class="input-group-text">$</span>
+                        <input type="text" class="form-control w-35" id="price" autocomplete="off"
+                               th:name="price" th:value="${price}">
+                        <div id="priceErrorMessage" th:text="${priceErrorMessage}" class="invalid-feedback"></div>
+                    </div>
                 </div>
                 <div class="mb-3 col-md-6">
                     <label for="workTime" class="form-label">Estimated Work Time</label>
-                    <input type="text" class="form-control" id="workTime"
-                           th:name="workTime" th:value="${workTime}" data-cy="title">
+                    <input type="text" class="form-control" id="workTime" placeholder="e.g. 1d 20h"
+                           th:name="workTime" th:value="${workTime}">
                     <div id="workTimeErrorMessage" th:text="${workTimeErrorMessage}" class="invalid-feedback"></div>
                 </div>
             </div>
+            <div>
+                <label for="description" class="form-label">Description</label>
+                <textarea type="text" class="form-control" id="description" autocomplete="off"
+                          th:name="description" th:value="${description}"></textarea>
+                <div id="descriptionErrorMessage" th:text="${descriptionErrorMessage}" class="invalid-feedback"></div>
+            </div>
+            <div id="descriptionHelpBlock" class="form-text mb-3" th:text="${descLen}">
+                0/512
+            </div>
+            <p class="fs-4">Contact Details (choose at least one):
             <div class="row">
                 <div class="mb-3 position-relative col-md-6">
                     <label for="email" class="form-label">Email</label>
@@ -40,15 +53,6 @@
                            th:name="phoneNumber" th:value="${phoneNumber}" data-cy="title">
                     <div id="phoneNumberErrorMessage" th:text="${phoneNumberErrorMessage}" class="invalid-feedback"></div>
                 </div>
-            </div>
-            <div>
-                <label for="description" class="form-label">Description</label>
-                <textarea type="text" class="form-control" id="description" autocomplete="off"
-                          th:name="description" th:value="${description}"></textarea>
-                <div id="descriptionErrorMessage" th:text="${descriptionErrorMessage}" class="invalid-feedback"></div>
-            </div>
-            <div id="descriptionHelpBlock" class="form-text mb-3" th:text="${descLen}">
-                0/512
             </div>
             <div class="mt-3">
                 <button id="createExpenseBtn" type="submit" formnovalidate class="btn btn-primary" style="display: block; width: 75%; margin: 4px auto">Submit</button>

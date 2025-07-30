@@ -156,7 +156,7 @@
             <h1 class="text-break ms-4 me-4" th:text="${job.getName()}"></h1>
 
             <a th:if="${publicUser == true}"
-               th:href="@{/submit-quote}" class="btn btn-primary ms-2 mb-2 w-auto">
+               th:href="@{/submit-quote(jobId=${job.getId()})}" class="btn btn-primary ms-2 mb-2 w-auto">
                 Submit Quote
             </a>
 

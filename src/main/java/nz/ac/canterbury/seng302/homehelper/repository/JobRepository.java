@@ -32,4 +32,9 @@ public interface JobRepository extends JpaRepository<Job, Long> {
     @Query("SELECT t FROM Job t WHERE t.isPosted")
     Slice<Job> findAllPostedSlice(Pageable pageable);
 
+    @Query(value = "SELECT * FROM job WHERE job.is_posted = TRUE " +
+            "AND job.name LIKE (concat('%', :keywords, '%') " +
+            "AND job.description LIKE (concat('%', :keywords, '%'))", nativeQuery = true)
+    List<Job> findAllPostedByKeywords(String keywords);
+
 }

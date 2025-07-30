@@ -4,7 +4,8 @@ Feature: U10003
     When I go to the details page of a posted job
     Then I can see the Submit Quote button
 
-   Scenario: AC2
-     Given I am on a posted job details page
-     When I click on the Submit Quote button
-     Then I can see the Submit Quote form that has fields for price, estimated execution time, email, phone number, and description
+   Scenario: AC3
+     Given I am on the Submit Quote form
+     When I input valid values and I press Submit
+     Then the system saves the quote
+     And I am returned to the posted job details page

@@ -5,6 +5,9 @@ import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+/**
+ * Service for helping with quotes
+ */
 @Service
 public class QuoteService {
     private final QuoteRepository quoteRepository;
@@ -14,6 +17,10 @@ public class QuoteService {
         this.quoteRepository = quoteRepository;
     }
 
+    /**
+     * Saves the quote to the repository
+     * @param quote A quote
+     */
     public void addQuote(Quote quote) {
         quoteRepository.save(quote);
     }

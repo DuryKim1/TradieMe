@@ -18,6 +18,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
 
+/**
+ * Controller for the submit quote form
+ */
 @Controller
 public class SubmitQuoteController {
     Logger logger = LoggerFactory.getLogger(RegistrationFormController.class);
@@ -33,6 +36,12 @@ public class SubmitQuoteController {
         this.userService = userService;
     }
 
+    /**
+     * Gets the submit quote form for a particular job
+     * @param jobId ID of the job the quote will be for
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @return Returns submit quote template
+     */
     @GetMapping("/submit-quote")
     public String getSubmitQuoteForm(@RequestParam(name = "jobId") long jobId,
                                      Model model) {
@@ -40,6 +49,18 @@ public class SubmitQuoteController {
         return "submitQuoteTemplate";
     }
 
+    /**
+     * Gets the values entered into the submit quote form and creates a new quote
+     * @param jobId ID of the job the quote will be for
+     * @param price Price entered into the form
+     * @param workTime Work time entered into the form
+     * @param email Email given by the user as their contact details, optional (need email or phone number)
+     * @param phoneNumber Phone number given by user as their contact details, optional (need email or phone number)
+     * @param description Description of quote given by user
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the currently authenticated user.
+     * @return Redirects the user to the job details page of the job they are giving a quote for
+     */
     @PostMapping("/submit-quote")
     public String postSubmitQuoteForm(@RequestParam(name = "jobId") long jobId,
                                       @RequestParam(name = "price") String price,

@@ -430,4 +430,11 @@ public class ValidationService {
         Matcher phoneMatcher = phonePattern.matcher(phoneNumber);
         return phoneMatcher.matches();
     }
+
+    public Boolean checkPositiveNumber(String number) {
+        String numberRegex = "^[1-9]*";
+        Pattern numberPattern = Pattern.compile(numberRegex);
+        Matcher numberMatcher = numberPattern.matcher(number);
+        return numberMatcher.matches();
+    }
 }

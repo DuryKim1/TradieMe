@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.util.List;
 
 /**
  * Controller for the submit quote form
@@ -74,11 +75,28 @@ public class SubmitQuoteController {
 
         Job job = jobService.getJobById(jobId);
         Quote quote = new Quote(price, workTime, email, phoneNumber, description);
-        quote.setJob(job);
-        String userEmail = principal.getName();
-        User user = userService.getUser(userEmail);
-        quote.setUser(user);
-        quoteService.addQuote(quote);
-        return "redirect:/my-renovations/job-details?jobId=" + jobId;
+        try {
+            quoteService.validateQuote(quote);
+            quote.setJob(job);
+            String userEmail = principal.getName();
+            User user = userService.getUser(userEmail);
+            quote.setUser(user);
+            quoteService.addQuote(quote);
+            return "redirect:/my-renovations/job-details?jobId=" + jobId;
+        } catch (IllegalArgumentException e) {
+            setErrorMessages(model, e.getMessage());
+            return "/submit-quote";
+        }
     }
+
+
+    private void setErrorMessages(Model model, String allErrorMessages) {
+        List<String> errorMessages = quoteService.getErrorMessages(allErrorMessages);
+        model.addAttribute("priceErrorMessage", errorMessages.get(0));
+        model.addAttribute("workTimeErrorMessage", errorMessages.get(1));
+        model.addAttribute("descriptionErrorMessage", errorMessages.get(2));
+        model.addAttribute("emailErrorMessage", errorMessages.get(3));
+        model.addAttribute("phoneNumberErrorMessage", errorMessages.get(4));
+    }
+
 }

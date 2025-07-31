@@ -22,6 +22,7 @@ public class QuoteService {
     public static final String QUOTE_PRICE_TOO_LONG = "Quote price must be 15 characters or less";
     public static final String QUOTE_DESCRIPTION_EMPTY = "Quote description cannot be empty";
     public static final String QUOTE_DESCRIPTION_OVER_512_CHARS = "Quote description must be 512 characters or less";
+    public static final String CONTACT_DETAILS_EMPTY = "Contact details cannot be empty";
     public static final String EMAIL_INVALID = "Email address must be in the form 'jane@doe.nz'";
     public static final String PHONE_NUMBER_INVALID = "Email address must be in the form 'jane@doe.nz'";
 
@@ -52,6 +53,10 @@ public class QuoteService {
             errors.add(QUOTE_PRICE_TOO_LONG);
         }
 
+        if (validationService.checkPositiveNumber(quote.getWorkTime())) {
+            errors.add(QUOTE_DESCRIPTION_OVER_512_CHARS);
+        }
+
 
         if (validationService.stringEmpty(quote.getDescription())) {
             errors.add(QUOTE_DESCRIPTION_EMPTY);
@@ -60,18 +65,45 @@ public class QuoteService {
         }
 
         if (validationService.stringEmpty(quote.getEmail()) && validationService.stringEmpty(quote.getPhoneNumber())) {
-            errors.add("")
+            errors.add(CONTACT_DETAILS_EMPTY);
+        } else {
+            if (validationService.checkEmailForm(quote.getEmail())) {
+                errors.add(EMAIL_INVALID);
+            }
+            if (validationService.checkValidPhoneNumber(quote.getPhoneNumber())) {
+                errors.add(PHONE_NUMBER_INVALID);
+            }
         }
-        if (validationService.checkEmailForm(quote.getEmail())) {
-            errors.add(EMAIL_INVALID);
-        }
-        if (validationService.checkValidPhoneNumber(quote.getPhoneNumber())) {
-            errors.add("Phone number must be a valid phone number");
-        }
-
 
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join("\n", errors));
         }
+    }
+
+    public List<String> getErrorMessages(String allErrorMessages) {
+        String priceErrorMessage = "";
+        if (allErrorMessages.contains(QUOTE_PRICE_EMPTY)) {
+            priceErrorMessage = QUOTE_PRICE_EMPTY;
+        }
+        if (allErrorMessages.contains(QUOTE_PRICE_INVALID)) {
+            priceErrorMessage = QUOTE_PRICE_INVALID;
+        }
+        if (allErrorMessages.contains(QUOTE_PRICE_TOO_LONG)) {
+            priceErrorMessage = QUOTE_PRICE_TOO_LONG;
+        }
+
+
+
+        String descriptionErrorMessage = "";
+        if (allErrorMessages.contains(QUOTE_DESCRIPTION_EMPTY)) {
+            descriptionErrorMessage = QUOTE_DESCRIPTION_EMPTY;
+        }
+        if (allErrorMessages.contains(QUOTE_DESCRIPTION_OVER_512_CHARS)) {
+            descriptionErrorMessage = QUOTE_DESCRIPTION_OVER_512_CHARS;
+        }
+
+
+        return List.of(priceErrorMessage, workTimeErrorMessage, descriptionErrorMessage,
+                emailErrorMessage, phoneNumberErrorMessage);
     }
 }

@@ -24,8 +24,8 @@
                     </div>
                 </div>
                 <div class="mb-3 col-md-6">
-                    <label for="workTime" class="form-label">Estimated Work Time</label>
-                    <input type="text" class="form-control" id="workTime" placeholder="e.g. 1d 20h"
+                    <label for="workTime" class="form-label">Estimated Work Time in hours</label>
+                    <input type="text" class="form-control" id="workTime" placeholder="e.g. 3"
                            th:name="workTime" th:value="${workTime}">
                     <div id="workTimeErrorMessage" th:text="${workTimeErrorMessage}" class="invalid-feedback"></div>
                 </div>

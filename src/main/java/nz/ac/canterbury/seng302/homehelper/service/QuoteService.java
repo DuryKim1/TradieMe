@@ -5,16 +5,32 @@ import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Service for helping with quotes
  */
 @Service
 public class QuoteService {
     private final QuoteRepository quoteRepository;
+    private final ValidationService validationService;
+
+
+    public static final String QUOTE_PRICE_EMPTY = "Quote price cannot be empty";
+    public static final String QUOTE_PRICE_INVALID = "Quote price must only include positive numbers, including decimal point numbers";
+    public static final String QUOTE_PRICE_TOO_LONG = "Quote price must be 15 characters or less";
+    public static final String QUOTE_DESCRIPTION_EMPTY = "Quote description cannot be empty";
+    public static final String QUOTE_DESCRIPTION_OVER_512_CHARS = "Quote description must be 512 characters or less";
+    public static final String EMAIL_INVALID = "Email address must be in the form 'jane@doe.nz'";
+    public static final String PHONE_NUMBER_INVALID = "Email address must be in the form 'jane@doe.nz'";
+
+
 
     @Autowired
-    public QuoteService(QuoteRepository quoteRepository) {
+    public QuoteService(QuoteRepository quoteRepository, ValidationService validationService) {
         this.quoteRepository = quoteRepository;
+        this.validationService = validationService;
     }
 
     /**
@@ -23,5 +39,39 @@ public class QuoteService {
      */
     public void addQuote(Quote quote) {
         quoteRepository.save(quote);
+    }
+
+    public void validateQuote(Quote quote) throws IllegalArgumentException {
+        List<String> errors = new ArrayList<>();
+
+        if (validationService.stringEmpty(quote.getPrice())) {
+            errors.add(QUOTE_PRICE_EMPTY);
+        } else if (!validationService.correctExpenseCostFormat(quote.getPrice())) {
+            errors.add(QUOTE_PRICE_INVALID);
+        } else if (!validationService.correctExpenseCostLength(quote.getPrice())) {
+            errors.add(QUOTE_PRICE_TOO_LONG);
+        }
+
+
+        if (validationService.stringEmpty(quote.getDescription())) {
+            errors.add(QUOTE_DESCRIPTION_EMPTY);
+        } else if (!validationService.correctDescriptionLength(quote.getDescription())) {
+            errors.add(QUOTE_DESCRIPTION_OVER_512_CHARS);
+        }
+
+        if (validationService.stringEmpty(quote.getEmail()) && validationService.stringEmpty(quote.getPhoneNumber())) {
+            errors.add("")
+        }
+        if (validationService.checkEmailForm(quote.getEmail())) {
+            errors.add(EMAIL_INVALID);
+        }
+        if (validationService.checkValidPhoneNumber(quote.getPhoneNumber())) {
+            errors.add("Phone number must be a valid phone number");
+        }
+
+
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join("\n", errors));
+        }
     }
 }

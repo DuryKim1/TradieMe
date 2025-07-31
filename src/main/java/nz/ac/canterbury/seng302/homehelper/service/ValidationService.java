@@ -409,11 +409,25 @@ public class ValidationService {
         return date.after(todayDate);
     }
 
+    /**
+     * Checks if a date string is after a specified date
+     * @param dateString1 the date that is being checked
+     * @param dateString2 the date that the other date has to be after
+     * @return a Boolean of if the date is after the second date
+     * @throws ParseException thrown if date is not a valid date
+     */
     public Boolean dateAfterAnotherDate(String dateString1, String dateString2) throws ParseException {
         SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
         dateFormat.setLenient(false);
         Date date1 = dateFormat.parse(dateString1);
         Date date2 = dateFormat.parse(dateString2);
         return date1.after(date2);
+    }
+
+    public Boolean checkValidPhoneNumber(String phoneNumber) {
+        String phoneRegex = "^(\\+\\d{1,2}\\s?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}$";
+        Pattern phonePattern = Pattern.compile(phoneRegex);
+        Matcher phoneMatcher = phonePattern.matcher(phoneNumber);
+        return phoneMatcher.matches();
     }
 }

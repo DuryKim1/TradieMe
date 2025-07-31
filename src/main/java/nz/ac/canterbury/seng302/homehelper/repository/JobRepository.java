@@ -6,8 +6,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -32,9 +34,40 @@ public interface JobRepository extends JpaRepository<Job, Long> {
     @Query("SELECT t FROM Job t WHERE t.isPosted")
     Slice<Job> findAllPostedSlice(Pageable pageable);
 
-//    @Query(value = "SELECT * FROM job WHERE job.is_posted = TRUE " +
-//            "AND job.name LIKE (concat('%', :keywords, '%') " +
-//            "AND job.description LIKE (concat('%', :keywords, '%'))", nativeQuery = true)
-//    List<Job> findAllPostedByKeywords(String keywords);
+    @Query("""
+    SELECT t FROM Job t
+    WHERE t.isPosted = true
+      AND (:keywords IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :keywords, '%')) 
+           OR LOWER(t.description) LIKE LOWER(CONCAT('%', :keywords, '%')))
+      AND (:city IS NULL OR t.renovationRecord.city = :city)
+      AND (:startDate IS NULL OR t.startDate >= :startDate)
+      AND (:dueDate IS NULL OR t.dueDate <= :dueDate)
+      AND (:jobTypes IS NULL OR t.type IN :jobTypes)
+    """)
+    List<Job> findFilteredJobs(
+            @Param("keywords") String keywords,
+            @Param("jobTypes") List<String> jobTypes,
+            @Param("city") String city,
+            @Param("startDate") LocalDate startDate,
+            @Param("dueDate") LocalDate dueDate
+    );
 
+    @Query("""
+    SELECT t FROM Job t
+    WHERE t.isPosted = true
+      AND (:keywords IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :keywords, '%')) 
+           OR LOWER(t.description) LIKE LOWER(CONCAT('%', :keywords, '%')))
+      AND (:city IS NULL OR t.renovationRecord.city = :city)
+      AND (:startDate IS NULL OR t.startDate >= :startDate)
+      AND (:dueDate IS NULL OR t.dueDate <= :dueDate)
+      AND (:jobTypes IS NULL OR t.type IN :jobTypes)
+    """)
+    Slice<Job> findFilteredJobsSlice(
+                @Param("keywords") String keywords,
+                @Param("jobTypes") List<String> jobTypes,
+                @Param("city") String city,
+                @Param("startDate") LocalDate startDate,
+                @Param("dueDate") LocalDate dueDate,
+            Pageable pageable
+    );
 }

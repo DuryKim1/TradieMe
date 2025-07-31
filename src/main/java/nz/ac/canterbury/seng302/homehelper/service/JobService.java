@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
-import org.springframework.data.domain.SliceImpl;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
@@ -465,8 +464,14 @@ public class JobService {
      * Uses Math.ceil to round up the result so that the remaining jobs have a page.
      * @return The total number of pages to be displayed.
      */
-    public int getNumPagesPosted() {
-        List<Job> postedJobs = jobRepository.findAllPosted();
+    public int getNumPagesPosted(JobFilter filter) {
+        List<Job> postedJobs = jobRepository.findFilteredJobs(
+                filter.keywords(),
+                filter.jobTypes(),
+                filter.city(),
+                filter.startDate(),
+                filter.dueDate()
+        );
         if (numberOfJobs == 0 || postedJobs == null || postedJobs.isEmpty()) {
             return 0;
         }
@@ -479,10 +484,17 @@ public class JobService {
      * @param page The page number to select. (Offset for the database query.)
      * @return The Slice object containing the batch of jobs.
      */
-    public Slice<Job> getJobPagesPosted(Integer page) {
+    public Slice<Job> getJobPagesPosted(Integer page, JobFilter filter) {
         Integer userInputDifference = 1;
         Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfJobs);
-        return jobRepository.findAllPostedSlice(pageRequest);
+        return jobRepository.findFilteredJobsSlice(
+                filter.keywords(),
+                filter.jobTypes(),
+                filter.city(),
+                filter.startDate(),
+                filter.dueDate(),
+                pageRequest
+        );
     }
 
 
@@ -495,8 +507,8 @@ public class JobService {
      * @param currentPage the currently active page to base the others off of.
      * @return A list of the visible pagination button pages.
      */
-    public List<Integer> getPageListPosted(Integer currentPage) {
-        int numPages = getNumPagesPosted();
+    public List<Integer> getPageListPosted(Integer currentPage, JobFilter filter) {
+        int numPages = getNumPagesPosted(filter);
         if (numPages > 10) {
             return Stream.of(1, currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2, numPages)
                     .filter(num -> num > 0 && num <= numPages).distinct().toList();
@@ -536,13 +548,5 @@ public class JobService {
             ));
         }
         return jobCards;
-    }
-
-
-
-    Slice<Job> getJobPostedFilterSlice(List<Job> jobs) {
-        Pageable pageRequest = PageRequest.of(0, numberOfJobs);
-        Slice<Job> jobSlice = new SliceImpl<>(jobs, pageRequest, true);
-        return jobSlice;
     }
 }

@@ -216,14 +216,6 @@ img {
     font-size: 16px;
     line-height: normal;
 }
-.rounded {
-    background-color: #f0f0f0;
-    border-radius: 5px;
-    border: 1px solid #939393;
-    padding: 20px;
-    margin: 20px auto;
-    box-shadow: 6px 6px 6px rgba(0, 0, 0, 0.175)
-}
 .job-listing-list {
     display: flex;
     flex-wrap: wrap;

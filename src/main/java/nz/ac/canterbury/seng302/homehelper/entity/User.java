@@ -57,6 +57,10 @@ public class User {
     @JoinColumn(name = "user_id")
     private List<Authority> userRoles;
 
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "user_id")
+    private List<Quote> quotes;
+
     protected User() {}
 
     /**

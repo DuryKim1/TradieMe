@@ -44,7 +44,7 @@
 <body>
     <div th:replace="~{fragments/header :: header}"></div>
 
-    <div class="container ">
+    <div class="container">
         <!-- Page Content -->
         <div class="d-block" style="padding-top: 2%; padding-bottom: 2%; margin: auto; text-align: center">
             <form th:action="@{/search}" method="post">
@@ -150,6 +150,7 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <script>
+        // Error message styling for search bar
         if (document.getElementById("tagErrorMessage").textContent !== "") {
             document.getElementById("tagsInput").style.border = "1px solid red"
         } else {
@@ -167,6 +168,7 @@
             });
         });
 
+        // Page number input bar
         if (document.getElementById("pageNumberBtn") !== null) {
             document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
                 const pageNumber = document.getElementById("pageNumber").value.trim();
@@ -194,6 +196,7 @@
             input.setSelectionRange(length, length);
         }
 
+        // Validates search string for emojis
         document.getElementById("searchBtn").addEventListener("click", function(event) {
             const searchString = document.getElementById("searchString").value;
             // Regex pattern for checking for emojis was provided by Baeldung: https://www.baeldung.com/java-check-letter-emoji
@@ -206,13 +209,14 @@
             }
         })
 
+        // Gets the search string currently entered
         function getSearchString() {
             document.getElementById("currentSearchString").value = document.getElementById("searchString").value;
         }
 
+        // Tag name autocomplete suggestions
         const input = document.getElementById('searchString');
         const suggestionsBox = document.getElementById('suggestions');
-
         input.addEventListener('input', () => {
             const inputValue = input.value.toLowerCase().trim();
             suggestionsBox.innerHTML = '';

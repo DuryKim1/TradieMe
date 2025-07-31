@@ -53,6 +53,10 @@ public class Job {
     @JoinColumn(name = "job_id")
     private List<Expense> expenses;
 
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "job_id")
+    private List<Quote> quotes;
+
     /**
      * JPA required no-args constructor
      */

@@ -1,0 +1,156 @@
+package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
+
+import io.cucumber.java.Before;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobListingController;
+import nz.ac.canterbury.seng302.homehelper.controller.job.SubmitQuoteController;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Quote;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.Assertions;
+import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.ui.Model;
+
+import java.security.Principal;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
+@SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
+public class SubmitQuoteFeature {
+    @Autowired
+    private MockMvc mockMvc;
+    @Autowired
+    private JobService jobService;
+    @Autowired
+    private JobListingController jobListingController;
+    @Autowired
+    private JobDetailsController jobDetailsController;
+    @Autowired
+    private SubmitQuoteController submitQuoteController;
+    @Autowired
+    private QuoteRepository quoteRepository;
+    @Autowired
+    private UserRepository userRepository;
+    private Model model;
+    @Autowired
+    private RenovationRecordService renovationRecordService;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private Principal principal;
+
+    private Job postedJob;
+    private RenovationRecord record;
+    private User user;
+    private ArgumentCaptor<Quote> quoteCaptor;
+
+    @Before
+    public void setup() {
+        when(principal.getName()).thenReturn("jane@doe.nz");
+
+        postedJob = new Job("Job", "Job", "02/02/2026", "01/01/2026");
+        record = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
+        user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        postedJob.setId(1L);
+        postedJob.setIsPosted(true);
+        postedJob.setExpenses(null);
+        postedJob.setRenovationRecord(record);
+    }
+
+    @Given("I am on the Available Jobs page")
+    public void i_am_on_the_available_jobs_page() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();
+
+        mockMvc.perform(get("/job-listings")
+                        .param("job-page", "1")
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"));
+    }
+
+    @When("I go to the details page of a posted job")
+    public void i_go_to_the_details_page_of_a_posted_job() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
+
+        userService.addUser(user);
+        renovationRecordService.addRenovationRecord(record);
+        jobService.addJob(postedJob);
+        assertEquals(postedJob.getName(), jobService.getJobById(postedJob.getId()).getName());
+
+        mockMvc.perform(get("/my-renovations/job-details")
+                        .param("jobId", "1")
+                        .param("expense-page", "1")
+                        .param("fromSearch", "true")
+                        .principal(principal))
+                .andExpect(view().name("jobDetailsTemplate"));
+    }
+
+    @Then("I can see the Submit Quote button")
+    public void i_can_see_the_submit_quote_button() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(submitQuoteController).build();
+
+        mockMvc.perform(get("/submit-quote")
+                        .param("jobId", postedJob.getId().toString()))
+                .andExpect(view().name("submitQuoteTemplate"));
+    }
+
+    @Given("I am on the Submit Quote form")
+    public void i_am_on_the_submit_quote_form() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(submitQuoteController).build();
+
+        mockMvc.perform(get("/submit-quote")
+                        .param("jobId", postedJob.getId().toString()))
+                .andExpect(view().name("submitQuoteTemplate"));
+    }
+
+    @When("I input valid values and I press Submit")
+    public void i_input_valid_values_and_i_press_submit() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                        .param("jobId", postedJob.getId().toString())
+                        .param("price", "2")
+                        .param("workTime", "10h")
+                        .param("email", "jane@doe.nz")
+                        .param("phoneNumber", "1234")
+                        .param("description", "Hi")
+                        .principal(principal));
+    }
+
+    @Then("the system saves the quote")
+    public void the_system_saves_the_quote() {
+        Quote capturedQuote = quoteRepository.findById(1L).get();
+        Assertions.assertEquals("2", capturedQuote.getPrice());
+        Assertions.assertEquals("10h", capturedQuote.getWorkTime());
+        Assertions.assertEquals("jane@doe.nz", capturedQuote.getEmail());
+        Assertions.assertEquals("1234", capturedQuote.getPhoneNumber());
+        Assertions.assertEquals("Hi", capturedQuote.getDescription());
+    }
+
+    @Then("I am returned to the posted job details page")
+    public void i_am_returned_to_the_posted_job_details_page() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                        .param("jobId", postedJob.getId().toString())
+                        .param("price", "2")
+                        .param("workTime", "10h")
+                        .param("email", "jane@doe.nz")
+                        .param("phoneNumber", "1234")
+                        .param("description", "Hi")
+                        .principal(principal))
+                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=" + postedJob.getId()));
+    }
+}

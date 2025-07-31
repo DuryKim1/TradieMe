@@ -4,9 +4,15 @@ import io.cucumber.junit.platform.engine.Constants;
 import io.cucumber.spring.CucumberContextConfiguration;
 import nz.ac.canterbury.seng302.homehelper.HomeHelperApplication;
 import org.junit.platform.suite.api.*;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
+
+import java.security.Principal;
+
+import static org.mockito.Mockito.when;
 
 @Suite
 @IncludeEngines("cucumber")
@@ -20,5 +26,7 @@ import org.springframework.test.context.ContextConfiguration;
 @CucumberContextConfiguration
 @SpringBootTest
 @ActiveProfiles("cucumber")
+@AutoConfigureMockMvc
+@MockBean(Principal.class)
 public class RunCucumberTest {
 }

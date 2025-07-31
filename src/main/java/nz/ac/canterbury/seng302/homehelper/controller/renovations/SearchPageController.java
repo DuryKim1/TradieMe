@@ -59,7 +59,7 @@ public class SearchPageController {
                                 Model model,
                                 Principal principal) {
         logger.info("GET /search?searchString={}&searchTags={}", searchString, searchTags);
-        if (clearSearch) {
+        if (clearSearch || searchString == null) {
             searchString = "";
         }
         List<RenovationRecord> results;

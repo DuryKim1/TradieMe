@@ -94,14 +94,14 @@
       <h2>Filter</h2>
       <div class="d-block">
         <div class="search-container">
-          <span class="search-icon" style="translate: 0 -15px">
+          <span class="search-icon" style="translate: 0 -60px">
             <img th:src="@{'/icons/magnifying-glass-solid-full.svg'}" alt="Search icon"/>
-            </span>
+          </span>
           <form th:action="@{/job-listings(job-page=${jobPage})}" method="get">
             <input type="text" class="search-input" id="keywords-filter" th:name="'keywords-filter'" th:value="${keywordsFilter}" placeholder="Keywords...">
-            <label for="jobType" class="form-label">Job Type</label>
-            <select class="form-select" id="jobType" th:name="jobType">
-              <option th:value="'Any Type'" selected>Any Type</option>
+            <label for="type-filter" class="form-label mt-3">Job Type</label>
+            <select class="form-select" id="type-filter" th:name="typeFilter">
+              <option th:value="null" selected>Any Type</option>
               <option th:value="Carpentry">Carpentry</option>
               <option th:value="Electrical">Electrical</option>
               <option th:value="Plumbing">Plumbing</option>

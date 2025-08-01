@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.net.URI;
 import java.security.Principal;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -60,12 +61,14 @@ public class JobListingController {
     public String getJobListing(
             @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
             @RequestParam(name = "keywords-filter", required = false) String keywordsFilter,
+//            @RequestParam(name = "type-filter", required = false) String typeFilter,
             Principal principal,
             HttpSession session,
             Model model) {
         logger.info("get /job-listings");
         JobFilter filter = new JobFilter( // TODO: add the rest of the filters
                 keywordsFilter,
+//                Collections.singletonList(typeFilter),
                 null,
                 null,
                 null,
@@ -108,11 +111,13 @@ public class JobListingController {
             @RequestParam(name = "job-page", defaultValue = "1") Integer currentPageNumber,
             @RequestParam(name = "pageNumber") Integer newPageNumber,
             @RequestParam(name = "keywords-filter", required = false) String keywordsFilter,
+//            @RequestParam(name = "type-filter", required = false) String typeFilter,
             Model model,
             Principal principal) {
         logger.info("POST /my-renovations/details");
         JobFilter filter = new JobFilter( // TODO: add the rest of the filters
                 keywordsFilter,
+//                Collections.singletonList(typeFilter),
                 null,
                 null,
                 null,

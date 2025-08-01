@@ -4,7 +4,7 @@
 <body>
 
 <!-- Fragment: page-navigation -->
-<div th:fragment="page-navigation(baseUrl, currentPages, currentPage, finalPage, errorMessage, currentPageNumber)">
+<div th:fragment="page-navigation(baseUrl, currentPages, currentPage, finalPage, pageNumberName, pageVariableName, thisPageFieldName, goButtonName, thisPageNumberErrorMessageName)">
     <div class="d-flex container justify-content-center">
 
         <div class="d-block">
@@ -16,10 +16,10 @@
                     <!-- First & Prev -->
                     <ul class="pagination mb-1 d-flex justify-content-center">
                         <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
-                            <a class="page-link" th:href="${baseUrl + '&job-page=1'}">First</a>
+                            <a class="page-link" th:href="${baseUrl + '&'+pageVariableName+'=1'}">First</a>
                         </li>
                         <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
-                            <a class="page-link" th:href="${baseUrl + '&job-page=' + (currentPage - 1)}">Prev</a>
+                            <a class="page-link" th:href="${baseUrl + '&'+pageVariableName+'=' + (currentPage - 1)}">Prev</a>
                         </li>
                     </ul>
 
@@ -31,17 +31,17 @@
                             th:classappend="${page == currentPage} ? ' active'">
                             <a class="page-link"
                                th:text="${page}"
-                               th:href="${baseUrl + '&job-page=' + page}"></a>
+                               th:href="${baseUrl + '&'+pageVariableName+'=' + page}"></a>
                         </li>
                     </ul>
 
                     <!-- Next & Last -->
                     <ul class="pagination d-flex justify-content-center">
                         <li class="page-item" th:classappend="${currentPage == finalPage} ? 'disabled'">
-                            <a class="page-link" th:href="${baseUrl + '&job-page=' + (currentPage + 1)}">Next</a>
+                            <a class="page-link" th:href="${baseUrl + '&'+pageVariableName+'=' + (currentPage + 1)}">Next</a>
                         </li>
                         <li class="page-item" th:classappend="${currentPage == finalPage} ? 'disabled'">
-                            <a class="page-link" th:href="${baseUrl + '&job-page=' + finalPage}">Last</a>
+                            <a class="page-link" th:href="${baseUrl + '&'+pageVariableName+'=' + finalPage}">Last</a>
                         </li>
                     </ul>
                 </div>
@@ -54,19 +54,40 @@
                         <input type="text"
                                class="form-control w-25"
                                placeholder="Enter page number"
-                               name="pageNumber"
-                               th:value="${currentPageNumber}">
-                        <button class="btn btn-primary" type="submit">Go</button>
+                               th:name="${pageNumberName}"
+                               th:id="${thisPageFieldName}">
+                        <button th:id="${goButtonName}" class="btn btn-primary" type="submit">Go</button>
                     </div>
-                    <div class="invalid-feedback d-block"
-                         th:if="${errorMessage}"
-                         th:text="${errorMessage}"></div>
+                    <p th:id="${thisPageNumberErrorMessageName}"
+                         class="invalid-feedback d-block">
+                    </p>
                 </form>
             </div>
         </div>
-
     </div>
+    <script>
+        if (document.getElementById("[[${goButtonName}]]") !== null) {
+            document.getElementById("[[${goButtonName}]]").addEventListener("click", function(event) {
+                const pageNumberInput = document.getElementById("[[${thisPageFieldName}]]");
+                const pageNumberStr = pageNumberInput.value.trim();
+                const pageNumber = parseInt(pageNumberStr, 10);
+
+                if (pageNumberStr === "" || isNaN(pageNumber) || pageNumberStr.includes(".")) {
+                    event.preventDefault();
+                    document.getElementById("[[${thisPageNumberErrorMessageName}]]").textContent = "Please enter a whole number";
+                    pageNumberInput.classList.add("is-invalid");
+                } else if (pageNumber < 1 || pageNumber > "[[${finalPage}]]") {
+                    event.preventDefault();
+                    document.getElementById("[[${thisPageNumberErrorMessageName}]]").textContent =
+                        "The page number is outside the range of available pages";
+                    pageNumberInput.classList.add("is-invalid");
+                }
+            });
+        }
+    </script>
 </div>
+
+
 
 </body>
 </html>

@@ -131,7 +131,6 @@ public class JobListingController {
             );
         } catch (Exception e) {
             logger.warn(e.getMessage());
-            model.addAttribute("pageNumberErrorMessage", e.getMessage());
             return "jobListingPage";
         }
     }

@@ -105,8 +105,16 @@
       </div>
       <!-- Pagination-->
       <div style="position: absolute; bottom: 0; translate: -20px -20px">
-        <div th:replace="fragments/jobListingsPagination.html :: page-navigation('/job-listings?keywords-filter='+${keywordsFilter},
-      ${pages}, ${jobPage}, ${lastPage}, ${pageNumberErrorMessage}, ${pageNumber})" ></div>
+        <div th:replace="fragments/jobListingsPagination.html :: page-navigation(
+  @{/job-listings(keywords-filter=${keywordsFilter})},
+  ${pages},
+  ${jobPage},
+  ${lastPage},
+  'pageNumber',
+  'job-page',
+  'desktopPageField',
+  'desktopGoButton',
+  'desktopPageFieldError')"></div>
       </div>
     </div>
     <div class="rounded" style="min-width: 100%; ">
@@ -188,8 +196,16 @@
       </li>
     </ul>
     <!-- Pagination-->
-    <div th:replace="fragments/jobListingsPagination.html :: page-navigation('/job-listings?keywords-filter='+${keywordsFilter},
-      ${pages}, ${jobPage}, ${lastPage}, ${pageNumberErrorMessage}, ${pageNumber})"></div>
+    <div th:replace="fragments/jobListingsPagination.html :: page-navigation(
+  @{/job-listings(keywords-filter=${keywordsFilter})},
+  ${pages},
+  ${jobPage},
+  ${lastPage},
+  'pageNumber',
+  'job-page',
+  'mobilePageField',
+  'mobileGoButton',
+  'mobilePageFieldError')"></div>
   </div>
 </div>
 
@@ -223,34 +239,6 @@
       desktopView.style.display = "flex";
       mobileView.style.display = "none";
     }
-  }
-
-  // const input = document.getElementById('keywords-filter-field');
-  // const link = document.getElementById('search-link');
-  //
-  // input.addEventListener('input', function () {
-  //   const keyword = encodeURIComponent(input.value);
-  //   const jobPage = 1;
-  //   link.href = `/job-listings?job-page=${jobPage}&keywords-filter=${keyword}`;
-  // });
-
-  // Page number input bar
-  if (document.getElementById("pageNumberBtn") !== null) {
-    document.getElementById("pageNumberBtn").addEventListener("click", function(event) {
-      const pageNumber = document.getElementById("pageNumber").value.trim();
-      let pages = "[[${pages}]]";
-      pages = pages.slice(1, -1).split(", ").map(Number);
-      if (pageNumber.length === 0 || isNaN(Number(pageNumber)) || pageNumber.includes(".")) {
-        event.preventDefault();
-        document.getElementById("pageNumberErrorMessage").textContent = "Please enter a whole number";
-        document.getElementById("pageNumber").classList.add("is-invalid");
-      } else if (!(pages[0] <= pageNumber) || !(pageNumber <= pages[pages.length - 1])) {
-        event.preventDefault();
-        document.getElementById("pageNumberErrorMessage").textContent =
-                "The page number is outside the range of available pages";
-        document.getElementById("pageNumber").classList.add("is-invalid");
-      }
-    })
   }
 </script>
 </body>

@@ -72,7 +72,7 @@ public class JobListingController {
                 null
         );
         User user = userService.getUser(principal.getName());
-        jobService.setNumberOfJobs(6);
+        jobService.setNumberOfJobs(9);
         Slice<Job> jobSlice = jobService.getJobPagesPosted(jobPage, filter);
         List<Integer> pages = jobService.getPageListPosted(jobPage, filter);
 

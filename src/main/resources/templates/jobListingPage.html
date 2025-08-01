@@ -101,7 +101,7 @@
             <input type="text" class="search-input" id="keywords-filter" th:name="'keywords-filter'" th:value="${keywordsFilter}" placeholder="Keywords...">
             <label for="type-filter" class="form-label mt-3">Job Type</label>
             <select class="form-select" id="type-filter" th:name="type-filter">
-              <option th:value="Any" selected>Any Type</option>
+              <option th:value="${typeFilter}" th:text="${typeFilter == null ? 'Any Type': typeFilter}" selected>Any Type</option>
               <option th:value="Carpentry">Carpentry</option>
               <option th:value="Electrical">Electrical</option>
               <option th:value="Plumbing">Plumbing</option>

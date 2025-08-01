@@ -22,6 +22,7 @@ import java.net.URI;
 import java.security.Principal;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Controller that manages the job listing page and job listings queries eg. filters and pagination for jobs
@@ -67,6 +68,9 @@ public class JobListingController {
             Model model) {
         logger.info("get /job-listings");
         logger.info("typeFilter: {}", typeFilter);
+        if (Objects.equals(typeFilter, "") || Objects.equals(typeFilter, "null")) {
+            typeFilter = null;
+        }
         JobFilter filter = new JobFilter( // TODO: add the rest of the filters
                 keywordsFilter,
                 typeFilter,
@@ -91,6 +95,7 @@ public class JobListingController {
         model.addAttribute("jobPage", jobPage);
         model.addAttribute("lastPage", jobService.getNumPagesPosted(filter));
         model.addAttribute("keywordsFilter", keywordsFilter != null ? keywordsFilter : "");
+        model.addAttribute("typeFilter", typeFilter);
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }

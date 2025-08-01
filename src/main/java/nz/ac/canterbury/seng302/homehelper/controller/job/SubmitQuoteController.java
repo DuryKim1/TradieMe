@@ -84,8 +84,9 @@ public class SubmitQuoteController {
             quoteService.addQuote(quote);
             return "redirect:/my-renovations/job-details?jobId=" + jobId;
         } catch (IllegalArgumentException e) {
+            model.addAttribute("jobId", jobId);
             setErrorMessages(model, e.getMessage());
-            return "/submit-quote";
+            return "submitQuoteTemplate";
         }
     }
 

@@ -5,7 +5,8 @@ import java.util.List;
 
 public record JobFilter(
         String keywords,
-        List<String> jobTypes,
+//        List<String> jobTypes,
+        String jobTypes,
         String city,
         LocalDate startDate,
         LocalDate dueDate

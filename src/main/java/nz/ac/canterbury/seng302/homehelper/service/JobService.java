@@ -487,6 +487,7 @@ public class JobService {
     public Slice<Job> getJobPagesPosted(Integer page, JobFilter filter) {
         Integer userInputDifference = 1;
         Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfJobs);
+        System.out.println(filter.jobTypes());
         return jobRepository.findFilteredJobsSlice(
                 filter.keywords(),
                 filter.jobTypes(),

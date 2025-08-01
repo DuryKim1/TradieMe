@@ -37,16 +37,16 @@ public interface JobRepository extends JpaRepository<Job, Long> {
     @Query("""
     SELECT t FROM Job t
     WHERE t.isPosted = true
-      AND (:keywords IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :keywords, '%')) 
-           OR LOWER(t.description) LIKE LOWER(CONCAT('%', :keywords, '%')))
+      AND (:keywords IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :keywords, '%')) OR LOWER(t.description) LIKE LOWER(CONCAT('%', :keywords, '%')))
       AND (:city IS NULL OR t.renovationRecord.city = :city)
       AND (:startDate IS NULL OR t.startDate >= :startDate)
       AND (:dueDate IS NULL OR t.dueDate <= :dueDate)
-      AND (:jobTypes IS NULL OR t.type IN :jobTypes)
+      AND (:jobTypes IS NULL OR t.type = :jobTypes)
     """)
     List<Job> findFilteredJobs(
             @Param("keywords") String keywords,
-            @Param("jobTypes") List<String> jobTypes,
+//            @Param("jobTypes") List<String> jobTypes,
+            @Param("jobTypes") String jobTypes,
             @Param("city") String city,
             @Param("startDate") LocalDate startDate,
             @Param("dueDate") LocalDate dueDate
@@ -55,16 +55,16 @@ public interface JobRepository extends JpaRepository<Job, Long> {
     @Query("""
     SELECT t FROM Job t
     WHERE t.isPosted = true
-      AND (:keywords IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :keywords, '%')) 
-           OR LOWER(t.description) LIKE LOWER(CONCAT('%', :keywords, '%')))
+      AND (:keywords IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :keywords, '%')) OR LOWER(t.description) LIKE LOWER(CONCAT('%', :keywords, '%')))
       AND (:city IS NULL OR t.renovationRecord.city = :city)
       AND (:startDate IS NULL OR t.startDate >= :startDate)
       AND (:dueDate IS NULL OR t.dueDate <= :dueDate)
-      AND (:jobTypes IS NULL OR t.type IN :jobTypes)
+      AND (:jobTypes IS NULL OR t.type = :jobTypes)
     """)
     Slice<Job> findFilteredJobsSlice(
                 @Param("keywords") String keywords,
-                @Param("jobTypes") List<String> jobTypes,
+//                @Param("jobTypes") List<String> jobTypes,
+                @Param("jobTypes") String jobTypes,
                 @Param("city") String city,
                 @Param("startDate") LocalDate startDate,
                 @Param("dueDate") LocalDate dueDate,

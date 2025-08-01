@@ -67,12 +67,17 @@ public class QuoteService {
         if (validationService.stringEmpty(quote.getEmail()) && validationService.stringEmpty(quote.getPhoneNumber())) {
             errors.add(CONTACT_DETAILS_EMPTY);
         } else {
-            if (validationService.checkEmailForm(quote.getEmail()) || validationService.stringEmpty(quote.getEmail())) {
+            if (!validationService.checkEmailForm(quote.getEmail()) && validationService.stringEmpty(quote.getPhoneNumber())) {
                 errors.add(EMAIL_INVALID);
             }
-            if (validationService.checkValidPhoneNumber(quote.getPhoneNumber()) || validationService.stringEmpty(quote.getPhoneNumber())) {
+            if (!validationService.checkValidPhoneNumber(quote.getPhoneNumber()) && validationService.stringEmpty(quote.getEmail())) {
                 errors.add(PHONE_NUMBER_INVALID);
             }
+            if (!validationService.checkValidPhoneNumber(quote.getPhoneNumber()) && !validationService.checkEmailForm(quote.getEmail())) {
+                errors.add(PHONE_NUMBER_INVALID);
+                errors.add(EMAIL_INVALID);
+            }
+
         }
 
         if (!errors.isEmpty()) {

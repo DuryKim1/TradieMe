@@ -58,7 +58,6 @@ public class QuoteService {
             errors.add(QUOTE_TIME_NON_NUMERIC);
         }
 
-
         if (validationService.stringEmpty(quote.getDescription())) {
             errors.add(QUOTE_DESCRIPTION_EMPTY);
         } else if (!validationService.correctDescriptionLength(quote.getDescription())) {

@@ -425,14 +425,14 @@ public class ValidationService {
     }
 
     public Boolean checkValidPhoneNumber(String phoneNumber) {
-        String phoneRegex = "^(\\+\\d{1,2}\\s?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}$";
+        String phoneRegex = "^(\\+\\d{1,3}\\s?)?(\\(?\\d{2,4}\\)?[\\s.-]?)?\\d{3,4}[\\s.-]?\\d{3,4}$";
         Pattern phonePattern = Pattern.compile(phoneRegex);
         Matcher phoneMatcher = phonePattern.matcher(phoneNumber);
         return phoneMatcher.matches();
     }
 
     public Boolean checkPositiveNumber(String number) {
-        String numberRegex = "^[1-9]*";
+        String numberRegex = "^[+]?(\\d+)(\\.\\d+)?$";
         Pattern numberPattern = Pattern.compile(numberRegex);
         Matcher numberMatcher = numberPattern.matcher(number);
         return numberMatcher.matches();

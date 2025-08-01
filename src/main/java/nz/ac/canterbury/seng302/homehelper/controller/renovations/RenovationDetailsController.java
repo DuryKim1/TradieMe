@@ -16,7 +16,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.net.URI;
 import java.security.Principal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -128,6 +130,13 @@ public class RenovationDetailsController {
             model.addAttribute("expensePage", expensePage);
             model.addAttribute("lastExpensePage", expenseService.getNumPages(expenses));
 
+            List<Job> jobs = record.getJobs();
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+            dateFormat.setLenient(false);
+            model.addAttribute("jobNames", jobs.stream().map(Job::getName).toList());
+            model.addAttribute("jobIds", jobs.stream().map(Job::getId).toList());
+            model.addAttribute("jobStartDates", jobs.stream().map(j -> dateFormat.format(new Date(j.getStartDate()))).toList());
+            model.addAttribute("jobDueDates", jobs.stream().map(j -> dateFormat.format(new Date(j.getDueDate()))).toList());
 
             String email = principal.getName();
             User user = userService.getUser(email);

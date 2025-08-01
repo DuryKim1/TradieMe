@@ -1,28 +1,67 @@
 <div th:fragment="calendar">
-    <div id='calendar'></div>
-    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.18/index.global.min.js'></script>
+    <div class="container mt-3" id='calendar'></div>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <script src='/js/fullcalendar/dist/index.global.js'></script>
     <script>
+        let clickTimeout;
+        let jobIds = `[[${jobIds}]]`;
+        jobIds = jobIds.slice(1, -1).split(", ");
+        let jobNames = `[[${jobNames}]]`;
+        jobNames = jobNames.slice(1, -1).split(", ");
+        let jobStartDates = `[[${jobStartDates}]]`;
+        jobStartDates = jobStartDates.slice(1, -1).split(", ");
+        let jobDueDates = `[[${jobDueDates}]]`;
+        jobDueDates = jobDueDates.slice(1, -1).split(", ");
+        let jobs = [];
+        for (let i = 0; i < jobNames.length; i++) {
+            jobs.push({
+                title: jobNames[i],
+                start: jobStartDates[i],
+                end: jobDueDates[i],
+                url: '/my-renovations/job-details?jobId=' + jobIds[i]
+            })
+        }
         document.addEventListener('DOMContentLoaded', function() {
             var calendarEl = document.getElementById('calendar');
             var calendar = new FullCalendar.Calendar(calendarEl, {
+                customButtons: {
+                    custom: {
+                        text: 'hello'
+                    }
+                },
                 initialView: 'dayGridMonth',
-                events: [
-                    {
-                        title: 'My Event',
-                        start: '2025-07-31',
-                        url: 'https://google.com/'
-                    }
-                    // other events here
-                ],
-                eventClick: function(info) {
-                    info.jsEvent.preventDefault(); // don't let the browser navigate
-
-                    if (info.event.url) {
-                        window.open(info.event.url);
-                    }
+                dayMaxEvents: true,
+                headerToolbar: {
+                    start: 'title',
+                    center: '',
+                    end: 'today prev,next'
+                },
+                events: jobs,
+                // JavaScript code for checking for single and double-clicks on calendar events was provided by ChatGPT
+                eventDidMount: function (info) {
+                    const el = info.el;
+                    el.addEventListener('click', function (e) {
+                        if (clickTimeout) {
+                            clearTimeout(clickTimeout);
+                            clickTimeout = null;
+                            onEventDoubleClick(info.event, e);
+                        } else {
+                            clickTimeout = setTimeout(() => {
+                                onEventSingleClick(info.event, e);
+                                clickTimeout = null;
+                            }, 250);
+                        }
+                    });
                 }
             });
             calendar.render();
+            function onEventSingleClick(event, e) {
+                console.log('Single click on event:', event.title);
+            }
+
+            function onEventDoubleClick(event, e) {
+                console.log('Double click on event:', event.title);
+            }
         });
     </script>
 </div>

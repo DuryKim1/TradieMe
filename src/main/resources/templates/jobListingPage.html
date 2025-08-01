@@ -105,7 +105,7 @@
       </div>
       <!-- Pagination-->
       <div style="position: absolute; bottom: 0; translate: -20px -20px">
-        <div th:replace="fragments/jobListingsPagination.html :: page-navigation(
+        <div th:replace="~{fragments/jobListingsPagination.html :: page-navigation(
   @{/job-listings(keywords-filter=${keywordsFilter})},
   ${pages},
   ${jobPage},
@@ -114,7 +114,7 @@
   'job-page',
   'desktopPageField',
   'desktopGoButton',
-  'desktopPageFieldError')"></div>
+  'desktopPageFieldError')}"></div>
       </div>
     </div>
     <div class="rounded" style="min-width: 100%; ">
@@ -196,7 +196,7 @@
       </li>
     </ul>
     <!-- Pagination-->
-    <div th:replace="fragments/jobListingsPagination.html :: page-navigation(
+    <div th:replace="~{fragments/jobListingsPagination.html :: page-navigation(
   @{/job-listings(keywords-filter=${keywordsFilter})},
   ${pages},
   ${jobPage},
@@ -205,7 +205,7 @@
   'job-page',
   'mobilePageField',
   'mobileGoButton',
-  'mobilePageFieldError')"></div>
+  'mobilePageFieldError')}"></div>
   </div>
 </div>
 

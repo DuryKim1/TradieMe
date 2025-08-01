@@ -110,7 +110,7 @@ public class JobListingController {
             @RequestParam(name = "keywords-filter", required = false) String keywordsFilter,
             Model model,
             Principal principal) {
-        logger.info("POST /my-renovations/details");
+        logger.info("POST /job-listings");
         JobFilter filter = new JobFilter( // TODO: add the rest of the filters
                 keywordsFilter,
                 null,
@@ -131,7 +131,7 @@ public class JobListingController {
             );
         } catch (Exception e) {
             logger.warn(e.getMessage());
-            return "jobListingPage";
+            return "error";
         }
     }
 }

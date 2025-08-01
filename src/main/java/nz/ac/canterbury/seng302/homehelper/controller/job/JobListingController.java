@@ -72,7 +72,7 @@ public class JobListingController {
                 null
         );
         User user = userService.getUser(principal.getName());
-        jobService.setNumberOfJobs(6);
+        jobService.setNumberOfJobs(9);
         Slice<Job> jobSlice = jobService.getJobPagesPosted(jobPage, filter);
         List<Integer> pages = jobService.getPageListPosted(jobPage, filter);
 
@@ -87,6 +87,7 @@ public class JobListingController {
         model.addAttribute("pages", pages);
         model.addAttribute("jobPage", jobPage);
         model.addAttribute("lastPage", jobService.getNumPagesPosted(filter));
+        model.addAttribute("keywordsFilter", keywordsFilter != null ? keywordsFilter : "");
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
@@ -126,11 +127,12 @@ public class JobListingController {
                     "?job-page=%s" +
                     "&keywords-filter=%s",
                     currentPageNumber,
-                    keywordsFilter
+                    keywordsFilter != null ? keywordsFilter : ""
             );
         } catch (Exception e) {
             logger.warn(e.getMessage());
-            return "error";
+            model.addAttribute("pageNumberErrorMessage", e.getMessage());
+            return "jobListingPage";
         }
     }
 }

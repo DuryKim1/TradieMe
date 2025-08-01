@@ -94,68 +94,22 @@
       <h2>Filter</h2>
       <div class="d-block">
         <div class="search-container">
-          <span class="search-icon">
+          <span class="search-icon" style="translate: 0 -15px">
             <img th:src="@{'/icons/magnifying-glass-solid-full.svg'}" alt="Search icon"/>
             </span>
           <form th:action="@{/job-listings(job-page=${jobPage})}" method="get">
             <input type="text" class="search-input" id="keywords-filter" th:name="'keywords-filter'" th:value="${keywordsFilter}" placeholder="Keywords...">
-            <button type="submit">Go</button>
+            <button class="btn btn-primary" style="translate: 0 20px" type="submit">Filter results</button>
           </form>
         </div>
       </div>
-      <div class="d-flex container justify-content-center" style="position: absolute; bottom: 0; translate: -460px -20px; left: 0">
-        <div class="d-block">
-          <div th:if="${pages.size() > 1}">
-            <div class="d-flex flex-column flex-md-row justify-content-center">
-              <ul class="pagination mb-1 d-flex justify-content-center">
-                <!-- First -->
-                <li class="page-item" th:classappend="${jobPage == 1} ? 'disabled'">
-                  <a class="page-link" th:href="@{/job-listings(job-page=${1})}">First</a>
-                </li>
-                <!-- Prev -->
-                <li class="page-item" th:classappend="${jobPage == 1} ? 'disabled'">
-                  <a class="page-link" th:href="@{/job-listings(job-page=${jobPage - 1})}">Prev</a>
-                </li>
-              </ul>
-              <ul class="pagination mb-1 d-flex justify-content-center">
-                <!-- pages: -2,-1,+0,+1,+2 -->
-                <li class="page-item" th:each="page : ${pages}" th:if="${jobPage -2 == page ||jobPage -1 == page || jobPage == page || jobPage +1 == page || jobPage +2 == page}" th:classappend="${page == jobPage} ? ' active'">
-                  <a class="page-link" th:text="${page}" th:href="@{/job-listings(job-page=${page})}"></a>
-                </li>
-              </ul>
-              <ul class="pagination d-flex justify-content-center">
-                <!-- Next -->
-                <li class="page-item" th:classappend="${jobPage == lastPage} ? 'disabled'">
-                  <a class="page-link" th:href="@{/job-listings(job-page=${jobPage +1})}">Next</a>
-                </li>
-                <!-- Last -->
-                <li class="page-item" th:classappend="${jobPage == lastPage} ? 'disabled'">
-                  <a class="page-link" th:href="@{/job-listings(job-page=${lastPage})}">Last</a>
-                </li>
-              </ul>
-            </div>
-            <!-- Enter page field and go button -->
-            <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3 d-flex justify-content-center">
-              <form th:action="@{/job-listings(job-page=${jobPage})}" method="post">
-                <div class="input-group">
-                  <input type="text" class="form-control w-25" placeholder="Enter page number" id="pageNumber"
-                         th:name="pageNumber" th:value="${pageNumber}">
-                  <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
-                </div>
-                <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
-              </form>
-            </div>
-          </div>
-        </div>
+      <!-- Pagination-->
+      <div style="position: absolute; bottom: 0; translate: -20px -20px">
+        <div th:replace="fragments/jobListingsPagination.html :: page-navigation('/job-listings?keywords-filter='+${keywordsFilter},
+      ${pages}, ${jobPage}, ${lastPage}, ${pageNumberErrorMessage}, ${pageNumber})" ></div>
       </div>
     </div>
     <div class="rounded" style="min-width: 100%; ">
-<!--      inconsistent: ADD WITH UI OVERHAUL-->
-<!--      <div class="directory">-->
-<!--        <a href="home">Home</a>-->
-<!--        <span class="separator">&gt;</span>-->
-<!--        <a href="">Available Jobs</a>-->
-<!--      </div>-->
       <h2>Available Jobs</h2>
       <ul class="job-listing-list">
         <li th:each="job : ${jobs}">
@@ -186,7 +140,6 @@
   <!-- MOBILE VIEW-->
   <div class="rounded" id="mobile-view" style="display: none;">
     <div class="d-flex">
-<!--      inconsistent: ADD WITH UI OVERHAUL-->
       <div class="directory">
         <a href="home">Home</a>
         <span class="separator">&gt;</span>
@@ -198,11 +151,16 @@
     </div>
     <div id="mySidepanel" class="sidepanel">
       <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
-      <div class="search-container">
-          <span class="search-icon">
+      <div class="d-block">
+        <div class="search-container">
+          <span class="search-icon" style="translate: 0 -15px">
             <img th:src="@{'/icons/magnifying-glass-solid-full.svg'}" alt="Search icon"/>
             </span>
-        <input type="text" class="search-input" placeholder="Keywords...">
+          <form th:action="@{/job-listings(job-page=${jobPage})}" method="get">
+            <input type="text" class="search-input" id="keywords-filter-mobile" th:name="'keywords-filter'" th:value="${keywordsFilter}" placeholder="Keywords...">
+            <button class="btn btn-primary" style="translate: 0 20px" type="submit">Filter results</button>
+          </form>
+        </div>
       </div>
     </div>
     <h2>Available Jobs</h2>
@@ -229,51 +187,9 @@
         </a>
       </li>
     </ul>
-    <div class="d-flex container justify-content-center">
-      <div class="d-block">
-        <div th:if="${pages.size() > 1}">
-          <div class="d-flex flex-column flex-md-row justify-content-center">
-            <ul class="pagination mb-1 d-flex justify-content-center">
-              <!-- First -->
-              <li class="page-item" th:classappend="${jobPage == 1} ? 'disabled'">
-                <a class="page-link" th:href="@{/job-listings(job-page=${1})}">First</a>
-              </li>
-              <!-- Prev -->
-              <li class="page-item" th:classappend="${jobPage == 1} ? 'disabled'">
-                <a class="page-link" th:href="@{/job-listings(job-page=${jobPage - 1})}">Prev</a>
-              </li>
-            </ul>
-            <ul class="pagination mb-1 d-flex justify-content-center">
-              <!-- pages: -2,-1,+0,+1,+2 -->
-              <li class="page-item" th:each="page : ${pages}" th:if="${jobPage -2 == page ||jobPage -1 == page || jobPage == page || jobPage +1 == page || jobPage +2 == page}" th:classappend="${page == jobPage} ? ' active'">
-                <a class="page-link" th:text="${page}" th:href="@{/job-listings(job-page=${page})}"></a>
-              </li>
-            </ul>
-            <ul class="pagination d-flex justify-content-center">
-              <!-- Next -->
-              <li class="page-item" th:classappend="${jobPage == lastPage} ? 'disabled'">
-                <a class="page-link" th:href="@{/job-listings(job-page=${jobPage +1})}">Next</a>
-              </li>
-              <!-- Last -->
-              <li class="page-item" th:classappend="${jobPage == lastPage} ? 'disabled'">
-                <a class="page-link" th:href="@{/job-listings(job-page=${lastPage})}">Last</a>
-              </li>
-            </ul>
-          </div>
-          <!-- Enter page field and go button -->
-          <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3 d-flex justify-content-center">
-            <form th:action="@{/job-listings(job-page=${jobPage})}" method="post">
-              <div class="input-group">
-                <input type="text" class="form-control w-25" placeholder="Enter page number" id="pageNumber"
-                       th:name="pageNumber" th:value="${pageNumber}">
-                <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
-              </div>
-              <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
+    <!-- Pagination-->
+    <div th:replace="fragments/jobListingsPagination.html :: page-navigation('/job-listings?keywords-filter='+${keywordsFilter},
+      ${pages}, ${jobPage}, ${lastPage}, ${pageNumberErrorMessage}, ${pageNumber})"></div>
   </div>
 </div>
 

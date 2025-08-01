@@ -127,11 +127,12 @@ public class JobListingController {
                     "?job-page=%s" +
                     "&keywords-filter=%s",
                     currentPageNumber,
-                    keywordsFilter
+                    keywordsFilter != null ? keywordsFilter : ""
             );
         } catch (Exception e) {
             logger.warn(e.getMessage());
-            return "error";
+            model.addAttribute("pageNumberErrorMessage", e.getMessage());
+            return "jobListingPage";
         }
     }
 }

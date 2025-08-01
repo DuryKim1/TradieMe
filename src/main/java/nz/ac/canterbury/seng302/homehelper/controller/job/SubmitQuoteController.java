@@ -85,6 +85,11 @@ public class SubmitQuoteController {
             return "redirect:/my-renovations/job-details?jobId=" + jobId;
         } catch (IllegalArgumentException e) {
             model.addAttribute("jobId", jobId);
+            model.addAttribute("price", price);
+            model.addAttribute("workTime", workTime);
+            model.addAttribute("email", email);
+            model.addAttribute("phoneNumber", phoneNumber);
+            model.addAttribute("description", description);
             setErrorMessages(model, e.getMessage());
             return "submitQuoteTemplate";
         }

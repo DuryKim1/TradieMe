@@ -15,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.scheduling.TaskScheduler;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -27,6 +28,8 @@ public class UserServiceTest {
     public UserRepository userRepository;
     @Mock
     public ValidationService validationService;
+    @Mock
+    public TaskScheduler taskScheduler;
     @InjectMocks
     public UserService userService;
 

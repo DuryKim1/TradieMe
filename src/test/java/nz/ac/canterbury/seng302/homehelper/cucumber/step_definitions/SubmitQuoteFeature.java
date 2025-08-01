@@ -149,7 +149,7 @@ public class SubmitQuoteFeature {
                         .param("price", "2")
                         .param("workTime", "10")
                         .param("email", "jane@doe.nz")
-                        .param("phoneNumber", "1234")
+                        .param("phoneNumber", "123456789")
                         .param("description", "Hi")
                         .principal(principal))
                 .andExpect(view().name("redirect:/my-renovations/job-details?jobId=" + postedJob.getId()));
@@ -253,7 +253,7 @@ public class SubmitQuoteFeature {
                         .param("price", "2")
                         .param("workTime", "10")
                         .param("email", "jane@doe.nz")
-                        .param("phoneNumber", "")
+                        .param("phoneNumber", "hello")
                         .param("description", "Hi")
                         .principal(principal))
                 .andExpect(model().attribute("phoneNumberErrorMessage", "Phone number must be a valid phone number"));

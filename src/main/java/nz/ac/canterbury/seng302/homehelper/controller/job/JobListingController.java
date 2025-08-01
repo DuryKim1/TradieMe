@@ -87,6 +87,7 @@ public class JobListingController {
         model.addAttribute("pages", pages);
         model.addAttribute("jobPage", jobPage);
         model.addAttribute("lastPage", jobService.getNumPagesPosted(filter));
+        model.addAttribute("keywordsFilter", keywordsFilter != null ? keywordsFilter : "");
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }

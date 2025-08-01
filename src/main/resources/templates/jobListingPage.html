@@ -97,8 +97,8 @@
           <span class="search-icon">
             <img th:src="@{'/icons/magnifying-glass-solid-full.svg'}" alt="Search icon"/>
             </span>
-          <form th:action="@{/job-listings(job-page=${jobPage})}" method="post">
-            <input type="text" class="search-input" id="keywords-filter" th:name="keywords-filter" placeholder="Keywords...">
+          <form th:action="@{/job-listings(job-page=${jobPage})}" method="get">
+            <input type="text" class="search-input" id="keywords-filter" th:name="'keywords-filter'" th:value="${keywordsFilter}" placeholder="Keywords...">
             <button type="submit">Go</button>
           </form>
         </div>

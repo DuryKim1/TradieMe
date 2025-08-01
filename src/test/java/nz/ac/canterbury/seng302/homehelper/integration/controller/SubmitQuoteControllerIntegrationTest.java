@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -48,6 +49,8 @@ public class SubmitQuoteControllerIntegrationTest {
     private UserRepository userRepository;
     @MockBean
     private Principal principal;
+    @MockBean
+    private EmailService emailService;
 
     private MockMvc mockMvc;
     private Job job;

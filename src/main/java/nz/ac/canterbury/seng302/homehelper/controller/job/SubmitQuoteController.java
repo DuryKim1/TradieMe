@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormCo
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -28,12 +29,14 @@ public class SubmitQuoteController {
     private final QuoteService quoteService;
     private final JobService jobService;
     private final UserService userService;
+    private final EmailService emailService;
 
     @Autowired
-    public SubmitQuoteController(QuoteService quoteService, JobService jobService, UserService userService) {
+    public SubmitQuoteController(QuoteService quoteService, JobService jobService, UserService userService, EmailService emailService) {
         this.quoteService = quoteService;
         this.jobService = jobService;
         this.userService = userService;
+        this.emailService = emailService;
     }
 
     /**
@@ -77,8 +80,19 @@ public class SubmitQuoteController {
         quote.setJob(job);
         String userEmail = principal.getName();
         User user = userService.getUser(userEmail);
+        if (quoteService.checkIfAlreadyQuoted(user, jobService.getJobById(jobId))) {
+            model.addAttribute("quotedErrorMessage", "You have already submitted a quote for this job");
+            model.addAttribute("jobId", jobId);
+            model.addAttribute("price", price);
+            model.addAttribute("workTime", workTime);
+            model.addAttribute("email", email);
+            model.addAttribute("phoneNumber", phoneNumber);
+            model.addAttribute("description", description);
+            return "submitQuoteTemplate";
+        }
         quote.setUser(user);
         quoteService.addQuote(quote);
+        emailService.sendQuoteReceivedEmail(job);
         return "redirect:/my-renovations/job-details?jobId=" + jobId;
     }
 }

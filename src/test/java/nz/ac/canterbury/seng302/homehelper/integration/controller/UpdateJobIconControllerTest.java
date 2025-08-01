@@ -36,6 +36,7 @@ public class UpdateJobIconControllerTest {
     private MockMvc mockMvc;
     private LocationService locationService;
     private ExpenseService expenseService;
+    private QuoteService quoteService;
 
     @PostConstruct
     public void setup() {
@@ -47,7 +48,7 @@ public class UpdateJobIconControllerTest {
         expenseService = new ExpenseService(expenseRepository);
         jobService = new JobService(jobRepository, Mockito.mock(RoomRepository.class), validationService);
         expenseService = Mockito.mock(ExpenseService.class);
-        jobDetailsController = new JobDetailsController(jobService, renovationRecordService, Mockito.mock(UserService.class), expenseService);
+        jobDetailsController = new JobDetailsController(jobService, renovationRecordService, Mockito.mock(UserService.class), expenseService, quoteService);
         mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
     }
 

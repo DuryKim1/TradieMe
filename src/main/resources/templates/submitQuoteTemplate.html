@@ -54,6 +54,7 @@
                     <div id="phoneNumberErrorMessage" th:text="${phoneNumberErrorMessage}" class="invalid-feedback"></div>
                 </div>
             </div>
+            <div id="quotedErrorMessage" th:text="${quotedErrorMessage}"></div>
             <div class="mt-3">
                 <button id="createExpenseBtn" type="submit" formnovalidate class="btn btn-primary" style="display: block; width: 75%; margin: 4px auto">Submit</button>
                 <a th:href="@{/my-renovations/job-details(jobId=${jobId})}" style="display: block; width: 75%; margin: 4px auto" class="btn btn-secondary">Cancel</a>

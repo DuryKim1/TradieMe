@@ -8,10 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.ExpenseService;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,6 +30,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -59,6 +57,8 @@ public class JobDetailsControllerIntegrationTest {
     private UserRepository userRepository;
     @MockBean
     private Principal principal;
+    @MockBean
+    private QuoteService quoteService;
 
     private MockMvc mockMvc;
     private RenovationRecord renovationRecord;
@@ -84,6 +84,7 @@ public class JobDetailsControllerIntegrationTest {
 
         when(renovationRecordRepository.findRenovationRecordsByEmail(Mockito.anyString())).thenReturn(List.of(renovationRecord));
         when(jobRepository.findById(job.getId())).thenReturn(Optional.of(job));
+        when(quoteService.checkIfAlreadyQuoted(any(), any())).thenReturn(false);
     }
 
     @Test

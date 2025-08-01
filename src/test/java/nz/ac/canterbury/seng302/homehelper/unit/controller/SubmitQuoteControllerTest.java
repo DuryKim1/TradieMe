@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.job.SubmitQuoteController;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -29,6 +30,8 @@ public class SubmitQuoteControllerTest {
     private Model model;
     @Mock
     private Principal principal;
+    @Mock
+    private EmailService emailService;
 
     @Test
     public void getSubmitQuoteForm_SubmitQuoteFormTemplateReturned() {

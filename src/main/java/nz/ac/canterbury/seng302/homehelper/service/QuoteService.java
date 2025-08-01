@@ -25,7 +25,7 @@ public class QuoteService {
     public static final String QUOTE_DESCRIPTION_OVER_512_CHARS = "Quote description must be 512 characters or less";
     public static final String CONTACT_DETAILS_EMPTY = "Contact details cannot both be empty";
     public static final String EMAIL_INVALID = "Email address must be in the form 'jane@doe.nz'";
-    public static final String PHONE_NUMBER_INVALID = "Email address must be in the form 'jane@doe.nz'";
+    public static final String PHONE_NUMBER_INVALID = "Phone number must be a valid phone number";
 
 
 
@@ -67,10 +67,10 @@ public class QuoteService {
         if (validationService.stringEmpty(quote.getEmail()) && validationService.stringEmpty(quote.getPhoneNumber())) {
             errors.add(CONTACT_DETAILS_EMPTY);
         } else {
-            if (validationService.checkEmailForm(quote.getEmail())) {
+            if (validationService.checkEmailForm(quote.getEmail()) || validationService.stringEmpty(quote.getEmail())) {
                 errors.add(EMAIL_INVALID);
             }
-            if (validationService.checkValidPhoneNumber(quote.getPhoneNumber())) {
+            if (validationService.checkValidPhoneNumber(quote.getPhoneNumber()) || validationService.stringEmpty(quote.getPhoneNumber())) {
                 errors.add(PHONE_NUMBER_INVALID);
             }
         }

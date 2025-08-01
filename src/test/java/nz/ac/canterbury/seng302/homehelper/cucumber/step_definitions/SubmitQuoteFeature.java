@@ -29,6 +29,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
@@ -124,9 +125,9 @@ public class SubmitQuoteFeature {
         mockMvc.perform(post("/submit-quote")
                         .param("jobId", postedJob.getId().toString())
                         .param("price", "2")
-                        .param("workTime", "10h")
+                        .param("workTime", "10")
                         .param("email", "jane@doe.nz")
-                        .param("phoneNumber", "1234")
+                        .param("phoneNumber", "123456789")
                         .param("description", "Hi")
                         .principal(principal));
     }
@@ -135,9 +136,9 @@ public class SubmitQuoteFeature {
     public void the_system_saves_the_quote() {
         Quote capturedQuote = quoteRepository.findById(1L).get();
         Assertions.assertEquals("2", capturedQuote.getPrice());
-        Assertions.assertEquals("10h", capturedQuote.getWorkTime());
+        Assertions.assertEquals("10", capturedQuote.getWorkTime());
         Assertions.assertEquals("jane@doe.nz", capturedQuote.getEmail());
-        Assertions.assertEquals("1234", capturedQuote.getPhoneNumber());
+        Assertions.assertEquals("123456789", capturedQuote.getPhoneNumber());
         Assertions.assertEquals("Hi", capturedQuote.getDescription());
     }
 
@@ -146,11 +147,116 @@ public class SubmitQuoteFeature {
         mockMvc.perform(post("/submit-quote")
                         .param("jobId", postedJob.getId().toString())
                         .param("price", "2")
-                        .param("workTime", "10h")
+                        .param("workTime", "10")
                         .param("email", "jane@doe.nz")
                         .param("phoneNumber", "1234")
                         .param("description", "Hi")
                         .principal(principal))
                 .andExpect(view().name("redirect:/my-renovations/job-details?jobId=" + postedJob.getId()));
+    }
+
+    @When("I enter empty or invalid values for price and I press Submit")
+    public void i_enter_empty_or_invalid_values_for_cost_and_press_Submit() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                .param("jobId", postedJob.getId().toString())
+                .param("price", "")
+                .param("workTime", "10")
+                .param("email", "jane@doe.nz")
+                .param("phoneNumber", "1234")
+                .param("description", "Hi")
+                .principal(principal));
+    }
+
+    @When("I enter empty or invalid values for estimated execution time and I press Submit")
+    public void i_enter_empty_or_invalid_values_for_estimated_execution_time_and_press_Submit() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                .param("jobId", postedJob.getId().toString())
+                .param("price", "2")
+                .param("workTime", "")
+                .param("email", "jane@doe.nz")
+                .param("phoneNumber", "1234")
+                .param("description", "Hi")
+                .principal(principal));
+    }
+
+    @When("I enter empty or invalid values for email and I press Submit")
+    public void i_enter_empty_or_invalid_values_for_email_and_press_Submit() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                .param("jobId", postedJob.getId().toString())
+                .param("price", "2")
+                .param("workTime", "10")
+                .param("email", "")
+                .param("phoneNumber", "1234")
+                .param("description", "Hi")
+                .principal(principal));
+    }
+
+    @When("I enter empty or invalid values for phone number and I press Submit")
+    public void i_enter_empty_or_invalid_values_for_phone_number_and_press_Submit() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                .param("jobId", postedJob.getId().toString())
+                .param("price", "2")
+                .param("workTime", "10")
+                .param("email", "jane@doe.nz")
+                .param("phoneNumber", "")
+                .param("description", "Hi")
+                .principal(principal));
+    }
+
+    @Then("I am shown the price error message")
+    public void i_am_shown_the_price_error_message() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                .param("jobId", postedJob.getId().toString())
+                .param("price", "")
+                .param("workTime", "10")
+                .param("email", "jane@doe.nz")
+                .param("phoneNumber", "1234")
+                .param("description", "Hi")
+                .principal(principal))
+            .andExpect(model().attribute("priceErrorMessage", "Quote price cannot be empty"));
+
+    }
+
+    @Then("I am shown the estimated execution time error message")
+    public void i_am_shown_the_estimated_execution_time_error_message() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                        .param("jobId", postedJob.getId().toString())
+                        .param("price", "2")
+                        .param("workTime", "")
+                        .param("email", "jane@doe.nz")
+                        .param("phoneNumber", "1234")
+                        .param("description", "Hi")
+                        .principal(principal))
+                .andExpect(model().attribute("workTimeErrorMessage", "Estimated time must not be empty and must be numeric"));
+
+    }
+
+    @Then("I am shown the email error message")
+    public void i_am_shown_the_email_error_message() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                        .param("jobId", postedJob.getId().toString())
+                        .param("price", "2")
+                        .param("workTime", "10")
+                        .param("email", "")
+                        .param("phoneNumber", "1234")
+                        .param("description", "Hi")
+                        .principal(principal))
+                .andExpect(model().attribute("emailErrorMessage", "Email address must be in the form 'jane@doe.nz'"));
+
+    }
+
+
+    @Then("I am shown the phone number error message")
+    public void i_am_shown_the_phone_number_error_message() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                        .param("jobId", postedJob.getId().toString())
+                        .param("price", "2")
+                        .param("workTime", "10")
+                        .param("email", "jane@doe.nz")
+                        .param("phoneNumber", "")
+                        .param("description", "Hi")
+                        .principal(principal))
+                .andExpect(model().attribute("phoneNumberErrorMessage", "Phone number must be a valid phone number"));
+
     }
 }

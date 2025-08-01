@@ -171,7 +171,7 @@ public class ValidationService {
      * @return True if there is at least a street address and false if not
      */
     public boolean correctLocationInfo(List<String> locationInfo) {
-        if (locationInfo.get(0) == null) {
+        if (locationInfo.getFirst() == null) {
             for (String location : locationInfo.subList(1, locationInfo.size())) {
                 if (location != null) {
                     return false;
@@ -292,7 +292,7 @@ public class ValidationService {
      * @return true if tag name contains at least one letter, false otherwise
      */
     public Boolean tagNameContainsLetters(String tagName) {
-        String tagRegex = "^.*[\\p{L}].*$";
+        String tagRegex = "^.*\\p{L}.*$";
         Pattern pattern = Pattern.compile(tagRegex);
         Matcher matcher = pattern.matcher(tagName);
         return matcher.matches();
@@ -343,7 +343,7 @@ public class ValidationService {
      * @return true if page number in page list, false otherwise
      */
     public Boolean pageNumberIsInPageList(List<Integer> pageList, Integer pageNumber) {
-        return (pageList.get(0) <= pageNumber) && (pageNumber <= pageList.get(pageList.size() - 1));
+        return (pageList.getFirst() <= pageNumber) && (pageNumber <= pageList.getLast());
     }
 
     /**
@@ -355,7 +355,7 @@ public class ValidationService {
         String costRegex = "^([0-9]*[.])?[0-9]+$";
         Pattern costPattern = Pattern.compile(costRegex);
         Matcher costMatcher = costPattern.matcher(expenseCost);
-        String zeroRegex = "^([0]*[.])?[0]+$";
+        String zeroRegex = "^(0*[.])?0+$";
         Pattern zeroPattern = Pattern.compile(zeroRegex);
         Matcher zeroMatcher = zeroPattern.matcher(expenseCost);
         return costMatcher.matches() && !zeroMatcher.matches();

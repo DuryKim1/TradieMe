@@ -1,10 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
+
+import java.util.List;
 
 public class QuoteServiceTest {
     @Mock
@@ -23,7 +26,23 @@ public class QuoteServiceTest {
     public static final String EMAIL_INVALID = "Email address must be in the form 'jane@doe.nz'";
     public static final String PHONE_NUMBER_INVALID = "Email address must be in the form 'jane@doe.nz'";
 
+    @Test
+    public void getErrorMessages_AllEmptyErrorsMessages_ReturnsTrue() {
+        String testAllErrorMessages = QUOTE_PRICE_EMPTY + QUOTE_TIME_NON_NUMERIC + QUOTE_DESCRIPTION_EMPTY + CONTACT_DETAILS_EMPTY;
+        Assertions.assertEquals(List.of(QUOTE_PRICE_EMPTY, QUOTE_TIME_NON_NUMERIC, QUOTE_DESCRIPTION_EMPTY,
+                CONTACT_DETAILS_EMPTY, ""), quoteService.getErrorMessages(testAllErrorMessages));
+    }
 
+    @Test
+    public void getErrorMessages_AllInvalidErrorMessages_ReturnsTrue() {
+        String testAllErrorMessages = QUOTE_PRICE_INVALID + QUOTE_TIME_NON_NUMERIC + QUOTE_DESCRIPTION_OVER_512_CHARS + EMAIL_INVALID + PHONE_NUMBER_INVALID;
+        Assertions.assertEquals(List.of(QUOTE_PRICE_INVALID, QUOTE_TIME_NON_NUMERIC, QUOTE_DESCRIPTION_OVER_512_CHARS,
+                EMAIL_INVALID, PHONE_NUMBER_INVALID), quoteService.getErrorMessages(testAllErrorMessages));
+    }
 
-
+    @Test
+    public void getErrorMessages_OnlyQuotePriceTooLong_ReturnsTrue() {
+        String testAllErrorMessages = QUOTE_PRICE_TOO_LONG;
+        Assertions.assertEquals(List.of(QUOTE_PRICE_TOO_LONG, "", "", "", ""), quoteService.getErrorMessages(testAllErrorMessages));
+    }
 }

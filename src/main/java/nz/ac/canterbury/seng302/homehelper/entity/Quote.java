@@ -54,16 +54,8 @@ public class Quote {
         return price;
     }
 
-    public void setPrice(String price) {
-        this.price = price;
-    }
-
     public String getWorkTime() {
         return workTime;
-    }
-
-    public void setWorkTime(String workTime) {
-        this.workTime = workTime;
     }
 
     public String getEmail() {
@@ -76,10 +68,6 @@ public class Quote {
 
     public String getPhoneNumber() {
         return phoneNumber;
-    }
-
-    public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
     }
 
     public String getDescription() {

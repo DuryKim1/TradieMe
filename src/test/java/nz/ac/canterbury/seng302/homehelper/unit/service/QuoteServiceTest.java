@@ -39,4 +39,12 @@ public class QuoteServiceTest {
         when(quoteRepository.findAllByUser(any())).thenReturn(quotes);
         Assertions.assertTrue(quoteService.checkIfAlreadyQuoted(user, job));
     }
+
+    @Test
+    public void checkIfAlreadyQuoted_HasNotQuotes_ReturnFalse() {
+        User user = new User("Jane", "Doe", "jane@example.com", "Pass", null, null);
+        Job job = new Job("Example", "Desc", "11/10/25", "12/10/25");
+        when(quoteRepository.findAllByUser(any())).thenReturn(new ArrayList<Quote>());
+        Assertions.assertFalse(quoteService.checkIfAlreadyQuoted(user, job));
+    }
 }

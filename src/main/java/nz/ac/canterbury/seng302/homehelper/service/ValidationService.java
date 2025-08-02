@@ -424,6 +424,11 @@ public class ValidationService {
         return date1.after(date2);
     }
 
+    /**
+     * checks if a string is a valid phone number
+     * @param phoneNumber the string being checked
+     * @return a boolean that is true if the phone number is valid
+     */
     public Boolean checkValidPhoneNumber(String phoneNumber) {
         String phoneRegex = "^(\\+\\d{1,3}\\s?)?(\\(?\\d{2,4}\\)?[\\s.-]?)?\\d{3,4}[\\s.-]?\\d{3,4}$";
         Pattern phonePattern = Pattern.compile(phoneRegex);
@@ -431,6 +436,11 @@ public class ValidationService {
         return phoneMatcher.matches();
     }
 
+    /**
+     * checks if a string is a positive number
+     * @param number the string being checked
+     * @return a boolean that is true if the number is positive
+     */
     public Boolean checkPositiveNumber(String number) {
         String numberRegex = "^[+]?(\\d+)(\\.\\d+)?$";
         Pattern numberPattern = Pattern.compile(numberRegex);

@@ -43,6 +43,11 @@ public class QuoteService {
         quoteRepository.save(quote);
     }
 
+    /**
+     * validates that the quote is in the correct format
+     * @param quote the quote being checked
+     * @throws IllegalArgumentException throws an error containing all the errors found in the quote
+     */
     public void validateQuote(Quote quote) throws IllegalArgumentException {
         List<String> errors = new ArrayList<>();
 
@@ -85,6 +90,11 @@ public class QuoteService {
         }
     }
 
+    /**
+     * turns a string with all the error messages in it into a list of all the error messages
+     * @param allErrorMessages a string with all the error messages for the quote in a string
+     * @return a list of all the error messages seperated so that you can tell which error message is for which field
+     */
     public List<String> getErrorMessages(String allErrorMessages) {
         String priceErrorMessage = "";
         if (allErrorMessages.contains(QUOTE_PRICE_EMPTY)) {

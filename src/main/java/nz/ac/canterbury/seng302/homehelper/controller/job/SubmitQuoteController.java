@@ -96,6 +96,11 @@ public class SubmitQuoteController {
     }
 
 
+    /**
+     * function to set the error message attributes instead of doing it all in the post function
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param allErrorMessages a string that contains all the error messages found in the posted quote
+     */
     private void setErrorMessages(Model model, String allErrorMessages) {
         List<String> errorMessages = quoteService.getErrorMessages(allErrorMessages);
         model.addAttribute("priceErrorMessage", errorMessages.get(0));

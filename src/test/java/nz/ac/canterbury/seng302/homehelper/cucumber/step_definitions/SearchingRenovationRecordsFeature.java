@@ -65,7 +65,7 @@ public class SearchingRenovationRecordsFeature {
         mockMvc.perform(get("/search")
                         .principal(principal))
                 .andExpect(status().isOk())
-                .andExpect(model().attributeDoesNotExist("searchString"));
+                .andExpect(model().attribute("searchString", ""));
     }
 
     @When("I enter a search string {string} and search for it")
@@ -120,5 +120,4 @@ public class SearchingRenovationRecordsFeature {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("pages", paginationNumbers));
     }
-
 }

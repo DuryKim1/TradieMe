@@ -16,11 +16,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.net.URI;
 import java.security.Principal;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * Controller for the renovation record details page
@@ -130,13 +128,32 @@ public class RenovationDetailsController {
             model.addAttribute("expensePage", expensePage);
             model.addAttribute("lastExpensePage", expenseService.getNumPages(expenses));
 
+            // calendar info
             List<Job> jobs = record.getJobs();
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-            dateFormat.setLenient(false);
-            model.addAttribute("jobNames", jobs.stream().map(Job::getName).toList());
+            SimpleDateFormat originalFormat = new SimpleDateFormat("dd/MM/yyyy");
+            SimpleDateFormat targetFormat = new SimpleDateFormat("yyyy-MM-dd");
+            Calendar calendar = Calendar.getInstance();
+
             model.addAttribute("jobIds", jobs.stream().map(Job::getId).toList());
-            model.addAttribute("jobStartDates", jobs.stream().map(j -> dateFormat.format(new Date(j.getStartDate()))).toList());
-            model.addAttribute("jobDueDates", jobs.stream().map(j -> dateFormat.format(new Date(j.getDueDate()))).toList());
+            model.addAttribute("jobNames", jobs.stream().map(Job::getName).toList());
+            model.addAttribute("jobStartDates", jobs.stream().map(j -> {
+                try {
+                    Date date = originalFormat.parse(j.getStartDate());
+                    return targetFormat.format(date);
+                } catch (ParseException e) {
+                    return null;
+                }
+            }).toList());
+            model.addAttribute("jobDueDates", jobs.stream().map(j -> {
+                try {
+                    Date date = originalFormat.parse(j.getDueDate());
+                    calendar.setTime(date);
+                    calendar.add(Calendar.DATE, 1);
+                    return targetFormat.format(calendar.getTime());
+                } catch (ParseException e) {
+                    return null;
+                }
+            }).toList());
 
             String email = principal.getName();
             User user = userService.getUser(email);

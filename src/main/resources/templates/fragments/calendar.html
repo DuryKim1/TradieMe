@@ -40,6 +40,7 @@
                 eventDidMount: function (info) {
                     const el = info.el;
                     el.addEventListener('click', function (e) {
+                        event.preventDefault();
                         if (clickTimeout) {
                             clearTimeout(clickTimeout);
                             clickTimeout = null;
@@ -48,12 +49,12 @@
                             clickTimeout = setTimeout(() => {
                                 onEventSingleClick(info.event, e);
                                 clickTimeout = null;
-                            }, 500);
+                            }, 250);
                         }
                     });
                 },
                 // JavaScript code for changing calendar views for different screen sizes was provided by ChatGPT
-                windowResize: function (view) {
+                windowResize: function () {
                     const newView = getResponsiveView();
                     if (calendar.view.type !== newView) {
                         calendar.changeView(newView);

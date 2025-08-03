@@ -19,7 +19,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.security.Principal;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -36,9 +39,10 @@ public class JobListingController {
     /**
      * Constructor for the Job listings controller. This sets up the services used for
      * fetching and displaying users posted jobs.
-     * @param jobService fetches jobs from the job repo
+     *
+     * @param jobService              fetches jobs from the job repo
      * @param renovationRecordService is used to find the locations of jobs.
-     * @param userService used to find info about the users that own/post jobs
+     * @param userService             used to find info about the users that own/post jobs
      */
     @Autowired
     public JobListingController(
@@ -52,34 +56,65 @@ public class JobListingController {
 
     /**
      * This provides the details that are to be displayed on the job listings page.
+     *
      * @param principal the logged-in users info
-     * @param model the model which is passed to the front end to extract info
+     * @param model     the model which is passed to the front end to extract info
      * @return the job listing page template.
      */
     @GetMapping("/job-listings")
     public String getJobListing(
             @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
             @RequestParam(name = "keywords-filter", required = false) String keywordsFilter,
+            @RequestParam(name = "jobStartDate", required = false) String jobStartDate,
+            @RequestParam(name = "jobDueDate", required = false) String jobDueDate,
             Principal principal,
             HttpSession session,
             Model model) {
         logger.info("get /job-listings");
-        JobFilter filter = new JobFilter( // TODO: add the rest of the filters
-                keywordsFilter,
-                null,
-                null,
-                null,
-                null
-        );
-        User user = userService.getUser(principal.getName());
+        System.out.println(jobStartDate);
+
+        List<String> startDateErrors = new ArrayList<>();
+        List<String> dueDateErrors = new ArrayList<>();
+
+        jobService.validateStartDate(jobStartDate, startDateErrors);
+        jobService.validateDueDate(jobDueDate, dueDateErrors);
+
+        System.out.println(startDateErrors);
+
+        if (!startDateErrors.isEmpty()) {
+            model.addAttribute("jobStartDateErrors", startDateErrors);
+        } else {
+            model.addAttribute("jobStartDate", jobStartDate);
+        }
+        if (!dueDateErrors.isEmpty()) {
+            model.addAttribute("jobDueDateErrors", dueDateErrors);
+        } else {
+            model.addAttribute("jobDueDate", jobDueDate);
+        }
+        JobFilter filter;
+        Slice<Job> jobSlice;
+        List<Integer> pages;
+
+        if (startDateErrors.isEmpty() && dueDateErrors.isEmpty()) {
+            filter = new JobFilter(keywordsFilter, null, null, jobStartDate, jobDueDate);
+        } else {
+            filter = new JobFilter(keywordsFilter, null, null, null, null);
+        }
+
         jobService.setNumberOfJobs(9);
-        Slice<Job> jobSlice = jobService.getJobPagesPosted(jobPage, filter);
-        List<Integer> pages = jobService.getPageListPosted(jobPage, filter);
+        jobSlice = jobService.getJobPagesPosted(jobPage, filter);
+        pages = jobService.getPageListPosted(jobPage, filter);
 
         if ((pages.isEmpty() && jobPage > pages.size() + 1) ||
                 (!pages.isEmpty() && jobPage > pages.get(pages.size() - 1))) {
             throw new NullPointerException("Page number is above the range of available pages");
         }
+
+        User user = userService.getUser(principal.getName());
+        if (user != null && user.getProfilePicture() != null) {
+            model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+        }
+
         session.removeAttribute("jobListingPageUrl");
         model.addAttribute("loggedIn", true);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
@@ -88,12 +123,9 @@ public class JobListingController {
         model.addAttribute("jobPage", jobPage);
         model.addAttribute("lastPage", jobService.getNumPagesPosted(filter));
         model.addAttribute("keywordsFilter", keywordsFilter != null ? keywordsFilter : "");
-        if (user != null && user.getProfilePicture() != null) {
-            model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
-        }
+
         return "jobListingPage";
     }
-
     /**
      * Posts the job page number the user has inputted, validates the number
      * then redirects to the corresponding job page
@@ -133,5 +165,18 @@ public class JobListingController {
             logger.warn(e.getMessage());
             return "error";
         }
+    }
+    /**
+     * Sets error messages for the add/edit job form
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param allErrorMessages String of all error messages wanting to be displayed
+     */
+    private void setErrorMessages(Model model, String allErrorMessages) {
+        List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
+        model.addAttribute("newJobNameErrorMessage", errorMessages.get(0));
+        model.addAttribute("jobDescriptionErrorMessage", errorMessages.get(1));
+        model.addAttribute("jobTypeErrorMessage", errorMessages.get(2));
+        model.addAttribute("jobDueDateErrorMessage", errorMessages.get(3));
+        model.addAttribute("jobStartDateErrorMessage", errorMessages.get(4));
     }
 }

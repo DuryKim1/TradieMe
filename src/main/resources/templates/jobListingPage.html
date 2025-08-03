@@ -102,6 +102,30 @@
           </span>
             <form th:action="@{/job-listings(job-page=${jobPage})}" method="get">
               <input type="text" class="search-input" id="keywords-filter" th:name="'keywords-filter'" th:value="${keywordsFilter}" placeholder="Keywords...">
+              <div class="mb-3">
+                <label for="jobStartDate" class="form-label">Start Date</label>
+                <input type="text" class="form-control"
+                       th:classappend="${jobStartDateErrors != null} ? ' is-invalid' : ''"
+                       id="jobStartDate" name="jobStartDate"
+                       th:value="${jobStartDate}" placeholder="DD/MM/YYYY">
+                <div id="jobStartDateErrorMessage" class="invalid-feedback" th:if="${jobStartDateErrors != null}">
+                  <ul class="mb-0">
+                    <li th:each="err : ${jobStartDateErrors}" th:text="${err}"></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="jobDueDate" class="form-label">Due Date</label>
+                <input type="text" class="form-control"
+                       th:classappend="${jobDueDateErrors != null} ? ' is-invalid' : ''"
+                       id="jobDueDate" name="jobDueDate"
+                       th:value="${jobDueDate}" placeholder="DD/MM/YYYY">
+                <div id="jobDueDateErrorMessage" class="invalid-feedback" th:if="${jobDueDateErrors != null}">
+                  <ul class="mb-0">
+                    <li th:each="err : ${jobDueDateErrors}" th:text="${err}"></li>
+                  </ul>
+                </div>
+              </div>
               <button class="btn btn-primary" style="translate: 0 20px" type="submit">Filter results</button>
             </form>
           </div>

@@ -119,7 +119,7 @@ public class JobListingController {
             @RequestParam(name = "type-filter", required = false) String typeFilter,
             Model model,
             Principal principal) {
-        logger.info("POST /my-renovations/details");
+        logger.info("POST /job-listings");
         JobFilter filter = new JobFilter( // TODO: add the rest of the filters
                 keywordsFilter,
                 typeFilter,
@@ -140,8 +140,7 @@ public class JobListingController {
             );
         } catch (Exception e) {
             logger.warn(e.getMessage());
-            model.addAttribute("pageNumberErrorMessage", e.getMessage());
-            return "jobListingPage";
+            return "error";
         }
     }
 }

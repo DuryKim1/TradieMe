@@ -1,12 +1,16 @@
 package nz.ac.canterbury.seng302.homehelper.unit.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobFilter;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
@@ -16,6 +20,8 @@ import org.springframework.data.domain.Pageable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+import static org.mockito.Mockito.when;
 
 @DataJpaTest
 public class JobRepositoryTest {
@@ -43,22 +49,27 @@ public class JobRepositoryTest {
         firstJob = new Job("job1", "job1", "28/02/2077", "28/03/2077");
         firstJob.setRenovationRecord(firstRecord);
         firstJob.setStatus("Not Started");
+        firstJob.setIsPosted(true);
 
         secondJob = new Job("job2", "job2", "28/02/2077", "28/03/2077");
         secondJob.setRenovationRecord(firstRecord);
         secondJob.setStatus("In Progress");
+        secondJob.setIsPosted(true);
 
         thirdJob = new Job("job3", "job3", "28/02/2077", "28/03/2077");
         thirdJob.setRenovationRecord(firstRecord);
         thirdJob.setStatus("Completed");
+        thirdJob.setIsPosted(true);
 
         fourthJob = new Job("job4", "job4", "28/02/2077", "28/03/2077");
         fourthJob.setRenovationRecord(firstRecord);
         fourthJob.setStatus("Blocked");
+        fourthJob.setIsPosted(true);
 
-        fifthJob = new Job("job5", "job5", "28/02/2077", "28/03/2077");
+        fifthJob = new Job("job5", "job5 \uD83D\uDE00", "28/02/2077", "28/03/2077");
         fifthJob.setRenovationRecord(firstRecord);
         fifthJob.setStatus("Cancelled");
+        fifthJob.setIsPosted(true);
 
         entityManager.persist(firstRecord);
         entityManager.persist(firstJob);
@@ -104,6 +115,33 @@ public class JobRepositoryTest {
         List<Job> returnedJobs = jobRepository.findAllFromRenovationRecordFiltered(firstRecord, pageable, "Cancelled").stream().toList();
         List<Job> expectedJobs = Collections.singletonList(fifthJob);
         Assertions.assertEquals(expectedJobs, returnedJobs);
+    }
+
+    @Test
+    public void findFilteredJobs_JobWithPartialKeywordsAreSearched_TheGivenJobsAreFound() {
+        Job job = new Job("Keyword", "desc", "28/02/2077", "28/03/2077");
+        job.setRenovationRecord(firstRecord);
+        job.setIsPosted(true);
+        entityManager.persist(job);
+        List<Job> returnedJobs = jobRepository.findFilteredJobs("word",
+                null,null,null,null);
+        List<Job> expectedJobs = Collections.singletonList(job);
+        Assertions.assertEquals(expectedJobs, returnedJobs);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "job1, 1",
+            "ob2, 1",
+            "invalid, 0",
+            "\uD83D\uDE00, 1",
+            "job, 5",
+            ", 5",
+            "job   , 5"
+    })
+    void testWithKeywordAndExpectedCount(String keyword, int expectedCount) {
+        List<Job> result = jobRepository.findFilteredJobs(keyword, null, null, null, null);
+        Assertions.assertEquals(expectedCount, result.size());
     }
 
 }

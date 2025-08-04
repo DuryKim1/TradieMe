@@ -1,6 +1,6 @@
 <div th:fragment="calendar">
     <div class="container mb-3 mt-3" id='calendar'></div>
-    <script src='../js/fullcalendar/dist/index.global.js'></script>
+    <script th:src="@{/webjars/fullcalendar/6.1.15/index.global.js}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             let clickTimeout;

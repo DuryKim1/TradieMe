@@ -100,8 +100,6 @@ public class SubmitQuoteController {
                 model.addAttribute("description", description);
                 return "submitQuoteTemplate";
             }
-            quote.setUser(user);
-            quoteService.addQuote(quote);
             taskScheduler.schedule(
                     () -> emailService.sendQuoteReceivedEmail(job),
                     Instant.now()

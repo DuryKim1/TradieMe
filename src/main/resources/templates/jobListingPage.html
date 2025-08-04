@@ -97,20 +97,21 @@
         <h2>Filter</h2>
         <div class="d-block">
           <div class="search-container">
-          <span class="search-icon" style="translate: 0 -15px">
+          <span class="search-icon" style="translate: 0 -60px">
             <img th:src="@{'/icons/magnifying-glass-solid-full.svg'}" alt="Search icon"/>
           </span>
             <form th:action="@{/job-listings(job-page=${jobPage})}" method="get">
                 <input type="text" class="search-input" id="keywords-filter" th:name="'keywords-filter'" th:value="${keywordsFilter}" placeholder="Keywords...">
                 <label for="type-filter" class="form-label mt-3">Job Type</label>
                 <select class="form-select" id="type-filter" th:name="type-filter">
-                    <option th:value="${typeFilter}" th:text="${typeFilter == null ? 'Any Type': typeFilter}" selected>Any Type</option>
-                    <option th:value="Carpentry">Carpentry</option>
-                    <option th:value="Electrical">Electrical</option>
-                    <option th:value="Plumbing">Plumbing</option>
-                    <option th:value="Insulating">Insulating</option>
-                    <option th:value="Plastering">Plastering</option>
-                    <option th:value="Painting">Painting</option>
+                  <option th:value="${typeFilter}" th:text="${typeFilter == null ? 'Any Type': typeFilter}" selected>Any Type</option>
+                  <option th:value="null">No Filter</option>
+                  <option th:value="Carpentry">Carpentry</option>
+                  <option th:value="Electrical">Electrical</option>
+                  <option th:value="Plumbing">Plumbing</option>
+                  <option th:value="Insulating">Insulating</option>
+                  <option th:value="Plastering">Plastering</option>
+                  <option th:value="Painting">Painting</option>
                 </select>
                 <button class="btn btn-primary" style="translate: 0 20px" type="submit">Filter results</button>
             </form>

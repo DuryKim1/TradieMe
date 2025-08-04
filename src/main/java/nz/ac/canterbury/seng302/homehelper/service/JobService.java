@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
@@ -532,27 +533,36 @@ public class JobService {
         String startDateString = filter.startDate();
         String dueDateString = filter.dueDate();
 
-        LocalDate startDate = null;
-        LocalDate dueDate = null;
-
-        try {
-            if (startDateString != null && !startDateString.isBlank()) {
-                startDate = LocalDate.parse(startDateString, formatter);
-            }
-            if (dueDateString != null && !dueDateString.isBlank()) {
-                dueDate = LocalDate.parse(dueDateString, formatter);
-            }
-        } catch (DateTimeParseException e) {
-            System.out.println("Datetime exception caught in JobService from getJobPagesPosted");
-        }
+//        LocalDate startDate = null;
+//        LocalDate dueDate = null;
+//
+//        try {
+//            if (startDateString != null && !startDateString.isBlank()) {
+//                startDate = LocalDate.parse(startDateString, formatter);
+//            }
+//            if (dueDateString != null && !dueDateString.isBlank()) {
+//                dueDate = LocalDate.parse(dueDateString, formatter);
+//            }
+//        } catch (DateTimeParseException e) {
+//            System.out.println("Datetime exception caught in JobService from getJobPagesPosted");
+//        }
 
         List<Job> postedJobs = jobRepository.findFilteredJobs(
                 filter.keywords(),
                 filter.jobTypes(),
-                filter.city(),
-                startDate,
-                dueDate
+                filter.city()
         );
+
+        if (filter.startDate() != null) {
+            postedJobs.stream().filter(j -> {
+                try {
+                    return validationService.dateAfterAnotherDate(filter.startDate(), j.getStartDate());
+                } catch (ParseException e) {
+                    return false;
+                }
+            }).toList();
+        }
+
         if (numberOfJobs == 0 || postedJobs == null || postedJobs.isEmpty()) {
             return 0;
         }
@@ -568,33 +578,58 @@ public class JobService {
     public Slice<Job> getJobPagesPosted(Integer page, JobFilter filter) {
         Integer userInputDifference = 1;
         Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfJobs);
-        DateTimeFormatter formatter = DateTimeFormatter.ISO_DATE_TIME;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
         String startDateString = filter.startDate();
         String dueDateString = filter.dueDate();
+        System.out.println(startDateString + " jobservice");
+//        LocalDate startDate = null;
+//        LocalDate dueDate = null;
+//
+//        try {
+//            if (startDateString != null && !startDateString.isBlank()) {
+//                startDate = LocalDate.parse(startDateString, formatter);
+//                System.out.println(startDateString + " jobservice parsed ");
+//            }
+//            if (dueDateString != null && !dueDateString.isBlank()) {
+//                dueDate = LocalDate.parse(dueDateString, formatter);
+//            }
+//        } catch (DateTimeParseException e) {
+//            System.out.println("Datetime exception caught in JobService from getJobPagesPosted. Error : " + e);
+//        }
 
-        LocalDate startDate = null;
-        LocalDate dueDate = null;
-
-        try {
-            if (startDateString != null && !startDateString.isBlank()) {
-                startDate = LocalDate.parse(startDateString, formatter);
-            }
-            if (dueDateString != null && !dueDateString.isBlank()) {
-                dueDate = LocalDate.parse(dueDateString, formatter);
-            }
-        } catch (DateTimeParseException e) {
-            System.out.println("Datetime exception caught in JobService from getJobPagesPosted. Error : " + e);
-        }
-
-        return jobRepository.findFilteredJobsSlice(
+        Slice<Job> jobs = jobRepository.findFilteredJobsSlice(
                 filter.keywords(),
                 filter.jobTypes(),
                 filter.city(),
-                startDate,
-                dueDate,
                 pageRequest
         );
+
+        System.out.println(jobs.getSize());
+        System.out.println(jobs.getContent());
+
+        List<Job> filteredJobs = null;
+        if (filter.startDate() != null) {
+            filteredJobs = jobs.getContent().stream().filter(j -> {
+                try {
+                    System.out.println(validationService.dateAfterAnotherDate(j.getStartDate(), filter.startDate()));
+                    System.out.println(j.getStartDate());
+
+                    return validationService.dateAfterAnotherDate(j.getStartDate(), filter.startDate());
+                            //validationService.dateAfterAnotherDate(filter.dueDate(), j.getDueDate());
+                } catch (ParseException e) {
+                    return false;
+                }
+            }).toList();
+        }
+
+        if (filteredJobs != null) {
+            jobs = new SliceImpl<>(filteredJobs, jobs.getPageable(), jobs.hasNext());
+        }
+        System.out.println(jobs.getSize());
+        System.out.println(jobs.getContent());
+
+        return jobs;
     }
 
 

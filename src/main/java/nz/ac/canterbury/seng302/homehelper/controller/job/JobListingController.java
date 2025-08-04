@@ -79,15 +79,16 @@ public class JobListingController {
         jobService.validateStartDate(jobStartDate, startDateErrors);
         jobService.validateDueDate(jobDueDate, dueDateErrors);
 
-        System.out.println(startDateErrors);
 
         if (!startDateErrors.isEmpty()) {
             model.addAttribute("jobStartDateErrors", startDateErrors);
+            model.addAttribute("jobStartDate", "");
         } else {
             model.addAttribute("jobStartDate", jobStartDate);
         }
         if (!dueDateErrors.isEmpty()) {
             model.addAttribute("jobDueDateErrors", dueDateErrors);
+            model.addAttribute("jobDueDate", "");
         } else {
             model.addAttribute("jobDueDate", jobDueDate);
         }

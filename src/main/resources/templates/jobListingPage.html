@@ -107,7 +107,7 @@
                 <input type="text" class="form-control"
                        th:classappend="${jobStartDateErrors != null} ? ' is-invalid' : ''"
                        id="jobStartDate" name="jobStartDate"
-                       th:value="${jobStartDate}" placeholder="DD/MM/YYYY">
+                       th:value="${#lists.isEmpty(jobStartDateErrors)} ? ${jobStartDate} : ''" placeholder="DD/MM/YYYY">
                 <div id="jobStartDateErrorMessage" class="invalid-feedback" th:if="${jobStartDateErrors != null}">
                   <ul class="mb-0">
                     <li th:each="err : ${jobStartDateErrors}" th:text="${err}"></li>
@@ -119,7 +119,7 @@
                 <input type="text" class="form-control"
                        th:classappend="${jobDueDateErrors != null} ? ' is-invalid' : ''"
                        id="jobDueDate" name="jobDueDate"
-                       th:value="${jobDueDate}" placeholder="DD/MM/YYYY">
+                       th:value="${#lists.isEmpty(jobDueDateErrors)} ? ${jobDueDate} : ''" placeholder="DD/MM/YYYY">
                 <div id="jobDueDateErrorMessage" class="invalid-feedback" th:if="${jobDueDateErrors != null}">
                   <ul class="mb-0">
                     <li th:each="err : ${jobDueDateErrors}" th:text="${err}"></li>

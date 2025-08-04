@@ -21,7 +21,6 @@ public class QuoteService {
     public static final String QUOTE_PRICE_INVALID = "Quote price must only include positive numbers, including decimal point numbers";
     public static final String QUOTE_PRICE_TOO_LONG = "Quote price must be 15 characters or less";
     public static final String QUOTE_TIME_NON_NUMERIC = "Estimated time must not be empty and must be numeric";
-    public static final String QUOTE_DESCRIPTION_EMPTY = "Quote description cannot be empty";
     public static final String QUOTE_DESCRIPTION_OVER_512_CHARS = "Quote description must be 512 characters or less";
     public static final String CONTACT_DETAILS_EMPTY = "Contact details cannot both be empty";
     public static final String EMAIL_INVALID = "Email address must be in the form 'jane@doe.nz'";
@@ -63,9 +62,7 @@ public class QuoteService {
             errors.add(QUOTE_TIME_NON_NUMERIC);
         }
 
-        if (validationService.stringEmpty(quote.getDescription())) {
-            errors.add(QUOTE_DESCRIPTION_EMPTY);
-        } else if (!validationService.correctDescriptionLength(quote.getDescription())) {
+        if (!validationService.correctDescriptionLength(quote.getDescription())) {
             errors.add(QUOTE_DESCRIPTION_OVER_512_CHARS);
         }
 
@@ -82,7 +79,6 @@ public class QuoteService {
                 errors.add(PHONE_NUMBER_INVALID);
                 errors.add(EMAIL_INVALID);
             }
-
         }
 
         if (!errors.isEmpty()) {
@@ -113,9 +109,6 @@ public class QuoteService {
         }
 
         String descriptionErrorMessage = "";
-        if (allErrorMessages.contains(QUOTE_DESCRIPTION_EMPTY)) {
-            descriptionErrorMessage = QUOTE_DESCRIPTION_EMPTY;
-        }
         if (allErrorMessages.contains(QUOTE_DESCRIPTION_OVER_512_CHARS)) {
             descriptionErrorMessage = QUOTE_DESCRIPTION_OVER_512_CHARS;
         }

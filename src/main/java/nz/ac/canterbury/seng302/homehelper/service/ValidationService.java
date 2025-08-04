@@ -442,7 +442,7 @@ public class ValidationService {
      * @return a boolean that is true if the number is positive
      */
     public Boolean checkPositiveNumber(String number) {
-        String numberRegex = "^[+]?((0*\\\\.0*[1-9]\\\\d*)|([1-9]\\\\d*(\\\\.\\\\d+)?))$";
+        String numberRegex = "^[+]?((([1-9]\\d*)(\\.\\d+)?)|(0*\\.0*[1-9]\\d*))$";
         Pattern numberPattern = Pattern.compile(numberRegex);
         Matcher numberMatcher = numberPattern.matcher(number);
         return numberMatcher.matches();

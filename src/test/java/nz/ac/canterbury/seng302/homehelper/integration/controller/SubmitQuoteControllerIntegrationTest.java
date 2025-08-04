@@ -134,9 +134,22 @@ public class SubmitQuoteControllerIntegrationTest {
                         .param("workTime", "10")
                         .param("email", "jane@doe.nz")
                         .param("phoneNumber", "123456789")
-                        .param("description", "")
+                        .param("description", "lldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjk" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll")
                         .principal(principal))
-                .andExpect(model().attribute("descriptionErrorMessage", "Quote description cannot be empty"));
+                .andExpect(model().attribute("descriptionErrorMessage", "Quote description must be 512 characters or less"));
     }
 
     @Test

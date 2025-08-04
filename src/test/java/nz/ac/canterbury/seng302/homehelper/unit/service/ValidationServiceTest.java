@@ -699,8 +699,7 @@ public class ValidationServiceTest {
                 "99",
                 "7.0",
                 "0.000001",
-                "999999999",
-                "0"
+                "999999999"
         );
     }
 
@@ -727,7 +726,8 @@ public class ValidationServiceTest {
                 "e5",
                 "NaN",
                 "Infinity",
-                "-Infinity"
+                "-Infinity",
+                "0"
         );
     }
 

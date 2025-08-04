@@ -162,4 +162,29 @@ public class JobListingsControllerIntegrationTest {
                 .andExpect(view().name(containsString("redirect:/job-listings?job-page=1")));
     }
 
+    @Test
+    void getJobListingPage_nullTypeGiven() throws Exception {
+        when(jobRepository.findFilteredJobs(any(),any(),any(),any(),any())).thenReturn(jobs);
+
+        mockMvc.perform(get("/job-listings").param("job-page", "1")
+                        .param("pageNumber", "1")
+                        .param("type-filter", "null")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeDoesNotExist("typeFilter"));
+    }
+
+    @Test
+    void getJobListingPage_TypeGiven() throws Exception {
+        when(jobRepository.findFilteredJobs(any(),any(),any(),any(),any())).thenReturn(jobs);
+
+        mockMvc.perform(get("/job-listings").param("job-page", "1")
+                        .param("pageNumber", "1")
+                        .param("type-filter", "Carpentry")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("typeFilter", "Carpentry"));
+    }
+
+
 }

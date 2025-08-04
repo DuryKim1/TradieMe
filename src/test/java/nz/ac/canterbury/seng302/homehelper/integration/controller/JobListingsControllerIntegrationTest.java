@@ -77,7 +77,7 @@ public class JobListingsControllerIntegrationTest {
                 .collect(Collectors.toList());
 
         testRenovationRecord.setJobs(jobs);
-        pageNumbers = jobs.size()/6;
+        pageNumbers = jobs.size()/9;
 
         mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).setViewResolvers(new InternalResourceViewResolver()).build();
         testUser.grantAuthority("ROLE_USER");

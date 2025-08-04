@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.util.List;
 
 /**
  * Controller for the submit quote form
@@ -74,11 +75,39 @@ public class SubmitQuoteController {
 
         Job job = jobService.getJobById(jobId);
         Quote quote = new Quote(price, workTime, email, phoneNumber, description);
-        quote.setJob(job);
-        String userEmail = principal.getName();
-        User user = userService.getUser(userEmail);
-        quote.setUser(user);
-        quoteService.addQuote(quote);
-        return "redirect:/my-renovations/job-details?jobId=" + jobId;
+        try {
+            quoteService.validateQuote(quote);
+            quote.setJob(job);
+            String userEmail = principal.getName();
+            User user = userService.getUser(userEmail);
+            quote.setUser(user);
+            quoteService.addQuote(quote);
+            return "redirect:/my-renovations/job-details?jobId=" + jobId;
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("jobId", jobId);
+            model.addAttribute("price", price);
+            model.addAttribute("workTime", workTime);
+            model.addAttribute("email", email);
+            model.addAttribute("phoneNumber", phoneNumber);
+            model.addAttribute("description", description);
+            setErrorMessages(model, e.getMessage());
+            return "submitQuoteTemplate";
+        }
     }
+
+
+    /**
+     * function to set the error message attributes instead of doing it all in the post function
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param allErrorMessages a string that contains all the error messages found in the posted quote
+     */
+    private void setErrorMessages(Model model, String allErrorMessages) {
+        List<String> errorMessages = quoteService.getErrorMessages(allErrorMessages);
+        model.addAttribute("priceErrorMessage", errorMessages.get(0));
+        model.addAttribute("workTimeErrorMessage", errorMessages.get(1));
+        model.addAttribute("descriptionErrorMessage", errorMessages.get(2));
+        model.addAttribute("emailErrorMessage", errorMessages.get(3));
+        model.addAttribute("phoneNumberErrorMessage", errorMessages.get(4));
+    }
+
 }

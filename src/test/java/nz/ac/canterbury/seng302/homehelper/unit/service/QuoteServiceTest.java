@@ -34,7 +34,6 @@ public class QuoteServiceTest {
     public static final String QUOTE_PRICE_INVALID = "Quote price must only include positive numbers, including decimal point numbers";
     public static final String QUOTE_PRICE_TOO_LONG = "Quote price must be 15 characters or less";
     public static final String QUOTE_TIME_NON_NUMERIC = "Estimated time must not be empty and must be numeric";
-    public static final String QUOTE_DESCRIPTION_EMPTY = "Quote description cannot be empty";
     public static final String QUOTE_DESCRIPTION_OVER_512_CHARS = "Quote description must be 512 characters or less";
     public static final String CONTACT_DETAILS_EMPTY = "Contact details cannot both be empty";
     public static final String EMAIL_INVALID = "Email address must be in the form 'jane@doe.nz'";
@@ -63,8 +62,8 @@ public class QuoteServiceTest {
 
     @Test
     public void getErrorMessages_AllEmptyErrorsMessages_ReturnsTrue() {
-        String testAllErrorMessages = QUOTE_PRICE_EMPTY + QUOTE_TIME_NON_NUMERIC + QUOTE_DESCRIPTION_EMPTY + CONTACT_DETAILS_EMPTY;
-        Assertions.assertEquals(List.of(QUOTE_PRICE_EMPTY, QUOTE_TIME_NON_NUMERIC, QUOTE_DESCRIPTION_EMPTY,
+        String testAllErrorMessages = QUOTE_PRICE_EMPTY + QUOTE_TIME_NON_NUMERIC + QUOTE_DESCRIPTION_OVER_512_CHARS + CONTACT_DETAILS_EMPTY;
+        Assertions.assertEquals(List.of(QUOTE_PRICE_EMPTY, QUOTE_TIME_NON_NUMERIC, QUOTE_DESCRIPTION_OVER_512_CHARS,
                 CONTACT_DETAILS_EMPTY, ""), quoteService.getErrorMessages(testAllErrorMessages));
     }
 

@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -15,10 +16,24 @@ import java.util.List;
 @Service
 public class QuoteService {
     private final QuoteRepository quoteRepository;
+    private final ValidationService validationService;
+
+
+    public static final String QUOTE_PRICE_EMPTY = "Quote price cannot be empty";
+    public static final String QUOTE_PRICE_INVALID = "Quote price must only include positive numbers, including decimal point numbers";
+    public static final String QUOTE_PRICE_TOO_LONG = "Quote price must be 15 characters or less";
+    public static final String QUOTE_TIME_NON_NUMERIC = "Estimated time must not be empty and must be numeric";
+    public static final String QUOTE_DESCRIPTION_OVER_512_CHARS = "Quote description must be 512 characters or less";
+    public static final String CONTACT_DETAILS_EMPTY = "Contact details cannot both be empty";
+    public static final String EMAIL_INVALID = "Email address must be in the form 'jane@doe.nz'";
+    public static final String PHONE_NUMBER_INVALID = "Phone number must be a valid phone number";
+
+
 
     @Autowired
-    public QuoteService(QuoteRepository quoteRepository) {
+    public QuoteService(QuoteRepository quoteRepository, ValidationService validationService) {
         this.quoteRepository = quoteRepository;
+        this.validationService = validationService;
     }
 
     /**
@@ -27,6 +42,93 @@ public class QuoteService {
      */
     public void addQuote(Quote quote) {
         quoteRepository.save(quote);
+    }
+
+    /**
+     * validates that the quote is in the correct format
+     * @param quote the quote being checked
+     * @throws IllegalArgumentException throws an error containing all the errors found in the quote
+     */
+    public void validateQuote(Quote quote) throws IllegalArgumentException {
+        List<String> errors = new ArrayList<>();
+
+        if (validationService.stringEmpty(quote.getPrice())) {
+            errors.add(QUOTE_PRICE_EMPTY);
+        } else if (!validationService.correctExpenseCostFormat(quote.getPrice())) {
+            errors.add(QUOTE_PRICE_INVALID);
+        } else if (!validationService.correctExpenseCostLength(quote.getPrice())) {
+            errors.add(QUOTE_PRICE_TOO_LONG);
+        }
+
+        if (!validationService.checkPositiveNumber(quote.getWorkTime()) || validationService.stringEmpty(quote.getWorkTime())) {
+            errors.add(QUOTE_TIME_NON_NUMERIC);
+        }
+
+        if (!validationService.correctDescriptionLength(quote.getDescription())) {
+            errors.add(QUOTE_DESCRIPTION_OVER_512_CHARS);
+        }
+
+        if (validationService.stringEmpty(quote.getEmail()) && validationService.stringEmpty(quote.getPhoneNumber())) {
+            errors.add(CONTACT_DETAILS_EMPTY);
+        } else {
+            if (!validationService.checkEmailForm(quote.getEmail()) && !validationService.stringEmpty(quote.getEmail())) {
+                errors.add(EMAIL_INVALID);
+            }
+            if (!validationService.checkValidPhoneNumber(quote.getPhoneNumber()) && !validationService.stringEmpty(quote.getPhoneNumber())) {
+                errors.add(PHONE_NUMBER_INVALID);
+            }
+            if (!validationService.checkValidPhoneNumber(quote.getPhoneNumber()) && !validationService.checkEmailForm(quote.getEmail())) {
+                errors.add(PHONE_NUMBER_INVALID);
+                errors.add(EMAIL_INVALID);
+            }
+        }
+
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join("\n", errors));
+        }
+    }
+
+    /**
+     * turns a string with all the error messages in it into a list of all the error messages
+     * @param allErrorMessages a string with all the error messages for the quote in a string
+     * @return a list of all the error messages seperated so that you can tell which error message is for which field
+     */
+    public List<String> getErrorMessages(String allErrorMessages) {
+        String priceErrorMessage = "";
+        if (allErrorMessages.contains(QUOTE_PRICE_EMPTY)) {
+            priceErrorMessage = QUOTE_PRICE_EMPTY;
+        }
+        if (allErrorMessages.contains(QUOTE_PRICE_INVALID)) {
+            priceErrorMessage = QUOTE_PRICE_INVALID;
+        }
+        if (allErrorMessages.contains(QUOTE_PRICE_TOO_LONG)) {
+            priceErrorMessage = QUOTE_PRICE_TOO_LONG;
+        }
+
+        String workTimeErrorMessage = "";
+        if (allErrorMessages.contains(QUOTE_TIME_NON_NUMERIC)) {
+            workTimeErrorMessage = QUOTE_TIME_NON_NUMERIC;
+        }
+
+        String descriptionErrorMessage = "";
+        if (allErrorMessages.contains(QUOTE_DESCRIPTION_OVER_512_CHARS)) {
+            descriptionErrorMessage = QUOTE_DESCRIPTION_OVER_512_CHARS;
+        }
+
+        String emailErrorMessage = "";
+        if (allErrorMessages.contains(CONTACT_DETAILS_EMPTY)) {
+            emailErrorMessage = CONTACT_DETAILS_EMPTY;
+        }
+        if (allErrorMessages.contains(EMAIL_INVALID)) {
+            emailErrorMessage = EMAIL_INVALID;
+        }
+
+        String phoneNumberErrorMessage = "";
+        if (allErrorMessages.contains(PHONE_NUMBER_INVALID)) {
+            phoneNumberErrorMessage = PHONE_NUMBER_INVALID;
+        }
+        return List.of(priceErrorMessage, workTimeErrorMessage, descriptionErrorMessage,
+                emailErrorMessage, phoneNumberErrorMessage);
     }
 
     /**

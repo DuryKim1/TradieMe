@@ -28,6 +28,7 @@ import java.util.Optional;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SpringBootTest
@@ -72,9 +73,9 @@ public class SubmitQuoteControllerIntegrationTest {
         mockMvc.perform(post("/submit-quote")
                 .param("jobId", job.getId().toString())
                 .param("price", "2")
-                .param("workTime", "10h")
+                .param("workTime", "10")
                 .param("email", "jane@doe.nz")
-                .param("phoneNumber", "1234")
+                .param("phoneNumber", "123456789")
                 .param("description", "Hi")
                 .principal(principal))
                 .andExpect(view().name("redirect:/my-renovations/job-details?jobId=" + job.getId()));
@@ -83,9 +84,101 @@ public class SubmitQuoteControllerIntegrationTest {
         Mockito.verify(quoteRepository).save(quoteCaptor.capture());
         Quote capturedQuote = quoteCaptor.getValue();
         Assertions.assertEquals("2", capturedQuote.getPrice());
-        Assertions.assertEquals("10h", capturedQuote.getWorkTime());
+        Assertions.assertEquals("10", capturedQuote.getWorkTime());
         Assertions.assertEquals("jane@doe.nz", capturedQuote.getEmail());
-        Assertions.assertEquals("1234", capturedQuote.getPhoneNumber());
+        Assertions.assertEquals("123456789", capturedQuote.getPhoneNumber());
         Assertions.assertEquals("Hi", capturedQuote.getDescription());
     }
+
+    @Test
+    public void postSubmitQuote_InvalidPriceEntered_ErrorIsShown() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                        .param("jobId", job.getId().toString())
+                        .param("price", "hello")
+                        .param("workTime", "10")
+                        .param("email", "jane@doe.nz")
+                        .param("phoneNumber", "123456789")
+                        .param("description", "Hi")
+                        .principal(principal))
+                .andExpect(model().attribute("priceErrorMessage", "Quote price must only include positive numbers, including decimal point numbers"));
+    }
+
+    @Test
+    public void postSubmitQuote_PriceTooLong_ErrorIsShown() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                        .param("jobId", job.getId().toString())
+                        .param("price", "1000000000000000000000000000000000000000000000000000000000000")
+                        .param("workTime", "10")
+                        .param("email", "jane@doe.nz")
+                        .param("phoneNumber", "123456789")
+                        .param("description", "Hi")
+                        .principal(principal))
+                .andExpect(model().attribute("priceErrorMessage", "Quote price must be 15 characters or less"));
+    }
+
+    @Test
+    public void postSubmitQuote_WorkTimeNonNumeric_ErrorIsShown() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                        .param("jobId", job.getId().toString())
+                        .param("price", "2")
+                        .param("workTime", "hello there")
+                        .param("email", "jane@doe.nz")
+                        .param("phoneNumber", "123456789")
+                        .param("description", "Hi")
+                        .principal(principal))
+                .andExpect(model().attribute("workTimeErrorMessage", "Estimated time must not be empty and must be numeric"));
+    }
+
+    @Test
+    public void postSubmitQuote_DescriptionEmpty_ErrorIsShown() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                        .param("jobId", job.getId().toString())
+                        .param("price", "2")
+                        .param("workTime", "10")
+                        .param("email", "jane@doe.nz")
+                        .param("phoneNumber", "123456789")
+                        .param("description", "")
+                        .principal(principal))
+                .andExpect(model().attribute("descriptionErrorMessage", "Quote description cannot be empty"));
+    }
+
+    @Test
+    public void postSubmitQuote_NoContactDetails_ErrorIsShown() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                        .param("jobId", job.getId().toString())
+                        .param("price", "2")
+                        .param("workTime", "10")
+                        .param("email", "")
+                        .param("phoneNumber", "")
+                        .param("description", "Hi")
+                        .principal(principal))
+                .andExpect(model().attribute("emailErrorMessage", "Contact details cannot both be empty"));
+    }
+
+    @Test
+    public void postSubmitQuote_InvalidEmail_ErrorIsShown() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                        .param("jobId", job.getId().toString())
+                        .param("price", "2")
+                        .param("workTime", "10")
+                        .param("email", "123")
+                        .param("phoneNumber", "123456789")
+                        .param("description", "Hi")
+                        .principal(principal))
+                .andExpect(model().attribute("emailErrorMessage", "Email address must be in the form 'jane@doe.nz'"));
+    }
+
+    @Test
+    public void postSubmitQuote_InvalidPhoneNumber_ErrorIsShown() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                        .param("jobId", job.getId().toString())
+                        .param("price", "2")
+                        .param("workTime", "10")
+                        .param("email", "jane@doe.nz")
+                        .param("phoneNumber", "hello there")
+                        .param("description", "Hi")
+                        .principal(principal))
+                .andExpect(model().attribute("phoneNumberErrorMessage", "Phone number must be a valid phone number"));
+    }
+
 }

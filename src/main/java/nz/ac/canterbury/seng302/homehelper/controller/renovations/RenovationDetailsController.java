@@ -93,7 +93,6 @@ public class RenovationDetailsController {
                     (!expensePages.isEmpty() && expensePage > expensePages.get(expensePages.size() - 1))) {
                 throw new NullPointerException("Page number is above the range of available pages");
             }
-            logger.info(expenses.toString());
 
 //            back button
             model.addAttribute("publicUser", publicUser);

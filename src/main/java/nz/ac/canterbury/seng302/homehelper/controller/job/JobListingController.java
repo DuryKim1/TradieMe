@@ -21,9 +21,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.security.Principal;
+import java.util.Collections;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Controller that manages the job listing page and job listings queries eg. filters and pagination for jobs
@@ -67,11 +69,14 @@ public class JobListingController {
             @RequestParam(name = "keywords-filter", required = false) String keywordsFilter,
             @RequestParam(name = "jobStartDate", required = false) String jobStartDate,
             @RequestParam(name = "jobDueDate", required = false) String jobDueDate,
+            @RequestParam(name = "type-filter", required = false) String typeFilter,
             Principal principal,
             HttpSession session,
             Model model) {
         logger.info("get /job-listings");
-
+        if (Objects.equals(typeFilter, "") || Objects.equals(typeFilter, "null")) {
+            typeFilter = null;
+        }
         List<String> startDateErrors = new ArrayList<>();
         List<String> dueDateErrors = new ArrayList<>();
 
@@ -99,7 +104,7 @@ public class JobListingController {
         } else {
             filter = new JobFilter(keywordsFilter, null, null, null, null);
         }
-
+        User user = userService.getUser(principal.getName());
         jobService.setNumberOfJobs(9);
         List<Job> filteredJobs = jobService.getFilteredJobs(filter);
         List<Integer> pages = jobService.getPageListPosted(jobPage, filteredJobs);
@@ -123,7 +128,10 @@ public class JobListingController {
         model.addAttribute("jobPage", jobPage);
         model.addAttribute("lastPage", jobService.getNumPages(filteredJobs));
         model.addAttribute("keywordsFilter", keywordsFilter != null ? keywordsFilter : "");
-
+        model.addAttribute("typeFilter", typeFilter);
+        if (user != null && user.getProfilePicture() != null) {
+            model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+        }
         return "jobListingPage";
     }
     /**
@@ -140,10 +148,13 @@ public class JobListingController {
             @RequestParam(name = "keywords-filter", required = false) String keywordsFilter,
             @RequestParam(name = "jobStartDate", required = false) String jobStartDate,
             @RequestParam(name = "jobDueDate", required = false) String jobDueDate) {
+            @RequestParam(name = "type-filter", required = false) String typeFilter,
+            Model model,
+            Principal principal) {
         logger.info("POST /job-listings");
         JobFilter filter = new JobFilter(
                 keywordsFilter,
-                null,
+                typeFilter,
                 null,
                 jobStartDate,
                 jobDueDate

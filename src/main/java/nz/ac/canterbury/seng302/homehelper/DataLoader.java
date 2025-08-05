@@ -87,9 +87,42 @@ public class DataLoader implements CommandLineRunner {
             renovationRecordService.addRenovationRecord(erRenovationRecord);
             renovationRecordService.addRenovationRecord(jERenovationRecord);
 
+            Job jobC = new Job("Example Job Carpentry", "Example Job Carpentry",
+                    "31/12/2025", "13/10/2025");
+            jobC.setType("Carpentry");
+            jobC.setRenovationRecord(persistedRecord);
+            jobC.setIsPosted(true);
+            jobService.addJob(jobC);
+            Job jobPl = new Job("Example Job Plumbing", "Example Job Plumbing",
+                    "31/12/2025", "13/10/2025");
+            jobPl.setType("Plumbing");
+            jobPl.setRenovationRecord(persistedRecord);
+            jobPl.setIsPosted(true);
+            jobService.addJob(jobPl);
+            Job jobPla = new Job("Example Job Plastering", "Example Job Plastering",
+                    "31/12/2025", "13/10/2025");
+            jobPla.setType("Plastering");
+            jobPla.setRenovationRecord(persistedRecord);
+            jobPla.setIsPosted(true);
+            jobService.addJob(jobPla);
+            Job jobP = new Job("Example Job Painting", "Example Job Painting",
+                    "31/12/2025", "13/10/2025");
+            jobP.setType("Painting");
+            jobP.setRenovationRecord(persistedRecord);
+            jobP.setIsPosted(true);
+            jobService.addJob(jobP);
+            Job jobI = new Job("Example Job Insulating", "Example Job Insulating",
+                    "31/12/2025", "13/10/2025");
+            jobI.setType("Insulating");
+            jobI.setRenovationRecord(persistedRecord);
+            jobI.setIsPosted(true);
+            jobService.addJob(jobI);
+
+
             for (int i = 1; i <= 95; i++) {
                 Job job = new Job("Example Job "+i, "Example Job "+i,
                         "31/12/2025", "13/10/2025");
+                job.setType("Electrical");
                 job.setRenovationRecord(persistedRecord);
                 job.setIsPosted(true);
                 jobService.addJob(job);

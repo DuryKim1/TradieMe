@@ -516,8 +516,8 @@ public class JobServiceTest {
         when(job.getStartDate()).thenReturn("01/01/01");
         when(job.getIsPosted()).thenReturn(true);
 
-        when(jobRepository.findAllPostedSlice(any())).thenReturn((new SliceImpl<>(List.of(job))));
-        Slice<Job> jobSlice = jobRepository.findAllPostedSlice(any());
+        when(jobRepository.findPostedJobs()).thenReturn(List.of(job));
+        List<Job> jobSlice = jobRepository.findPostedJobs();
 
         Assertions.assertTrue(jobService.getJobCards(userService, jobSlice).size() == 1);
         Assertions.assertTrue(jobService.getJobCards(userService, jobSlice).get(0).getTitle().equals("job"));

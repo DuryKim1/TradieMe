@@ -65,7 +65,6 @@ public class JobListingsControllerIntegrationTest {
 
     @BeforeEach
     public void setup() {
-
         jobs = IntStream.range(0, 70)
                 .mapToObj(i -> {
                     Job job = new Job("Test Job " + (i + 1), "Test desc", "01/01/01", "01/01/01");
@@ -84,17 +83,11 @@ public class JobListingsControllerIntegrationTest {
         testUser.setId(9999L);
         principal = new UsernamePasswordAuthenticationToken(testUser.getEmail(), null, testUser.getAuthorities());
 
-
-
         when(renovationRecordRepository.findAll()).thenReturn(List.of(testRenovationRecord));
-        when(jobRepository.findFilteredJobsSlice(any(),any(),any(),any(),any(),any())).thenReturn(new SliceImpl<>(jobs));
+        when(jobRepository.findPostedJobs()).thenReturn(jobs);
         when(jobRepository.findById(testJob.getId())).thenReturn(Optional.of(testJob));
         when(userRepository.findByEmailContainingIgnoreCase(testUser.getEmail())).thenReturn(testUser);
-
-
-
     }
-
 
     @Test
     void getJobListing_RepoHasJobs_JobsAreDisplayed() throws Exception {
@@ -106,7 +99,7 @@ public class JobListingsControllerIntegrationTest {
 
     @Test
     void userInputtedPage_ValidInput() throws Exception {
-        when(jobRepository.findFilteredJobs(any(),any(),any(),any(),any())).thenReturn(jobs);
+        when(jobRepository.findPostedJobs()).thenReturn(jobs);
         mockMvc.perform(post("/job-listings").param("job-page", "1")
                         .param("pageNumber", "4")
                         .principal(principal))
@@ -123,13 +116,14 @@ public class JobListingsControllerIntegrationTest {
         .principal(principal))
                 .andExpect(status().is4xxClientError());
     }
+
     @Test
     void userInputtedPage_NegativeInput() throws Exception {
         mockMvc.perform(post("/job-listings").param("job-page", "1")
                         .param("pageNumber", "-1")
                         .principal(principal))
-                .andExpect(status().isOk())
-                .andExpect(view().name("error"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/job-listings?job-page=1&keywords-filter=&jobStartDate=null&jobDueDate=null"));
     }
 
     @Test
@@ -140,10 +134,9 @@ public class JobListingsControllerIntegrationTest {
                 .andExpect(status().is4xxClientError());
     }
 
-
     @Test
     void userInputtedPage_LastPage() throws Exception {
-        when(jobRepository.findFilteredJobs(any(),any(),any(),any(),any())).thenReturn(jobs);
+        when(jobRepository.findPostedJobs()).thenReturn(jobs);
         String last = String.valueOf(pageNumbers);
         mockMvc.perform(post("/job-listings").param("job-page", "1")
                         .param("pageNumber", last)
@@ -154,12 +147,11 @@ public class JobListingsControllerIntegrationTest {
 
     @Test
     void userInputtedPage_FirstPage() throws Exception {
-        when(jobRepository.findFilteredJobs(any(),any(),any(),any(),any())).thenReturn(jobs);
+        when(jobRepository.findPostedJobs()).thenReturn(jobs);
         mockMvc.perform(post("/job-listings").param("job-page", "5")
                         .param("pageNumber", "1")
                         .principal(principal))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(view().name(containsString("redirect:/job-listings?job-page=1")));
     }
-
 }

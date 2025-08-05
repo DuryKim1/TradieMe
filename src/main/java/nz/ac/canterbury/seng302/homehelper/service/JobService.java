@@ -528,106 +528,46 @@ public class JobService {
      * Uses Math.ceil to round up the result so that the remaining jobs have a page.
      * @return The total number of pages to be displayed.
      */
-    public int getNumPagesPosted(JobFilter filter) {
-        DateTimeFormatter formatter = DateTimeFormatter.ISO_DATE_TIME;
-        String startDateString = filter.startDate();
-        String dueDateString = filter.dueDate();
-
-//        LocalDate startDate = null;
-//        LocalDate dueDate = null;
-//
-//        try {
-//            if (startDateString != null && !startDateString.isBlank()) {
-//                startDate = LocalDate.parse(startDateString, formatter);
-//            }
-//            if (dueDateString != null && !dueDateString.isBlank()) {
-//                dueDate = LocalDate.parse(dueDateString, formatter);
-//            }
-//        } catch (DateTimeParseException e) {
-//            System.out.println("Datetime exception caught in JobService from getJobPagesPosted");
-//        }
-
-        List<Job> postedJobs = jobRepository.findFilteredJobs(
-                filter.keywords(),
-                filter.jobTypes(),
-                filter.city()
-        );
-
-        if (filter.startDate() != null) {
-            postedJobs.stream().filter(j -> {
-                try {
-                    return validationService.dateAfterAnotherDate(filter.startDate(), j.getStartDate());
-                } catch (ParseException e) {
-                    return false;
-                }
-            }).toList();
-        }
-
-        if (numberOfJobs == 0 || postedJobs == null || postedJobs.isEmpty()) {
+    public int getNumPages(List<Job> jobs) {
+        if (numberOfJobs == 0 || jobs == null || jobs.isEmpty()) {
             return 0;
         }
-        return (int)Math.ceil((double) (postedJobs.size()) / numberOfJobs);
+        return (int)Math.ceil((double) (jobs.size()) / numberOfJobs);
     }
 
     /**
      * Gets the Slice batch object of Jobs which are posted on the given page.
      * Uses the set numberOfJobs to determine the number of jobs to be included in the Slice.
-     * @param page The page number to select. (Offset for the database query.)
      * @return The Slice object containing the batch of jobs.
      */
-    public Slice<Job> getJobPagesPosted(Integer page, JobFilter filter) {
-        Integer userInputDifference = 1;
-        Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfJobs);
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    public List<Job> getFilteredJobs(JobFilter filter) {
+        List<Job> jobs = jobRepository.findPostedJobs();
 
-        String startDateString = filter.startDate();
-        String dueDateString = filter.dueDate();
-        System.out.println(startDateString + " jobservice");
-//        LocalDate startDate = null;
-//        LocalDate dueDate = null;
-//
-//        try {
-//            if (startDateString != null && !startDateString.isBlank()) {
-//                startDate = LocalDate.parse(startDateString, formatter);
-//                System.out.println(startDateString + " jobservice parsed ");
-//            }
-//            if (dueDateString != null && !dueDateString.isBlank()) {
-//                dueDate = LocalDate.parse(dueDateString, formatter);
-//            }
-//        } catch (DateTimeParseException e) {
-//            System.out.println("Datetime exception caught in JobService from getJobPagesPosted. Error : " + e);
-//        }
+        if (filter.keywords() != null && !filter.keywords().isEmpty()) {
+            jobs = jobs.stream().filter(j ->
+                    j.getName().contains(filter.keywords()) || j.getDescription().contains(filter.keywords())).toList();
+        }
 
-        Slice<Job> jobs = jobRepository.findFilteredJobsSlice(
-                filter.keywords(),
-                filter.jobTypes(),
-                filter.city(),
-                pageRequest
-        );
-
-        System.out.println(jobs.getSize());
-        System.out.println(jobs.getContent());
-
-        List<Job> filteredJobs = null;
-        if (filter.startDate() != null) {
-            filteredJobs = jobs.getContent().stream().filter(j -> {
+        if (filter.startDate() != null && !filter.startDate().isEmpty()) {
+            jobs = jobs.stream().filter(j -> {
                 try {
-                    System.out.println(validationService.dateAfterAnotherDate(j.getStartDate(), filter.startDate()));
-                    System.out.println(j.getStartDate());
-
-                    return validationService.dateAfterAnotherDate(j.getStartDate(), filter.startDate());
-                            //validationService.dateAfterAnotherDate(filter.dueDate(), j.getDueDate());
+                    return (Objects.equals(j.getStartDate(), filter.startDate())) ||
+                            validationService.dateAfterAnotherDate(j.getStartDate(), filter.startDate());
                 } catch (ParseException e) {
                     return false;
                 }
             }).toList();
         }
-
-        if (filteredJobs != null) {
-            jobs = new SliceImpl<>(filteredJobs, jobs.getPageable(), jobs.hasNext());
+        if (filter.dueDate() != null && !filter.dueDate().isEmpty()) {
+            jobs = jobs.stream().filter(j -> {
+                try {
+                    return (Objects.equals(j.getDueDate(), filter.dueDate())) ||
+                            validationService.dateAfterAnotherDate(filter.dueDate(), j.getDueDate());
+                } catch (ParseException e) {
+                    return false;
+                }
+            }).toList();
         }
-        System.out.println(jobs.getSize());
-        System.out.println(jobs.getContent());
 
         return jobs;
     }
@@ -642,8 +582,8 @@ public class JobService {
      * @param currentPage the currently active page to base the others off of.
      * @return A list of the visible pagination button pages.
      */
-    public List<Integer> getPageListPosted(Integer currentPage, JobFilter filter) {
-        int numPages = getNumPagesPosted(filter);
+    public List<Integer> getPageListPosted(Integer currentPage, List<Job> jobs) {
+        int numPages = getNumPages(jobs);
         if (numPages > 10) {
             return Stream.of(1, currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2, numPages)
                     .filter(num -> num > 0 && num <= numPages).distinct().toList();
@@ -651,6 +591,21 @@ public class JobService {
             return IntStream.range(1, (numPages + 1)).boxed().toList();
         }
     }
+
+    public List<Job> getPostedJobPages(Integer jobPage, List<Job> filteredJobs) {
+        int pageIndex = jobPage - 1;
+        int startIndex = pageIndex * numberOfJobs;
+        if (filteredJobs.size() <= numberOfJobs) {
+            startIndex = 0;
+        }
+
+        int endIndex = (pageIndex + 1) * numberOfJobs;
+        if (endIndex > filteredJobs.size()) {
+            endIndex = filteredJobs.size();
+        }
+        return filteredJobs.subList(startIndex, endIndex);
+    }
+
     /**
      * Checks if a page number falls inside the page numbers for a list of jobs
      * @param pageList list of page numbers
@@ -667,7 +622,7 @@ public class JobService {
      * @param userService is used to get info about the owner of the job
      * @return a list of job cards
      */
-    public List<JobCardInfo> getJobCards(UserService userService, Slice<Job> jobs) {
+    public List<JobCardInfo> getJobCards(UserService userService, List<Job> jobs) {
         List<JobCardInfo> jobCards = new ArrayList<>();
         for (Job job : jobs.stream().filter(job -> job.getIsPosted()).toList()) {
             User user = userService.getUser(job.getRenovationRecord().getUserEmail());

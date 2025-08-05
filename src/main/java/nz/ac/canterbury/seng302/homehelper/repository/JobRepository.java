@@ -35,31 +35,8 @@ public interface JobRepository extends JpaRepository<Job, Long> {
     Slice<Job> findAllPostedSlice(Pageable pageable);
 
     @Query("""
-    SELECT t FROM Job t
-    WHERE t.isPosted = true
-      AND (:keywords IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :keywords, '%')) 
-           OR LOWER(t.description) LIKE LOWER(CONCAT('%', :keywords, '%')))
-      AND (:city IS NULL OR t.renovationRecord.city = :city)
-      AND (:jobTypes IS NULL OR t.type IN :jobTypes)
-    """)
-    List<Job> findFilteredJobs(
-            @Param("keywords") String keywords,
-            @Param("jobTypes") List<String> jobTypes,
-            @Param("city") String city
-    );
-
-    @Query("""
-    SELECT t FROM Job t
-    WHERE t.isPosted = true
-      AND (:keywords IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :keywords, '%')) 
-           OR LOWER(t.description) LIKE LOWER(CONCAT('%', :keywords, '%')))
-      AND (:city IS NULL OR t.renovationRecord.city = :city)
-      AND (:jobTypes IS NULL OR t.type IN :jobTypes)
-    """)
-    Slice<Job> findFilteredJobsSlice(
-                @Param("keywords") String keywords,
-                @Param("jobTypes") List<String> jobTypes,
-                @Param("city") String city,
-            Pageable pageable
-    );
+SELECT j from Job j
+WHERE j.isPosted = true
+""")
+    List<Job> findPostedJobs();
 }

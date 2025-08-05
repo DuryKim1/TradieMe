@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.job;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobFilter;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
@@ -58,14 +59,22 @@ public class JobListingController {
     @GetMapping("/job-listings")
     public String getJobListing(
             @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
+            @RequestParam(name = "keywords-filter", required = false) String keywordsFilter,
             Principal principal,
             HttpSession session,
             Model model) {
         logger.info("get /job-listings");
+        JobFilter filter = new JobFilter( // TODO: add the rest of the filters
+                keywordsFilter,
+                null,
+                null,
+                null,
+                null
+        );
         User user = userService.getUser(principal.getName());
-        jobService.setNumberOfJobs(6);
-        Slice<Job> jobSlice = jobService.getJobPagesPosted(jobPage);
-        List<Integer> pages = jobService.getPageListPosted(jobPage);
+        jobService.setNumberOfJobs(9);
+        Slice<Job> jobSlice = jobService.getJobPagesPosted(jobPage, filter);
+        List<Integer> pages = jobService.getPageListPosted(jobPage, filter);
 
         if ((pages.isEmpty() && jobPage > pages.size() + 1) ||
                 (!pages.isEmpty() && jobPage > pages.get(pages.size() - 1))) {
@@ -77,7 +86,8 @@ public class JobListingController {
         model.addAttribute("jobs", jobService.getJobCards(userService, jobSlice));
         model.addAttribute("pages", pages);
         model.addAttribute("jobPage", jobPage);
-        model.addAttribute("lastPage", jobService.getNumPagesPosted());
+        model.addAttribute("lastPage", jobService.getNumPagesPosted(filter));
+        model.addAttribute("keywordsFilter", keywordsFilter != null ? keywordsFilter : "");
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
@@ -97,18 +107,28 @@ public class JobListingController {
     public String postJobPageNumber(
             @RequestParam(name = "job-page", defaultValue = "1") Integer currentPageNumber,
             @RequestParam(name = "pageNumber") Integer newPageNumber,
+            @RequestParam(name = "keywords-filter", required = false) String keywordsFilter,
             Model model,
             Principal principal) {
-        logger.info("POST /my-renovations/details");
-
+        logger.info("POST /job-listings");
+        JobFilter filter = new JobFilter( // TODO: add the rest of the filters
+                keywordsFilter,
+                null,
+                null,
+                null,
+                null
+        );
         try {
-
-            List<Integer> pages = jobService.getPageListPosted(currentPageNumber);
-
+            List<Integer> pages = jobService.getPageListPosted(currentPageNumber, filter);
             if (jobService.pageNumberIsInJobPageList(pages, newPageNumber)) {
                 currentPageNumber = newPageNumber;
             }
-            return "redirect:/job-listings?job-page=" + currentPageNumber;
+            return String.format("redirect:/job-listings" +
+                    "?job-page=%s" +
+                    "&keywords-filter=%s",
+                    currentPageNumber,
+                    keywordsFilter != null ? keywordsFilter : ""
+            );
         } catch (Exception e) {
             logger.warn(e.getMessage());
             return "error";

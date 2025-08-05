@@ -203,10 +203,10 @@
       <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
       <div class="d-block">
         <div class="search-container">
-          <span class="search-icon" style="translate: 0 -60px">
-            <img th:src="@{'/icons/magnifying-glass-solid-full.svg'}" alt="Search icon"/>
-            </span>
           <form th:action="@{/job-listings(job-page=${jobPage})}" method="get">
+            <span class="search-icon">
+              <img th:src="@{'/icons/magnifying-glass-solid-full.svg'}" alt="Search icon"/>
+            </span>
             <input type="text" class="search-input" id="keywords-filter-mobile" th:name="'keywords-filter'" th:value="${keywordsFilter}" placeholder="Keywords...">
             <label for="type-filter-mobile" class="form-label mt-3">Job Type</label>
             <select class="form-select" id="type-filter-mobile" th:name="type-filter">
@@ -251,7 +251,7 @@
     </ul>
     <!-- Pagination-->
     <div th:replace="~{fragments/jobListingsPagination.html :: page-navigation(
-  @{/job-listings(keywords-filter=${keywordsFilter})},
+  @{/job-listings(keywords-filter=${keywordsFilter},jobStartDate=${jobStartDate},jobDueDate=${jobDueDate},type-filter=${typeFilter})},
   ${pages},
   ${jobPage},
   ${lastPage},

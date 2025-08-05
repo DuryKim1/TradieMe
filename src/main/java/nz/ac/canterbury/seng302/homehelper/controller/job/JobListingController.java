@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller.job;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobFilter;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
@@ -11,18 +10,13 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.security.Principal;
-import java.util.Collections;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -34,9 +28,9 @@ import java.util.Objects;
 public class JobListingController {
     Logger logger = LoggerFactory.getLogger(JobListingController.class);
 
-    private JobService jobService;
-    private RenovationRecordService renovationRecordService;
-    private UserService userService;
+    private final JobService jobService;
+    private final RenovationRecordService renovationRecordService;
+    private final UserService userService;
 
     /**
      * Constructor for the Job listings controller. This sets up the services used for
@@ -92,30 +86,19 @@ public class JobListingController {
         }
         model.addAttribute("jobDueDate", jobDueDate);
 
-        JobFilter filter;
-        if (startDateErrors.isEmpty() && dueDateErrors.isEmpty()) {
-            if (jobStartDate != null && jobStartDate.isEmpty()) {
-                jobStartDate = null;
-            }
-            if (jobDueDate != null && jobDueDate.isEmpty()) {
-                jobDueDate = null;
-            }
-            filter = new JobFilter(keywordsFilter, null, null, jobStartDate, jobDueDate);
-        } else {
-            filter = new JobFilter(keywordsFilter, null, null, null, null);
-        }
+        JobFilter filter = new JobFilter(keywordsFilter, null, null, jobStartDate, jobDueDate);
+
         User user = userService.getUser(principal.getName());
         jobService.setNumberOfJobs(9);
         List<Job> filteredJobs = jobService.getFilteredJobs(filter);
         List<Integer> pages = jobService.getPageListPosted(jobPage, filteredJobs);
         List<Job> paginatedJobs = jobService.getPostedJobPages(jobPage, filteredJobs);
 
-        if ((pages.isEmpty() && jobPage > pages.size() + 1) ||
-                (!pages.isEmpty() && jobPage > pages.get(pages.size() - 1))) {
+        if ((pages.isEmpty() && jobPage > 1) ||
+                (!pages.isEmpty() && jobPage > pages.getLast())) {
             throw new NullPointerException("Page number is above the range of available pages");
         }
 
-        User user = userService.getUser(principal.getName());
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
@@ -147,7 +130,7 @@ public class JobListingController {
             @RequestParam(name = "pageNumber") Integer newPageNumber,
             @RequestParam(name = "keywords-filter", required = false) String keywordsFilter,
             @RequestParam(name = "jobStartDate", required = false) String jobStartDate,
-            @RequestParam(name = "jobDueDate", required = false) String jobDueDate) {
+            @RequestParam(name = "jobDueDate", required = false) String jobDueDate,
             @RequestParam(name = "type-filter", required = false) String typeFilter,
             Model model,
             Principal principal) {
@@ -159,6 +142,9 @@ public class JobListingController {
                 jobStartDate,
                 jobDueDate
         );
+
+        System.out.println(jobDueDate);
+        System.out.println(jobStartDate);
         try {
             List<Job> filteredJobs = jobService.getFilteredJobs(filter);
             List<Integer> pages = jobService.getPageListPosted(currentPageNumber, filteredJobs);

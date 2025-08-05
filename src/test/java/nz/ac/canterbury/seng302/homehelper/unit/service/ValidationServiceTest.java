@@ -6,6 +6,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.mock.web.MockMultipartFile;
 
 import java.text.ParseException;
@@ -640,4 +642,99 @@ public class ValidationServiceTest {
 
         Assertions.assertFalse(validationService.dateInTheFuture(todayDateString));
     }
+
+    static Stream<String> validPhoneNumbers() {
+        return Stream.of(
+            "1234567890",
+            "(123) 456-7890",
+            "123-456-7890",
+            "123.456.7890",
+            "+1 (123) 456-7890",
+            "+11234567890",
+            "11234567890",
+            "+44 20 7946 0958",
+            "+64 21 123 4567",
+            "021 123 4567",
+            "+919876543210"
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("validPhoneNumbers")
+    void checkValidPhoneNumber_validPhoneNumber_ReturnsTrue(String phoneNumber) {
+        Assertions.assertTrue(validationService.checkValidPhoneNumber(phoneNumber));
+    }
+
+    public static Stream<String> invalidPhoneNumbers() {
+        return Stream.of(
+                "",
+                "123",
+                "123456789012345",
+                "abcdefghij",
+                "123-abc-7890",
+                "123 456 78 90",
+                "+1 (123) 456-78901",
+                "++1 123 456 7890",
+                "123_456_7890",
+                "+1-800-FLOWERS",
+                "٠١٢٣٤٥٦٧٨٩",
+                "１２３４５６７８９０",
+                "123–456–7890",
+                "   "
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidPhoneNumbers")
+    void checkInvalidPhoneNumber_invalidPhoneNumber_ReturnsFalse(String phoneNumber) {
+        Assertions.assertFalse(validationService.checkValidPhoneNumber(phoneNumber));
+    }
+
+    public static Stream<String> validPositiveNumberStrings() {
+        return Stream.of(
+                "1",
+                "123",
+                "0.1",
+                "3.14159",
+                "99",
+                "7.0",
+                "0.000001",
+                "999999999",
+                "0"
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("validPositiveNumberStrings")
+    void checkValidPositiveNumberString_validPositiveNumber_ReturnsTrue(String positiveNumberString) {
+        Assertions.assertTrue(validationService.checkPositiveNumber(positiveNumberString));
+    }
+
+    public static Stream<String> invalidPositiveNumberStrings() {
+        return Stream.of(
+                "",
+                "   ",
+                "zero",
+                "-1",
+                "-0.0001",
+                "-1e5",
+                "abc",
+                "no numbers here",
+                "$-100",
+                "--5",
+                ".",
+                "1-1",
+                "e5",
+                "NaN",
+                "Infinity",
+                "-Infinity"
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidPositiveNumberStrings")
+    void checkInvalidPositiveNumberString_invalidPositiveNumber_ReturnsFalse(String positiveNumberString) {
+        Assertions.assertFalse(validationService.checkPositiveNumber(positiveNumberString));
+    }
+
 }

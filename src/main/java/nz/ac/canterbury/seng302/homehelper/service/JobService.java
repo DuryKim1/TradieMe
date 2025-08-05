@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
@@ -544,6 +543,7 @@ public class JobService {
                     writeLocationString(job.getRenovationRecord()),
                     job.getType(),
                     "Budget not set", // this is because there is no budget yet
+                    job.getStatus(),
                     job.getId()
             ));
         }

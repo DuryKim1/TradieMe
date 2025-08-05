@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobFilter;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
@@ -14,6 +15,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -43,22 +45,30 @@ public class JobRepositoryTest {
         firstJob = new Job("job1", "job1", "28/02/2077", "28/03/2077");
         firstJob.setRenovationRecord(firstRecord);
         firstJob.setStatus("Not Started");
+        firstJob.setType("Carpentry");
+        firstJob.setIsPosted(true);
 
         secondJob = new Job("job2", "job2", "28/02/2077", "28/03/2077");
         secondJob.setRenovationRecord(firstRecord);
         secondJob.setStatus("In Progress");
+        secondJob.setType("Carpentry");
+        secondJob.setIsPosted(true);
 
         thirdJob = new Job("job3", "job3", "28/02/2077", "28/03/2077");
         thirdJob.setRenovationRecord(firstRecord);
         thirdJob.setStatus("Completed");
+        thirdJob.setType("Plumbing");
+        thirdJob.setIsPosted(true);
 
         fourthJob = new Job("job4", "job4", "28/02/2077", "28/03/2077");
         fourthJob.setRenovationRecord(firstRecord);
         fourthJob.setStatus("Blocked");
+        fourthJob.setIsPosted(true);
 
         fifthJob = new Job("job5", "job5", "28/02/2077", "28/03/2077");
         fifthJob.setRenovationRecord(firstRecord);
         fifthJob.setStatus("Cancelled");
+        fifthJob.setIsPosted(true);
 
         entityManager.persist(firstRecord);
         entityManager.persist(firstJob);
@@ -103,6 +113,27 @@ public class JobRepositoryTest {
     public void returnJobs_Filter_Cancelled() {
         List<Job> returnedJobs = jobRepository.findAllFromRenovationRecordFiltered(firstRecord, pageable, "Cancelled").stream().toList();
         List<Job> expectedJobs = Collections.singletonList(fifthJob);
+        Assertions.assertEquals(expectedJobs, returnedJobs);
+    }
+
+    @Test
+    public void returnPostedJobs_TypeFilter_NoFilter() {
+        List<Job> returnedJobs = jobRepository.findFilteredJobs(null, null, null, null, null);
+        List<Job> expectedJobs = Arrays.asList(firstJob, secondJob, thirdJob, fourthJob, fifthJob);
+        Assertions.assertEquals(expectedJobs, returnedJobs);
+    }
+
+    @Test
+    public void returnPostedJobs_TypeFilter_TypeWithJobs() {
+        List<Job> returnedJobs = jobRepository.findFilteredJobs(null, "Carpentry", null, null, null);
+        List<Job> expectedJobs = Arrays.asList(firstJob, secondJob);
+        Assertions.assertEquals(expectedJobs, returnedJobs);
+    }
+
+    @Test
+    public void returnPostedJobs_TypeFilter_TypeWithNoJobs() {
+        List<Job> returnedJobs = jobRepository.findFilteredJobs(null, "Painting", null, null, null);
+        List<Job> expectedJobs = Collections.emptyList();
         Assertions.assertEquals(expectedJobs, returnedJobs);
     }
 

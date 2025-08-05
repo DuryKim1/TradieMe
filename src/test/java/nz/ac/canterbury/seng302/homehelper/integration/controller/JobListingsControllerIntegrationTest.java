@@ -30,6 +30,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -76,7 +77,7 @@ public class JobListingsControllerIntegrationTest {
                 .collect(Collectors.toList());
 
         testRenovationRecord.setJobs(jobs);
-        pageNumbers = jobs.size()/6;
+        pageNumbers = jobs.size()/9;
 
         mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).setViewResolvers(new InternalResourceViewResolver()).build();
         testUser.grantAuthority("ROLE_USER");
@@ -86,7 +87,7 @@ public class JobListingsControllerIntegrationTest {
 
 
         when(renovationRecordRepository.findAll()).thenReturn(List.of(testRenovationRecord));
-        when(jobRepository.findAllPostedSlice(any())).thenReturn(new SliceImpl<>(jobs));
+        when(jobRepository.findFilteredJobsSlice(any(),any(),any(),any(),any(),any())).thenReturn(new SliceImpl<>(jobs));
         when(jobRepository.findById(testJob.getId())).thenReturn(Optional.of(testJob));
         when(userRepository.findByEmailContainingIgnoreCase(testUser.getEmail())).thenReturn(testUser);
 
@@ -105,12 +106,12 @@ public class JobListingsControllerIntegrationTest {
 
     @Test
     void userInputtedPage_ValidInput() throws Exception {
-        when(jobRepository.findAllPosted()).thenReturn(jobs);
+        when(jobRepository.findFilteredJobs(any(),any(),any(),any(),any())).thenReturn(jobs);
         mockMvc.perform(post("/job-listings").param("job-page", "1")
                         .param("pageNumber", "4")
                         .principal(principal))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/job-listings?job-page=4"));
+                .andExpect(view().name(containsString("redirect:/job-listings?job-page=4")));
 
     }
 
@@ -142,23 +143,48 @@ public class JobListingsControllerIntegrationTest {
 
     @Test
     void userInputtedPage_LastPage() throws Exception {
-        when(jobRepository.findAllPosted()).thenReturn(jobs);
+        when(jobRepository.findFilteredJobs(any(),any(),any(),any(),any())).thenReturn(jobs);
         String last = String.valueOf(pageNumbers);
         mockMvc.perform(post("/job-listings").param("job-page", "1")
                         .param("pageNumber", last)
                         .principal(principal))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/job-listings?job-page=" + last));
+                .andExpect(view().name(containsString("redirect:/job-listings?job-page=" + last)));
     }
 
     @Test
     void userInputtedPage_FirstPage() throws Exception {
-        when(jobRepository.findAllPosted()).thenReturn(jobs);
+        when(jobRepository.findFilteredJobs(any(),any(),any(),any(),any())).thenReturn(jobs);
         mockMvc.perform(post("/job-listings").param("job-page", "5")
                         .param("pageNumber", "1")
                         .principal(principal))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/job-listings?job-page=1"));
+                .andExpect(view().name(containsString("redirect:/job-listings?job-page=1")));
     }
+
+    @Test
+    void getJobListingPage_nullTypeGiven() throws Exception {
+        when(jobRepository.findFilteredJobs(any(),any(),any(),any(),any())).thenReturn(jobs);
+
+        mockMvc.perform(get("/job-listings").param("job-page", "1")
+                        .param("pageNumber", "1")
+                        .param("type-filter", "null")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeDoesNotExist("typeFilter"));
+    }
+
+    @Test
+    void getJobListingPage_TypeGiven() throws Exception {
+        when(jobRepository.findFilteredJobs(any(),any(),any(),any(),any())).thenReturn(jobs);
+
+        mockMvc.perform(get("/job-listings").param("job-page", "1")
+                        .param("pageNumber", "1")
+                        .param("type-filter", "Carpentry")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("typeFilter", "Carpentry"));
+    }
+
 
 }

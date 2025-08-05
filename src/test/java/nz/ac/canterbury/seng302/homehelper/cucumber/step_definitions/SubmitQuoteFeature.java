@@ -13,11 +13,14 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -27,6 +30,7 @@ import java.security.Principal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -56,6 +60,8 @@ public class SubmitQuoteFeature {
     private UserService userService;
     @Autowired
     private Principal principal;
+    @Autowired
+    private EmailService emailService;
 
     private Job postedJob;
     private RenovationRecord record;
@@ -64,6 +70,7 @@ public class SubmitQuoteFeature {
 
     @Before
     public void setup() {
+        Mockito.reset(emailService);
         when(principal.getName()).thenReturn("jane@doe.nz");
 
         postedJob = new Job("Job", "Job", "02/02/2026", "01/01/2026");
@@ -83,6 +90,15 @@ public class SubmitQuoteFeature {
                         .param("job-page", "1")
                         .principal(principal))
                 .andExpect(view().name("jobListingPage"));
+    }
+
+    @Given("I have already submitted a quote")
+    public void i_have_already_submitted_a_quote() throws Exception {
+        Quote quote = new Quote("13", "3", "jane@doe.nz", "123456789", "Description");
+        quote.setId(1000L);
+        quote.setJob(postedJob);
+        quote.setUser(user);
+        quoteRepository.save(quote);
     }
 
     @When("I go to the details page of a posted job")
@@ -258,5 +274,23 @@ public class SubmitQuoteFeature {
                         .principal(principal))
                 .andExpect(model().attribute("phoneNumberErrorMessage", "Phone number must be a valid phone number"));
 
+    }
+
+    @Then("The system sends an email to the job owner")
+    public void the_system_sends_a_email_to_the_job_owner() throws Exception {
+        Mockito.verify(emailService, Mockito.times(1)).sendQuoteReceivedEmail(any());
+    }
+
+    @Then("I am shown the already quoted error message")
+    public void i_am_shown_the_already_quoted_error_message() throws Exception {
+        mockMvc.perform(post("/submit-quote")
+                        .param("jobId", postedJob.getId().toString())
+                        .param("price", "2")
+                        .param("workTime", "10")
+                        .param("email", "jane@doe.nz")
+                        .param("phoneNumber", "123456789")
+                        .param("description", "Hi")
+                        .principal(principal))
+                .andExpect(model().attribute("quotedErrorMessage", "You have already submitted a quote for this job"));
     }
 }

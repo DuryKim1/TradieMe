@@ -84,12 +84,9 @@ public class SubmitQuoteController {
         Job job = jobService.getJobById(jobId);
         Quote quote = new Quote(price, workTime, email, phoneNumber, description);
         try {
-            quoteService.validateQuote(quote);
-            quote.setJob(job);
             String userEmail = principal.getName();
             User user = userService.getUser(userEmail);
             quote.setUser(user);
-            quoteService.addQuote(quote);
             if (quoteService.checkIfAlreadyQuoted(user, jobService.getJobById(jobId))) {
                 model.addAttribute("quotedErrorMessage", "You have already submitted a quote for this job");
                 model.addAttribute("jobId", jobId);
@@ -100,6 +97,9 @@ public class SubmitQuoteController {
                 model.addAttribute("description", description);
                 return "submitQuoteTemplate";
             }
+            quoteService.validateQuote(quote);
+            quote.setJob(job);
+            quoteService.addQuote(quote);
             taskScheduler.schedule(
                     () -> emailService.sendQuoteReceivedEmail(job),
                     Instant.now()

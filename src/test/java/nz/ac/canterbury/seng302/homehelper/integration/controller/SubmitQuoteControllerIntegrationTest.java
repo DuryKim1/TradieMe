@@ -24,6 +24,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.Mockito.when;
@@ -192,6 +194,24 @@ public class SubmitQuoteControllerIntegrationTest {
                         .param("description", "Hi")
                         .principal(principal))
                 .andExpect(model().attribute("phoneNumberErrorMessage", "Phone number must be a valid phone number"));
+    }
+
+    @Test
+    public void PostSubmitQuote_AlreadyQuoted_QuotedErrorIsShown() throws Exception {
+        Quote quote = new Quote("13", "3", "jane@doe.nz", "123456789", "hello there");
+        quote.setJob(job);
+        List<Quote> quotes = new ArrayList<>();
+        quotes.add(quote);
+        when(quoteRepository.findAllByUser(user)).thenReturn(quotes);
+        mockMvc.perform(post("/submit-quote")
+                        .param("jobId", job.getId().toString())
+                        .param("price", "2")
+                        .param("workTime", "10")
+                        .param("email", "jane@doe.nz")
+                        .param("phoneNumber", "123456789")
+                        .param("description", "Hi")
+                        .principal(principal))
+                .andExpect(model().attribute("quotedErrorMessage", "You have already submitted a quote for this job"));
     }
 
 }

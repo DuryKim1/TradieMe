@@ -19,14 +19,16 @@ public class DataLoader implements CommandLineRunner {
     private final JobService jobService;
     private final TagService tagService;
     private final ExpenseService expenseService;
+    private final QuoteService quoteService;
 
     public DataLoader(UserService userService, RenovationRecordService renovationRecordService, JobService jobService,
-                      TagService tagService, ExpenseService expenseService) {
+                      TagService tagService, ExpenseService expenseService, QuoteService quoteService) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
         this.jobService = jobService;
         this.tagService = tagService;
         this.expenseService = expenseService;
+        this.quoteService = quoteService;
     }
 
     @Override
@@ -141,5 +143,9 @@ public class DataLoader implements CommandLineRunner {
                 expenseService.addExpense(expense);
             }
         }
+
+        Quote quote = new Quote("100", "24", "jane@example.com", "123456", "Quote");
+        quote.setJob(jobService.getJobById(2));
+        quoteService.addQuote(quote);
     }
 }

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Quotes</title>
+  <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+  <link th:href="@{/css/styles.css}" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container mt-3">
+  <nav>
+    <div class="nav nav-tabs" id="nav-tab" role="tablist">
+      <a class="nav-link active" id="nav-details-tab" data-bs-toggle="tab" href="#nav-sent" type="button" role="tab">Sent</a>
+      <a class="nav-link" id="nav-expenses-tab" data-bs-toggle="tab" href="#nav-received" type="button" role="tab">Received</a>
+    </div>
+  </nav>
+  <div class="tab-content" id="nav-tabContent">
+    <div class="tab-pane fade show active" id="nav-sent" role="tabpanel">
+      <ul>
+        <li th:each="quote : ${sentQuotes}" th:text="${quote.getDescription()}"></li>
+      </ul>
+    </div>
+    <div class="tab-pane fade" id="nav-received" role="tabpanel">
+      <ul>
+        <li th:each="quote : ${sentQuotes}" th:text="${quote.getDescription()}"></li>
+      </ul>
+    </div>
+  </div>
+</div>
+</body>
+</html>

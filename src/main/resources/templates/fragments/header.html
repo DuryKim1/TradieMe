@@ -22,6 +22,9 @@
                     <li class="navbar-nav" th:if="${loggedIn == true}">
                         <a th:href="@{'/job-listings'}" class="nav-link">Available Jobs</a>
                     </li>
+                    <li class="navbar-nav" th:if="${loggedIn == true}">
+                        <a th:href="@{'/my-quotes'}" class="nav-link">My Quotes</a>
+                    </li>
                 </ul>
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
                     <li class="nav-item dropdown" th:if="${loggedIn == true}">

@@ -35,6 +35,10 @@ public class QuoteService {
         this.validationService = validationService;
     }
 
+    public List<Quote> getAllQuotes() {
+        return quoteRepository.findAll();
+    }
+
     /**
      * Saves the quote to the repository
      * @param quote A quote

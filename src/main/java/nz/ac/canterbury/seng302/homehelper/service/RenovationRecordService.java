@@ -21,7 +21,6 @@ import java.util.stream.Stream;
  */
 @Service
 public class RenovationRecordService {
-    private final JobRepository jobRepository;
     Logger logger = LoggerFactory.getLogger(RenovationRecordService.class);
 
     private final RenovationRecordRepository renovationRecordRepository;
@@ -40,11 +39,10 @@ public class RenovationRecordService {
     public static final String RENO_ROOM_NAME_INVALID = "Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes";
 
     @Autowired
-    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository, LocationService locationService, JobRepository jobRepository) {
+    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository, LocationService locationService) {
         this.renovationRecordRepository = renovationRecordRepository;
         this.roomRepository = roomRepository;
         this.locationService = locationService;
-        this.jobRepository = jobRepository;
     }
 
     /**

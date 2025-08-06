@@ -217,16 +217,17 @@ img {
     line-height: normal;
 }
 .job-listing-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+    gap: 15px;
     list-style-type: none;
     padding: 0;
     margin: 0;
-    height: 600px; overflow-y: auto;
+    max-height: 75vh;
+    overflow-y: auto;
 }
 ul.job-listing-list li {
-    margin-bottom: 5px;
+    margin-bottom: 4px;
 }
 
 .directory {

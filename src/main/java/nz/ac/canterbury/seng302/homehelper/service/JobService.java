@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
@@ -8,9 +7,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -298,6 +302,120 @@ public class JobService {
         }
     }
 
+    public void validateJobFilter(JobFilter jobFilter) throws IllegalArgumentException {
+        List<String> errors = new ArrayList<>();
+
+        boolean isValidStart = false;
+        boolean isValidDueDate = false;
+        String jobStartDateTrim = jobFilter.startDate() == null ? "" : jobFilter.startDate().trim();
+        String jobDueDateTrim = jobFilter.dueDate() == null ? "" : jobFilter.dueDate().trim();
+
+        if (!validationService.stringEmpty(jobDueDateTrim)) {
+            if (!validationService.correctDateFormat(jobDueDateTrim)) {
+                errors.add(JOB_DUE_DATE_INVALID_FORMAT);
+            } else {
+                try {
+                    if (validationService.dateInThePast(jobDueDateTrim)) {
+                        errors.add(JOB_DUE_DATE_NOT_IN_FUTURE);
+                    } else {
+                        isValidDueDate = true;
+                    }
+                } catch (ParseException e) {
+                    errors.add(JOB_DUE_DATE_INVALID_DATE);
+                }
+            }
+        }
+
+        if (!validationService.stringEmpty(jobStartDateTrim)) {
+            if (!validationService.correctDateFormat(jobStartDateTrim)) {
+                errors.add(JOB_START_DATE_INVALID_FORMAT);
+            } else {
+                try {
+                    if (validationService.dateInThePast(jobStartDateTrim)) {
+                        errors.add(JOB_START_DATE_NOT_IN_FUTURE);
+                    } else {
+                        isValidStart = true;
+                    }
+                } catch (ParseException e) {
+                    errors.add(JOB_START_DATE_INVALID_DATE);
+                }
+            }
+        }
+
+        if (isValidDueDate && isValidStart) {
+            try {
+                if (validationService.dateAfterAnotherDate(jobStartDateTrim, jobDueDateTrim)) {
+                    errors.add(JOB_START_DATE_AFTER_DUE);
+                }
+            } catch (ParseException e) {
+                errors.add("");
+            }
+        }
+
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join("\n", errors));
+        }
+    }
+
+    public boolean validateStartDate(String startDate, List<String> errors) throws IllegalArgumentException {
+
+        boolean isValidStart = false;
+        String jobStartDateTrim = startDate == null ? "" : startDate.trim();
+        if (!validationService.stringEmpty(jobStartDateTrim)) {
+            if (!validationService.correctDateFormat(jobStartDateTrim)) {
+                errors.add(JOB_START_DATE_INVALID_FORMAT);
+            } else {
+                try {
+                    if (validationService.dateInThePast(jobStartDateTrim)) {
+                        errors.add(JOB_START_DATE_NOT_IN_FUTURE);
+                    } else {
+                        isValidStart = true;
+                    }
+                } catch (ParseException e) {
+                    errors.add(JOB_START_DATE_INVALID_DATE);
+                }
+            }
+        }
+        return isValidStart;
+    }
+
+    public boolean validateDueDate(String dueDate, List<String> errors) throws IllegalArgumentException {
+        boolean isValidDueDate = false;
+        String jobDueDateTrim = dueDate == null ? "" : dueDate.trim();
+
+        if (!validationService.stringEmpty(jobDueDateTrim)) {
+            if (!validationService.correctDateFormat(jobDueDateTrim)) {
+                errors.add(JOB_DUE_DATE_INVALID_FORMAT);
+            } else {
+                try {
+                    if (validationService.dateInThePast(jobDueDateTrim)) {
+                        errors.add(JOB_DUE_DATE_NOT_IN_FUTURE);
+                    } else {
+                        isValidDueDate = true;
+                    }
+                } catch (ParseException e) {
+                    errors.add(JOB_DUE_DATE_INVALID_DATE);
+                }
+            }
+        }
+        return isValidDueDate;
+    }
+
+    public void isBothValid(String startDate, String dueDate,  List<String> errors) throws IllegalArgumentException {
+        String safeStart = startDate == null ? "" : startDate.trim();
+        String safeDue = dueDate == null ? "" : dueDate.trim();
+
+        if (!safeStart.isEmpty() && !safeDue.isEmpty()) {
+            try {
+                if (validationService.dateAfterAnotherDate(safeStart, safeDue)) {
+                    errors.add(JOB_START_DATE_AFTER_DUE);
+                }
+            } catch (ParseException e) {
+                errors.add("Error comparing start and due dates.");
+            }
+        }
+    }
+
     /**
      * Goes through a string of all detected errors from the add job or edit job form
      * and assigns an error message from the string to be displayed for each
@@ -464,24 +582,53 @@ public class JobService {
      * Uses Math.ceil to round up the result so that the remaining jobs have a page.
      * @return The total number of pages to be displayed.
      */
-    public int getNumPagesPosted() {
-        List<Job> postedJobs = jobRepository.findAllPosted();
-        if (numberOfJobs == 0 || postedJobs == null || postedJobs.isEmpty()) {
+    public int getNumPages(List<Job> jobs) {
+        if (numberOfJobs == 0 || jobs == null || jobs.isEmpty()) {
             return 0;
         }
-        return (int)Math.ceil((double) (postedJobs.size()) / numberOfJobs);
+        return (int)Math.ceil((double) (jobs.size()) / numberOfJobs);
     }
 
     /**
      * Gets the Slice batch object of Jobs which are posted on the given page.
      * Uses the set numberOfJobs to determine the number of jobs to be included in the Slice.
-     * @param page The page number to select. (Offset for the database query.)
      * @return The Slice object containing the batch of jobs.
      */
-    public Slice<Job> getJobPagesPosted(Integer page) {
-        Integer userInputDifference = 1;
-        Pageable pageRequest  = PageRequest.of(page - userInputDifference, numberOfJobs);
-        return jobRepository.findAllPostedSlice(pageRequest);
+    public List<Job> getFilteredJobs(JobFilter filter) {
+        List<Job> jobs = jobRepository.findPostedJobs();
+
+        if (filter.keywords() != null && !filter.keywords().isEmpty()) {
+            jobs = jobs.stream().filter(j ->
+                    j.getName().contains(filter.keywords()) || j.getDescription().contains(filter.keywords())).toList();
+        }
+
+        if (filter.jobTypes() != null && !filter.jobTypes().isEmpty()) {
+            jobs = jobs.stream().filter(j ->
+                    Objects.equals(j.getType(), filter.jobTypes())).toList();
+        }
+
+        if (filter.startDate() != null && !filter.startDate().isEmpty()) {
+            jobs = jobs.stream().filter(j -> {
+                try {
+                    return (Objects.equals(j.getStartDate(), filter.startDate())) ||
+                            validationService.dateAfterAnotherDate(j.getStartDate(), filter.startDate());
+                } catch (ParseException e) {
+                    return false;
+                }
+            }).toList();
+        }
+        if (filter.dueDate() != null && !filter.dueDate().isEmpty()) {
+            jobs = jobs.stream().filter(j -> {
+                try {
+                    return (Objects.equals(j.getDueDate(), filter.dueDate())) ||
+                            validationService.dateAfterAnotherDate(filter.dueDate(), j.getDueDate());
+                } catch (ParseException e) {
+                    return false;
+                }
+            }).toList();
+        }
+
+        return jobs;
     }
 
 
@@ -494,8 +641,8 @@ public class JobService {
      * @param currentPage the currently active page to base the others off of.
      * @return A list of the visible pagination button pages.
      */
-    public List<Integer> getPageListPosted(Integer currentPage) {
-        int numPages = getNumPagesPosted();
+    public List<Integer> getPageListPosted(Integer currentPage, List<Job> jobs) {
+        int numPages = getNumPages(jobs);
         if (numPages > 10) {
             return Stream.of(1, currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2, numPages)
                     .filter(num -> num > 0 && num <= numPages).distinct().toList();
@@ -503,6 +650,21 @@ public class JobService {
             return IntStream.range(1, (numPages + 1)).boxed().toList();
         }
     }
+
+    public List<Job> getPostedJobPages(Integer jobPage, List<Job> filteredJobs) {
+        int pageIndex = jobPage - 1;
+        int startIndex = pageIndex * numberOfJobs;
+        if (filteredJobs.size() <= numberOfJobs) {
+            startIndex = 0;
+        }
+
+        int endIndex = (pageIndex + 1) * numberOfJobs;
+        if (endIndex > filteredJobs.size()) {
+            endIndex = filteredJobs.size();
+        }
+        return filteredJobs.subList(startIndex, endIndex);
+    }
+
     /**
      * Checks if a page number falls inside the page numbers for a list of jobs
      * @param pageList list of page numbers
@@ -519,7 +681,7 @@ public class JobService {
      * @param userService is used to get info about the owner of the job
      * @return a list of job cards
      */
-    public List<JobCardInfo> getJobCards(UserService userService, Slice<Job> jobs) {
+    public List<JobCardInfo> getJobCards(UserService userService, List<Job> jobs) {
         List<JobCardInfo> jobCards = new ArrayList<>();
         for (Job job : jobs.stream().filter(job -> job.getIsPosted()).toList()) {
             User user = userService.getUser(job.getRenovationRecord().getUserEmail());
@@ -531,6 +693,7 @@ public class JobService {
                     writeLocationString(job.getRenovationRecord()),
                     job.getType(),
                     "Budget not set", // this is because there is no budget yet
+                    job.getStatus(),
                     job.getId()
             ));
         }

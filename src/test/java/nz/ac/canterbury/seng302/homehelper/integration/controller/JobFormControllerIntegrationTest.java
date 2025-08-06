@@ -158,7 +158,6 @@ public class JobFormControllerIntegrationTest {
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        System.out.println(record.getId());
         List<Room> testRooms = new ArrayList<>(List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Laundry")));
         for (Room room : testRooms) {
             room.setRenovationRecord(record);
@@ -166,7 +165,6 @@ public class JobFormControllerIntegrationTest {
         }
         record.setRooms(testRooms);
         renovationRecordRepository.save(record);
-        System.out.println(record.getRooms());
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
 
         mockMvc.perform(post("/my-renovations/create-job")

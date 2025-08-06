@@ -302,6 +302,61 @@ public class JobService {
         }
     }
 
+    public void validateJobFilter(JobFilter jobFilter) throws IllegalArgumentException {
+        List<String> errors = new ArrayList<>();
+
+        boolean isValidStart = false;
+        boolean isValidDueDate = false;
+        String jobStartDateTrim = jobFilter.startDate() == null ? "" : jobFilter.startDate().trim();
+        String jobDueDateTrim = jobFilter.dueDate() == null ? "" : jobFilter.dueDate().trim();
+
+        if (!validationService.stringEmpty(jobDueDateTrim)) {
+            if (!validationService.correctDateFormat(jobDueDateTrim)) {
+                errors.add(JOB_DUE_DATE_INVALID_FORMAT);
+            } else {
+                try {
+                    if (validationService.dateInThePast(jobDueDateTrim)) {
+                        errors.add(JOB_DUE_DATE_NOT_IN_FUTURE);
+                    } else {
+                        isValidDueDate = true;
+                    }
+                } catch (ParseException e) {
+                    errors.add(JOB_DUE_DATE_INVALID_DATE);
+                }
+            }
+        }
+
+        if (!validationService.stringEmpty(jobStartDateTrim)) {
+            if (!validationService.correctDateFormat(jobStartDateTrim)) {
+                errors.add(JOB_START_DATE_INVALID_FORMAT);
+            } else {
+                try {
+                    if (validationService.dateInThePast(jobStartDateTrim)) {
+                        errors.add(JOB_START_DATE_NOT_IN_FUTURE);
+                    } else {
+                        isValidStart = true;
+                    }
+                } catch (ParseException e) {
+                    errors.add(JOB_START_DATE_INVALID_DATE);
+                }
+            }
+        }
+
+        if (isValidDueDate && isValidStart) {
+            try {
+                if (validationService.dateAfterAnotherDate(jobStartDateTrim, jobDueDateTrim)) {
+                    errors.add(JOB_START_DATE_AFTER_DUE);
+                }
+            } catch (ParseException e) {
+                errors.add("");
+            }
+        }
+
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(String.join("\n", errors));
+        }
+    }
+
     public boolean validateStartDate(String startDate, List<String> errors) throws IllegalArgumentException {
 
         boolean isValidStart = false;
@@ -545,6 +600,11 @@ public class JobService {
         if (filter.keywords() != null && !filter.keywords().isEmpty()) {
             jobs = jobs.stream().filter(j ->
                     j.getName().contains(filter.keywords()) || j.getDescription().contains(filter.keywords())).toList();
+        }
+
+        if (filter.jobTypes() != null && !filter.jobTypes().isEmpty()) {
+            jobs = jobs.stream().filter(j ->
+                    Objects.equals(j.getType(), filter.jobTypes())).toList();
         }
 
         if (filter.startDate() != null && !filter.startDate().isEmpty()) {

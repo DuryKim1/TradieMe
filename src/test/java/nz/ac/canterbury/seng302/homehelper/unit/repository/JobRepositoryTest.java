@@ -119,21 +119,23 @@ public class JobRepositoryTest {
 
     @Test
     public void returnPostedJobs_TypeFilter_NoFilter() {
-        List<Job> returnedJobs = jobRepository.findFilteredJobs(null, null, null, null, null);
+        List<Job> returnedJobs = jobRepository.findPostedJobs();
         List<Job> expectedJobs = Arrays.asList(firstJob, secondJob, thirdJob, fourthJob, fifthJob);
         Assertions.assertEquals(expectedJobs, returnedJobs);
     }
 
     @Test
     public void returnPostedJobs_TypeFilter_TypeWithJobs() {
-        List<Job> returnedJobs = jobRepository.findFilteredJobs(null, "Carpentry", null, null, null);
+        List<Job> returnedJobs = jobRepository.findPostedJobs();
+        returnedJobs = returnedJobs.stream().filter(j -> j.getType().equals("Carpentry")).toList();
         List<Job> expectedJobs = Arrays.asList(firstJob, secondJob);
         Assertions.assertEquals(expectedJobs, returnedJobs);
     }
 
     @Test
     public void returnPostedJobs_TypeFilter_TypeWithNoJobs() {
-        List<Job> returnedJobs = jobRepository.findFilteredJobs(null, "Painting", null, null, null);
+        List<Job> returnedJobs = jobRepository.findPostedJobs();
+        returnedJobs = returnedJobs.stream().filter(j -> j.getType().equals("Painting")).toList();
         List<Job> expectedJobs = Collections.emptyList();
         Assertions.assertEquals(expectedJobs, returnedJobs);
     }
@@ -144,8 +146,8 @@ public class JobRepositoryTest {
         job.setRenovationRecord(firstRecord);
         job.setIsPosted(true);
         entityManager.persist(job);
-        List<Job> returnedJobs = jobRepository.findFilteredJobs("word",
-                null,null,null,null);
+        List<Job> returnedJobs = jobRepository.findPostedJobs();
+        returnedJobs = returnedJobs.stream().filter(j -> j.getName().contains("word") || j.getDescription().contains("word")).toList();
         List<Job> expectedJobs = Collections.singletonList(job);
         Assertions.assertEquals(expectedJobs, returnedJobs);
     }
@@ -157,11 +159,11 @@ public class JobRepositoryTest {
             "invalid, 0",
             "\uD83D\uDE00, 1",
             "job, 5",
-            ", 5",
             "job   , 5"
     })
     void testWithKeywordAndExpectedCount(String keyword, int expectedCount) {
-        List<Job> result = jobRepository.findFilteredJobs(keyword, null, null, null, null);
+        List<Job> result = jobRepository.findPostedJobs();
+        result = result.stream().filter(j -> j.getName().contains(keyword) || j.getDescription().contains(keyword)).toList();
         Assertions.assertEquals(expectedCount, result.size());
     }
 

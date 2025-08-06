@@ -178,6 +178,4 @@ public class JobListingsControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("typeFilter", "Carpentry"));
     }
-
-
 }

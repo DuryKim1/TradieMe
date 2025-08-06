@@ -67,26 +67,12 @@ public class JobListingController {
             Principal principal,
             HttpSession session,
             Model model) {
-        logger.info("get /job-listings");
+        logger.info("GET /job-listings?job-page={}&keywords-filter={}", jobPage, keywordsFilter);
         if (Objects.equals(typeFilter, "") || Objects.equals(typeFilter, "null")) {
             typeFilter = null;
         }
-        List<String> startDateErrors = new ArrayList<>();
-        List<String> dueDateErrors = new ArrayList<>();
 
-        jobService.validateStartDate(jobStartDate, startDateErrors);
-        jobService.validateDueDate(jobDueDate, dueDateErrors);
-
-        if (!startDateErrors.isEmpty()) {
-            model.addAttribute("jobStartDateErrors", startDateErrors);
-        }
-        model.addAttribute("jobStartDate", jobStartDate);
-        if (!dueDateErrors.isEmpty()) {
-            model.addAttribute("jobDueDateErrors", dueDateErrors);
-        }
-        model.addAttribute("jobDueDate", jobDueDate);
-
-        JobFilter filter = new JobFilter(keywordsFilter, null, null, jobStartDate, jobDueDate);
+        JobFilter filter = new JobFilter(keywordsFilter, typeFilter, null, jobStartDate, jobDueDate);
 
         User user = userService.getUser(principal.getName());
         jobService.setNumberOfJobs(9);
@@ -94,8 +80,8 @@ public class JobListingController {
         List<Integer> pages = jobService.getPageListPosted(jobPage, filteredJobs);
         List<Job> paginatedJobs = jobService.getPostedJobPages(jobPage, filteredJobs);
 
-        if ((pages.isEmpty() && jobPage > 1) ||
-                (!pages.isEmpty() && jobPage > pages.getLast())) {
+        if ((pages.isEmpty() && jobPage > pages.size() + 1) ||
+                (!pages.isEmpty() && jobPage > pages.get(pages.size() - 1))) {
             throw new NullPointerException("Page number is above the range of available pages");
         }
 
@@ -112,11 +98,58 @@ public class JobListingController {
         model.addAttribute("lastPage", jobService.getNumPages(filteredJobs));
         model.addAttribute("keywordsFilter", keywordsFilter != null ? keywordsFilter : "");
         model.addAttribute("typeFilter", typeFilter);
+        model.addAttribute("jobStartDate", jobStartDate != null ? jobStartDate : "");
+        model.addAttribute("jobDueDate", jobDueDate != null ? jobDueDate : "");
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
         return "jobListingPage";
     }
+
+    @PostMapping("/job-listings-filter")
+    public String postJobPageFilter(
+            @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
+            @RequestParam(name = "keywords-filter", required = false) String keywordsFilter,
+            @RequestParam(name = "jobStartDate", required = false) String jobStartDate,
+            @RequestParam(name = "jobDueDate", required = false) String jobDueDate,
+            @RequestParam(name = "type-filter", required = false) String typeFilter,
+            Principal principal,
+            Model model) {
+        logger.info("POST /job-listings-filter");
+
+        try {
+            JobFilter filter = new JobFilter(keywordsFilter, null, null, jobStartDate, jobDueDate);
+            jobService.validateJobFilter(filter);
+
+            return "redirect:/job-listings" +
+                    "?job-page=1" +
+                    "&keywords-filter=" + keywordsFilter +
+                    "&jobStartDate=" + jobStartDate +
+                    "&jobDueDate=" + jobDueDate +
+                    "&type-filter=" + typeFilter;
+        } catch (IllegalArgumentException e) {
+            JobFilter filter = new JobFilter(keywordsFilter, null, null, jobStartDate, jobDueDate);
+            jobService.setNumberOfJobs(9);
+            List<Job> filteredJobs = jobService.getFilteredJobs(filter);
+            List<Integer> pages = jobService.getPageListPosted(jobPage, filteredJobs);
+            List<Job> paginatedJobs = jobService.getPostedJobPages(jobPage, filteredJobs);
+
+            model.addAttribute("loggedIn", true);
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            model.addAttribute("jobs", jobService.getJobCards(userService, paginatedJobs));
+            model.addAttribute("pages", pages);
+            model.addAttribute("jobPage", jobPage);
+            model.addAttribute("lastPage", jobService.getNumPages(filteredJobs));
+            model.addAttribute("keywordsFilter", keywordsFilter != null ? keywordsFilter : "");
+            model.addAttribute("typeFilter", typeFilter);
+            model.addAttribute("jobStartDate", jobStartDate != null ? jobStartDate : "");
+            model.addAttribute("jobDueDate", jobDueDate != null ? jobDueDate : "");
+
+            setErrorMessages(model, e.getMessage());
+            return "jobListingPage";
+        }
+    }
+
     /**
      * Posts the job page number the user has inputted, validates the number
      * then redirects to the corresponding job page
@@ -131,10 +164,8 @@ public class JobListingController {
             @RequestParam(name = "keywords-filter", required = false) String keywordsFilter,
             @RequestParam(name = "jobStartDate", required = false) String jobStartDate,
             @RequestParam(name = "jobDueDate", required = false) String jobDueDate,
-            @RequestParam(name = "type-filter", required = false) String typeFilter,
-            Model model,
-            Principal principal) {
-        logger.info("POST /job-listings");
+            @RequestParam(name = "type-filter", required = false) String typeFilter) {
+        logger.info("POST /job-listings-page-number");
         JobFilter filter = new JobFilter(
                 keywordsFilter,
                 typeFilter,
@@ -143,8 +174,7 @@ public class JobListingController {
                 jobDueDate
         );
 
-        System.out.println(jobDueDate);
-        System.out.println(jobStartDate);
+        System.out.println(newPageNumber);
         try {
             List<Job> filteredJobs = jobService.getFilteredJobs(filter);
             List<Integer> pages = jobService.getPageListPosted(currentPageNumber, filteredJobs);
@@ -166,6 +196,7 @@ public class JobListingController {
             return "error";
         }
     }
+
     /**
      * Sets error messages for the add/edit job form
      * @param model (map-like) representation of data to be used in thymeleaf display
@@ -173,9 +204,6 @@ public class JobListingController {
      */
     private void setErrorMessages(Model model, String allErrorMessages) {
         List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
-        model.addAttribute("newJobNameErrorMessage", errorMessages.get(0));
-        model.addAttribute("jobDescriptionErrorMessage", errorMessages.get(1));
-        model.addAttribute("jobTypeErrorMessage", errorMessages.get(2));
         model.addAttribute("jobDueDateErrorMessage", errorMessages.get(3));
         model.addAttribute("jobStartDateErrorMessage", errorMessages.get(4));
     }

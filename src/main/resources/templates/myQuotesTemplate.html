@@ -18,14 +18,28 @@
   </nav>
   <div class="tab-content" id="nav-tabContent">
     <div class="tab-pane fade show active" id="nav-sent" role="tabpanel">
-      <ul>
-        <li th:each="quote : ${sentQuotes}" th:text="${quote.getDescription()}"></li>
-      </ul>
+      <div class="row row-cols-1 row-cols-md-3 g-4 mt-2">
+        <div class="col" th:each="quote : ${sentQuotes}">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title" th:text="'For ' + ${quote.getJob().getName()}"></h5>
+              <h6 class="card-subtitle mb-2" th:text="'Status: ' + ${quote.getStatus()}"></h6>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="tab-pane fade" id="nav-received" role="tabpanel">
-      <ul>
-        <li th:each="quote : ${sentQuotes}" th:text="${quote.getDescription()}"></li>
-      </ul>
+      <div class="row row-cols-1 row-cols-md-3 g-4 mt-2">
+        <div class="col" th:each="quote : ${receivedQuotes}">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title" th:text="'For ' + ${quote.getJob().getName()}"></h5>
+              <h6 class="card-subtitle mb-2" th:text="'Status: ' + ${quote.getStatus()}"></h6>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

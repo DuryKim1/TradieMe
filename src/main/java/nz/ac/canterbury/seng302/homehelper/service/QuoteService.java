@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +17,6 @@ public class QuoteService {
     private final QuoteRepository quoteRepository;
     private final ValidationService validationService;
 
-
     public static final String QUOTE_PRICE_EMPTY = "Quote price cannot be empty";
     public static final String QUOTE_PRICE_INVALID = "Quote price must only include positive numbers, including decimal point numbers";
     public static final String QUOTE_PRICE_TOO_LONG = "Quote price must be 15 characters or less";
@@ -27,8 +27,6 @@ public class QuoteService {
     public static final String EMAIL_INVALID = "Email address must be in the form 'jane@doe.nz'";
     public static final String PHONE_NUMBER_INVALID = "Phone number must be a valid phone number";
 
-
-
     @Autowired
     public QuoteService(QuoteRepository quoteRepository, ValidationService validationService) {
         this.quoteRepository = quoteRepository;
@@ -37,6 +35,18 @@ public class QuoteService {
 
     public List<Quote> getAllQuotes() {
         return quoteRepository.findAll();
+    }
+
+    public List<Quote> getQuotesByUserId(Long userId) {
+        return quoteRepository.findAllByUserId(userId);
+    }
+
+    public List<Quote> getQuotesByJobs(List<Job> jobs) {
+        List<Quote> quotes = new ArrayList<>();
+        for (Job job : jobs) {
+            quotes.addAll(quoteRepository.findAllByJobId(job.getId()));
+        }
+        return quotes;
     }
 
     /**

@@ -32,6 +32,8 @@ public class Quote {
     @JoinColumn(name = "user_id")
     private User user;
 
+    private String status = "Pending";
+
     public Quote() {}
 
     public Quote(String price, String workTime, String email, String phoneNumber, String description) {
@@ -92,5 +94,13 @@ public class Quote {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 }

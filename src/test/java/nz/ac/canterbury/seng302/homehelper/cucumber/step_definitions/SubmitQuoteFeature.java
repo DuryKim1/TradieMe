@@ -19,6 +19,7 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.Model;
@@ -27,6 +28,7 @@ import java.security.Principal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -134,7 +136,8 @@ public class SubmitQuoteFeature {
 
     @Then("the system saves the quote")
     public void the_system_saves_the_quote() {
-        Quote capturedQuote = quoteRepository.findById(1L).get();
+        List<Quote> capturedQuotes = quoteRepository.findAllByDescription("Hi");
+        Quote capturedQuote = capturedQuotes.get(0);
         Assertions.assertEquals("2", capturedQuote.getPrice());
         Assertions.assertEquals("10", capturedQuote.getWorkTime());
         Assertions.assertEquals("jane@doe.nz", capturedQuote.getEmail());

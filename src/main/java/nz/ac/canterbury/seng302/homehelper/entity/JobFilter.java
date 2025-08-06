@@ -6,7 +6,7 @@ public record JobFilter(
         String keywords,
         String jobTypes,
         String city,
-        LocalDate startDate,
-        LocalDate dueDate
+        String startDate,
+        String dueDate
 ) {
 }

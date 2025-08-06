@@ -28,46 +28,6 @@ public interface JobRepository extends JpaRepository<Job, Long> {
     @Query("SELECT t FROM Job t WHERE t.renovationRecord = :renovationRecord AND t.status = :filter")
     Slice<Job> findAllFromRenovationRecordFiltered(RenovationRecord renovationRecord, Pageable pageable, String filter);
 
-    @Query("SELECT t FROM Job t WHERE t.isPosted")
-    List<Job> findAllPosted();
-
-    @Query("SELECT t FROM Job t WHERE t.isPosted")
-    Slice<Job> findAllPostedSlice(Pageable pageable);
-
-    @Query("""
-    SELECT t FROM Job t
-    WHERE t.isPosted = true
-      AND (:keywords IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :keywords, '%')) OR LOWER(t.description) LIKE LOWER(CONCAT('%', :keywords, '%')))
-      AND (:city IS NULL OR t.renovationRecord.city = :city)
-      AND (:startDate IS NULL OR t.startDate >= :startDate)
-      AND (:dueDate IS NULL OR t.dueDate <= :dueDate)
-      AND (:jobTypes IS NULL OR t.type = :jobTypes)
-    """)
-    List<Job> findFilteredJobs(
-            @Param("keywords") String keywords,
-//            @Param("jobTypes") List<String> jobTypes,
-            @Param("jobTypes") String jobTypes,
-            @Param("city") String city,
-            @Param("startDate") LocalDate startDate,
-            @Param("dueDate") LocalDate dueDate
-    );
-
-    @Query("""
-    SELECT t FROM Job t
-    WHERE t.isPosted = true
-      AND (:keywords IS NULL OR LOWER(t.name) LIKE LOWER(CONCAT('%', :keywords, '%')) OR LOWER(t.description) LIKE LOWER(CONCAT('%', :keywords, '%')))
-      AND (:city IS NULL OR t.renovationRecord.city = :city)
-      AND (:startDate IS NULL OR t.startDate >= :startDate)
-      AND (:dueDate IS NULL OR t.dueDate <= :dueDate)
-      AND (:jobTypes IS NULL OR t.type = :jobTypes)
-    """)
-    Slice<Job> findFilteredJobsSlice(
-                @Param("keywords") String keywords,
-//                @Param("jobTypes") List<String> jobTypes,
-                @Param("jobTypes") String jobTypes,
-                @Param("city") String city,
-                @Param("startDate") LocalDate startDate,
-                @Param("dueDate") LocalDate dueDate,
-            Pageable pageable
-    );
+    @Query("SELECT j from Job j WHERE j.isPosted = true")
+    List<Job> findPostedJobs();
 }

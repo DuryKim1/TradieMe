@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.data.domain.SliceImpl;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,7 +30,6 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -123,7 +121,7 @@ public class JobListingsControllerIntegrationTest {
                         .param("pageNumber", "-1")
                         .principal(principal))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/job-listings?job-page=1&keywords-filter=&jobStartDate=null&jobDueDate=null"));
+                .andExpect(view().name("redirect:/job-listings?job-page=1&keywords-filter=&jobStartDate=null&jobDueDate=null&type-filter=null&city-filter=null&suburb-filter=null"));
     }
 
     @Test

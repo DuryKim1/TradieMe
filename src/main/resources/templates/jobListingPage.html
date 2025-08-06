@@ -111,6 +111,10 @@
                   <option th:value="Plastering" th:selected="(${typeFilter} == 'Plastering')">Plastering</option>
                   <option th:value="Painting" th:selected="(${typeFilter} == 'Painting')">Painting</option>
                 </select>
+                <label for="city-filter" class="form-label mt-3">City</label>
+                <input type="text" class="form-control" id="city-filter" th:name="city-filter" th:value="${cityFilter}">
+                <label for="suburb-filter" class="form-label mt-1">Suburb</label>
+                <input type="text" class="form-control" id="suburb-filter" th:name="suburb-filter" th:value="${suburbFilter}">
                 <div class="mb-3">
                     <label for="jobStartDate" class="form-label">Start Date</label>
                     <input type="text" class="form-control"
@@ -209,6 +213,10 @@
               <option th:value="Plastering" th:selected="(${typeFilter} == 'Plastering')">Plastering</option>
               <option th:value="Painting" th:selected="(${typeFilter} == 'Painting')">Painting</option>
             </select>
+            <label for="city-filter" class="form-label mt-3">City</label>
+            <input type="text" class="form-control" id="city-filter" th:name="city-filter" th:value="${cityFilter}">
+            <label for="suburb-filter" class="form-label mt-1">Suburb</label>
+            <input type="text" class="form-control" id="suburb-filter" th:name="suburb-filter" th:value="${suburbFilter}">
             <div class="mb-3">
               <label for="jobStartDate" class="form-label">Start Date</label>
               <input type="text" class="form-control"

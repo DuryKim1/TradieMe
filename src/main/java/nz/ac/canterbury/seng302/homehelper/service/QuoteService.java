@@ -1,9 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.controller.job.SubmitQuoteController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +18,8 @@ import java.util.List;
  */
 @Service
 public class QuoteService {
+    Logger logger = LoggerFactory.getLogger(QuoteService.class);
+
     private final QuoteRepository quoteRepository;
     private final ValidationService validationService;
 
@@ -139,11 +144,16 @@ public class QuoteService {
      */
     public Boolean checkIfAlreadyQuoted(User user, Job job) {
         List<Quote> quotes = quoteRepository.findAllByUser(user);
+        logger.info("Checking if user {} has quoted job {}: found {}",
+                user.getId(), job.getId(), quotes.size());
+        for (Quote quote : quotes) {
+            logger.info(quote.getJob().getId().toString());
+        }
         if (quotes.isEmpty()) {
             return false;
         }
         for (Quote quote : quotes) {
-            if (quote.getJob().equals(job)) {
+            if (quote.getJob().getId().equals(job.getId())) {
                 return true;
             }
         }

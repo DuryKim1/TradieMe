@@ -44,6 +44,7 @@ public class QuoteServiceTest {
         Quote quote = new Quote("250", "2d", "jane@example.com", "0123456789", "Desc");
         User user = new User("Jane", "Doe", "jane@example.com", "Pass", null, null);
         Job job = new Job("Example", "Desc", "11/10/25", "12/10/25");
+        job.setId(1L);
         quote.setUser(user);
         quote.setJob(job);
         List<Quote> quotes = new ArrayList<>();

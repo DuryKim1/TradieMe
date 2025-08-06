@@ -27,7 +27,7 @@ import java.util.List;
  */
 @Controller
 public class SubmitQuoteController {
-    Logger logger = LoggerFactory.getLogger(RegistrationFormController.class);
+    Logger logger = LoggerFactory.getLogger(SubmitQuoteController.class);
 
     private final QuoteService quoteService;
     private final JobService jobService;

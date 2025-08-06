@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.slf4j.Logger;
@@ -20,6 +21,7 @@ import java.util.stream.Stream;
  */
 @Service
 public class RenovationRecordService {
+    private final JobRepository jobRepository;
     Logger logger = LoggerFactory.getLogger(RenovationRecordService.class);
 
     private final RenovationRecordRepository renovationRecordRepository;
@@ -38,10 +40,11 @@ public class RenovationRecordService {
     public static final String RENO_ROOM_NAME_INVALID = "Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes";
 
     @Autowired
-    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository, LocationService locationService) {
+    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository, LocationService locationService, JobRepository jobRepository) {
         this.renovationRecordRepository = renovationRecordRepository;
         this.roomRepository = roomRepository;
         this.locationService = locationService;
+        this.jobRepository = jobRepository;
     }
 
     /**
@@ -144,7 +147,7 @@ public class RenovationRecordService {
         }
         for (Room room : roomsToDelete) {
             renovationRecord.getRooms().remove(room);
-            roomRepository.deleteById(room.getId());
+            roomRepository.deleteByRoomId(room.getId());
         }
         for (Room room : rooms) {
             if (!renovationRecord.getRooms().stream().map(Room::getName).toList().contains(room.getName())) {
@@ -152,8 +155,11 @@ public class RenovationRecordService {
                 roomRepository.save(room);
             }
         }
-
         renovationRecordRepository.save(renovationRecord);
+
+        for (Room room : roomsToDelete) {
+            roomRepository.deleteById(room.getId());
+        }
     }
 
     /**

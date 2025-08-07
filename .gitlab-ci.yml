@@ -2,9 +2,9 @@ stages:
   - tagChecking
   - build
   - test
+  - e2eTests
   - sonarqube
   - deploy
-  - e2eTests
 
 workflow:
   rules:

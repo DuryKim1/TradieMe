@@ -30,13 +30,13 @@
     </div>
     <form id="renovationForm" th:action="@{${mode == 'edit' ? '/my-renovations/edit-renovation?name=' + oldName + '&id=' + renoId : '/my-renovations/create-renovation'}}" method="post" class="d-block">
       <div class="mb-3">
-        <label for="renovationTitle" class="form-label">Name</label>
+        <label for="renovationTitle" class="form-label">Name*</label>
         <input type="text" class="form-control" id="renovationTitle"
                th:name="title" th:value="${renoName}" data-cy="title">
         <div id="renovationTitleErrorMessage" th:text="${renovationTitleErrorMessage}" class="invalid-feedback"></div>
       </div>
       <div>
-        <label for="renovationDescription" class="form-label">Description</label>
+        <label for="renovationDescription" class="form-label">Description*</label>
         <input type="text" class="form-control" id="renovationDescription"
                th:name="description" th:value="${renoDescription}" data-cy="description" >
         <div id="renovationDescriptionErrorMessage" th:text="${renovationDescriptionErrorMessage}" class="invalid-feedback"></div>
@@ -48,7 +48,6 @@
         <div class="mb-3 position-relative col-md-6">
           <div class="d-flex">
             <label for="streetAddress" class="form-label">Street Address</label>
-            <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
           </div>
           <input type="text" class="form-control" id="streetAddress" placeholder="Street Address" autocomplete="off"
                  th:name="streetAddress" th:value="*{streetAddress}">

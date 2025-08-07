@@ -33,14 +33,28 @@ public class QuoteService {
         this.validationService = validationService;
     }
 
+    /**
+     * Gets all quotes in storage
+     * @return List of all quotes in storage
+     */
     public List<Quote> getAllQuotes() {
         return quoteRepository.findAll();
     }
 
+    /**
+     * Gets all quotes sent by the user with a certain ID
+     * @param userId ID of the user
+     * @return List of all quotes by the user with a certain ID
+     */
     public List<Quote> getQuotesByUserId(Long userId) {
         return quoteRepository.findAllByUserId(userId);
     }
 
+    /**
+     * Gets all quotes that have been sent for a certain list of jobs
+     * @param jobs List of jobs the quotes have been sent to
+     * @return List of all quotes for all jobs in the job list
+     */
     public List<Quote> getQuotesByJobs(List<Job> jobs) {
         List<Quote> quotes = new ArrayList<>();
         for (Job job : jobs) {

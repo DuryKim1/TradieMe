@@ -136,7 +136,7 @@ public class SubmitQuoteFeature {
     @Then("the system saves the quote")
     public void the_system_saves_the_quote() {
         List<Quote> capturedQuotes = quoteRepository.findAllByDescription("Hi");
-        Quote capturedQuote = capturedQuotes.get(0);
+        Quote capturedQuote = capturedQuotes.getLast();
         Assertions.assertEquals("2", capturedQuote.getPrice());
         Assertions.assertEquals("10", capturedQuote.getWorkTime());
         Assertions.assertEquals("jane@doe.nz", capturedQuote.getEmail());

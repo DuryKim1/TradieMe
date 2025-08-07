@@ -17,6 +17,9 @@ import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Controller for the My Quotes page
+ */
 @Controller
 public class MyQuotesController {
     private QuoteService quoteService;
@@ -33,9 +36,14 @@ public class MyQuotesController {
         this.userService = userService;
     }
 
+    /**
+     * Gets the My Quotes page template and fills in the sent and received quotes
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the currently authenticated user
+     * @return thymeleaf template for the My Quotes page
+     */
     @GetMapping("/my-quotes")
     public String getMyQuotesPage(Model model, Principal principal) {
-
         User user = userService.getUser(principal.getName());
         List<Quote> sentQuotes = quoteService.getQuotesByUserId(user.getId());
         List<RenovationRecord> records = renovationRecordService.getRenovationRecordsByOwner(principal.getName());

@@ -104,10 +104,11 @@ public class JobListingController {
         model.addAttribute("jobDueDate", jobDueDate != null ? jobDueDate : "");
         model.addAttribute("cityFilter", cityFilter != null ?cityFilter : "");
         model.addAttribute("suburbFilter", suburbFilter != null ? suburbFilter : "");
+        model.addAttribute("citySuburb", citySuburbs);
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
-        model.addAttribute("citySuburb", citySuburbs);
+
         return "jobListingPage";
     }
 
@@ -139,6 +140,7 @@ public class JobListingController {
             List<Job> filteredJobs = jobService.getFilteredJobs(filter);
             List<Integer> pages = jobService.getPageListPosted(jobPage, filteredJobs);
             List<Job> paginatedJobs = jobService.getPostedJobPages(jobPage, filteredJobs);
+            Map<String, List<String>> citySuburbs = renovationRecordService.getCityAndSuburb();
 
             model.addAttribute("loggedIn", true);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
@@ -152,6 +154,7 @@ public class JobListingController {
             model.addAttribute("jobDueDate", jobDueDate != null ? jobDueDate : "");
             model.addAttribute("cityFilter", cityFilter != null ?cityFilter : "");
             model.addAttribute("suburbFilter", suburbFilter != null ? suburbFilter : "");
+            model.addAttribute("citySuburb", citySuburbs);
 
             setErrorMessages(model, e.getMessage());
             return "jobListingPage";

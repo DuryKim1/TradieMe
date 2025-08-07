@@ -114,10 +114,10 @@
                 <label for="city-filter" class="form-label mt-3">City</label>
                 <input type="text" class="form-control" id="city-filter" th:name="city-filter" th:value="${cityFilter}" autocomplete="off">
                 <ul class="suggestions" style="position: absolute" id="citySuggestions"></ul>
-                <label for="suburb-filter" class="form-label mt-1">Suburb</label>
-                <input type="text" class="form-control" id="suburb-filter" th:name="suburb-filter" th:value="${suburbFilter}">
+                <label for="suburb-filter" class="form-label mt-3">Suburb</label>
+                <input th:disabled="${cityFilter} == ''" type="text" class="form-control" id="suburb-filter" th:name="suburb-filter" th:value="${suburbFilter}">
                 <ul class="suggestions" style="position: absolute" id="suburbSuggestions"></ul>
-                <div class="mb-3">
+                <div class="mb-3 mt-3">
                     <label for="jobStartDate" class="form-label">Start Date</label>
                     <input type="text" class="form-control"
                            th:classappend="${jobStartDateErrorMessage != null && !jobStartDateErrorMessage.isEmpty()} ? ' is-invalid' : ''"
@@ -140,7 +140,7 @@
         <!-- Pagination -->
         <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%,-50%);">
           <div th:replace="~{fragments/jobListingsPagination.html :: page-navigation(
-          @{/job-listings(keywords-filter=${keywordsFilter},jobStartDate=${jobStartDate},jobDueDate=${jobDueDate},type-filter=${typeFilter})},
+          @{/job-listings(keywords-filter=${keywordsFilter},jobStartDate=${jobStartDate},jobDueDate=${jobDueDate},type-filter=${typeFilter}, city-filter=${cityFilter}, suburb-filter=${suburbFilter})},
           ${pages},
           ${jobPage},
           ${lastPage},
@@ -217,6 +217,7 @@
             </select>
             <label for="city-filter-mobile" class="form-label mt-3">City</label>
             <input type="text" class="form-control" id="city-filter-mobile" th:name="city-filter" th:value="${cityFilter}">
+            <ul class="suggestions" style="position: absolute" id="citySuggestionsM"></ul>
             <label for="suburb-filter-mobile" class="form-label mt-1">Suburb</label>
             <input type="text" class="form-control" id="suburb-filter-mobile" th:name="suburb-filter" th:value="${suburbFilter}">
             <div class="mb-3">
@@ -283,37 +284,35 @@
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:inline="javascript">
   let citySuburbMap = /*[[${citySuburb}]]*/ {};
-  console.log(citySuburbMap)
-  let chch = citySuburbMap["Christchurch"]
-  console.log(chch)
   let cities = Object.keys(citySuburbMap);
+
+  // Auto-Complete for the city input
   const cityInput = document.getElementById("city-filter")
   const citySuggestions = document.getElementById("citySuggestions")
   cityInput.addEventListener("input", () => {
+    suburbInput.disabled = !cityInput.value.trim();
     const value = cityInput.value.toLowerCase();
-    citySuggestions.innerHTML = "";
+    citySuggestions.innerText = "";
     if (value === "") return;
     const filtered = cities.filter(city => city.toLowerCase().startsWith(value));
     filtered.forEach(city => {
       const li = document.createElement("li");
       li.textContent = city;
       li.addEventListener("click", () => {
-        cityInput.value = cities;
+        cityInput.value = city;
         citySuggestions.innerText = "";
       });
       citySuggestions.appendChild(li)
     });
   })
-  // cityInput.addEventListener("focusout", ()=> {
-  //   citySuggestions.innerText = "";
-  // })
 
+  // Auto-Complete for the suburb input
   const suburbInput = document.getElementById("suburb-filter")
   const suburbSuggestions = document.getElementById("suburbSuggestions")
   suburbInput.addEventListener("input", () => {
    const selectedCity = cityInput.value
     console.log(selectedCity)
-   const suburbs = citySuburbMap[selectedCity]
+   const suburbs = citySuburbMap[selectedCity] //Gets the suburbs associated with the inputted city.
     console.log(suburbs)
    const suburbValue = suburbInput.value.toLowerCase();
    suburbSuggestions.innerText = "";
@@ -329,9 +328,15 @@
      suburbSuggestions.appendChild(li)
     });
   })
-  // suburbInput.addEventListener("focusout", ()=> {
-  //   suburbSuggestions.innerText = "";
-  // })
+  // Closes the auto-complete sections when the user clicks off of their inputs
+  document.addEventListener('click', (e) => {
+    if (!cityInput.contains(e.target) && !citySuggestions.contains(e.target)) {
+      citySuggestions.innerText = ""
+    }
+    if (!suburbInput.contains(e.target) && !suburbSuggestions.contains(e.target)) {
+      suburbSuggestions.innerText = ""
+    }
+  })
 
 </script>
 <script>

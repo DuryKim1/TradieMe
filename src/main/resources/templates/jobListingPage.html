@@ -298,26 +298,40 @@
       const li = document.createElement("li");
       li.textContent = city;
       li.addEventListener("click", () => {
-        input.value = cities;
+        cityInput.value = cities;
         citySuggestions.innerText = "";
       });
       citySuggestions.appendChild(li)
     });
   })
-  cityInput.addEventListener("focusout", ()=> {
-    citySuggestions.innerText = "";
-  })
+  // cityInput.addEventListener("focusout", ()=> {
+  //   citySuggestions.innerText = "";
+  // })
 
   const suburbInput = document.getElementById("suburb-filter")
   const suburbSuggestions = document.getElementById("suburbSuggestions")
- suburbInput.addEventListener("input", () => {
-   const selectedCity = cityInput.innerText
-   const suburbs =
+  suburbInput.addEventListener("input", () => {
+   const selectedCity = cityInput.value
+    console.log(selectedCity)
+   const suburbs = citySuburbMap[selectedCity]
+    console.log(suburbs)
    const suburbValue = suburbInput.value.toLowerCase();
    suburbSuggestions.innerText = "";
-   if (suburbValue == "") return;
-   const sFiltered = su
- })
+   if (suburbValue === "") return;
+   const sFiltered = suburbs.filter(suburb => suburb.toLowerCase().startsWith(suburbValue));
+   sFiltered.forEach(suburb => {
+     const li = document.createElement("li");
+     li.textContent = suburb;
+     li.addEventListener("click", () => {
+       suburbInput.value = suburbs;
+       suburbSuggestions.innerText = "";
+     });
+     suburbSuggestions.appendChild(li)
+    });
+  })
+  // suburbInput.addEventListener("focusout", ()=> {
+  //   suburbSuggestions.innerText = "";
+  // })
 
 </script>
 <script>

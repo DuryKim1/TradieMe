@@ -9,6 +9,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Random;
 
 @Component
 @Profile({"!test"})
@@ -144,8 +145,20 @@ public class DataLoader implements CommandLineRunner {
             }
         }
 
+        User john = userService.getUser("john@example.com");
+        User jane = userService.getUser("jane@example.com");
+
         Quote quote = new Quote("100", "24", "jane@example.com", "123456", "Quote");
         quote.setJob(jobService.getJobById(2));
+        quote.setUser(jane);
         quoteService.addQuote(quote);
+
+        Random rand = new Random();
+        for (int i = 1; i <= 100; i++) {
+            Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
+            q.setJob(jobService.getJobById(2));
+            q.setUser(jane);
+            quoteService.addQuote(q);
+        }
     }
 }

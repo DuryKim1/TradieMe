@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.controller;
+package nz.ac.canterbury.seng302.homehelper.controller.quote;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;

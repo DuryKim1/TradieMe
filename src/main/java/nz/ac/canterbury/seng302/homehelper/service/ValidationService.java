@@ -364,7 +364,7 @@ public class ValidationService {
     /**
      * Checks if the expense cost is at most 15 characters long
      * @param expenseCost string of the expense cost
-     * @return trye if expense cost length is at most 15, false otherwise
+     * @return true if expense cost length is at most 15, false otherwise
      */
     public Boolean correctExpenseCostLength(String expenseCost) {
         return expenseCost.length() <= 15;

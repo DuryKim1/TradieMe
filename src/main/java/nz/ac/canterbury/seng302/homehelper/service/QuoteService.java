@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.controller.job.SubmitQuoteController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
@@ -32,7 +31,9 @@ public class QuoteService {
     public static final String CONTACT_DETAILS_EMPTY = "Contact details cannot both be empty";
     public static final String EMAIL_INVALID = "Email address must be in the form 'jane@doe.nz'";
     public static final String PHONE_NUMBER_INVALID = "Phone number must be a valid phone number";
+    public static final String QUOTE_TIME_TOO_LONG = "Estimated work time must be 5 characters or less";
 
+    public static final Integer maxWorkTimeLength = 5;
 
 
     @Autowired
@@ -67,6 +68,8 @@ public class QuoteService {
 
         if (!validationService.checkPositiveNumber(quote.getWorkTime()) || validationService.stringEmpty(quote.getWorkTime())) {
             errors.add(QUOTE_TIME_NON_NUMERIC);
+        } else if (quote.getWorkTime().length() > maxWorkTimeLength) {
+            errors.add(QUOTE_TIME_TOO_LONG);
         }
 
         if (!validationService.correctDescriptionLength(quote.getDescription())) {
@@ -113,6 +116,8 @@ public class QuoteService {
         String workTimeErrorMessage = "";
         if (allErrorMessages.contains(QUOTE_TIME_NON_NUMERIC)) {
             workTimeErrorMessage = QUOTE_TIME_NON_NUMERIC;
+        } else if (allErrorMessages.contains(QUOTE_TIME_TOO_LONG)) {
+            workTimeErrorMessage = QUOTE_TIME_TOO_LONG;
         }
 
         String descriptionErrorMessage = "";

@@ -290,10 +290,10 @@ public class ValidationService {
         String postcode = locationInfo.get(3);
         String country = locationInfo.get(4);
 
-        if (street != null && (city == null || postcode == null || country == null)) {
-            if (city == null) errorList.add("City Required");
-            if (postcode == null) errorList.add("Postcode required");
-            if (country == null) errorList.add("Country required");
+        if ((street != null && !street.isEmpty())){
+            if (city == null) errorList.add("CITY_EMPTY");
+            if (postcode == null) errorList.add("POSTCODE_EMPTY");
+            if (country == null) errorList.add("COUNTRY_EMPTY");
         }
 
         return errorList;

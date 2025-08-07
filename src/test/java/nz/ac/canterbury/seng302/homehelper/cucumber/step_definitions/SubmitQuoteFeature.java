@@ -167,8 +167,8 @@ public class SubmitQuoteFeature {
                 .principal(principal));
     }
 
-    @When("I enter empty or invalid values for estimated execution time and I press Submit")
-    public void i_enter_empty_or_invalid_values_for_estimated_execution_time_and_press_Submit() throws Exception {
+    @When("I enter empty or invalid values for estimated work time and I press Submit")
+    public void i_enter_empty_or_invalid_values_for_estimated_work_time_and_press_Submit() throws Exception {
         mockMvc.perform(post("/submit-quote")
                 .param("jobId", postedJob.getId().toString())
                 .param("price", "2")
@@ -217,8 +217,8 @@ public class SubmitQuoteFeature {
 
     }
 
-    @Then("I am shown the estimated execution time error message")
-    public void i_am_shown_the_estimated_execution_time_error_message() throws Exception {
+    @Then("I am shown the estimated work time error message")
+    public void i_am_shown_the_estimated_work_time_error_message() throws Exception {
         mockMvc.perform(post("/submit-quote")
                         .param("jobId", postedJob.getId().toString())
                         .param("price", "2")

@@ -3,24 +3,18 @@ package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobListingController;
-import nz.ac.canterbury.seng302.homehelper.controller.job.SubmitQuoteController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.mockito.ArgumentCaptor;
+import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.ui.Model;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.security.Principal;
+import java.text.ParseException;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -40,6 +34,8 @@ public class JobFilterFeature {
     private JobListingController jobListingController;
     @Autowired
     private Principal principal;
+    @Autowired
+    private ValidationService validationService;
     private MvcResult mvcResult;
 
     private Job postedJob;
@@ -58,6 +54,7 @@ public class JobFilterFeature {
         postedJob.setExpenses(null);
         postedJob.setRenovationRecord(record);
     }
+
     @When("I enter {string} in the search bar and click filter results")
     public void i_enter_a_in_the_search_bar(String string) throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();
@@ -69,6 +66,7 @@ public class JobFilterFeature {
                 .andExpect(view().name("jobListingPage"))
                 .andReturn();
     }
+
     @Then("I am shown only posted jobs whose name or description include {string}")
     public void i_am_shown_only_posted_jobs_whose_name_or_description_include_my(String string) {
         ModelAndView mav = mvcResult.getModelAndView();
@@ -76,13 +74,85 @@ public class JobFilterFeature {
                 .map(j -> jobService.getJobById(j.getJobId()))
                 .collect(Collectors.toList());
 
-        System.out.println(jobs);
-
         assertNotNull(jobs);
         for (Job job : jobs) {
             String name = job.getName().toLowerCase();
             String description = job.getDescription().toLowerCase();
             assertTrue(name.contains(string.toLowerCase()) || description.contains(string.toLowerCase()));
         }
+    }
+
+    @When("I select the job type {string} and click filter results")
+    public void i_select_the_job_type_and_click_filter_results(String string) throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();
+
+        mvcResult = mockMvc.perform(get("/job-listings")
+                        .param("job-page", "1")
+                        .param("type-filter", string)
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andReturn();
+    }
+
+    @Then("I am shown only posted jobs whose job type is {string}")
+    public void i_am_shown_only_posted_jobs_whose_job_type_is(String string) {
+        ModelAndView mav = mvcResult.getModelAndView();
+        List<Job> jobs = ((List<JobCardInfo>) mav.getModel().get("jobs")).stream()
+                .map(j -> jobService.getJobById(j.getJobId()))
+                .collect(Collectors.toList());
+
+        assertNotNull(jobs);
+        for (Job job : jobs) {
+            assertEquals(job.getType(), string);
+        }
+    }
+
+    @When("I enter {string} in the due date field and click filter results")
+    public void i_enter_in_the_due_date_field_and_click_filter_results(String string) throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();
+
+        mvcResult = mockMvc.perform(get("/job-listings")
+                        .param("job-page", "1")
+                        .param("jobDueDate", string)
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andReturn();
+    }
+
+    @Then("I am shown only posted jobs whose due date is before {string}")
+    public void i_am_shown_only_posted_jobs_whose_due_date_is_before(String string) throws ParseException {
+        ModelAndView mav = mvcResult.getModelAndView();
+        List<Job> jobs = ((List<JobCardInfo>) mav.getModel().get("jobs")).stream()
+                .map(j -> jobService.getJobById(j.getJobId()))
+                .collect(Collectors.toList());
+
+        assertNotNull(jobs);
+        for (Job job : jobs) {
+            assertTrue(validationService.dateAfterAnotherDate(string, job.getDueDate()));
+        }
+    }
+
+    @Then("I am shown the due date error message {string}")
+    public void i_am_shown_the_due_date_error_message(String string) {
+        ModelAndView mav = mvcResult.getModelAndView();
+        assertEquals(mav.getModel().get("jobDueDateErrorMessage"), string);
+    }
+
+    @When("I enter {string} in the start date field and click filter results")
+    public void i_enter_in_the_start_date_field_and_click_filter_results(String string) throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();
+
+        mvcResult = mockMvc.perform(get("/job-listings")
+                        .param("job-page", "1")
+                        .param("jobStartDate", string)
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andReturn();
+    }
+
+    @Then("I am shown the start date error message {string}")
+    public void i_am_shown_the_start_date_error_message(String string) {
+        ModelAndView mav = mvcResult.getModelAndView();
+        assertEquals(mav.getModel().get("jobStartDateErrorMessage"), string);
     }
 }

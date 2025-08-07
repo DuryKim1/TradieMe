@@ -283,6 +283,19 @@ public class ValidationService {
                    break;
             }
         }
+
+
+        String street = locationInfo.getFirst();
+        String city = locationInfo.get(2);
+        String postcode = locationInfo.get(3);
+        String country = locationInfo.get(4);
+
+        if ((street != null && !street.isEmpty())){
+            if (city == null) errorList.add("CITY_EMPTY");
+            if (postcode == null) errorList.add("POSTCODE_EMPTY");
+            if (country == null) errorList.add("COUNTRY_EMPTY");
+        }
+
         return errorList;
     }
 

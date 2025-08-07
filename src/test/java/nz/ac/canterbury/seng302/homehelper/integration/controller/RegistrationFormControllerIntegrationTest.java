@@ -179,9 +179,9 @@ public class RegistrationFormControllerIntegrationTest {
                 .param("secondPassword", "P4$$word")
                 .param("streetAddress", "street")
                 .param("suburb", "")
-                .param("city", "")
-                .param("postcode", "")
-                .param("country", ""));
+                .param("city", "postcode")
+                .param("postcode", "postcode")
+                .param("country", "postcode"));
 
         ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
         Mockito.verify(userRepository).save(argument.capture());
@@ -192,9 +192,9 @@ public class RegistrationFormControllerIntegrationTest {
         Assertions.assertEquals("john@example.com", user.getEmail());
         Assertions.assertEquals("street", user.getStreetAddress());
         Assertions.assertNull(user.getSuburb());
-        Assertions.assertNull(user.getCity());
-        Assertions.assertNull(user.getPostcode());
-        Assertions.assertNull(user.getCountry());
+        Assertions.assertEquals("postcode", user.getCity());
+        Assertions.assertEquals("postcode", user.getPostcode());
+        Assertions.assertEquals("postcode", user.getCountry());
     }
 
     @Test
@@ -218,8 +218,8 @@ public class RegistrationFormControllerIntegrationTest {
                 .param("streetAddress", "street")
                 .param("suburb", "")
                 .param("city", "city")
-                .param("postcode", "")
-                .param("country", ""));
+                .param("postcode", "postcode")
+                .param("country", "country"));
 
         ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
         Mockito.verify(userRepository).save(argument.capture());
@@ -231,8 +231,8 @@ public class RegistrationFormControllerIntegrationTest {
         Assertions.assertEquals("street", user.getStreetAddress());
         Assertions.assertNull(user.getSuburb());
         Assertions.assertEquals("city", user.getCity());
-        Assertions.assertNull(user.getPostcode());
-        Assertions.assertNull(user.getCountry());
+        Assertions.assertEquals("postcode", user.getPostcode());
+        Assertions.assertEquals("country", user.getCountry());
     }
 
     @Test
@@ -353,9 +353,9 @@ public class RegistrationFormControllerIntegrationTest {
                         .param("secondPassword", "P4$$word")
                         .param("streetAddress", "street")
                         .param("suburb", "###")
-                        .param("city", "")
-                        .param("postcode", "")
-                        .param("country", ""))
+                        .param("city", "city")
+                        .param("postcode", "postcode")
+                        .param("country", "country"))
                 .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
                 .andExpect(model().attribute("suburbErrorMessage", LocationService.SUBURB_INVALID))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
@@ -387,9 +387,9 @@ public class RegistrationFormControllerIntegrationTest {
                         .param("secondPassword", "P4$$word")
                         .param("streetAddress", "street")
                         .param("suburb", "")
-                        .param("city", "")
+                        .param("city", "city")
                         .param("postcode", "###")
-                        .param("country", ""))
+                        .param("country", "Country"))
                 .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
@@ -421,8 +421,8 @@ public class RegistrationFormControllerIntegrationTest {
                         .param("secondPassword", "P4$$word")
                         .param("streetAddress", "street")
                         .param("suburb", "")
-                        .param("city", "")
-                        .param("postcode", "")
+                        .param("city", "city")
+                        .param("postcode", "city")
                         .param("country", "###"))
                 .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))

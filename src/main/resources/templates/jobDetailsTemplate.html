@@ -162,9 +162,13 @@
 
                     <h1 class="text-break ms-4 me-4" th:text="${job.getName()}"></h1>
 
-                    <a th:if="${publicUser == true}"
+                    <a th:if="${publicUser == true and quoted == false}"
                        th:href="@{/submit-quote(jobId=${job.getId()})}" class="btn btn-primary ms-2 mb-2 w-auto">
                         Submit Quote
+                    </a>
+                    <a th:if="${quoted == true}"
+                       class="btn btn-dark ms-2 mb-2 w-auto">
+                        Quote has been sent
                     </a>
 
                     <a th:if="${publicUser == false}"

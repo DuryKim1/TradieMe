@@ -29,3 +29,14 @@ Feature: U10003 - As a tradie, I want to give a quote to the renovator on a job 
     Given I am on the Submit Quote form
     When I enter empty or invalid values for phone number and I press Submit
     Then I am shown the phone number error message
+
+  Scenario: AC8
+    Given I am on the Submit Quote form
+    When I input valid values and I press Submit
+    Then The system sends an email to the job owner
+
+  Scenario: AC9
+    Given I am on the Submit Quote form
+    And I have already submitted a quote
+    When I input valid values and I press Submit
+    Then I am shown the already quoted error message

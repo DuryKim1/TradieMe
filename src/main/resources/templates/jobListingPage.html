@@ -115,7 +115,7 @@
                 <input type="text" class="form-control" id="city-filter" th:name="city-filter" th:value="${cityFilter}" autocomplete="off">
                 <ul class="suggestions" style="position: absolute" id="citySuggestions"></ul>
                 <label for="suburb-filter" class="form-label mt-3">Suburb</label>
-                <input th:disabled="${cityFilter} == ''" type="text" class="form-control" id="suburb-filter" th:name="suburb-filter" th:value="${suburbFilter}">
+                <input autocomplete="off" th:disabled="${cityFilter} == ''" type="text" class="form-control" id="suburb-filter" th:name="suburb-filter" th:value="${suburbFilter}">
                 <ul class="suggestions" style="position: absolute" id="suburbSuggestions"></ul>
                 <div class="mb-3 mt-3">
                     <label for="jobStartDate" class="form-label">Start Date</label>
@@ -216,11 +216,12 @@
               <option th:value="Painting" th:selected="(${typeFilter} == 'Painting')">Painting</option>
             </select>
             <label for="city-filter-mobile" class="form-label mt-3">City</label>
-            <input type="text" class="form-control" id="city-filter-mobile" th:name="city-filter" th:value="${cityFilter}">
-            <ul class="suggestions" style="position: absolute" id="citySuggestionsM"></ul>
+            <input autocomplete="off" type="text" class="form-control" id="city-filter-mobile" th:name="city-filter" th:value="${cityFilter}">
+            <ul class="suggestions" style="position: absolute" id="citySuggestionsMobile"></ul>
             <label for="suburb-filter-mobile" class="form-label mt-1">Suburb</label>
-            <input type="text" class="form-control" id="suburb-filter-mobile" th:name="suburb-filter" th:value="${suburbFilter}">
-            <div class="mb-3">
+            <input autocomplete="off" type="text" class="form-control" id="suburb-filter-mobile" th:name="suburb-filter" th:value="${suburbFilter}">
+            <ul class="suggestions" style="position: absolute" id="suburbSuggestionsMobile"></ul>
+            <div class="mb-3 mt-3">
               <label for="jobStartDate" class="form-label">Start Date</label>
               <input type="text" class="form-control"
                      th:classappend="${jobStartDateErrorMessage != null && !jobStartDateErrorMessage.isEmpty()} ? ' is-invalid' : ''"
@@ -311,9 +312,7 @@
   const suburbSuggestions = document.getElementById("suburbSuggestions")
   suburbInput.addEventListener("input", () => {
    const selectedCity = cityInput.value
-    console.log(selectedCity)
    const suburbs = citySuburbMap[selectedCity] //Gets the suburbs associated with the inputted city.
-    console.log(suburbs)
    const suburbValue = suburbInput.value.toLowerCase();
    suburbSuggestions.innerText = "";
    if (suburbValue === "") return;
@@ -338,6 +337,55 @@
     }
   })
 
+  //Mobile Auto-Complete
+  const cityInputMobile = document.getElementById("city-filter-mobile")
+  const citySuggestionsMobile = document.getElementById("citySuggestionsMobile")
+  cityInputMobile.addEventListener("input", () => {
+    suburbInput.disabled = !cityInputMobile.value.trim();
+    const value = cityInputMobile.value.toLowerCase();
+    citySuggestionsMobile.innerText = "";
+    if (value === "") return;
+    const filtered = cities.filter(city => city.toLowerCase().startsWith(value));
+    filtered.forEach(city => {
+      const li = document.createElement("li");
+      li.textContent = city;
+      li.addEventListener("click", () => {
+        cityInputMobile.value = city;
+        citySuggestionsMobile.innerText = "";
+      });
+      citySuggestionsMobile.appendChild(li)
+    });
+  })
+
+  // Auto-Complete for the suburb input
+  const suburbInputMobile = document.getElementById("suburb-filter-mobile")
+  const suburbSuggestionsMobile = document.getElementById("suburbSuggestionsMobile")
+  suburbInputMobile.addEventListener("input", () => {
+    const selectedCity = cityInputMobile.value
+    const suburbs = citySuburbMap[selectedCity] //Gets the suburbs associated with the inputted city.
+    const suburbValue = suburbInputMobile.value.toLowerCase();
+    suburbSuggestionsMobile.innerText = "";
+    if (suburbValue === "") return;
+    const sFiltered = suburbs.filter(suburb => suburb.toLowerCase().startsWith(suburbValue));
+    sFiltered.forEach(suburb => {
+      const li = document.createElement("li");
+      li.textContent = suburb;
+      li.addEventListener("click", () => {
+        suburbInputMobile.value = suburbs;
+        suburbSuggestionsMobile.innerText = "";
+      });
+      suburbSuggestionsMobile.appendChild(li)
+    });
+  })
+  // Closes the auto-complete sections when the user clicks off of their inputs
+  document.addEventListener('click', (e) => {
+    if (!cityInputMobile.contains(e.target) && !citySuggestionsMobile.contains(e.target)) {
+      citySuggestionsMobile.innerText = ""
+    }
+    if (!suburbInputMobile.contains(e.target) && !suburbSuggestionsMobile.contains(e.target)) {
+      suburbSuggestionsMobile.innerText = ""
+    }
+  })
 </script>
 <script>
 

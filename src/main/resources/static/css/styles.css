@@ -234,3 +234,24 @@ ul.job-listing-list li {
     font-family: sans-serif;
     font-size: 16px;
 }
+
+.suggestions{
+    width: 100%;
+    border: 1px solid #ccc;
+    max-height: 150px;
+    overflow-y: auto;
+    margin-top: 4px;
+    padding: 0;
+    list-style: none;
+    background: white;
+}
+
+.suggestions li {
+    padding: 8px;
+    cursor: pointer;
+}
+
+.suggestions li:hover {
+    background-color: lightgray;
+    cursor: pointer;
+}

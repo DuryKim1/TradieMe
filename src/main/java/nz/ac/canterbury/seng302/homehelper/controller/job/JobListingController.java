@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -74,7 +75,7 @@ public class JobListingController {
         }
 
         JobFilter filter = new JobFilter(keywordsFilter, typeFilter, cityFilter, suburbFilter, jobStartDate, jobDueDate);
-
+        Map<String, List<String>> citySuburbs = renovationRecordService.getCityAndSuburb();
         User user = userService.getUser(principal.getName());
         jobService.setNumberOfJobs(9);
         List<Job> filteredJobs = jobService.getFilteredJobs(filter);
@@ -106,6 +107,7 @@ public class JobListingController {
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
+        model.addAttribute(citySuburbs);
         return "jobListingPage";
     }
 

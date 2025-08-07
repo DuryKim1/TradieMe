@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -57,4 +58,8 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
             "group by RENOVATION_RECORD_ID " +
             "having count(renovation_record_id) = :#{#searchTags.size()} ))", nativeQuery = true)
     List<RenovationRecord> findMatchingRecordsByEmptyStringAndTags(@Param("currentUser") String currentUser, @Param("searchTags") List<String> searchTags);
+
+    @Query(value = "SELECT DISTINCT city, suburb FROM renovation_record", nativeQuery = true)
+    List<Pair<String, String>> findCitySuburbs();
+
 }

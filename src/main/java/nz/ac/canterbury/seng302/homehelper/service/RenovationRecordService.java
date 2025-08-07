@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -385,5 +386,20 @@ public class RenovationRecordService {
                 renovationRecord.getStreetAddress() + ", "
                         + renovationRecord.getSuburb() + ", "
                         + renovationRecord.getCity();
+    }
+
+
+    public Map<String, List<String>> getCityAndSuburb() {
+        Map<String, List<String>> cityAndSuburb = new HashMap<>();
+        List<Pair<String, String>> locations = renovationRecordRepository.findCitySuburbs();
+        for (Pair<String, String> location: locations) {
+            if (cityAndSuburb.containsKey(location.getFirst())) {
+                cityAndSuburb.get(location.getFirst()).add(location.getSecond());
+            } else {
+                cityAndSuburb.put(location.getFirst(), new ArrayList<String>());
+                cityAndSuburb.get(location.getFirst()).add(location.getSecond());
+            }
+        }
+        return cityAndSuburb;
     }
 }

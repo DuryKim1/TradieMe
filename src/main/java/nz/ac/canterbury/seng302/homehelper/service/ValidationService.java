@@ -6,7 +6,10 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.time.LocalDate;
 import java.util.Objects;
@@ -168,7 +171,7 @@ public class ValidationService {
      * @return True if there is at least a street address and false if not
      */
     public boolean correctLocationInfo(List<String> locationInfo) {
-        if (locationInfo.get(0) == null) {
+        if (locationInfo.getFirst() == null) {
             for (String location : locationInfo.subList(1, locationInfo.size())) {
                 if (location != null) {
                     return false;
@@ -289,7 +292,7 @@ public class ValidationService {
      * @return true if tag name contains at least one letter, false otherwise
      */
     public Boolean tagNameContainsLetters(String tagName) {
-        String tagRegex = "^.*[\\p{L}].*$";
+        String tagRegex = "^.*\\p{L}.*$";
         Pattern pattern = Pattern.compile(tagRegex);
         Matcher matcher = pattern.matcher(tagName);
         return matcher.matches();
@@ -340,6 +343,108 @@ public class ValidationService {
      * @return true if page number in page list, false otherwise
      */
     public Boolean pageNumberIsInPageList(List<Integer> pageList, Integer pageNumber) {
-        return (pageList.get(0) <= pageNumber) && (pageNumber <= pageList.get(pageList.size() - 1));
+        return (pageList.getFirst() <= pageNumber) && (pageNumber <= pageList.getLast());
+    }
+
+    /**
+     * Checks if the expense cost matches the form of a floating point number
+     * @param expenseCost string of the expense cost
+     * @return true if cost matches floating point number form, false otherwise
+     */
+    public Boolean correctExpenseCostFormat(String expenseCost) {
+        String costRegex = "^([0-9]*[.])?[0-9]+$";
+        Pattern costPattern = Pattern.compile(costRegex);
+        Matcher costMatcher = costPattern.matcher(expenseCost);
+        String zeroRegex = "^(0*[.])?0+$";
+        Pattern zeroPattern = Pattern.compile(zeroRegex);
+        Matcher zeroMatcher = zeroPattern.matcher(expenseCost);
+        return costMatcher.matches() && !zeroMatcher.matches();
+    }
+
+    /**
+     * Checks if the expense cost is at most 15 characters long
+     * @param expenseCost string of the expense cost
+     * @return true if expense cost length is at most 15, false otherwise
+     */
+    public Boolean correctExpenseCostLength(String expenseCost) {
+        return expenseCost.length() <= 15;
+    }
+
+    /**
+     * Checks if a date string is in the right date format
+     * @param date date string being checked
+     * @return true if date string matches format, false otherwise
+     */
+    public Boolean correctDateFormat(String date) {
+        return Pattern.matches("[0-9]{2}/[0-9]{2}/[0-9]{4}", date);
+    }
+
+    /**
+     * Checks if a date string is before today's date
+     * @param dateString date string being checked
+     * @return true if date string is in the past, false otherwise
+     * @throws ParseException thrown if date is not a valid date
+     */
+    public Boolean dateInThePast(String dateString) throws ParseException {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        Date date = dateFormat.parse(dateString);
+        String todayDateString = dateFormat.format(new Date());
+        Date todayDate = dateFormat.parse(todayDateString);
+        return date.before(todayDate);
+    }
+
+    /**
+     * Checks if a date string is after today's date
+     * @param dateString date string being checked
+     * @return true if date string is in the future, false otherwise
+     * @throws ParseException thrown if date is not a valid date
+     */
+    public Boolean dateInTheFuture(String dateString) throws ParseException {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        Date date = dateFormat.parse(dateString);
+        String todayDateString = dateFormat.format(new Date());
+        Date todayDate = dateFormat.parse(todayDateString);
+        return date.after(todayDate);
+    }
+
+    /**
+     * Checks if a date string is after a specified date
+     * @param dateString1 the date that is being checked
+     * @param dateString2 the date that the other date has to be after
+     * @return a Boolean of if the date is after the second date
+     * @throws ParseException thrown if date is not a valid date
+     */
+    public Boolean dateAfterAnotherDate(String dateString1, String dateString2) throws ParseException {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        Date date1 = dateFormat.parse(dateString1);
+        Date date2 = dateFormat.parse(dateString2);
+        return date1.after(date2);
+    }
+
+    /**
+     * checks if a string is a valid phone number
+     * @param phoneNumber the string being checked
+     * @return a boolean that is true if the phone number is valid
+     */
+    public Boolean checkValidPhoneNumber(String phoneNumber) {
+        String phoneRegex = "^(\\+\\d{1,3}\\s?)?(\\(?\\d{2,4}\\)?[\\s.-]?)?\\d{3,4}[\\s.-]?\\d{3,4}$";
+        Pattern phonePattern = Pattern.compile(phoneRegex);
+        Matcher phoneMatcher = phonePattern.matcher(phoneNumber);
+        return phoneMatcher.matches();
+    }
+
+    /**
+     * checks if a string is a positive number
+     * @param number the string being checked
+     * @return a boolean that is true if the number is positive
+     */
+    public Boolean checkPositiveNumber(String number) {
+        String numberRegex = "^[+]?((([1-9]\\d*)(\\.\\d+)?)|(0*\\.0*[1-9]\\d*))$";
+        Pattern numberPattern = Pattern.compile(numberRegex);
+        Matcher numberMatcher = numberPattern.matcher(number);
+        return numberMatcher.matches();
     }
 }

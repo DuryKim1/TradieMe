@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -21,13 +18,15 @@ public class DataLoader implements CommandLineRunner {
     private final RenovationRecordService renovationRecordService;
     private final JobService jobService;
     private final TagService tagService;
+    private final ExpenseService expenseService;
 
     public DataLoader(UserService userService, RenovationRecordService renovationRecordService, JobService jobService,
-                      TagService tagService) {
+                      TagService tagService, ExpenseService expenseService) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
         this.jobService = jobService;
         this.tagService = tagService;
+        this.expenseService = expenseService;
     }
 
     @Override
@@ -48,6 +47,11 @@ public class DataLoader implements CommandLineRunner {
         if (renovationRecordService.getRenovationRecordsByOwner("john@example.com").isEmpty()) {
             List<Room> rooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Bedroom"));
             RenovationRecord renovationRecord = new RenovationRecord("Example Renovation Record", "Example Renovation Record", rooms, "john@example.com" );
+            renovationRecord.setStreetAddress("90 Ilam Road");
+            renovationRecord.setSuburb("Ilam");
+            renovationRecord.setCity("Christchurch");
+            renovationRecord.setPostcode("8041");
+            renovationRecord.setCountry("New Zealand");
             RenovationRecord persistedRecord = renovationRecordService.addRenovationRecord(renovationRecord);
 
             List<Room> jERooms = List.of(new Room("031"), new Room("101"), new Room("110"), new Room("201"));
@@ -83,9 +87,44 @@ public class DataLoader implements CommandLineRunner {
             renovationRecordService.addRenovationRecord(erRenovationRecord);
             renovationRecordService.addRenovationRecord(jERenovationRecord);
 
-            for (int i = 1; i <= 60; i++) {
-                Job job = new Job("Example Job "+i, "Example Job "+i, "31/12/2025");
+            Job jobC = new Job("Example Job Carpentry", "Example Job Carpentry",
+                    "31/12/2025", "13/10/2025");
+            jobC.setType("Carpentry");
+            jobC.setRenovationRecord(persistedRecord);
+            jobC.setIsPosted(true);
+            jobService.addJob(jobC);
+            Job jobPl = new Job("Example Job Plumbing", "Example Job Plumbing",
+                    "31/12/2025", "13/10/2025");
+            jobPl.setType("Plumbing");
+            jobPl.setRenovationRecord(persistedRecord);
+            jobPl.setIsPosted(true);
+            jobService.addJob(jobPl);
+            Job jobPla = new Job("Example Job Plastering", "Example Job Plastering",
+                    "31/12/2025", "13/10/2025");
+            jobPla.setType("Plastering");
+            jobPla.setRenovationRecord(persistedRecord);
+            jobPla.setIsPosted(true);
+            jobService.addJob(jobPla);
+            Job jobP = new Job("Example Job Painting", "Example Job Painting",
+                    "31/12/2025", "13/10/2025");
+            jobP.setType("Painting");
+            jobP.setRenovationRecord(persistedRecord);
+            jobP.setIsPosted(true);
+            jobService.addJob(jobP);
+            Job jobI = new Job("Example Job Insulating", "Example Job Insulating",
+                    "31/12/2025", "13/10/2025");
+            jobI.setType("Insulating");
+            jobI.setRenovationRecord(persistedRecord);
+            jobI.setIsPosted(true);
+            jobService.addJob(jobI);
+
+
+            for (int i = 1; i <= 95; i++) {
+                Job job = new Job("Example Job "+i, "Example Job "+i,
+                        "31/12/2025", "13/10/2025");
+                job.setType("Electrical");
                 job.setRenovationRecord(persistedRecord);
+                job.setIsPosted(true);
                 jobService.addJob(job);
             }
             for (int i = 1; i <= 100; i++) {
@@ -93,6 +132,13 @@ public class DataLoader implements CommandLineRunner {
                 RenovationRecord exampleRenovationRecord = new RenovationRecord("Example Renovation Record "+i, "Example Renovation Record "+i, exampleRooms, "john@example.com" );
                 exampleRenovationRecord.setIsPublic(true);
                 renovationRecordService.addRenovationRecord(exampleRenovationRecord);
+            }
+
+            Job job = jobService.getJobById(1);
+            for (int i = 1; i <= 100; i++) {
+                Expense expense = new Expense("25", "Example expense description " + (i), "Material", "19/07/2025");
+                expense.setJob(job);
+                expenseService.addExpense(expense);
             }
         }
     }

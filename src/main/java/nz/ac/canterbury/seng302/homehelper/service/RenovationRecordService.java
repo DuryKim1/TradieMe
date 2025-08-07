@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.slf4j.Logger;
@@ -144,7 +145,7 @@ public class RenovationRecordService {
         }
         for (Room room : roomsToDelete) {
             renovationRecord.getRooms().remove(room);
-            roomRepository.deleteById(room.getId());
+            roomRepository.deleteByRoomId(room.getId());
         }
         for (Room room : rooms) {
             if (!renovationRecord.getRooms().stream().map(Room::getName).toList().contains(room.getName())) {
@@ -152,8 +153,11 @@ public class RenovationRecordService {
                 roomRepository.save(room);
             }
         }
-
         renovationRecordRepository.save(renovationRecord);
+
+        for (Room room : roomsToDelete) {
+            roomRepository.deleteById(room.getId());
+        }
     }
 
     /**
@@ -372,5 +376,18 @@ public class RenovationRecordService {
      */
     public Boolean pageNumberIsInRecordPageList(List<Integer> pageList, Integer pageNumber) {
         return validationService.pageNumberIsInPageList(pageList, pageNumber);
+    }
+
+    /**
+     * Writes a string to represent a renovation records location. If the location is
+     * not set, the string returned is "location not set by owner".
+     * @param renovationRecord the record that is being used to write thr location
+     * @return a location string
+     */
+    public static String writeLocationString(RenovationRecord renovationRecord) {
+        return renovationRecord.getCity() == null ? "Location not set by owner" :
+                renovationRecord.getStreetAddress() + ", "
+                        + renovationRecord.getSuburb() + ", "
+                        + renovationRecord.getCity();
     }
 }

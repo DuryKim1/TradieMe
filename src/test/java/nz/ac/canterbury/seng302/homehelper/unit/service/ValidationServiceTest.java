@@ -6,10 +6,17 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.mock.web.MockMultipartFile;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
+import java.util.stream.Stream;
 
 public class ValidationServiceTest {
 
@@ -560,4 +567,174 @@ public class ValidationServiceTest {
         RenovationRecord record = new RenovationRecord("E", "e", null, "f.o@gmail.com");
         Assertions.assertFalse(validationService.checkRenovationContainsTag(record, "b"));
     }
+
+    @Test
+    void correctExpenseCostFormat_ValidCost_ReturnsTrue() {
+        Assertions.assertTrue(validationService.correctExpenseCostFormat("10"));
+        Assertions.assertTrue(validationService.correctExpenseCostFormat("10.5"));
+        Assertions.assertTrue(validationService.correctExpenseCostFormat(".5"));
+    }
+
+    @Test
+    void correctExpenseCostFormat_InvalidCost_ReturnsFalse() {
+        Assertions.assertFalse(validationService.correctExpenseCostFormat("1.1.1"));
+        Assertions.assertFalse(validationService.correctExpenseCostFormat("10."));
+        Assertions.assertFalse(validationService.correctExpenseCostFormat("0"));
+        Assertions.assertFalse(validationService.correctExpenseCostFormat("0.0"));
+        Assertions.assertFalse(validationService.correctExpenseCostFormat("000000.000000"));
+    }
+
+    @Test
+    void correctExpenseCostLength_ValidLength_ReturnsTrue() {
+        Assertions.assertTrue(validationService.correctExpenseCostLength("1"));
+        Assertions.assertTrue(validationService.correctExpenseCostLength("123456789012345"));
+        Assertions.assertTrue(validationService.correctExpenseCostLength("1234567890123.4"));
+    }
+
+    @Test
+    void correctExpenseCostLength_InvalidLength_ReturnsFalse() {
+        Assertions.assertFalse(validationService.correctExpenseCostLength("1234567890123456"));
+        Assertions.assertFalse(validationService.correctExpenseCostLength("12345678901234.5"));
+    }
+
+    @Test
+    void dateInThePast_PastDates_ReturnsTrue() throws ParseException {
+        Assertions.assertTrue(validationService.dateInThePast("01/01/2025"));
+
+        // Code for getting yesterday's date provided from Stack Overflow:
+        // https://stackoverflow.com/questions/55394546/how-to-get-yesterday-instance-from-calendar/55394637
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.DATE, -1);
+
+        Assertions.assertTrue(validationService.dateInThePast(sdf.format(calendar.getTime())));
+    }
+
+    @Test
+    void dateInThePast_FutureDates_ReturnsFalse() throws ParseException {
+        Assertions.assertFalse(validationService.dateInThePast("01/01/3025"));
+
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        String todayDateString = dateFormat.format(new Date());
+
+        Assertions.assertFalse(validationService.dateInThePast(todayDateString));
+    }
+
+    @Test
+    void dateInTheFuture_FutureDates_ReturnsTrue() throws ParseException {
+        Assertions.assertTrue(validationService.dateInTheFuture("01/01/3025"));
+
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.DATE, +1);
+
+        Assertions.assertTrue(validationService.dateInTheFuture(sdf.format(calendar.getTime())));
+    }
+
+    @Test
+    void dateInTheFuture_PastDates_ReturnsFalse() throws ParseException {
+        Assertions.assertFalse(validationService.dateInTheFuture("01/01/2025"));
+
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        dateFormat.setLenient(false);
+        String todayDateString = dateFormat.format(new Date());
+
+        Assertions.assertFalse(validationService.dateInTheFuture(todayDateString));
+    }
+
+    static Stream<String> validPhoneNumbers() {
+        return Stream.of(
+            "1234567890",
+            "(123) 456-7890",
+            "123-456-7890",
+            "123.456.7890",
+            "+1 (123) 456-7890",
+            "+11234567890",
+            "11234567890",
+            "+44 20 7946 0958",
+            "+64 21 123 4567",
+            "021 123 4567",
+            "+919876543210"
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("validPhoneNumbers")
+    void checkValidPhoneNumber_validPhoneNumber_ReturnsTrue(String phoneNumber) {
+        Assertions.assertTrue(validationService.checkValidPhoneNumber(phoneNumber));
+    }
+
+    public static Stream<String> invalidPhoneNumbers() {
+        return Stream.of(
+                "",
+                "123",
+                "123456789012345",
+                "abcdefghij",
+                "123-abc-7890",
+                "123 456 78 90",
+                "+1 (123) 456-78901",
+                "++1 123 456 7890",
+                "123_456_7890",
+                "+1-800-FLOWERS",
+                "٠١٢٣٤٥٦٧٨٩",
+                "１２３４５６７８９０",
+                "123–456–7890",
+                "   "
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidPhoneNumbers")
+    void checkInvalidPhoneNumber_invalidPhoneNumber_ReturnsFalse(String phoneNumber) {
+        Assertions.assertFalse(validationService.checkValidPhoneNumber(phoneNumber));
+    }
+
+    public static Stream<String> validPositiveNumberStrings() {
+        return Stream.of(
+                "1",
+                "123",
+                "0.1",
+                "3.14159",
+                "99",
+                "7.0",
+                "0.000001",
+                "999999999"
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("validPositiveNumberStrings")
+    void checkValidPositiveNumberString_validPositiveNumber_ReturnsTrue(String positiveNumberString) {
+        Assertions.assertTrue(validationService.checkPositiveNumber(positiveNumberString));
+    }
+
+    public static Stream<String> invalidPositiveNumberStrings() {
+        return Stream.of(
+                "",
+                "   ",
+                "zero",
+                "-1",
+                "-0.0001",
+                "-1e5",
+                "abc",
+                "no numbers here",
+                "$-100",
+                "--5",
+                ".",
+                "1-1",
+                "e5",
+                "NaN",
+                "Infinity",
+                "-Infinity",
+                "0"
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidPositiveNumberStrings")
+    void checkInvalidPositiveNumberString_invalidPositiveNumber_ReturnsFalse(String positiveNumberString) {
+        Assertions.assertFalse(validationService.checkPositiveNumber(positiveNumberString));
+    }
+
 }

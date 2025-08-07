@@ -4,7 +4,7 @@ import io.cucumber.java.BeforeAll;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import nz.ac.canterbury.seng302.homehelper.controller.SearchPageController;
+import nz.ac.canterbury.seng302.homehelper.controller.renovations.SearchPageController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
@@ -65,7 +65,7 @@ public class SearchingRenovationRecordsFeature {
         mockMvc.perform(get("/search")
                         .principal(principal))
                 .andExpect(status().isOk())
-                .andExpect(model().attributeDoesNotExist("searchString"));
+                .andExpect(model().attribute("searchString", ""));
     }
 
     @When("I enter a search string {string} and search for it")
@@ -120,5 +120,4 @@ public class SearchingRenovationRecordsFeature {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("pages", paginationNumbers));
     }
-
 }

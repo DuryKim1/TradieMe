@@ -2,14 +2,13 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.JobFormController;
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -42,17 +41,12 @@ public class JobFormControllerIntegrationTest {
     @Autowired
     private JobFormController jobFormController;
     private MockMvc mockMvc;
-    @Autowired
-    private JobService jobService;
-    @Autowired
-    private RenovationRecordService renovationRecordService;
     @MockBean
     private JobRepository jobRepository;
     @MockBean
     private RenovationRecordRepository renovationRecordRepository;
     @MockBean
     private RoomRepository roomRepository;
-
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(jobFormController).build();
@@ -112,7 +106,9 @@ public class JobFormControllerIntegrationTest {
                         .param("id", Long.toString(2L))
                         .param("newJobName", "Job 1")
                         .param("jobDescription", "Job 1 Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "01/01/3024")
                         .param("selectedRooms", "")
                         .param("search", "false")
                         .principal(mockPrincipal))
@@ -135,7 +131,9 @@ public class JobFormControllerIntegrationTest {
                         .param("id", Long.toString(record.getId()))
                         .param("newJobName", "Job 1")
                         .param("jobDescription", "Job 1 Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "01/01/3024")
                         .param("selectedRooms", "")
                         .param("search", "false")
                         .principal(mockPrincipal))
@@ -150,6 +148,7 @@ public class JobFormControllerIntegrationTest {
         Assertions.assertEquals("Job 1", capturedJob.getName());
         Assertions.assertEquals("Job 1 Description", capturedJob.getDescription());
         Assertions.assertEquals("01/01/3025", capturedJob.getDueDate());
+        Assertions.assertEquals("01/01/3024", capturedJob.getStartDate());
     }
 
     @Test
@@ -159,8 +158,13 @@ public class JobFormControllerIntegrationTest {
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        List<Room> testRooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Laundry"));
+        List<Room> testRooms = new ArrayList<>(List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Laundry")));
+        for (Room room : testRooms) {
+            room.setRenovationRecord(record);
+            roomRepository.save(room);
+        }
         record.setRooms(testRooms);
+        renovationRecordRepository.save(record);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
 
         mockMvc.perform(post("/my-renovations/create-job")
@@ -168,8 +172,10 @@ public class JobFormControllerIntegrationTest {
                         .param("id", Long.toString(record.getId()))
                         .param("newJobName", "Job 1")
                         .param("jobDescription", "Job 1 Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
-                        .param("selectedRooms", "Kitchen`Laundry")
+                        .param("jobStartDate", "01/01/3024")
+                        .param("selectedRooms", "Kitchen, Laundry")
                         .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("redirect:/my-renovations/details?name="
@@ -180,20 +186,24 @@ public class JobFormControllerIntegrationTest {
         ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
         Mockito.verify(jobRepository).save(jobCaptor.capture());
         Job capturedJob = jobCaptor.getValue();
+        for (Room room : testRooms) {
+            capturedJob.addRoom(room);
+        }
         Assertions.assertEquals("Job 1", capturedJob.getName());
         Assertions.assertEquals("Job 1 Description", capturedJob.getDescription());
         Assertions.assertEquals("01/01/3025", capturedJob.getDueDate());
-        Assertions.assertEquals(List.of("Kitchen", "Laundry"), capturedJob.getRooms().stream().map(Room::getName).toList());
+        Assertions.assertEquals("01/01/3024", capturedJob.getStartDate());
+        Assertions.assertEquals(List.of("Kitchen", "Bathroom", "Laundry"), capturedJob.getRooms().stream().map(Room::getName).toList());
     }
 
     static Stream<Arguments> invalidNames() {
         return Stream.of(
-                Arguments.of("", JobService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Job !", JobService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Job #", JobService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Job ()", JobService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("Job :", JobService.TASK_NAME_EMPTY_OR_INVALID),
-                Arguments.of("A".repeat(256), JobService.TASK_NAME_OVER_255_CHARS)
+                Arguments.of("", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job !", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job #", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job ()", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("Job :", JobService.JOB_NAME_EMPTY_OR_INVALID),
+                Arguments.of("A".repeat(256), JobService.JOB_NAME_OVER_255_CHARS)
         );
     }
     @ParameterizedTest
@@ -213,7 +223,9 @@ public class JobFormControllerIntegrationTest {
                         .param("id", Long.toString(record.getId()))
                         .param("newJobName", invalidName)
                         .param("jobDescription", "Job 1 Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "01/01/3024")
                         .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("jobFormTemplate"))
@@ -222,8 +234,8 @@ public class JobFormControllerIntegrationTest {
 
     static Stream<Arguments> invalidDescriptions() {
         return Stream.of(
-                Arguments.of("", JobService.TASK_DESCRIPTION_EMPTY),
-                Arguments.of("A".repeat(513), JobService.TASK_DESCRIPTION_OVER_512_CHARS)
+                Arguments.of("", JobService.JOB_DESCRIPTION_EMPTY),
+                Arguments.of("A".repeat(513), JobService.JOB_DESCRIPTION_OVER_512_CHARS)
         );
     }
     @ParameterizedTest
@@ -242,7 +254,9 @@ public class JobFormControllerIntegrationTest {
                         .param("id", Long.toString(record.getId()))
                         .param("newJobName", "Job")
                         .param("jobDescription", invalidDescription)
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "")
                         .principal(mockPrincipal))
                 .andExpect(view().name("jobFormTemplate"))
                 .andExpect(model().attribute("jobDescriptionErrorMessage", expectedErrorMessage));
@@ -255,10 +269,10 @@ public class JobFormControllerIntegrationTest {
         calendar.add(Calendar.DATE, -1);
 
         return Stream.of(
-                Arguments.of("3025/01/01", JobService.TASK_DUE_DATE_INVALID_FORMAT),
-                Arguments.of("01-01-3025", JobService.TASK_DUE_DATE_INVALID_FORMAT),
-                Arguments.of(sdf.format(calendar.getTime()), JobService.TASK_DUE_DATE_NOT_IN_FUTURE),
-                Arguments.of("30/02/3025", JobService.TASK_DUE_DATE_INVALID_DATE)
+                Arguments.of("3025/01/01", JobService.JOB_DUE_DATE_INVALID_FORMAT),
+                Arguments.of("01-01-3025", JobService.JOB_DUE_DATE_INVALID_FORMAT),
+                Arguments.of(sdf.format(calendar.getTime()), JobService.JOB_DUE_DATE_NOT_IN_FUTURE),
+                Arguments.of("30/02/3025", JobService.JOB_DUE_DATE_INVALID_DATE)
         );
     }
     @ParameterizedTest
@@ -277,7 +291,9 @@ public class JobFormControllerIntegrationTest {
                         .param("id", Long.toString(record.getId()))
                         .param("newJobName", "Job")
                         .param("jobDescription", "Job 1 Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", invalidDueDate)
+                        .param("jobStartDate", "")
                         .principal(mockPrincipal))
                 .andExpect(view().name("jobFormTemplate"))
                 .andExpect(model().attribute("jobDueDateErrorMessage", expectedErrorMessage));
@@ -290,7 +306,7 @@ public class JobFormControllerIntegrationTest {
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        Job job = new Job("Job", "Job", null);
+        Job job = new Job("Job", "Job", null, null);
         job.setId(1L);
         job.setRenovationRecord(record);
         record.setJobs(List.of(job));
@@ -327,7 +343,7 @@ public class JobFormControllerIntegrationTest {
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation",
                 new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        Job job = new Job("Job", "Job", null);
+        Job job = new Job("Job", "Job", null, null);
         job.setId(1L);
         job.setRenovationRecord(record);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
@@ -349,7 +365,7 @@ public class JobFormControllerIntegrationTest {
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        Job job = new Job("Job", "Job", null);
+        Job job = new Job("Job", "Job", null, null);
         job.setId(1L);
         job.setRenovationRecord(record);
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
@@ -361,7 +377,9 @@ public class JobFormControllerIntegrationTest {
                         .param("jobName", job.getName())
                         .param("newJobName", "New Job Name")
                         .param("jobDescription", "New Job Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "01/01/3024")
                         .param("selectedRooms", "")
                         .principal(mockPrincipal))
                 .andExpect(view().name("error"));
@@ -375,7 +393,7 @@ public class JobFormControllerIntegrationTest {
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation",
                 new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        Job job = new Job("Job Name", "Job Description", null);
+        Job job = new Job("Job Name", "Job Description", null, null);
         job.setId(1L);
         job.setRenovationRecord(record);
         record.setJobs(List.of(job));
@@ -389,7 +407,9 @@ public class JobFormControllerIntegrationTest {
                         .param("jobName", job.getName())
                         .param("newJobName", "New Job Name")
                         .param("jobDescription", "New Job Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "")
                         .param("selectedRooms", "")
                         .param("search", "false-")
                         .principal(mockPrincipal))
@@ -415,11 +435,13 @@ public class JobFormControllerIntegrationTest {
         record.setId(1L);
         List<Room> testRooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Laundry"));
         record.setRooms(testRooms);
+
         for (Room room : testRooms) {
             room.setRenovationRecord(record);
+            roomRepository.save(room);
         }
 
-        Job job = new Job("Job Name", "Job Description", null);
+        Job job = new Job("Job Name", "Job Description", null, null);
         job.setId(1L);
         job.setRenovationRecord(record);
         record.setJobs(List.of(job));
@@ -433,8 +455,10 @@ public class JobFormControllerIntegrationTest {
                         .param("jobName", job.getName())
                         .param("newJobName", "New Job Name")
                         .param("jobDescription", "New Job Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
-                        .param("selectedRooms", "Kitchen`Laundry")
+                        .param("jobStartDate", "01/01/3024")
+                        .param("selectedRooms", "Kitchen,Laundry")
                         .param("search", "false")
                         .principal(mockPrincipal))
                 .andExpect(view().name("redirect:/my-renovations/details?name="
@@ -445,10 +469,13 @@ public class JobFormControllerIntegrationTest {
         ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
         Mockito.verify(jobRepository).save(jobCaptor.capture());
         Job capturedJob = jobCaptor.getValue();
+        for (Room room : testRooms) {
+            capturedJob.addRoom(room);
+        }
         Assertions.assertEquals("New Job Name", capturedJob.getName());
         Assertions.assertEquals("New Job Description", capturedJob.getDescription());
         Assertions.assertEquals("01/01/3025", capturedJob.getDueDate());
-        Assertions.assertEquals(List.of("Kitchen", "Laundry"), capturedJob.getRooms().stream().map(Room::getName).toList());
+        Assertions.assertEquals(List.of("Kitchen", "Bathroom", "Laundry"), capturedJob.getRooms().stream().map(Room::getName).toList());
     }
 
     @ParameterizedTest
@@ -460,7 +487,7 @@ public class JobFormControllerIntegrationTest {
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        Job job = new Job("Job", "Job", null);
+        Job job = new Job("Job", "Job", null, null);
         job.setId(1L);
         job.setRenovationRecord(record);
         record.setJobs(List.of(job));
@@ -474,7 +501,9 @@ public class JobFormControllerIntegrationTest {
                         .param("jobName", job.getName())
                         .param("newJobName", invalidName)
                         .param("jobDescription", "New Job Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "")
                         .param("selectedRooms", "")
                         .param("search", "false")
                         .principal(mockPrincipal))
@@ -491,7 +520,7 @@ public class JobFormControllerIntegrationTest {
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        Job job = new Job("Job", "Job", null);
+        Job job = new Job("Job", "Job", null, null);
         job.setId(1L);
         job.setRenovationRecord(record);
         record.setJobs(List.of(job));
@@ -505,7 +534,9 @@ public class JobFormControllerIntegrationTest {
                         .param("jobName", job.getName())
                         .param("newJobName", "New Job Name")
                         .param("jobDescription", invalidDescription)
+                        .param("jobType", "No Type")
                         .param("jobDueDate", "01/01/3025")
+                        .param("jobStartDate", "01/01/3024")
                         .param("selectedRooms", "")
                         .param("search", "false")
                         .principal(mockPrincipal))
@@ -522,7 +553,7 @@ public class JobFormControllerIntegrationTest {
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        Job job = new Job("Job", "Job", null);
+        Job job = new Job("Job", "Job", null, null);
         job.setId(1L);
         job.setRenovationRecord(record);
         record.setJobs(List.of(job));
@@ -536,7 +567,9 @@ public class JobFormControllerIntegrationTest {
                         .param("jobName", job.getName())
                         .param("newJobName", "New Job Name")
                         .param("jobDescription", "New Job Description")
+                        .param("jobType", "No Type")
                         .param("jobDueDate", invalidDueDate)
+                        .param("jobStartDate", "20/12/2024")
                         .param("selectedRooms", "")
                         .param("search", "false")
                         .principal(mockPrincipal))

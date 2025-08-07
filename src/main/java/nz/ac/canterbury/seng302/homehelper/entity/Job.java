@@ -1,9 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
+
 import jakarta.persistence.*;
+
 
 import java.util.ArrayList;
 import java.util.List;
+
 
 /**
  * Entity class reflecting a job of a renovation record
@@ -24,6 +27,9 @@ public class Job {
     @Column
     private String dueDate;
 
+    @Column
+    private String startDate;
+
     @ManyToMany(mappedBy = "jobs", fetch = FetchType.EAGER)
     private List<Room> rooms;
 
@@ -34,10 +40,28 @@ public class Job {
     @Column
     private String icon = null;
 
+    @Column
+    private String status = "Not Started";
+
+    @Column
+    private String type = "No Type";
+
+    @Column
+    private boolean isPosted = false;
+
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "job_id")
+    private List<Expense> expenses;
+
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "job_id")
+    private List<Quote> quotes;
+
     /**
      * JPA required no-args constructor
      */
     public Job() {}
+
 
     /**
      * Creates a new Job object
@@ -45,11 +69,13 @@ public class Job {
      * @param description description of the job
      * @param dueDate date when the job should be done
      */
-    public Job(String name, String description, String dueDate) {
+    public Job(String name, String description, String dueDate, String startDate) {
         this.name = name;
         this.description = description;
         this.dueDate = dueDate;
+        this.startDate = startDate;
         this.rooms = new ArrayList<>();
+        this.expenses = new ArrayList<>();
     }
 
     public Long getId() {return id;}
@@ -59,6 +85,8 @@ public class Job {
     public String getDescription() {return description;}
 
     public String getDueDate() {return dueDate;}
+
+    public String getStartDate() {return startDate;}
 
     public List<Room> getRooms() {return rooms;}
 
@@ -74,6 +102,8 @@ public class Job {
         this.dueDate = dueDate;
     }
 
+    public void setStartDate(String startDate) {this.startDate = startDate;}
+
     public void setRooms(List<Room> rooms) {this.rooms = rooms;}
 
     public void addRoom(Room room) {this.rooms.add(room);}
@@ -82,11 +112,35 @@ public class Job {
 
     public void setRenovationRecord(RenovationRecord renovationRecord) {this.renovationRecord = renovationRecord;}
 
-    public String getIcon() {
-        return icon;
+    public String getIcon() { return icon; }
+
+    public void setIcon(String icon) { this.icon = icon; }
+
+    public String getStatus() { return status; }
+
+    public void setStatus(String status) { this.status = status; }
+
+    public String getType() {
+        return type;
     }
 
-    public void setIcon(String icon) {
-        this.icon = icon;
+     public void setType(String type) {
+        this.type = type;
+     }
+
+    public boolean getIsPosted() {
+        return isPosted;
     }
+
+    public void setIsPosted(boolean isPosted) {
+        this.isPosted = isPosted;
+    }
+
+    public List<Expense> getExpenses() {return expenses;}
+
+    public void setExpenses(List<Expense> expenses) {this.expenses = expenses;}
+
+    public void addExpense(Expense expense) {this.expenses.add(expense);}
+
+    public void removeExpense(Expense expense) {this.expenses.remove(expense);}
 }

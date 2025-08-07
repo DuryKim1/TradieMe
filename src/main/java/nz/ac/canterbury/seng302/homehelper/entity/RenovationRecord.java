@@ -79,6 +79,7 @@ public class RenovationRecord {
         this.rooms = rooms;
         this.userEmail = userEmail;
         this.createdTimestamp = LocalDateTime.now();
+        this.jobs = new ArrayList<>();
     }
 
     public LocalDateTime getCreatedTimestamp() {

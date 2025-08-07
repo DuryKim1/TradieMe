@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.net.URI;
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -24,29 +25,22 @@ import java.util.Objects;
  */
 @Controller
 public class RenovationDetailsController {
-    public static final List<String> ICON_LIST = List.of(
-            "bolt-solid",
-            "broom-solid",
-            "faucet-solid",
-            "hammer-solid",
-            "house-chimney-crack-solid",
-            "paint-roller-solid"
-    );
-
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
     private final RenovationRecordService renovationRecordService;
     private final JobService jobService;
     private final UserService userService;
     private final TagService tagService;
+    private final ExpenseService expenseService;
 
     @Autowired
     public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService,
-                                       JobService jobService, TagService tagService) {
+                                       JobService jobService, TagService tagService, ExpenseService expenseService) {
         this.renovationRecordService = renovationRecordService;
         this.jobService = jobService;
         this.userService = userService;
         this.tagService = tagService;
+        this.expenseService = expenseService;
     }
 
     /**
@@ -64,7 +58,9 @@ public class RenovationDetailsController {
             @RequestParam(name = "name") String renoName,
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
+            @RequestParam(name = "expense-page", defaultValue = "1") Integer expensePage,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
+            @RequestParam(name = "filter", defaultValue = "false", required = false) String filter,
             Model model,
             Principal principal) {
         logger.info("GET /my-renovations/details");
@@ -77,34 +73,60 @@ public class RenovationDetailsController {
                 publicUser = true;
             }
 
-            Slice<Job> jobSlice = jobService.getJobPages(jobPage, record);
-            List<Integer> pages = jobService.getPageList(jobPage, record);
 
-            if ((pages.isEmpty() && jobPage > pages.size() + 1) ||
-                    (!pages.isEmpty() && jobPage > pages.get(pages.size() - 1))) {
+            Slice<Job> jobSlice = jobService.getJobPages(jobPage, record, filter);
+            List<Integer> jobPages = jobService.getPageList(jobPage, record, filter);
+
+            if ((jobPages.isEmpty() && jobPage > jobPages.size() + 1) ||
+                    (!jobPages.isEmpty() && jobPage > jobPages.get(jobPages.size() - 1))) {
+                throw new NullPointerException("Page number is above the range of available pages");
+            }
+            List<Expense> expenses = new ArrayList<>();
+            record.getJobs().forEach(job -> expenses.addAll(job.getExpenses()));
+            double totalCost = expenses.stream().mapToDouble(e -> Double.parseDouble(e.getCost()))
+                    .sum();
+
+            Slice<Expense> expenseSlice = expenseService.getExpensePagesFromRecord(expensePage, record);
+            List<Integer> expensePages = expenseService.getPageList(expensePage, expenses);
+
+            if ((expensePages.isEmpty() && expensePage > expensePages.size() + 1) ||
+                    (!expensePages.isEmpty() && expensePage > expensePages.get(expensePages.size() - 1))) {
                 throw new NullPointerException("Page number is above the range of available pages");
             }
 
+//            back button
             model.addAttribute("publicUser", publicUser);
             model.addAttribute("searched", search.split("-", 4)[0]);
             model.addAttribute("searchPage", search.split("-", 4)[1]);
             model.addAttribute("search", ((Objects.equals(search.split("-", 4)[2], "null"))) ? "" : search.split("-", 4)[2]);
             model.addAttribute("searchTags", search.split("-", 4)[3]);
+//            reno info
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());
             model.addAttribute("isPublic", record.getIsPublic());
             model.addAttribute("rooms", record.getRooms());
-            model.addAttribute("jobs", jobSlice.getContent());
-            model.addAttribute("pages", pages);
-            model.addAttribute("jobPage", jobPage);
-            model.addAttribute("lastPage", jobService.getNumPages(record));
-            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            model.addAttribute("icons", ICON_LIST);
             model.addAttribute("tags", record.getTags());
             model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags().stream().map(Tag::getName).toList())+"]");
             model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
             model.addAttribute("loggedIn", principal != null);
+
+//            job info
+            model.addAttribute("jobs", jobSlice.getContent());
+            model.addAttribute("jobPages", jobPages);
+            model.addAttribute("jobPage", jobPage);
+            model.addAttribute("lastJobPage", jobService.getNumPages(record, filter));
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            model.addAttribute("icons", JobService.ICON_LIST);
+            model.addAttribute("filter", filter);
+//            expenses info
+            model.addAttribute("totalExpenses", expenses.size());
+            model.addAttribute("totalCost", totalCost);
+            model.addAttribute("expenses", expenseSlice);
+            model.addAttribute("expensePages", expensePages);
+            model.addAttribute("expensePage", expensePage);
+            model.addAttribute("lastExpensePage", expenseService.getNumPages(expenses));
+
 
             String email = principal.getName();
             User user = userService.getUser(email);
@@ -121,12 +143,42 @@ public class RenovationDetailsController {
         }
     }
 
+    @PostMapping("/my-renovations/details/filter-state")
+    public String postFilterJobs(
+            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "search", defaultValue = "false-0--") String search,
+            @RequestParam(name = "job-page", defaultValue = "1") Integer currentPageNumber,
+            @RequestParam(name = "filter") String filter,
+            Model model,
+            Principal principal
+    ) {
+        try {
+            RenovationRecord record = renovationRecordService.getRecordById(renoId);
+            return "redirect:/my-renovations/details?name="
+                    +new URI(null, null, record.getName(), null).toASCIIString()
+                    +"&id="+renoId
+                    +"&job-page=1"
+                    +"&search="+search
+                    +"&filter="+filter;
+        } catch (Exception e) {
+            logger.warn(e.getMessage());
+            model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            return "error";
+        }
+
+    }
+
     /**
      * Posts the job page number the user has inputted, validates the number
      * then redirects to the corresponding job page
      * @param renoId ID of the renovation record
-     * @param currentPageNumber Current job page the user is on
-     * @param newPageNumber Job page number the user wants to go to
+     * @param currentJobPageNumber Current job page the user is on
+     * @param newJobPageNumber Job page number the user wants to go to
+     * @param currentExpensePageNumber Current expense page the user is on
+     * @param newExpensePageNumber expense page number the user wants to go to
+     * @param search whether the user came to this page from the search page
+     * @param filter any filters the user has on while looking at the jobs
      * @param principal The currently authenticated user
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf renovationDetailsTemplate
@@ -134,25 +186,38 @@ public class RenovationDetailsController {
     @PostMapping("/my-renovations/details")
     public String postJobPageNumber(
             @RequestParam(name = "id") long renoId,
-            @RequestParam(name = "job-page", defaultValue = "1") Integer currentPageNumber,
-            @RequestParam(name = "pageNumber") Integer newPageNumber,
+            @RequestParam(name = "job-page", defaultValue = "1") Integer currentJobPageNumber,
+            @RequestParam(name = "jobPageNumber") Integer newJobPageNumber,
+            @RequestParam(name = "expense-page", defaultValue = "1") Integer currentExpensePageNumber,
+            @RequestParam(name = "expensePageNumber") Integer newExpensePageNumber,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
+            @RequestParam(name = "filter", defaultValue = "false", required = false) String filter,
             Model model,
             Principal principal) {
         logger.info("POST /my-renovations/details");
 
         try {
             RenovationRecord record = renovationRecordService.getRecordById(renoId);
-            List<Integer> pages = jobService.getPageList(currentPageNumber, record);
+            List<Integer> pages = jobService.getPageList(currentJobPageNumber, record, filter);
 
-            if (jobService.pageNumberIsInJobPageList(pages, newPageNumber)) {
-                currentPageNumber = newPageNumber;
+            if (jobService.pageNumberIsInJobPageList(pages, newJobPageNumber)) {
+                currentJobPageNumber = newJobPageNumber;
             }
+
+            List<Expense> expenses = new ArrayList<>();
+            record.getJobs().forEach(job -> expenses.addAll(job.getExpenses()));
+            List<Integer> expensePages = expenseService.getPageList(currentExpensePageNumber, expenses);
+
+            if (expenseService.pageNumberIsInExpensePageList(expensePages, newExpensePageNumber)) {
+                currentExpensePageNumber = newExpensePageNumber;
+            }
+
 
             return "redirect:/my-renovations/details?name="
                     +new URI(null, null, record.getName(), null).toASCIIString()
                     +"&id="+record.getId()
-                    +"&job-page="+currentPageNumber
+                    +"&job-page="+currentJobPageNumber
+                    +"&expense-page="+currentExpensePageNumber
                     +"&search="+search;
         } catch (Exception e) {
             logger.warn(e.getMessage());
@@ -186,48 +251,6 @@ public class RenovationDetailsController {
             record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
 
             renovationRecordService.editRenovationRecordPublicStatus(record, isPublic);
-            return "redirect:" + request.getHeader("Referer");
-        } catch (NullPointerException e) {
-            logger.warn(e.getMessage());
-            model.addAttribute("loggedIn", principal != null);
-            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            return "error";
-        }
-    }
-
-    /**
-     * This post is used to update an icon of a job. After the icon is updated then
-     * the user is sent back to the page they were on.
-     * @param id the renovation that has the job. the job is not updated if the
-     *               job does not belong to this reno.
-     * @param jobId the id of the job.
-     * @param selectedIcon string representing the html icon class
-     * @param model (map-like) representation of data to be used in thymeleaf display
-     * @param principal the users authentication
-     * @param request link requester to find the prev link
-     * @return thymeleaf template
-     */
-    @PostMapping("/my-renovations/details/update-icon")
-    public String updateJobIcon(
-            @RequestParam(name = "id") long id,
-            @RequestParam("jobId") Long jobId,
-            @RequestParam("selectedIcon") String selectedIcon,
-            Principal principal,
-            Model model,
-            HttpServletRequest request) {
-        logger.info("POST /my-renovations/details/update-icon");
-
-        try {
-            RenovationRecord record = renovationRecordService.getRecordById(id);
-            record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
-
-            if (record.getJobs().stream().filter(t -> Objects.equals(t.getId(), jobId)).findFirst().orElse(null) == null) {
-                throw new NullPointerException("No job found with id " + jobId);
-            }
-
-            selectedIcon = selectedIcon.isEmpty() ? "" : selectedIcon.substring(1);
-            jobService.editIcon(jobId, selectedIcon.isEmpty() ? null : selectedIcon);
-
             return "redirect:" + request.getHeader("Referer");
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());

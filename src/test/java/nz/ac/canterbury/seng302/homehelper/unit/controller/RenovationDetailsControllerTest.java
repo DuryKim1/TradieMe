@@ -1,15 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
-import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +30,8 @@ public class RenovationDetailsControllerTest {
     @Mock
     private JobService jobService;
     @Mock
+    private ExpenseService expenseService;
+    @Mock
     private UserService userService;
     @Mock
     private TagService tagService;
@@ -55,7 +53,7 @@ public class RenovationDetailsControllerTest {
         testRecord = new RenovationRecord("Test", "Test",
                 List.of(new Room("Room1"), new Room("Room2")), "john@example.com");
         testRecord.setId(1L);
-        Job job = new Job("Test", "Test", "01/01/2025");
+        Job job = new Job("Test", "Test", "01/01/2025", "01/01/2024");
         job.setId(1L);
         testRecord.setJobs(List.of(job));
     }
@@ -72,20 +70,20 @@ public class RenovationDetailsControllerTest {
                 PageRequest.of(0, 10),
                 false
         );
-        Mockito.when(jobService.getJobPages(1, testRecord)).thenReturn(emptySlice);
+        Mockito.when(jobService.getJobPages(1, testRecord, "false")).thenReturn(emptySlice);
 
-        Mockito.when(jobService.getPageList(1, testRecord)).thenReturn(List.of(1));
+        Mockito.when(jobService.getPageList(1, testRecord, "false")).thenReturn(List.of(1));
         Mockito.when(userService.getUser(testUser.getEmail())).thenReturn(testUser);
 
         String viewName = renovationDetailsController.getRenovationDetails(testRecord.getName(), testRecord.getId(),
-                1,"false-0--", model, principal);
+                1, 1,"false-0--", "false", model, principal);
 
         Assertions.assertEquals("renovationDetailsTemplate", viewName);
         Mockito.verify(model).addAttribute("renoName", testRecord.getName());
         Mockito.verify(model).addAttribute("renoId", testRecord.getId());
         Mockito.verify(model).addAttribute("renoDescription", testRecord.getDescription());
         Mockito.verify(model).addAttribute("rooms", testRecord.getRooms());
-        Mockito.verify(model).addAttribute("pages", List.of(1));
+        Mockito.verify(model).addAttribute("jobPages", List.of(1));
         Mockito.verify(model).addAttribute("jobPage", 1);
     }
 
@@ -94,7 +92,7 @@ public class RenovationDetailsControllerTest {
         Mockito.when(renovationRecordService.getRecordById(2L)).thenReturn(null);
 
         String viewName = renovationDetailsController.getRenovationDetails(testRecord.getName(), 2L,
-                1, "", model, principal);
+                1, 1, "", "false", model, principal);
 
         Assertions.assertEquals("error", viewName);
     }
@@ -109,15 +107,17 @@ public class RenovationDetailsControllerTest {
                 PageRequest.of(0, 10),
                 false
         );
-        Mockito.when(jobService.getPageList(1, testRecord)).thenReturn(List.of(1));
+        Mockito.when(jobService.getPageList(1, testRecord, "false")).thenReturn(List.of(1));
+        Mockito.when(expenseService.getPageList(Mockito.any(), Mockito.anyList())).thenReturn(List.of(1));
 
         String viewName = renovationDetailsController.postJobPageNumber(testRecord.getId(),
-                1, 1, "false-0-", model, principal);
+                1, 1, 1, 1, "false-0-", "false", model, principal);
 
         Assertions.assertEquals("redirect:/my-renovations/details?name="
                 +testRecord.getName()
                 +"&id="+testRecord.getId()
                 +"&job-page=1"
+                +"&expense-page=1"
                 +"&search=false-0-", viewName);
     }
 
@@ -131,15 +131,16 @@ public class RenovationDetailsControllerTest {
                 PageRequest.of(0, 10),
                 false
         );
-        Mockito.when(jobService.getPageList(1, testRecord)).thenReturn(List.of(1));
+        Mockito.when(jobService.getPageList(1, testRecord, "false")).thenReturn(List.of(1));
 
         String viewName = renovationDetailsController.postJobPageNumber(testRecord.getId(),
-                1, 2, "false-0--", model, principal);
+                1, 2, 1, 1, "false-0--", "false", model, principal);
 
         Assertions.assertEquals("redirect:/my-renovations/details?name="
                 +testRecord.getName()
                 +"&id="+testRecord.getId()
                 +"&job-page=1"
+                +"&expense-page=1"
                 +"&search=false-0--", viewName);
     }
 
@@ -148,39 +149,7 @@ public class RenovationDetailsControllerTest {
         Mockito.when(renovationRecordService.getRecordById(2L)).thenReturn(null);
 
         String viewName = renovationDetailsController.postJobPageNumber(2L,
-                1, 1, "false-0-", model, principal);
-
-        Assertions.assertEquals("error", viewName);
-    }
-
-    @Test
-    public void updateJobIcon_RenovationRecordExistsAndJobExists_RedirectedToRenovationDetailsPage() {
-        Mockito.when(renovationRecordService.getRecordById(testRecord.getId())).thenReturn(testRecord);
-        Mockito.when(principal.getName()).thenReturn(testUser.getEmail());
-
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        String viewName = renovationDetailsController.updateJobIcon(testRecord.getId(), 1L, "", principal, model, request);
-
-        Assertions.assertEquals("redirect:null", viewName);
-    }
-
-    @Test
-    public void updateJobIcon_RenovationRecordDoesNotExist_ErrorTemplateShown() {
-        Mockito.when(renovationRecordService.getRecordById(2L)).thenReturn(null);
-
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        String viewName = renovationDetailsController.updateJobIcon(2L, 1L, "", principal, model, request);
-
-        Assertions.assertEquals("error", viewName);
-    }
-
-    @Test
-    public void updateJobIcon_RenovationRecordExistsAndJobDoesNotExist_ErrorTemplateShown() {
-        Mockito.when(renovationRecordService.getRecordById(testRecord.getId())).thenReturn(testRecord);
-        Mockito.when(principal.getName()).thenReturn(testUser.getEmail());
-
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        String viewName = renovationDetailsController.updateJobIcon(testRecord.getId(), 2L, "", principal, model, request);
+                1, 1, 1, 1, "false-0-", "false", model, principal);
 
         Assertions.assertEquals("error", viewName);
     }

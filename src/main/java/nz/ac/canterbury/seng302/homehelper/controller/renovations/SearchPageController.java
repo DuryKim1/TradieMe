@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.controller;
+package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
@@ -59,7 +59,7 @@ public class SearchPageController {
                                 Model model,
                                 Principal principal) {
         logger.info("GET /search?searchString={}&searchTags={}", searchString, searchTags);
-        if (clearSearch) {
+        if (clearSearch || searchString == null) {
             searchString = "";
         }
         List<RenovationRecord> results;

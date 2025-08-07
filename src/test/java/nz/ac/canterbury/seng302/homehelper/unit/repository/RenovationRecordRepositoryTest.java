@@ -38,6 +38,7 @@ public class RenovationRecordRepositoryTest {
     private Tag thirdTag;
     private Tag fourthTag;
 
+
     @BeforeEach
     void setUp() {
         firstTag = new Tag("firstTag");
@@ -72,6 +73,8 @@ public class RenovationRecordRepositoryTest {
         entityManager.persist(secondTag);
         entityManager.persist(thirdTag);
         entityManager.persist(fourthTag);
+
+
     }
 
     @Test

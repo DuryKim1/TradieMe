@@ -1,4 +1,5 @@
-package nz.ac.canterbury.seng302.homehelper.controller.renovations;
+package nz.ac.canterbury.seng302.homehelper.controller.job;
+
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
@@ -16,11 +17,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.security.Principal;
 import java.text.ParseException;
 import java.util.*;
+
 
 /**
  * Controller for the job form
@@ -28,7 +31,7 @@ import java.util.*;
  */
 @Controller
 public class JobFormController {
-    Logger logger = LoggerFactory.getLogger(RenovationFormController.class);
+    Logger logger = LoggerFactory.getLogger(JobFormController.class);
 
     private final RenovationRecordService renovationRecordService;
     private final JobService jobService;
@@ -57,6 +60,7 @@ public class JobFormController {
             HttpServletRequest request) {
         logger.info("GET /my-renovations/create-job");
 
+
         try {
             RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
             model.addAttribute("renoId", renoId);
@@ -78,7 +82,9 @@ public class JobFormController {
      * and creates a new job using them
      * @param jobName Job name entered into the form
      * @param jobDescription Job description entered into the form
+     * @param jobType Job type entered into the form
      * @param jobDueDate Job due date entered into the form
+     * @param jobStartDate Job start date entered into the form
      * @param selectedRooms Room names selected in the form
      * @param renoId ID of the renovation record the job will belong to
      * @param renoName Name of the renovation record the job will belong to
@@ -90,7 +96,9 @@ public class JobFormController {
     public String postNewJob(
             @RequestParam(name = "newJobName") String jobName,
             @RequestParam(name = "jobDescription") String jobDescription,
+            @RequestParam(name = "jobType") String jobType,
             @RequestParam(name = "jobDueDate") String jobDueDate,
+            @RequestParam(name = "jobStartDate") String jobStartDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "name") String renoName,
@@ -101,7 +109,8 @@ public class JobFormController {
 
         RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
         try {
-            Job job = new Job(jobName, jobDescription, jobDueDate);
+            Job job = new Job(jobName, jobDescription, jobDueDate, jobStartDate);
+            job.setType(jobType);
             jobService.validateJob(job);
 
             if (selectedRooms != null && !selectedRooms.isEmpty()) {
@@ -116,7 +125,7 @@ public class JobFormController {
                     +new URI(null, null, record.getName(), null).toASCIIString()
                     +"&id="+record.getId()
                     +"&search="+search;
-        } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
+        } catch (IllegalArgumentException | URISyntaxException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
             model.addAttribute("renoRooms", "[" + String.join("`",
@@ -124,7 +133,9 @@ public class JobFormController {
             model.addAttribute("newJobName", jobName);
             model.addAttribute("jobDescription", jobDescription);
             model.addAttribute("descriptionLength", jobDescription.codePointCount(0, jobDescription.length())  + "/512");
+            model.addAttribute("jobType", jobType);
             model.addAttribute("jobDueDate", jobDueDate);
+            model.addAttribute("jobStartDate", jobStartDate);
             model.addAttribute("jobRooms", selectedRooms);
             model.addAttribute("search", search);
 
@@ -173,7 +184,9 @@ public class JobFormController {
             model.addAttribute("newJobName", jobName);
             model.addAttribute("jobDescription", job.getDescription());
             model.addAttribute("descriptionLength", job.getDescription().codePointCount(0, job.getDescription().length()) + "/512");
+            model.addAttribute("jobType", job.getType());
             model.addAttribute("jobDueDate", job.getDueDate());
+            model.addAttribute("jobStartDate", job.getStartDate());
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("jobRooms", job.getRooms().stream().map(Room::getName).toList());
             model.addAttribute("mode", "edit");
@@ -197,7 +210,9 @@ public class JobFormController {
      * @param oldJobName Name of the job before being updated
      * @param newJobName Name of the job after being updated
      * @param jobDescription Job description entered into the form
+     * @param jobType Job type entered into the form
      * @param jobDueDate Job due date entered into the form
+     * @param jobStartDate Job start date entered into the form
      * @param selectedRooms Room names selected in the form
      * @param principal the currently authenticated user
      * @param model (map-like) representation of data to be used in thymeleaf display
@@ -211,20 +226,21 @@ public class JobFormController {
             @RequestParam(name = "jobName") String oldJobName,
             @RequestParam(name = "newJobName") String newJobName,
             @RequestParam(name = "jobDescription") String jobDescription,
+            @RequestParam(name = "jobType") String jobType,
             @RequestParam(name = "jobDueDate") String jobDueDate,
+            @RequestParam(name = "jobStartDate") String jobStartDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
             @RequestParam(name = "search", required = false) String search,
             Model model,
             Principal principal) {
         logger.info("POST /my-renovations/edit-job");
-
         RenovationRecord record = null;
         Job job = null;
         try {
             record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
             job = jobService.getAndAuthenticateJob(oldJobName, jobId, record);
 
-            jobService.editJob(job, newJobName, jobDescription, jobDueDate);
+            jobService.editJob(job, newJobName, jobDescription, jobType, jobDueDate, jobStartDate);
 
             if (selectedRooms != null && !selectedRooms.isEmpty()) {
                 List<String> jobRoomNamesList = splitRoomNamesString(selectedRooms);
@@ -244,7 +260,9 @@ public class JobFormController {
             model.addAttribute("newJobName", newJobName);
             model.addAttribute("jobDescription", jobDescription);
             model.addAttribute("descriptionLength", jobDescription.codePointCount(0, jobDescription.length()) + "/512");
+            model.addAttribute("jobType", jobType);
             model.addAttribute("jobDueDate", jobDueDate);
+            model.addAttribute("jobStartDate", jobStartDate);
             model.addAttribute("renoRooms", "[" + String.join("`",
                     record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("jobRooms", selectedRooms);
@@ -285,6 +303,8 @@ public class JobFormController {
         List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
         model.addAttribute("newJobNameErrorMessage", errorMessages.get(0));
         model.addAttribute("jobDescriptionErrorMessage", errorMessages.get(1));
-        model.addAttribute("jobDueDateErrorMessage", errorMessages.get(2));
+        model.addAttribute("jobTypeErrorMessage", errorMessages.get(2));
+        model.addAttribute("jobDueDateErrorMessage", errorMessages.get(3));
+        model.addAttribute("jobStartDateErrorMessage", errorMessages.get(4));
     }
 }

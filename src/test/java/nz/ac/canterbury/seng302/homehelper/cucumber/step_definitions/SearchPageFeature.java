@@ -5,7 +5,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.HomePageController;
-import nz.ac.canterbury.seng302.homehelper.controller.SearchPageController;
+import nz.ac.canterbury.seng302.homehelper.controller.renovations.SearchPageController;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
@@ -49,6 +49,7 @@ public class SearchPageFeature {
     private static RoomRepository roomRepository;
     private static RenovationRecord renovationRecord;
     private static List<RenovationRecord> records;
+    private static ExpenseService expenseService;
 
     @BeforeAll
     public static void beforeAll() {
@@ -63,7 +64,8 @@ public class SearchPageFeature {
         jobService = Mockito.mock(JobService.class);
         searchPageController = new SearchPageController(renovationRecordService, userService, tagService);
         homePageController = new HomePageController(renovationRecordService, userService);
-        renovationDetailsController = new RenovationDetailsController(renovationRecordService, userService, jobService, tagService);
+        expenseService = Mockito.mock(ExpenseService.class);
+        renovationDetailsController = new RenovationDetailsController(renovationRecordService, userService, jobService, tagService, expenseService);
 
         User user = new User("first", "last", "john@example.com", "P4$$word",
                 null, null);

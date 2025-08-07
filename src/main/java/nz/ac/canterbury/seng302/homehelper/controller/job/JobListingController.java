@@ -107,7 +107,7 @@ public class JobListingController {
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
-        model.addAttribute(citySuburbs);
+        model.addAttribute("citySuburb", citySuburbs);
         return "jobListingPage";
     }
 

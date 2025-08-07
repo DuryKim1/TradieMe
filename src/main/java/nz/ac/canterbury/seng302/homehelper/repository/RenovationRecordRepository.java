@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
+import jakarta.persistence.Tuple;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import org.springframework.data.jpa.repository.Query;
@@ -59,7 +60,7 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
             "having count(renovation_record_id) = :#{#searchTags.size()} ))", nativeQuery = true)
     List<RenovationRecord> findMatchingRecordsByEmptyStringAndTags(@Param("currentUser") String currentUser, @Param("searchTags") List<String> searchTags);
 
-    @Query(value = "SELECT DISTINCT city, suburb FROM renovation_record", nativeQuery = true)
-    List<Pair<String, String>> findCitySuburbs();
+    @Query(value = "SELECT DISTINCT city, suburb FROM renovation_record WHERE city IS NOT NULL", nativeQuery = true)
+    List<Tuple> findCitySuburbs();
 
 }

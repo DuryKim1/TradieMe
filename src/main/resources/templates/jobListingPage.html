@@ -112,10 +112,11 @@
                   <option th:value="Painting" th:selected="(${typeFilter} == 'Painting')">Painting</option>
                 </select>
                 <label for="city-filter" class="form-label mt-3">City</label>
-                <input type="text" class="form-control" id="city-filter" th:name="city-filter" th:value="${cityFilter}">
-                <ul class="suggestions"></ul>
+                <input type="text" class="form-control" id="city-filter" th:name="city-filter" th:value="${cityFilter}" autocomplete="off">
+                <ul class="suggestions" style="position: absolute" id="citySuggestions"></ul>
                 <label for="suburb-filter" class="form-label mt-1">Suburb</label>
                 <input type="text" class="form-control" id="suburb-filter" th:name="suburb-filter" th:value="${suburbFilter}">
+                <ul class="suggestions" style="position: absolute" id="suburbSuggestions"></ul>
                 <div class="mb-3">
                     <label for="jobStartDate" class="form-label">Start Date</label>
                     <input type="text" class="form-control"
@@ -280,9 +281,47 @@
 </div>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:inline="javascript">
+  let citySuburbMap = /*[[${citySuburb}]]*/ {};
+  console.log(citySuburbMap)
+  let chch = citySuburbMap["Christchurch"]
+  console.log(chch)
+  let cities = Object.keys(citySuburbMap);
+  const cityInput = document.getElementById("city-filter")
+  const citySuggestions = document.getElementById("citySuggestions")
+  cityInput.addEventListener("input", () => {
+    const value = cityInput.value.toLowerCase();
+    citySuggestions.innerHTML = "";
+    if (value === "") return;
+    const filtered = cities.filter(city => city.toLowerCase().startsWith(value));
+    filtered.forEach(city => {
+      const li = document.createElement("li");
+      li.textContent = city;
+      li.addEventListener("click", () => {
+        input.value = cities;
+        citySuggestions.innerText = "";
+      });
+      citySuggestions.appendChild(li)
+    });
+  })
+  cityInput.addEventListener("focusout", ()=> {
+    citySuggestions.innerText = "";
+  })
+
+  const suburbInput = document.getElementById("suburb-filter")
+  const suburbSuggestions = document.getElementById("suburbSuggestions")
+ suburbInput.addEventListener("input", () => {
+   const selectedCity = cityInput.innerText
+   const suburbs =
+   const suburbValue = suburbInput.value.toLowerCase();
+   suburbSuggestions.innerText = "";
+   if (suburbValue == "") return;
+   const sFiltered = su
+ })
+
+</script>
 <script>
 
-  let citySuburbMap = "[[${citySuburb}]]"
 
   function openNav() {
     document.getElementById("mySidepanel").style.width = "90%";

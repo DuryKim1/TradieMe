@@ -31,7 +31,10 @@
                 </div>
             </div>
             <div>
-                <label for="description" class="form-label">Description</label>
+                <div class="d-flex">
+                    <label for="description" class="form-label">Description</label>
+                    <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
+                </div>
                 <textarea type="text" class="form-control" id="description" autocomplete="off"
                           th:name="description" th:value="${description}"></textarea>
                 <div id="descriptionErrorMessage" th:text="${descriptionErrorMessage}" class="invalid-feedback"></div>

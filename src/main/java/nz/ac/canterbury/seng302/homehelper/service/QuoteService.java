@@ -2,7 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +17,8 @@ import java.util.List;
  */
 @Service
 public class QuoteService {
+    Logger logger = LoggerFactory.getLogger(QuoteService.class);
+
     private final QuoteRepository quoteRepository;
     private final ValidationService validationService;
 
@@ -21,11 +26,14 @@ public class QuoteService {
     public static final String QUOTE_PRICE_INVALID = "Quote price must only include positive numbers, including decimal point numbers";
     public static final String QUOTE_PRICE_TOO_LONG = "Quote price must be 15 characters or less";
     public static final String QUOTE_TIME_NON_NUMERIC = "Estimated time must not be empty and must be numeric";
-    public static final String QUOTE_DESCRIPTION_EMPTY = "Quote description cannot be empty";
     public static final String QUOTE_DESCRIPTION_OVER_512_CHARS = "Quote description must be 512 characters or less";
     public static final String CONTACT_DETAILS_EMPTY = "Contact details cannot both be empty";
     public static final String EMAIL_INVALID = "Email address must be in the form 'jane@doe.nz'";
     public static final String PHONE_NUMBER_INVALID = "Phone number must be a valid phone number";
+    public static final String QUOTE_TIME_TOO_LONG = "Estimated work time must be 5 characters or less";
+
+    public static final Integer maxWorkTimeLength = 5;
+
 
     @Autowired
     public QuoteService(QuoteRepository quoteRepository, ValidationService validationService) {
@@ -89,11 +97,11 @@ public class QuoteService {
 
         if (!validationService.checkPositiveNumber(quote.getWorkTime()) || validationService.stringEmpty(quote.getWorkTime())) {
             errors.add(QUOTE_TIME_NON_NUMERIC);
+        } else if (quote.getWorkTime().length() > maxWorkTimeLength) {
+            errors.add(QUOTE_TIME_TOO_LONG);
         }
 
-        if (validationService.stringEmpty(quote.getDescription())) {
-            errors.add(QUOTE_DESCRIPTION_EMPTY);
-        } else if (!validationService.correctDescriptionLength(quote.getDescription())) {
+        if (!validationService.correctDescriptionLength(quote.getDescription())) {
             errors.add(QUOTE_DESCRIPTION_OVER_512_CHARS);
         }
 
@@ -110,7 +118,6 @@ public class QuoteService {
                 errors.add(PHONE_NUMBER_INVALID);
                 errors.add(EMAIL_INVALID);
             }
-
         }
 
         if (!errors.isEmpty()) {
@@ -138,12 +145,11 @@ public class QuoteService {
         String workTimeErrorMessage = "";
         if (allErrorMessages.contains(QUOTE_TIME_NON_NUMERIC)) {
             workTimeErrorMessage = QUOTE_TIME_NON_NUMERIC;
+        } else if (allErrorMessages.contains(QUOTE_TIME_TOO_LONG)) {
+            workTimeErrorMessage = QUOTE_TIME_TOO_LONG;
         }
 
         String descriptionErrorMessage = "";
-        if (allErrorMessages.contains(QUOTE_DESCRIPTION_EMPTY)) {
-            descriptionErrorMessage = QUOTE_DESCRIPTION_EMPTY;
-        }
         if (allErrorMessages.contains(QUOTE_DESCRIPTION_OVER_512_CHARS)) {
             descriptionErrorMessage = QUOTE_DESCRIPTION_OVER_512_CHARS;
         }
@@ -162,5 +168,29 @@ public class QuoteService {
         }
         return List.of(priceErrorMessage, workTimeErrorMessage, descriptionErrorMessage,
                 emailErrorMessage, phoneNumberErrorMessage);
+    }
+
+    /**
+     * Checks if the user has already quoted a job
+     * @param user The user who is quoting a job
+     * @param job The job the user is quoting
+     * @return Returns true if the user has already quoted a job and false if not
+     */
+    public Boolean checkIfAlreadyQuoted(User user, Job job) {
+        List<Quote> quotes = quoteRepository.findAllByUser(user);
+        logger.info("Checking if user {} has quoted job {}: found {}",
+                user.getId(), job.getId(), quotes.size());
+        for (Quote quote : quotes) {
+            logger.info(quote.getJob().getId().toString());
+        }
+        if (quotes.isEmpty()) {
+            return false;
+        }
+        for (Quote quote : quotes) {
+            if (quote.getJob().getId().equals(job.getId())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -8,10 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
-import nz.ac.canterbury.seng302.homehelper.service.ExpenseService;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,6 +43,8 @@ public class JobDetailsControllerTest {
     private JobDetailsController jobDetailsController;
     @Mock
     private ExpenseService expenseService;
+    @Mock
+    private QuoteService quoteService;
 
     private Model model;
     private Principal principal;

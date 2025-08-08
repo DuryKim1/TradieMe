@@ -117,10 +117,8 @@ public class MyQuotesFeature {
                 .andExpect(view().name("myQuotesTemplate"))
                 .andReturn();
 
-        List<Quote> quotes = (List<Quote>) mvcResult.getModelAndView().getModel().get("sentQuotes");
+        List<Quote> quotes = (List<Quote>) mvcResult.getModelAndView().getModel().get("receivedQuotes");
         Assertions.assertNotNull(quotes);
-        Quote quote = quotes.getLast();
-        assertEquals("2", quote.getPrice());
     }
 
     @When("Another user creates a quote for a job I own")

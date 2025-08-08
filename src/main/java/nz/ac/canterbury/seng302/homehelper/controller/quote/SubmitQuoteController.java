@@ -4,12 +4,14 @@ import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormCo
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -24,17 +27,22 @@ import java.util.List;
  */
 @Controller
 public class SubmitQuoteController {
-    Logger logger = LoggerFactory.getLogger(RegistrationFormController.class);
+    Logger logger = LoggerFactory.getLogger(SubmitQuoteController.class);
 
     private final QuoteService quoteService;
     private final JobService jobService;
     private final UserService userService;
+    private final EmailService emailService;
+    private final TaskScheduler taskScheduler;
 
     @Autowired
-    public SubmitQuoteController(QuoteService quoteService, JobService jobService, UserService userService) {
+    public SubmitQuoteController(QuoteService quoteService, JobService jobService, UserService userService,
+                                 EmailService emailService, TaskScheduler taskScheduler) {
         this.quoteService = quoteService;
         this.jobService = jobService;
         this.userService = userService;
+        this.emailService = emailService;
+        this.taskScheduler = taskScheduler;
     }
 
     /**
@@ -76,12 +84,27 @@ public class SubmitQuoteController {
         Job job = jobService.getJobById(jobId);
         Quote quote = new Quote(price, workTime, email, phoneNumber, description);
         try {
-            quoteService.validateQuote(quote);
-            quote.setJob(job);
             String userEmail = principal.getName();
             User user = userService.getUser(userEmail);
             quote.setUser(user);
+            if (quoteService.checkIfAlreadyQuoted(user, jobService.getJobById(jobId))) {
+                model.addAttribute("quotedErrorMessage", "You have already submitted a quote for this job");
+                model.addAttribute("jobId", jobId);
+                model.addAttribute("price", price);
+                model.addAttribute("workTime", workTime);
+                model.addAttribute("email", email);
+                model.addAttribute("phoneNumber", phoneNumber);
+                model.addAttribute("description", description);
+                return "submitQuoteTemplate";
+            }
+            quoteService.validateQuote(quote);
+            quote.setJob(job);
             quoteService.addQuote(quote);
+            taskScheduler.schedule(
+                    () -> emailService.sendQuoteReceivedEmail(job),
+                    Instant.now()
+            );
+
             return "redirect:/my-renovations/job-details?jobId=" + jobId;
         } catch (IllegalArgumentException e) {
             model.addAttribute("jobId", jobId);

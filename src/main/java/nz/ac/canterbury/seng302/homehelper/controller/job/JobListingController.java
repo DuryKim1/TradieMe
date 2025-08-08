@@ -73,6 +73,12 @@ public class JobListingController {
         }
 
         JobFilter filter = new JobFilter(keywordsFilter, typeFilter, null, jobStartDate, jobDueDate);
+        try {
+            jobService.validateJobFilter(filter);
+        } catch (IllegalArgumentException e) {
+            filter = new JobFilter(null, null, null, null, null);
+            setErrorMessages(model, e.getMessage());
+        }
 
         User user = userService.getUser(principal.getName());
         jobService.setNumberOfJobs(9);
@@ -80,15 +86,9 @@ public class JobListingController {
         List<Integer> pages = jobService.getPageListPosted(jobPage, filteredJobs);
         List<Job> paginatedJobs = jobService.getPostedJobPages(jobPage, filteredJobs);
 
-        if ((pages.isEmpty() && jobPage > pages.size() + 1) ||
-                (!pages.isEmpty() && jobPage > pages.get(pages.size() - 1))) {
-            throw new NullPointerException("Page number is above the range of available pages");
-        }
-
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
-
         session.removeAttribute("jobListingPageUrl");
         model.addAttribute("loggedIn", true);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
@@ -97,7 +97,7 @@ public class JobListingController {
         model.addAttribute("jobPage", jobPage);
         model.addAttribute("lastPage", jobService.getNumPages(filteredJobs));
         model.addAttribute("keywordsFilter", keywordsFilter != null ? keywordsFilter : "");
-        model.addAttribute("typeFilter", typeFilter);
+        model.addAttribute("typeFilter",  typeFilter != null ? typeFilter : "");
         model.addAttribute("jobStartDate", jobStartDate != null ? jobStartDate : "");
         model.addAttribute("jobDueDate", jobDueDate != null ? jobDueDate : "");
         if (user != null && user.getProfilePicture() != null) {

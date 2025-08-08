@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.quote.SubmitQuoteController;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.ui.Model;
 
 import java.security.Principal;
@@ -29,6 +31,10 @@ public class SubmitQuoteControllerTest {
     private Model model;
     @Mock
     private Principal principal;
+    @Mock
+    private EmailService emailService;
+    @Mock
+    private TaskScheduler taskScheduler;
 
     @Test
     public void getSubmitQuoteForm_SubmitQuoteFormTemplateReturned() {

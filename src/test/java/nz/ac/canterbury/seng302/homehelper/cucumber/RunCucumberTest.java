@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.cucumber;
 import io.cucumber.junit.platform.engine.Constants;
 import io.cucumber.spring.CucumberContextConfiguration;
 import nz.ac.canterbury.seng302.homehelper.HomeHelperApplication;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.platform.suite.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -29,5 +30,6 @@ import static org.mockito.Mockito.when;
 @ActiveProfiles("cucumber")
 @AutoConfigureMockMvc
 @MockBean(Principal.class)
+@MockBean(EmailService.class)
 public class RunCucumberTest {
 }

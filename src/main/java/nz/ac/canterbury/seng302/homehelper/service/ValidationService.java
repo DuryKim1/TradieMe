@@ -283,6 +283,19 @@ public class ValidationService {
                    break;
             }
         }
+
+
+        String street = locationInfo.getFirst();
+        String city = locationInfo.get(2);
+        String postcode = locationInfo.get(3);
+        String country = locationInfo.get(4);
+
+        if ((street != null && !street.isEmpty())){
+            if (city == null) errorList.add("CITY_EMPTY");
+            if (postcode == null) errorList.add("POSTCODE_EMPTY");
+            if (country == null) errorList.add("COUNTRY_EMPTY");
+        }
+
         return errorList;
     }
 
@@ -364,7 +377,7 @@ public class ValidationService {
     /**
      * Checks if the expense cost is at most 15 characters long
      * @param expenseCost string of the expense cost
-     * @return trye if expense cost length is at most 15, false otherwise
+     * @return true if expense cost length is at most 15, false otherwise
      */
     public Boolean correctExpenseCostLength(String expenseCost) {
         return expenseCost.length() <= 15;
@@ -442,7 +455,7 @@ public class ValidationService {
      * @return a boolean that is true if the number is positive
      */
     public Boolean checkPositiveNumber(String number) {
-        String numberRegex = "^[+]?(\\d+)(\\.\\d+)?$";
+        String numberRegex = "^[+]?((([1-9]\\d*)(\\.\\d+)?)|(0*\\.0*[1-9]\\d*))$";
         Pattern numberPattern = Pattern.compile(numberRegex);
         Matcher numberMatcher = numberPattern.matcher(number);
         return numberMatcher.matches();

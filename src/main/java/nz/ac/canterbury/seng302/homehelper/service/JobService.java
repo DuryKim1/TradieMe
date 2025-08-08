@@ -599,7 +599,8 @@ public class JobService {
 
         if (filter.keywords() != null && !filter.keywords().isEmpty()) {
             jobs = jobs.stream().filter(j ->
-                    j.getName().contains(filter.keywords()) || j.getDescription().contains(filter.keywords())).toList();
+                    j.getName().toLowerCase().contains(filter.keywords().toLowerCase()) ||
+                            j.getDescription().toLowerCase().contains(filter.keywords().toLowerCase())).toList();
         }
 
         if (filter.jobTypes() != null && !filter.jobTypes().isEmpty()) {

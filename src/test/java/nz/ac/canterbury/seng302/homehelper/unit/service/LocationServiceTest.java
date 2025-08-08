@@ -20,9 +20,9 @@ public class LocationServiceTest {
     }
 
     @Test
-    public void validLocationOnlyStreetAddress_NoErrors() {
+    public void InvalidLocationOnlyStreetAddress_InvalidCityPostcodeCountry() {
         List<String> locations = Arrays.asList("Street", null, null, null, null);
-        Assertions.assertEquals("", locationService.locationErrors(locations));
+        Assertions.assertEquals("CITY_EMPTY POSTCODE_EMPTY COUNTRY_EMPTY", locationService.locationErrors(locations));
     }
 
     @Test
@@ -62,13 +62,13 @@ public class LocationServiceTest {
     }
 
     @Test
-    public void ValidLocationNoCityCountry_NoErrors() {
+    public void InvalidLocationNoCityCountry() {
         List<String> locations = Arrays.asList("Street", "Suburb", null, "PostCode", null);
-        Assertions.assertEquals("", locationService.locationErrors(locations));
+        Assertions.assertEquals("CITY_EMPTY COUNTRY_EMPTY", locationService.locationErrors(locations));
     }
 
     @Test
-    public void invalidLocationInvalidCityCountry_CityCountry() {
+    public void InvalidLocationInvalidCityCountry_CityCountry() {
         List<String> locations = Arrays.asList("Street", "Suburb", "###", "PostCode", "###");
         Assertions.assertEquals("CITY COUNTRY", locationService.locationErrors(locations));
     }
@@ -80,9 +80,9 @@ public class LocationServiceTest {
     }
 
     @Test
-    public void validLocationOnlyStreetAddressInvalidStreesAddress_Address() {
+    public void InvalidLocationOnlyStreetAddressInvalidStreetAddress_InvalidAddressCityPostcodeCountry() {
         List<String> locations = Arrays.asList("###", null, null, null, null);
-        Assertions.assertEquals("ADDRESS", locationService.locationErrors(locations));
+        Assertions.assertEquals("ADDRESS CITY_EMPTY POSTCODE_EMPTY COUNTRY_EMPTY", locationService.locationErrors(locations));
     }
 
 }

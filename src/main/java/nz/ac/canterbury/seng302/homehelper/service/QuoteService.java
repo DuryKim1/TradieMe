@@ -33,14 +33,20 @@ public class QuoteService {
         this.validationService = validationService;
     }
 
-    public List<Quote> getAllQuotes() {
-        return quoteRepository.findAll();
-    }
-
+    /**
+     * Gets the quotes that a USER has sent.
+     * @param userId is the id of the person who has sent the quotes.
+     * @return a list of quotes sent by the given user.
+     */
     public List<Quote> getQuotesByUserId(Long userId) {
         return quoteRepository.findAllByUserId(userId);
     }
 
+    /**
+     * This function finds the quotes from a list of jobs and collects them.
+     * @param jobs the list of jobs for which we want the quotes from.
+     * @return a list of quotes.
+     */
     public List<Quote> getQuotesByJobs(List<Job> jobs) {
         List<Quote> quotes = new ArrayList<>();
         for (Job job : jobs) {

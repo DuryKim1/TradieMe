@@ -155,10 +155,12 @@ public class DataLoader implements CommandLineRunner {
 
         Random rand = new Random();
         for (int i = 1; i <= 100; i++) {
-            Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
-            q.setJob(jobService.getJobById(2));
-            q.setUser(jane);
-            quoteService.addQuote(q);
+            try {
+                Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
+                q.setJob(jobService.getJobById(2));
+                q.setUser(jane);
+                quoteService.addQuote(q);
+            } catch (Exception e) {}
         }
     }
 }

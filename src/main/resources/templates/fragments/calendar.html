@@ -14,12 +14,23 @@
             jobDueDates = jobDueDates.slice(1, -1).split(", ");
             let jobs = [];
             for (let i = 0; i < jobNames.length; i++) {
-                jobs.push({
+                let job = {
                     title: jobNames[i],
-                    start: jobStartDates[i],
-                    end: jobDueDates[i],
                     url: '../my-renovations/job-details?jobId=' + jobIds[i]
-                })
+                }
+                if (jobStartDates[i] !== "null" && jobDueDates[i] !== "null") {
+                    job.start = jobStartDates[i]
+                    job.end = jobDueDates[i]
+                } else if (jobStartDates[i] === "null" && jobDueDates[i] !== "null") {
+                    job.start = jobDueDates[i]
+                    job.end = null
+                    job.title = jobNames[i] + ' is due'
+                } else if (jobStartDates[i] !== "null" && jobDueDates[i] === "null") {
+                    job.start = jobStartDates[i]
+                    job.end = null
+                    job.title = jobNames[i] + ' starts'
+                }
+                jobs.push(job)
             }
             var calendarEl = document.getElementById('calendar');
             var calendar = new FullCalendar.Calendar(calendarEl, {

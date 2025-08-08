@@ -94,6 +94,18 @@ public class DataLoader implements CommandLineRunner {
                 job.setIsPosted(true);
                 jobService.addJob(job);
             }
+
+            Job job = new Job("Start Date Job", "Start Date Job",
+                    null, "10/10/2025");
+            job.setRenovationRecord(erRenovationRecord);
+            job.setIsPosted(true);
+            jobService.addJob(job);
+            job = new Job("Due Date Job", "Due Date Job",
+                    "11/10/2025", null);
+            job.setRenovationRecord(erRenovationRecord);
+            job.setIsPosted(true);
+            jobService.addJob(job);
+
             for (int i = 1; i <= 100; i++) {
                 List<Room> exampleRooms = List.of(new Room("Example Room 1"), new Room("Example Room 2"), new Room("Example Room 3"));
                 RenovationRecord exampleRenovationRecord = new RenovationRecord("Example Renovation Record "+i, "Example Renovation Record "+i, exampleRooms, "john@example.com" );
@@ -101,7 +113,7 @@ public class DataLoader implements CommandLineRunner {
                 renovationRecordService.addRenovationRecord(exampleRenovationRecord);
             }
 
-            Job job = jobService.getJobById(1);
+            job = jobService.getJobById(1);
             for (int i = 1; i <= 100; i++) {
                 Expense expense = new Expense("25", "Example expense description " + (i), "Material", "19/07/2025");
                 expense.setJob(job);

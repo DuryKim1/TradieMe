@@ -389,11 +389,13 @@ public class RenovationRecordService {
                         + renovationRecord.getCity();
     }
 
-
+    /**
+     * Gets all the city suburb pairs from the database
+     * @return Map of cities which have a list of all the suburbs which are linked to them
+     */
     public Map<String, List<String>> getCityAndSuburb() {
         Map<String, List<String>> cityAndSuburb = new HashMap<>();
         List<Tuple> locations = renovationRecordRepository.findCitySuburbs();
-        System.out.println(locations);
         for (Tuple location: locations) {
             if (cityAndSuburb.containsKey(location.get(0).toString())) {
                 cityAndSuburb.get(location.get(0).toString()).add(location.get(1).toString());

@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobListingController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobFilter;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
@@ -10,8 +11,10 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -25,6 +28,7 @@ import org.springframework.web.servlet.view.InternalResourceViewResolver;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -37,15 +41,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 public class JobListingsControllerIntegrationTest {
-    @Autowired
+    @MockBean
     private UserService userService;
     @MockBean
     private UserRepository userRepository;
-    @Autowired
+    @MockBean
     private JobService jobService;
     @MockBean
     private JobRepository jobRepository;
-    @Autowired
+    @MockBean
     private RenovationRecordService renovationRecordService;
     @MockBean
     private RenovationRecordRepository renovationRecordRepository;
@@ -176,4 +180,27 @@ public class JobListingsControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("typeFilter", "Carpentry"));
     }
+
+    @Test
+    public void testGetJobListing_CityAndSuburb() throws Exception {
+        Mockito.when(userService.getUser("user")).thenReturn(null);
+        Mockito.when(renovationRecordService.getCityAndSuburb()).thenReturn(Map.of());
+
+        Mockito.when(jobService.getFilteredJobs(Mockito.any())).thenReturn(List.of());
+        Mockito.when(jobService.getPageListPosted(Mockito.anyInt(), Mockito.anyList())).thenReturn(List.of());
+        Mockito.when(jobService.getPostedJobPages(Mockito.anyInt(), Mockito.anyList())).thenReturn(List.of());
+        Mockito.when(jobService.getNumPages(Mockito.anyList())).thenReturn(0);
+        Mockito.when(renovationRecordService.getRenovationRecordsByOwner("user")).thenReturn(List.of());
+        Mockito.when(jobService.getJobCards(Mockito.any(), Mockito.anyList())).thenReturn(List.of());
+
+        mockMvc.perform(get("/job-listings")
+                        .param("city-filter", "Christchurch")
+                        .param("suburb-filter", "Ilam")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("cityFilter", "Christchurch"))
+                .andExpect(model().attribute("suburbFilter", "Ilam"))
+                .andExpect(view().name("jobListingPage"));
+    }
+
 }

@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 
 import java.security.Principal;
 import java.util.ArrayList;
@@ -58,4 +59,16 @@ public class MyQuotesController {
         model.addAttribute("receivedQuotes", receivedQuotes);
         return "myQuotesTemplate";
     }
+
+    /**
+     * Post mapping for accepting a quote
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the currently authenticated user
+     * @return Redirects user back to the my-quotes page
+     */
+    @PostMapping("/accept-quote")
+    public String acceptQuote(Model model, Principal principal) {
+        return "redirect:/my-quotes";
+    }
+
 }

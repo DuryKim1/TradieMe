@@ -72,3 +72,9 @@ Feature: U10002
       | 01/01/2024 |
       | 06/08/2025 |
       | 31/12/2024 |
+
+  Scenario: AC9 - I can clear job filters I have entered
+    Given I am on the Available Jobs page
+    And I have added some job filters
+    When I click the Clear Filters button
+    Then All job filters are cleared

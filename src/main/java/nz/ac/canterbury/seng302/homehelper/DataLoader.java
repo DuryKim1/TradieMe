@@ -127,12 +127,10 @@ public class DataLoader implements CommandLineRunner {
             Job startJob = new Job("Start Date Job", "Start Date Job",
                     null, "10/10/2025");
             startJob.setRenovationRecord(erRenovationRecord);
-            startJob.setIsPosted(true);
             jobService.addJob(startJob);
             Job dueJob = new Job("Due Date Job", "Due Date Job",
                     "11/10/2025", null);
             dueJob.setRenovationRecord(erRenovationRecord);
-            dueJob.setIsPosted(true);
             jobService.addJob(dueJob);
 
             SimpleDateFormat originalFormat = new SimpleDateFormat("dd/MM/yyyy");

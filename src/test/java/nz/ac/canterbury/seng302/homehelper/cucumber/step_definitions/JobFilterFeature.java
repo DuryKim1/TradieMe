@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.Before;
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobListingController;
@@ -152,5 +153,42 @@ public class JobFilterFeature {
     public void i_am_shown_the_start_date_error_message(String string) {
         ModelAndView mav = mvcResult.getModelAndView();
         assertEquals(mav.getModel().get("jobStartDateErrorMessage"), string);
+    }
+
+    @Given("I have added some job filters")
+    public void i_have_added_some_job_filters() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();
+
+        mvcResult = mockMvc.perform(get("/job-listings")
+                        .param("keywords-filter", "Test")
+                        .param("type-filter", "Carpentry")
+                        .param("jobStartDate", "12/10/2025")
+                        .param("jobDueDate", "12/11/2025")
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andReturn();
+
+        ModelAndView mav = mvcResult.getModelAndView();
+        List<JobCardInfo> jobCards = (List<JobCardInfo>) mav.getModel().get("jobs");
+        assertEquals(0, jobCards.size());
+    }
+
+    @When("I click the Clear Filters button")
+    public void i_click_the_clear_filters_button() throws Exception {
+        mvcResult = mockMvc.perform(get("/job-listings")
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andReturn();
+    }
+
+    @Then("All job filters are cleared")
+    public void all_job_filters_are_cleared() {
+        ModelAndView mav = mvcResult.getModelAndView();
+        assertEquals("", mav.getModel().get("keywordsFilter"));
+        assertEquals("", mav.getModel().get("typeFilter"));
+        assertEquals("", mav.getModel().get("jobStartDate"));
+        assertEquals("", mav.getModel().get("jobDueDate"));
+        List<JobCardInfo> jobCards = (List<JobCardInfo>) mav.getModel().get("jobs");
+        assertEquals(postedJob.getName(), jobCards.getFirst().getTitle());
     }
 }

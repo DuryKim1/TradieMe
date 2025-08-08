@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
+import jakarta.persistence.Tuple;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobListingController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobFilter;
@@ -7,8 +8,10 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
@@ -26,14 +29,13 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
 import java.security.Principal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -41,15 +43,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 public class JobListingsControllerIntegrationTest {
-    @MockBean
+    @Autowired
     private UserService userService;
     @MockBean
     private UserRepository userRepository;
-    @MockBean
+    @Autowired
     private JobService jobService;
     @MockBean
     private JobRepository jobRepository;
-    @MockBean
+    @Autowired
     private RenovationRecordService renovationRecordService;
     @MockBean
     private RenovationRecordRepository renovationRecordRepository;
@@ -64,6 +66,10 @@ public class JobListingsControllerIntegrationTest {
     private final Job testJob = new Job("Test Job", "Test desc", "01/01/01", "01/01/01");
     private List<Job> jobs;
     private Integer pageNumbers;
+    @Autowired
+    private RoomRepository roomRepository;
+    @Autowired
+    private LocationService locationService;
 
     @BeforeEach
     public void setup() {
@@ -183,24 +189,39 @@ public class JobListingsControllerIntegrationTest {
 
     @Test
     public void testGetJobListing_CityAndSuburb() throws Exception {
-        Mockito.when(userService.getUser("user")).thenReturn(null);
-        Mockito.when(renovationRecordService.getCityAndSuburb()).thenReturn(Map.of());
+        List<Tuple> mockTuples = new ArrayList<>();
 
-        Mockito.when(jobService.getFilteredJobs(Mockito.any())).thenReturn(List.of());
-        Mockito.when(jobService.getPageListPosted(Mockito.anyInt(), Mockito.anyList())).thenReturn(List.of());
-        Mockito.when(jobService.getPostedJobPages(Mockito.anyInt(), Mockito.anyList())).thenReturn(List.of());
-        Mockito.when(jobService.getNumPages(Mockito.anyList())).thenReturn(0);
-        Mockito.when(renovationRecordService.getRenovationRecordsByOwner("user")).thenReturn(List.of());
-        Mockito.when(jobService.getJobCards(Mockito.any(), Mockito.anyList())).thenReturn(List.of());
+        // Mocking individual Tuple objects
+        Tuple tuple1 = mock(Tuple.class);
+        when(tuple1.get(0)).thenReturn("Auckland");
+        when(tuple1.get(1)).thenReturn("CBD");
+        mockTuples.add(tuple1);
 
-        mockMvc.perform(get("/job-listings")
-                        .param("city-filter", "Christchurch")
-                        .param("suburb-filter", "Ilam")
-                        .principal(principal))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("cityFilter", "Christchurch"))
-                .andExpect(model().attribute("suburbFilter", "Ilam"))
-                .andExpect(view().name("jobListingPage"));
+        Tuple tuple2 = mock(Tuple.class);
+        when(tuple2.get(0)).thenReturn("Christchurch");
+        when(tuple2.get(1)).thenReturn("Avonhead");
+        mockTuples.add(tuple2);
+
+        Tuple tuple3 = mock(Tuple.class);
+        when(tuple3.get(0)).thenReturn("Christchurch");
+        when(tuple3.get(1)).thenReturn("Sumner");
+        mockTuples.add(tuple3);
+
+        RenovationRecordRepository renovationRecordRepository = mock(RenovationRecordRepository.class);
+        when(renovationRecordRepository.findCitySuburbs()).thenReturn(mockTuples);
+
+        RenovationRecordService renovationRecordService = new RenovationRecordService(renovationRecordRepository, roomRepository, locationService);
+
+        Map<String, List<String>> expectedMap = new HashMap<>();
+        expectedMap.put("Christchurch", List.of("Avonhead", "Sumner"));
+        expectedMap.put("Auckland", List.of("CBD"));
+
+        Map<String, List<String>> result = renovationRecordService.getCityAndSuburb();
+
+        assertEquals(expectedMap.keySet(), result.keySet());
+        for (String city : expectedMap.keySet()) {
+            assertTrue(result.containsKey(city));
+            assertIterableEquals(expectedMap.get(city), result.get(city));
+        }
     }
-
 }

@@ -13,7 +13,7 @@
         </div>
         <i th:class="${jobIcon}" style="font-size: 48px; display: block; margin: auto" ></i>
         <form th:action="@{${mode == 'edit' ? '/my-renovations/edit-job?name='+renoName+'&id='+renoId+'&jobName='+jobName+'&jobId='+jobId
-       : '/my-renovations/create-job?name='+renoName+'&id='+renoId}}"
+              : '/my-renovations/create-job?name='+renoName+'&id='+renoId} + '#nav-jobs'}"
               method="post" id="jobForm">
             <div class="mb-3">
                 <label for="newJobName" class="form-label">Name</label>
@@ -65,7 +65,7 @@
             </div>
             <div class="mt-3">
                 <button id="createJobBtn" type="submit" formnovalidate class="btn btn-primary" style="display: block; width: 75%; margin: 4px auto" th:text="${mode == 'edit' ? 'Submit' : 'Create'}"></button>
-                <a th:href="@{/my-renovations/details(name=${renoName},id=${renoId})}" style="display: block; width: 75%; margin: 4px auto" class="btn btn-secondary">Cancel</a>
+                <a th:href="@{/my-renovations/details(name=${renoName},id=${renoId})} + '#nav-jobs'" style="display: block; width: 75%; margin: 4px auto" class="btn btn-secondary">Cancel</a>
             </div>
             <input type="hidden" th:name="search" th:value="${search}">
         </form>

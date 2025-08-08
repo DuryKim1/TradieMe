@@ -84,27 +84,57 @@ public class DataLoader implements CommandLineRunner {
             tagService.addTag(flooringTag);
             tagService.addTag(roofingTag);
             tagService.addTag(electricityTag);
-            renovationRecordService.addRenovationRecord(erRenovationRecord);
-            renovationRecordService.addRenovationRecord(jERenovationRecord);
+            erRenovationRecord = renovationRecordService.addRenovationRecord(erRenovationRecord);
+            jERenovationRecord = renovationRecordService.addRenovationRecord(jERenovationRecord);
 
-            for (int i = 1; i <= 65; i++) {
+            Job jobC = new Job("Example Job Carpentry", "Example Job Carpentry",
+                    "31/12/2025", "13/10/2025");
+            jobC.setType("Carpentry");
+            jobC.setRenovationRecord(persistedRecord);
+            jobC.setIsPosted(true);
+            jobService.addJob(jobC);
+            Job jobPl = new Job("Example Job Plumbing", "Example Job Plumbing",
+                    "31/12/2025", "13/10/2025");
+            jobPl.setType("Plumbing");
+            jobPl.setRenovationRecord(persistedRecord);
+            jobPl.setIsPosted(true);
+            jobService.addJob(jobPl);
+            Job jobPla = new Job("Example Job Plastering", "Example Job Plastering",
+                    "31/12/2025", "13/10/2025");
+            jobPla.setType("Plastering");
+            jobPla.setRenovationRecord(persistedRecord);
+            jobPla.setIsPosted(true);
+            jobService.addJob(jobPla);
+            Job jobP = new Job("Example Job Painting", "Example Job Painting",
+                    "31/12/2025", "13/10/2025");
+            jobP.setType("Painting");
+            jobP.setRenovationRecord(persistedRecord);
+            jobP.setIsPosted(true);
+            jobService.addJob(jobP);
+            Job jobI = new Job("Example Job Insulating", "Example Job Insulating",
+                    "31/12/2025", "13/10/2025");
+            jobI.setType("Insulating");
+            jobI.setRenovationRecord(persistedRecord);
+            jobI.setIsPosted(true);
+            jobService.addJob(jobI);
+            Job startJob = new Job("Start Date Job", "Start Date Job",
+                    null, "10/10/2025");
+            startJob.setRenovationRecord(erRenovationRecord);
+            startJob.setIsPosted(true);
+            jobService.addJob(startJob);
+            Job dueJob = new Job("Due Date Job", "Due Date Job",
+                    "11/10/2025", null);
+            dueJob.setRenovationRecord(erRenovationRecord);
+            dueJob.setIsPosted(true);
+            jobService.addJob(dueJob);
+
+            for (int i = 1; i <= 95; i++) {
                 Job job = new Job("Example Job "+i, "Example Job "+i,
                         "31/12/2025", "13/10/2025");
                 job.setRenovationRecord(persistedRecord);
                 job.setIsPosted(true);
                 jobService.addJob(job);
             }
-
-            Job job = new Job("Start Date Job", "Start Date Job",
-                    null, "10/10/2025");
-            job.setRenovationRecord(erRenovationRecord);
-            job.setIsPosted(true);
-            jobService.addJob(job);
-            job = new Job("Due Date Job", "Due Date Job",
-                    "11/10/2025", null);
-            job.setRenovationRecord(erRenovationRecord);
-            job.setIsPosted(true);
-            jobService.addJob(job);
 
             for (int i = 1; i <= 100; i++) {
                 List<Room> exampleRooms = List.of(new Room("Example Room 1"), new Room("Example Room 2"), new Room("Example Room 3"));
@@ -113,7 +143,7 @@ public class DataLoader implements CommandLineRunner {
                 renovationRecordService.addRenovationRecord(exampleRenovationRecord);
             }
 
-            job = jobService.getJobById(1);
+            Job job = jobService.getJobById(1);
             for (int i = 1; i <= 100; i++) {
                 Expense expense = new Expense("25", "Example expense description " + (i), "Material", "19/07/2025");
                 expense.setJob(job);

@@ -171,7 +171,7 @@ public class ValidationService {
      * @return True if there is at least a street address and false if not
      */
     public boolean correctLocationInfo(List<String> locationInfo) {
-        if (locationInfo.get(0) == null) {
+        if (locationInfo.getFirst() == null) {
             for (String location : locationInfo.subList(1, locationInfo.size())) {
                 if (location != null) {
                     return false;
@@ -283,6 +283,19 @@ public class ValidationService {
                    break;
             }
         }
+
+
+        String street = locationInfo.getFirst();
+        String city = locationInfo.get(2);
+        String postcode = locationInfo.get(3);
+        String country = locationInfo.get(4);
+
+        if ((street != null && !street.isEmpty())){
+            if (city == null) errorList.add("CITY_EMPTY");
+            if (postcode == null) errorList.add("POSTCODE_EMPTY");
+            if (country == null) errorList.add("COUNTRY_EMPTY");
+        }
+
         return errorList;
     }
 
@@ -292,7 +305,7 @@ public class ValidationService {
      * @return true if tag name contains at least one letter, false otherwise
      */
     public Boolean tagNameContainsLetters(String tagName) {
-        String tagRegex = "^.*[\\p{L}].*$";
+        String tagRegex = "^.*\\p{L}.*$";
         Pattern pattern = Pattern.compile(tagRegex);
         Matcher matcher = pattern.matcher(tagName);
         return matcher.matches();
@@ -343,7 +356,7 @@ public class ValidationService {
      * @return true if page number in page list, false otherwise
      */
     public Boolean pageNumberIsInPageList(List<Integer> pageList, Integer pageNumber) {
-        return (pageList.get(0) <= pageNumber) && (pageNumber <= pageList.get(pageList.size() - 1));
+        return (pageList.getFirst() <= pageNumber) && (pageNumber <= pageList.getLast());
     }
 
     /**
@@ -355,7 +368,7 @@ public class ValidationService {
         String costRegex = "^([0-9]*[.])?[0-9]+$";
         Pattern costPattern = Pattern.compile(costRegex);
         Matcher costMatcher = costPattern.matcher(expenseCost);
-        String zeroRegex = "^([0]*[.])?[0]+$";
+        String zeroRegex = "^(0*[.])?0+$";
         Pattern zeroPattern = Pattern.compile(zeroRegex);
         Matcher zeroMatcher = zeroPattern.matcher(expenseCost);
         return costMatcher.matches() && !zeroMatcher.matches();
@@ -364,7 +377,7 @@ public class ValidationService {
     /**
      * Checks if the expense cost is at most 15 characters long
      * @param expenseCost string of the expense cost
-     * @return trye if expense cost length is at most 15, false otherwise
+     * @return true if expense cost length is at most 15, false otherwise
      */
     public Boolean correctExpenseCostLength(String expenseCost) {
         return expenseCost.length() <= 15;
@@ -409,11 +422,42 @@ public class ValidationService {
         return date.after(todayDate);
     }
 
+    /**
+     * Checks if a date string is after a specified date
+     * @param dateString1 the date that is being checked
+     * @param dateString2 the date that the other date has to be after
+     * @return a Boolean of if the date is after the second date
+     * @throws ParseException thrown if date is not a valid date
+     */
     public Boolean dateAfterAnotherDate(String dateString1, String dateString2) throws ParseException {
         SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
         dateFormat.setLenient(false);
         Date date1 = dateFormat.parse(dateString1);
         Date date2 = dateFormat.parse(dateString2);
         return date1.after(date2);
+    }
+
+    /**
+     * checks if a string is a valid phone number
+     * @param phoneNumber the string being checked
+     * @return a boolean that is true if the phone number is valid
+     */
+    public Boolean checkValidPhoneNumber(String phoneNumber) {
+        String phoneRegex = "^(\\+\\d{1,3}\\s?)?(\\(?\\d{2,4}\\)?[\\s.-]?)?\\d{3,4}[\\s.-]?\\d{3,4}$";
+        Pattern phonePattern = Pattern.compile(phoneRegex);
+        Matcher phoneMatcher = phonePattern.matcher(phoneNumber);
+        return phoneMatcher.matches();
+    }
+
+    /**
+     * checks if a string is a positive number
+     * @param number the string being checked
+     * @return a boolean that is true if the number is positive
+     */
+    public Boolean checkPositiveNumber(String number) {
+        String numberRegex = "^[+]?((([1-9]\\d*)(\\.\\d+)?)|(0*\\.0*[1-9]\\d*))$";
+        Pattern numberPattern = Pattern.compile(numberRegex);
+        Matcher numberMatcher = numberPattern.matcher(number);
+        return numberMatcher.matches();
     }
 }

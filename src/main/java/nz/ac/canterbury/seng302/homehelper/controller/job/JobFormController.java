@@ -234,7 +234,6 @@ public class JobFormController {
             Model model,
             Principal principal) {
         logger.info("POST /my-renovations/edit-job");
-
         RenovationRecord record = null;
         Job job = null;
         try {

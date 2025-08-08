@@ -158,7 +158,6 @@ public class JobFormControllerIntegrationTest {
 
         RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
         record.setId(1L);
-        System.out.println(record.getId());
         List<Room> testRooms = new ArrayList<>(List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Laundry")));
         for (Room room : testRooms) {
             room.setRenovationRecord(record);
@@ -166,7 +165,6 @@ public class JobFormControllerIntegrationTest {
         }
         record.setRooms(testRooms);
         renovationRecordRepository.save(record);
-        System.out.println(record.getRooms());
         Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
 
         mockMvc.perform(post("/my-renovations/create-job")
@@ -577,5 +575,27 @@ public class JobFormControllerIntegrationTest {
                         .principal(mockPrincipal))
                 .andExpect(view().name("jobFormTemplate"))
                 .andExpect(model().attribute("jobDueDateErrorMessage", expectedErrorMessage));
+    }
+
+    @Test
+    void testGetPostJobForm_validInput_EmojiDescription() throws Exception {
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("john@example.com");
+
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
+        record.setId(1L);
+        Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
+
+        mockMvc.perform(post("/my-renovations/create-job")
+                        .param("name", record.getName())
+                        .param("id", Long.toString(record.getId()))
+                        .param("newJobName", "Job")
+                        .param("jobDescription", "🤩")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "12/10/2025")
+                        .param("jobStartDate", "12/12/2025")
+                        .principal(mockPrincipal))
+                .andExpect(view().name("jobFormTemplate"))
+                .andExpect(status().isOk());
     }
 }

@@ -1,0 +1,74 @@
+Feature: U10002
+  Scenario Outline: AC1 - Filter jobs by search string
+    Given I am on the Available Jobs page
+    When I enter "<searchString>" in the search bar and click filter results
+    Then I am shown only posted jobs whose name or description include "<searchString>"
+    Examples:
+      | searchString |
+      | job          |
+      |              |
+      | 😀           |
+      | ob           |
+      | job1         |
+
+  Scenario Outline: AC2 - Filter jobs by job type
+    Given I am on the Available Jobs page
+    When I select the job type "<jobType>" and click filter results
+    Then I am shown only posted jobs whose job type is "<jobType>"
+    Examples:
+      | jobType    |
+      | Carpentry  |
+      | Electrical |
+      | Plumbing   |
+      | Insulating |
+      | Plastering |
+      | Painting   |
+
+  Scenario Outline: AC3 - Filter jobs by due date
+    Given I am on the Available Jobs page
+    When I enter "<dueDate>" in the due date field and click filter results
+    Then I am shown only posted jobs whose due date is before "<dueDate>"
+    Examples:
+      | dueDate    |
+      | 01/01/2026 |
+      | 01/01/3026 |
+
+  Scenario Outline: AC4.1 - I cannot enter due dates with invalid format
+    Given I am on the Available Jobs page
+    When I enter "<dueDate>" in the due date field and click filter results
+    Then I am shown the due date error message "Due date is not in valid format, DD/MM/YYYY"
+    Examples:
+      | dueDate    |
+      | 2026-01-01 |
+      | 1/1/2026   |
+      | 01-01-2026 |
+
+  Scenario Outline: AC4.2 - I cannot enter start dates with invalid format
+    Given I am on the Available Jobs page
+    When I enter "<startDate>" in the start date field and click filter results
+    Then I am shown the start date error message "Start date is not in valid format, DD/MM/YYYY"
+    Examples:
+      | startDate    |
+      | 2026-01-01   |
+      | 1/1/2026     |
+      | 01-01-2026   |
+
+    Scenario Outline: AC5.1 - I cannot enter due dates in the past
+      Given I am on the Available Jobs page
+      When I enter "<dueDate>" in the due date field and click filter results
+      Then I am shown the due date error message "Due date must be in the future"
+      Examples:
+        | dueDate    |
+        | 01/01/2024 |
+        | 06/08/2025 |
+        | 31/12/2024 |
+
+  Scenario Outline: AC5.2 - I cannot enter start dates in the past
+    Given I am on the Available Jobs page
+    When I enter "<startDate>" in the start date field and click filter results
+    Then I am shown the start date error message "Start date must be in the future"
+    Examples:
+      | startDate  |
+      | 01/01/2024 |
+      | 06/08/2025 |
+      | 31/12/2024 |

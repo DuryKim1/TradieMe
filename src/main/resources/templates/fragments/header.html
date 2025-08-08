@@ -81,6 +81,9 @@
                     <a th:href="@{'/job-listings'}" class="nav-link">Available Jobs</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
+                    <a th:href="@{'/my-quotes'}" class="nav-link">My Quotes</a>
+                </li>
+                <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
                     <a th:href="@{'/profile'}" class="nav-link">My Profile</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">

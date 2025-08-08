@@ -79,6 +79,17 @@ public class SearchPageControllerIntegrationTest {
                 .andExpect(model().attribute("searchString", "test"));
     }
 
+
+    @Test
+    public void getSearchPageEmojiSearch() throws Exception {
+        mockMvc.perform(get("/search")
+                .param("searchString", "🤣").principal(authentication))
+                .andExpect(status().isOk())
+                .andExpect(view().name("searchResultsTemplate"))
+                .andExpect(model().attribute("searchString", "🤣"));
+    }
+
+
     @Test
     public void postSearch() throws Exception {
         mockMvc.perform(post("/search")
@@ -200,4 +211,5 @@ public class SearchPageControllerIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attribute("tagErrorMessage", TagService.FIVE_TAGS_ALREADY_EXIST));
     }
+
 }

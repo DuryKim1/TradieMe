@@ -72,6 +72,28 @@ public class QuoteService {
     }
 
     /**
+     * Gets the quotes sent by a user, filtered with a given status. If status is null then the
+     * filter is ignored.
+     * @param userEmail the email of the user that sent the quotes.
+     * @param status the status used to filter the quotes
+     * @return a list of quotes sent by a user filtered with a given status.
+     */
+    public List<Quote> getSentQuotes(String userEmail, String status) {
+        return quoteRepository.findSentQuotes(userEmail, status);
+    }
+
+    /**
+     * Gets the received quotes of jobs owned by a given user. The quotes are filtered to a
+     * status. If the status is null then the filter is ignored.
+     * @param userEmail the email of the owner of the jobs for which quotes have been sent to.
+     * @param status the status used to filter the quotes.
+     * @return a list of quotes received by a user filtered with a given status.
+     */
+    public List<Quote> getReceivedQuotes(String userEmail, String status) {
+        return quoteRepository.findReceivedQuotes(userEmail, status);
+    }
+
+    /**
      * Saves the quote to the repository
      * @param quote A quote
      */

@@ -6,7 +6,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobListingController;
-import nz.ac.canterbury.seng302.homehelper.controller.job.SubmitQuoteController;
+import nz.ac.canterbury.seng302.homehelper.controller.quote.SubmitQuoteController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
@@ -32,6 +32,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -163,7 +164,8 @@ public class SubmitQuoteFeature {
 
     @Then("the system saves the quote")
     public void the_system_saves_the_quote() {
-        Quote capturedQuote = quoteRepository.findById(1L).get();
+        List<Quote> capturedQuotes = quoteRepository.findAllByDescription("Hi");
+        Quote capturedQuote = capturedQuotes.getLast();
         Assertions.assertEquals("2", capturedQuote.getPrice());
         Assertions.assertEquals("10", capturedQuote.getWorkTime());
         Assertions.assertEquals("jane@doe.nz", capturedQuote.getEmail());

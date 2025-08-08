@@ -9,6 +9,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Random;
 
 @Component
 @Profile({"!test"})
@@ -19,14 +20,16 @@ public class DataLoader implements CommandLineRunner {
     private final JobService jobService;
     private final TagService tagService;
     private final ExpenseService expenseService;
+    private final QuoteService quoteService;
 
     public DataLoader(UserService userService, RenovationRecordService renovationRecordService, JobService jobService,
-                      TagService tagService, ExpenseService expenseService) {
+                      TagService tagService, ExpenseService expenseService, QuoteService quoteService) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
         this.jobService = jobService;
         this.tagService = tagService;
         this.expenseService = expenseService;
+        this.quoteService = quoteService;
     }
 
     @Override
@@ -140,6 +143,25 @@ public class DataLoader implements CommandLineRunner {
                 expense.setJob(job);
                 expenseService.addExpense(expense);
             }
+        }
+
+        User john = userService.getUser("john@example.com");
+        User jane = userService.getUser("jane@example.com");
+
+        Quote quote = new Quote("100", "24", "jane@example.com", "123456", "Quote");
+        quote.setJob(jobService.getJobById(2));
+        quote.setUser(jane);
+        quoteService.addQuote(quote);
+
+        Random rand = new Random();
+        for (int i = 1; i <= 100; i++) {
+            try {
+                Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
+                q.setJob(jobService.getJobById(2));
+                q.setUser(jane);
+                q.setStatus(List.of("pending", "accepted", "rejected").get(rand.nextInt(0,3)));
+                quoteService.addQuote(q);
+            } catch (Exception e) {}
         }
     }
 }

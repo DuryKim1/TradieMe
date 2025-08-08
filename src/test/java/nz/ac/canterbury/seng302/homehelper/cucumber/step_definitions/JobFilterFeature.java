@@ -54,7 +54,6 @@ public class JobFilterFeature {
         postedJob.setExpenses(null);
         postedJob.setRenovationRecord(record);
     }
-
     @When("I enter {string} in the search bar and click filter results")
     public void i_enter_a_in_the_search_bar(String string) throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();
@@ -66,7 +65,6 @@ public class JobFilterFeature {
                 .andExpect(view().name("jobListingPage"))
                 .andReturn();
     }
-
     @Then("I am shown only posted jobs whose name or description include {string}")
     public void i_am_shown_only_posted_jobs_whose_name_or_description_include_my(String string) {
         ModelAndView mav = mvcResult.getModelAndView();

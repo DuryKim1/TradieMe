@@ -7,14 +7,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
-import org.springframework.data.domain.SliceImpl;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
-import java.time.format.DateTimeParseException;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -699,5 +695,54 @@ public class JobService {
             ));
         }
         return jobCards;
+    }
+
+    /**
+     * Converts all start date formats of jobs into the correct format required for adding jobs to the job calendar
+     * @param jobs List of jobs being displayed on the calendar
+     * @return List of converted job start date strings
+     */
+    public List<String> convertJobStartDatesForCalendar(List<Job> jobs) {
+        SimpleDateFormat originalFormat = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat targetFormat = new SimpleDateFormat("yyyy-MM-dd");
+        return jobs.stream().map(j -> {
+            if (j.getStartDate() == null || j.getStartDate().isEmpty()) {
+                return null;
+            }
+            try {
+                Date date = originalFormat.parse(j.getStartDate());
+                return targetFormat.format(date);
+            } catch (ParseException e) {
+                return null;
+            }
+        }).toList();
+    }
+
+    /**
+     * Converts all due date formats of jobs into the correct format required for adding jobs to the job calendar
+     * @param jobs List of jobs being displayed on the calendar
+     * @return List of converted job due date strings
+     */
+    public List<String> convertJobDueDatesForCalendar(List<Job> jobs) {
+        SimpleDateFormat originalFormat = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat targetFormat = new SimpleDateFormat("yyyy-MM-dd");
+        Calendar calendar = Calendar.getInstance();
+        return jobs.stream().map(j -> {
+            if (j.getDueDate() == null || j.getDueDate().isEmpty()) {
+                return null;
+            }
+            try {
+                Date date = originalFormat.parse(j.getDueDate());
+                if (j.getStartDate() == null || j.getStartDate().isEmpty()) {
+                    return targetFormat.format(date);
+                } else {
+                    calendar.setTime(date);
+                    calendar.add(Calendar.DATE, 1);
+                    return targetFormat.format(calendar.getTime());
+                }
+            } catch (ParseException e) {
+                return null;
+            }
+        }).toList();
     }
 }

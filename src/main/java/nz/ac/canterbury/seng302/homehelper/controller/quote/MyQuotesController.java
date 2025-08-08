@@ -62,7 +62,7 @@ public class MyQuotesController {
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         model.addAttribute("sentQuotes", quoteService.getSentQuotes(user.getEmail(), status));
         model.addAttribute("receivedQuotes", quoteService.getReceivedQuotes(user.getEmail(), status));
-        model.addAttribute("status", status);
+        model.addAttribute("status", status == null ? "Filter Status" : status);
         return "myQuotesTemplate";
     }
 }

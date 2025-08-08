@@ -8,6 +8,10 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 @Component
@@ -30,7 +34,7 @@ public class DataLoader implements CommandLineRunner {
     }
 
     @Override
-    public void run(String... args) {
+    public void run(String... args) throws ParseException {
         if (userService.getUser("john@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
             User newUser = new User("John", "Doe", "john@example.com", hashedPassword, null, null);
@@ -88,31 +92,31 @@ public class DataLoader implements CommandLineRunner {
             jERenovationRecord = renovationRecordService.addRenovationRecord(jERenovationRecord);
 
             Job jobC = new Job("Example Job Carpentry", "Example Job Carpentry",
-                    "31/12/2025", "13/10/2025");
+                    "13/10/2025", "13/10/2025");
             jobC.setType("Carpentry");
             jobC.setRenovationRecord(persistedRecord);
             jobC.setIsPosted(true);
             jobService.addJob(jobC);
             Job jobPl = new Job("Example Job Plumbing", "Example Job Plumbing",
-                    "31/12/2025", "13/10/2025");
+                    "14/10/2025", "14/10/2025");
             jobPl.setType("Plumbing");
             jobPl.setRenovationRecord(persistedRecord);
             jobPl.setIsPosted(true);
             jobService.addJob(jobPl);
             Job jobPla = new Job("Example Job Plastering", "Example Job Plastering",
-                    "31/12/2025", "13/10/2025");
+                    "15/10/2025", "15/10/2025");
             jobPla.setType("Plastering");
             jobPla.setRenovationRecord(persistedRecord);
             jobPla.setIsPosted(true);
             jobService.addJob(jobPla);
             Job jobP = new Job("Example Job Painting", "Example Job Painting",
-                    "31/12/2025", "13/10/2025");
+                    "16/10/2025", "16/10/2025");
             jobP.setType("Painting");
             jobP.setRenovationRecord(persistedRecord);
             jobP.setIsPosted(true);
             jobService.addJob(jobP);
             Job jobI = new Job("Example Job Insulating", "Example Job Insulating",
-                    "31/12/2025", "13/10/2025");
+                    "17/10/2025", "17/10/2025");
             jobI.setType("Insulating");
             jobI.setRenovationRecord(persistedRecord);
             jobI.setIsPosted(true);
@@ -128,12 +132,24 @@ public class DataLoader implements CommandLineRunner {
             dueJob.setIsPosted(true);
             jobService.addJob(dueJob);
 
+            SimpleDateFormat originalFormat = new SimpleDateFormat("dd/MM/yyyy");
+            Calendar calendar = Calendar.getInstance();
+            Date startDate = originalFormat.parse("13/10/2025");
+            Date dueDate = originalFormat.parse("18/10/2025");
+            int dateSeparatedInDays = 0;
             for (int i = 1; i <= 95; i++) {
+                calendar.setTime(startDate);
+                calendar.add(Calendar.DATE, dateSeparatedInDays);
+                String startDateString = originalFormat.format(calendar.getTime());
+                calendar.setTime(dueDate);
+                calendar.add(Calendar.DATE, dateSeparatedInDays);
+                String dueDateString = originalFormat.format(calendar.getTime());
                 Job job = new Job("Example Job "+i, "Example Job "+i,
-                        "31/12/2025", "13/10/2025");
+                        dueDateString, startDateString);
                 job.setRenovationRecord(persistedRecord);
                 job.setIsPosted(true);
                 jobService.addJob(job);
+                dateSeparatedInDays += 4;
             }
 
             for (int i = 1; i <= 100; i++) {

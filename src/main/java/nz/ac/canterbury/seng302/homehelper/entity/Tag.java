@@ -5,6 +5,9 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Entity class reflecting a tag for a renovation record
+ */
 @Entity
 public class Tag {
     @Id

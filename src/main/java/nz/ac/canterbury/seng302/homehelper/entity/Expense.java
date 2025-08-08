@@ -2,6 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+/**
+ * Entity class reflecting an expense for a job
+ */
 @Entity
 public class Expense {
     @Id

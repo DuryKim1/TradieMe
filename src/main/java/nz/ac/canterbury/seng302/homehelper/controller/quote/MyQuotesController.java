@@ -37,10 +37,10 @@ public class MyQuotesController {
     }
 
     /**
-     * Gets and adds the users information about their quotes (sent and received).
-     * @param model The model where the info is added.
-     * @param principal The currently logged-in user, to get their quotes.
-     * @return a template of the my-quotes page.
+     * Gets the My Quotes page template and fills in the sent and received quotes
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the currently authenticated user
+     * @return thymeleaf template for the My Quotes page
      */
     @GetMapping("/my-quotes")
     public String getMyQuotesPage(Model model, Principal principal) {

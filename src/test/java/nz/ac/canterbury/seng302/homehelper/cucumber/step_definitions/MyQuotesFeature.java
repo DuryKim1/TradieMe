@@ -10,7 +10,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -23,6 +25,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.security.Principal;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -43,25 +46,39 @@ public class MyQuotesFeature {
     @Autowired
     private QuoteRepository quoteRepository;
     @Autowired
+    private JobRepository jobRepository;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
     private MyQuotesController myQuotesController;
     @Autowired
     private JobListingController jobListingController;
 
-    private Job postedJob;
-    private RenovationRecord record;
-    private User user;
+    private Job postedJob1;
+    private Job postedJob2;
+    private RenovationRecord record1;
+    private RenovationRecord record2;
+    private User user1;
+    private User user2;
 
     @Before
     public void beforeAll() {
         when(principal.getName()).thenReturn("jane@doe.nz");
 
-        postedJob = new Job("Job", "Job", "02/02/2026", "01/01/2026");
-        record = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
-        user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
-        postedJob.setId(1L);
-        postedJob.setIsPosted(true);
-        postedJob.setExpenses(null);
-        postedJob.setRenovationRecord(record);
+        postedJob1 = new Job("Job1", "Job1", "02/02/2026", "01/01/2026");
+        postedJob2 = new Job("Job2", "Job2", "02/02/2026", "01/01/2026");
+        record1 = new RenovationRecord("Record1", "Record1", List.of(), "jane@doe.nz");
+        record2 = new RenovationRecord("Record1", "Record1", List.of(), "calan@meechang.nz");
+        user1 = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        user2 = new User("Calan", "Meechang", "calan@meechang.nz", "P4$$word", null, null);
+        postedJob1.setId(1L);
+        postedJob1.setIsPosted(true);
+        postedJob1.setExpenses(null);
+        postedJob1.setRenovationRecord(record1);
+        postedJob2.setId(2L);
+        postedJob2.setIsPosted(true);
+        postedJob2.setExpenses(null);
+        postedJob2.setRenovationRecord(record2);
     }
 
     @Given("I am on the My Quotes Page")
@@ -77,26 +94,23 @@ public class MyQuotesFeature {
     public void i_have_created_a_quote_for_a_job() throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();
 
-        renovationRecordService.addRenovationRecord(record);
-        jobService.addJob(postedJob);
+        quoteRepository.deleteAll();
+        renovationRecordService.addRenovationRecord(record2);
+        jobService.addJob(postedJob2);
 
         mockMvc.perform(post("/submit-quote")
-                .param("jobId", postedJob.getId().toString())
+                .param("jobId", postedJob2.getId().toString())
                 .param("price", "2")
                 .param("workTime", "10")
                 .param("email", "jane@doe.nz")
                 .param("phoneNumber", "123456789")
-                .param("description", "MyQuotes")
+                .param("description", "Test 1")
                 .principal(principal));
     }
 
-    @Then("I can see a list that contains that quote")
-    public void i_can_see_a_list_that_contains_that_quote() throws Exception {
+    @Then("I can see a list that contains my sent quote")
+    public void i_can_see_a_list_that_contains_my_sent_quote() throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
-
-        List<Quote> capturedQuotes = quoteRepository.findAllByDescription("MyQuotes");
-        System.out.println(capturedQuotes);
-        System.out.println(quoteRepository.findAll());
 
         MvcResult mvcResult = mockMvc.perform(get("/my-quotes")
                         .principal(principal))
@@ -105,6 +119,40 @@ public class MyQuotesFeature {
 
         List<Quote> quotes = (List<Quote>) mvcResult.getModelAndView().getModel().get("sentQuotes");
         Assertions.assertNotNull(quotes);
-        System.out.println(quotes);
+        Quote quote = quotes.getLast();
+        assertEquals("2", quote.getPrice());
+    }
+
+    @When("Another user creates a quote for a job I own")
+    public void Another_user_creates_a_quote_for_a_job_i_own() throws Exception {
+        when(principal.getName()).thenReturn("calan@meechang.nz");
+        mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();
+
+        renovationRecordService.addRenovationRecord(record1);
+        jobService.addJob(postedJob1);
+
+        mockMvc.perform(post("/submit-quote")
+                .param("jobId", postedJob1.getId().toString())
+                .param("price", "2")
+                .param("workTime", "10")
+                .param("email", "calan@meechang.nz")
+                .param("phoneNumber", "123456789")
+                .param("description", "Test 2")
+                .principal(principal));
+    }
+
+    @Then("I can see a list that contains that received quote")
+    public void i_can_see_a_list_that_contains_that_received_quote() throws Exception {
+        when(principal.getName()).thenReturn("jane@doe.nz");
+
+        mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
+
+        MvcResult mvcResult = mockMvc.perform(get("/my-quotes")
+                        .principal(principal))
+                .andExpect(view().name("myQuotesTemplate"))
+                .andReturn();
+
+        List<Quote> quotes = (List<Quote>) mvcResult.getModelAndView().getModel().get("receivedQuotes");
+        Assertions.assertNotNull(quotes);
     }
 }

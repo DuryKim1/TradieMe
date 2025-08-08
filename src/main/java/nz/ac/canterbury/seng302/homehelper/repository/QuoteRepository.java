@@ -14,4 +14,5 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
     List<Quote> findAllByDescription(String description);
     List<Quote> findAllByUserId(Long userId);
     List<Quote> findAllByJobId(Long jobId);
+    void deleteAll();
 }

@@ -2,6 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+/**
+ * Entity class reflecting a quote for a job
+ */
 @Entity
 public class Quote {
     @Id

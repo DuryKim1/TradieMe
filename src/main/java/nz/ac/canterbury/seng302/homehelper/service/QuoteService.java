@@ -34,18 +34,26 @@ public class QuoteService {
     }
 
     /**
-     * Gets the quotes that a USER has sent.
-     * @param userId is the id of the person who has sent the quotes.
-     * @return a list of quotes sent by the given user.
+     * Gets all quotes in storage
+     * @return List of all quotes in storage
+     */
+    public List<Quote> getAllQuotes() {
+        return quoteRepository.findAll();
+    }
+
+    /**
+     * Gets all quotes sent by the user with a certain ID
+     * @param userId ID of the user
+     * @return List of all quotes by the user with a certain ID
      */
     public List<Quote> getQuotesByUserId(Long userId) {
         return quoteRepository.findAllByUserId(userId);
     }
 
     /**
-     * This function finds the quotes from a list of jobs and collects them.
-     * @param jobs the list of jobs for which we want the quotes from.
-     * @return a list of quotes.
+     * Gets all quotes that have been sent for a certain list of jobs
+     * @param jobs List of jobs the quotes have been sent to
+     * @return List of all quotes for all jobs in the job list
      */
     public List<Quote> getQuotesByJobs(List<Job> jobs) {
         List<Quote> quotes = new ArrayList<>();

@@ -77,14 +77,13 @@ public class JobService {
 
     /**
      * Gets a job and validates if it belongs to a renovation record
-     * @param name name of the job
      * @param id ID of the job
      * @param record renovation record the job should belong to
      * @return The job if it exists and belongs to the renovation record, otherwise null is returned
      */
-    public Job getAndAuthenticateJob(String name, long id, RenovationRecord record) {
+    public Job getAndAuthenticateJob(long id, RenovationRecord record) {
         Job job = getJobById(id);
-        job = (job != null && Objects.equals(job.getName(), name) && job.getRenovationRecord() == record) ? job : null;
+        job = (job != null && job.getRenovationRecord() == record) ? job : null;
         return job;
     }
 

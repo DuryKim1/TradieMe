@@ -16,7 +16,7 @@
             for (let i = 0; i < jobNames.length; i++) {
                 let job = {
                     title: jobNames[i],
-                    url: '../my-renovations/job-details?jobId=' + jobIds[i]
+                    editJobFormUrl: '../my-renovations/job-details?jobId=' + jobIds[i]
                 }
                 if (jobStartDates[i] !== "null" && jobDueDates[i] !== "null") {
                     job.start = jobStartDates[i]

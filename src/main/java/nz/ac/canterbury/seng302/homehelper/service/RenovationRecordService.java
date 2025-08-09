@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.slf4j.Logger;
@@ -74,14 +73,13 @@ public class RenovationRecordService {
 
     /**
      * Gets the renovation record and validates it belongs to a user
-     * @param name name of the renovation record
      * @param id unique id of the renovation record
      * @param email email address of user who owns the renovation record
      * @return The renovation record if it exists and belongs to the user, otherwise null is returned
      */
-    public RenovationRecord getAndAuthenticateRecord(String name, long id, String email) {
+    public RenovationRecord getAndAuthenticateRecord(long id, String email) {
         RenovationRecord record = getRecordById(id);
-        record = (record != null && record.authenticatePage(name, id, email)) ? record : null;
+        record = (record != null && record.authenticatePage(id, email)) ? record : null;
         return record;
     }
 

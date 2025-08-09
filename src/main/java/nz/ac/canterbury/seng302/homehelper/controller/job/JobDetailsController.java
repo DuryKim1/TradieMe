@@ -116,7 +116,7 @@ public class JobDetailsController {
     /**
      * This post is used to update an icon of a job. After the icon is updated then
      * the user is sent back to the page they were on.
-     * @param id the renovation that has the job. the job is not updated if the
+     * @param recordId the renovation that has the job. the job is not updated if the
      *               job does not belong to this reno.
      * @param jobId the id of the job.
      * @param selectedIcon string representing the html icon class
@@ -127,7 +127,7 @@ public class JobDetailsController {
      */
     @PostMapping("/my-renovations/update-icon")
     public String updateJobIcon(
-            @RequestParam(name = "id") long id,
+            @RequestParam(name = "recordId") long recordId,
             @RequestParam("jobId") Long jobId,
             @RequestParam("selectedIcon") String selectedIcon,
             Principal principal,
@@ -136,7 +136,7 @@ public class JobDetailsController {
         logger.info("POST /my-renovations/update-icon");
 
         try {
-            RenovationRecord record = renovationRecordService.getRecordById(id);
+            RenovationRecord record = renovationRecordService.getRecordById(recordId);
             record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
 
             if (record.getJobs().stream().filter(t -> Objects.equals(t.getId(), jobId)).findFirst().orElse(null) == null) {

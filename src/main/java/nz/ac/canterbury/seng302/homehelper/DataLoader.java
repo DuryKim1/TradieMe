@@ -148,6 +148,7 @@ public class DataLoader implements CommandLineRunner {
                 Job job = new Job("Example Job "+i, "Example Job "+i,
                         dueDateString, startDateString);
                 job.setRenovationRecord(persistedRecord);
+                job.setType("Carpentry");
                 job.setIsPosted(true);
                 jobService.addJob(job);
                 dateSeparatedInDays += 4;

@@ -4,6 +4,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             let clickTimeout;
+            let recordId = `[[${recordId}]]`;
             let jobIds = `[[${jobIds}]]`;
             jobIds = jobIds.slice(1, -1).split(", ");
             let jobNames = `[[${jobNames}]]`;
@@ -16,7 +17,9 @@
             for (let i = 0; i < jobNames.length; i++) {
                 let job = {
                     title: jobNames[i],
-                    editJobFormUrl: '../my-renovations/job-details?jobId=' + jobIds[i]
+                    extendedProps: {
+                        editJobFormUrl: '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]
+                    }
                 }
                 if (jobStartDates[i] !== "null" && jobDueDates[i] !== "null") {
                     job.start = jobStartDates[i]
@@ -81,7 +84,7 @@
             }
 
             function onEventDoubleClick(event, e) {
-                console.log('Double click on event:', event.title);
+                window.location = event.extendedProps.editJobFormUrl;
             }
             function getResponsiveView() {
                 return window.innerWidth < 768 ? 'dayGridWeek' : 'dayGridMonth';

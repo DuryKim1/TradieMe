@@ -3,7 +3,14 @@
     <script th:src="@{/webjars/fullcalendar/6.1.15/index.global.js}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            let clickTimeout;
+            let dayClickTimeout = null;
+            let eventClickTimeout = null;
+
+            const params = new URLSearchParams(window.location.search);
+
+            const renoName = params.get("name");
+            const renoId = params.get("id");
+
             let jobIds = `[[${jobIds}]]`;
             jobIds = jobIds.slice(1, -1).split(", ");
             let jobNames = `[[${jobNames}]]`;
@@ -53,18 +60,34 @@
                     const el = info.el;
                     el.addEventListener('click', function (e) {
                         event.preventDefault();
-                        if (clickTimeout) {
-                            clearTimeout(clickTimeout);
-                            clickTimeout = null;
+                        if (eventClickTimeout) {
+                            clearTimeout(eventClickTimeout);
+                            eventClickTimeout = null;
                             onEventDoubleClick(info.event, e);
                         } else {
-                            clickTimeout = setTimeout(() => {
+                            eventClickTimeout = setTimeout(() => {
                                 onEventSingleClick(info.event, e);
-                                clickTimeout = null;
+                                eventClickTimeout = null;
                             }, 250);
                         }
                     });
                 },
+                // JavaScript code for checking for single and double-clicks on calendar dates was provided by ChatGPT
+                dateClick: function (info) {
+                    if (dayClickTimeout) {
+                        // ✅ Detected double click
+                        clearTimeout(dayClickTimeout);
+                        dayClickTimeout = null;
+                        onDayDoubleClick(info);
+                    } else {
+                        // 🕒 Possible single click — wait a bit to see if another click happens
+                        dayClickTimeout = setTimeout(() => {
+                            onDaySingleClick(info);
+                            dayClickTimeout = null;
+                        }, 250);
+                    }
+                },
+
                 // JavaScript code for changing calendar views for different screen sizes was provided by ChatGPT
                 windowResize: function () {
                     const newView = getResponsiveView();
@@ -85,6 +108,17 @@
             }
             function getResponsiveView() {
                 return window.innerWidth < 768 ? 'dayGridWeek' : 'dayGridMonth';
+            }
+
+            function onDaySingleClick(info) {
+                window.location.href = '../my-renovations/create-job'
+                    + '?name=' + renoName
+                    + '&id=' + renoId
+                    + '&search=false'
+            }
+
+            function onDayDoubleClick(info) {
+                alert('Double clicked day: ' + info.dateStr);
             }
         });
     </script>

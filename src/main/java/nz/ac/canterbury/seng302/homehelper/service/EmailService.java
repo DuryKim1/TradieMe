@@ -86,4 +86,14 @@ public class EmailService {
         emailSender.send(message);
     }
 
+    public void sendQuoteAcceptedEmail(String to, Job job) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("seng301team1000@gmail.com");
+        message.setTo(to);
+        message.setSubject("Quote Accepted");
+        String emailMessage = "Your quote on the job " + job.getName() + " has been accepted";
+        message.setText(emailMessage);
+        emailSender.send(message);
+    }
+
 }

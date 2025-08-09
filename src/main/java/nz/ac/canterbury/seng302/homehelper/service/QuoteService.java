@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Service for helping with quotes
@@ -192,5 +193,14 @@ public class QuoteService {
             }
         }
         return false;
+    }
+
+    /**
+     * Finds a quote based of a quote id
+     * @param id a quote id
+     * @return Returns a quote or null if no quote exists with given id
+     */
+    public Quote findQuoteById(Long id) {
+        return quoteRepository.findById(id).orElse(null);
     }
 }

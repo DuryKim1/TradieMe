@@ -62,7 +62,7 @@
                 <button class="btn btn-primary mb-2">View Details</button>
                 <div class="rounded-3" th:classappend='${quote.getStatus().toLowerCase()}' th:text="${quote.getStatus()}"></div>
                 <button th:if="${quote.getStatus().equals('Pending')}" class="btn btn-success mt-2 " style="width:100%"
-                        data-bs-toggle="modal" data-bs-target="#confirmAccept" th:data-record-id="${quote.getId()}">
+                        data-bs-toggle="modal" data-bs-target="#confirmAccept" th:data-quote-id="${quote.getId()}">
                         Accept Quote</button>
               </div>
             </div>
@@ -95,9 +95,13 @@
       </div>
       <div class="modal-footer">
         <form th:action="@{/accept-quote}" method="POST">
+          <input type="hidden" name="quoteId" id="modalQuoteId">
+          <input type="hidden" name="retract" id="retract" th:value="false">
           <button type="submit" class="btn btn-secondary" data-bs-dismiss="modal">Don't Retract</button>
         </form>
         <form th:action="@{/accept-quote}" method="POST">
+          <input type="hidden" name="quoteId" id="modalQuoteId2">
+          <input type="hidden" name="retract" id="retract2" th:value="true">
           <button type="submit" class="btn btn-primary" data-bs-dismiss="modal">Retract</button>
         </form>
       </div>
@@ -108,20 +112,26 @@
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    let confirmationPrompt = document.getElementById("confirmationPrompt");
+    let confirmAccept = document.getElementById("confirmAccept");
 
-    confirmationPrompt.addEventListener("show.bs.modal", function (event) {
+    confirmAccept.addEventListener("show.bs.modal", function (event) {
       let button = event.relatedTarget;
-      let recordId = button.getAttribute("data-record-id");
-      document.getElementById("modalRecordId").value = recordId;
+      let quoteId = button.getAttribute("data-quote-id");
+      document.getElementById("acceptQuoteButton").setAttribute("data-quote-id", quoteId);
     });
   });
 
   document.getElementById('acceptQuoteButton').addEventListener('click', function () {
+
     const acceptModal = bootstrap.Modal.getInstance(document.getElementById('confirmAccept'));
     acceptModal.hide();
 
     document.getElementById('confirmAccept').addEventListener('hidden.bs.modal', function () {
+      const quoteId = document.getElementById("acceptQuoteButton").getAttribute("data-quote-id")
+      console.log(quoteId)
+      document.getElementById("modalQuoteId").value = quoteId;
+      document.getElementById("modalQuoteId2").value = quoteId;
+
       const retractJobModal = new bootstrap.Modal(document.getElementById('retractJob'));
       retractJobModal.show();
     }, { once: true });

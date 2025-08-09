@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.job;
 
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
@@ -55,6 +56,7 @@ public class JobFormController {
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "name") String renoName,
             @RequestParam(name = "search", required = false) String search,
+            HttpSession session,
             Principal principal,
             Model model,
             HttpServletRequest request) {
@@ -63,6 +65,10 @@ public class JobFormController {
 
         try {
             RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
+            if (session.getAttribute("urlBeforeCurrentPage") == null) {
+                session.setAttribute("urlBeforeCurrentPage", request.getHeader("Referer"));
+            }
+
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
@@ -103,6 +109,7 @@ public class JobFormController {
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "name") String renoName,
             @RequestParam(name = "search", required = false) String search,
+            HttpSession session,
             Principal principal,
             Model model) {
         logger.info("POST /my-renovations/create-job");
@@ -121,11 +128,8 @@ public class JobFormController {
             job.setRenovationRecord(record);
             jobService.addJob(job);
 
-            return "redirect:/my-renovations/details?name="
-                    +new URI(null, null, record.getName(), null).toASCIIString()
-                    +"&id="+record.getId()
-                    +"&search="+search;
-        } catch (IllegalArgumentException | URISyntaxException e) {
+            return (String) session.getAttribute("urlBeforeCurrentPage");
+        } catch (IllegalArgumentException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
             model.addAttribute("renoRooms", "[" + String.join("`",
@@ -167,6 +171,7 @@ public class JobFormController {
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "jobName") String jobName,
             @RequestParam(name = "search", required = false) String search,
+            HttpSession session,
             Model model,
             Principal principal,
             HttpServletRequest request) {
@@ -175,6 +180,10 @@ public class JobFormController {
         try {
             RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
             Job job = jobService.getAndAuthenticateJob(jobName, jobId, record);
+
+            if (session.getAttribute("urlBeforeCurrentPage") == null) {
+                session.setAttribute("urlBeforeCurrentPage", request.getHeader("Referer"));
+            }
 
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
@@ -231,6 +240,7 @@ public class JobFormController {
             @RequestParam(name = "jobStartDate") String jobStartDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
             @RequestParam(name = "search", required = false) String search,
+            HttpSession session,
             Model model,
             Principal principal) {
         logger.info("POST /my-renovations/edit-job");
@@ -247,11 +257,8 @@ public class JobFormController {
                 jobService.editJobRooms(record, job, jobRoomNamesList);
             }
 
-            return "redirect:/my-renovations/details?name="
-                    +new URI(null, null, record.getName(), null).toASCIIString()
-                    +"&id="+record.getId()
-                    +"&search="+search;
-        } catch (IllegalArgumentException | URISyntaxException | ParseException e) {
+            return (String) session.getAttribute("urlBeforeCurrentPage");
+        } catch (IllegalArgumentException | ParseException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
             model.addAttribute("jobId", jobId);

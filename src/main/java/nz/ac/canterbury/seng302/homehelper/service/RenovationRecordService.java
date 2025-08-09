@@ -4,6 +4,7 @@ import jakarta.persistence.Tuple;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.slf4j.Logger;
@@ -146,7 +147,7 @@ public class RenovationRecordService {
         }
         for (Room room : roomsToDelete) {
             renovationRecord.getRooms().remove(room);
-            roomRepository.deleteById(room.getId());
+            roomRepository.deleteByRoomId(room.getId());
         }
         for (Room room : rooms) {
             if (!renovationRecord.getRooms().stream().map(Room::getName).toList().contains(room.getName())) {
@@ -154,8 +155,11 @@ public class RenovationRecordService {
                 roomRepository.save(room);
             }
         }
-
         renovationRecordRepository.save(renovationRecord);
+
+        for (Room room : roomsToDelete) {
+            roomRepository.deleteById(room.getId());
+        }
     }
 
     /**

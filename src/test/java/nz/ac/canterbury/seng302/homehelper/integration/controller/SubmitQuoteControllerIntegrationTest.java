@@ -1,13 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.job.SubmitQuoteController;
+import nz.ac.canterbury.seng302.homehelper.controller.quote.SubmitQuoteController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -23,6 +24,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.Mockito.when;
@@ -49,6 +52,8 @@ public class SubmitQuoteControllerIntegrationTest {
     private UserRepository userRepository;
     @MockBean
     private Principal principal;
+    @MockBean
+    private EmailService emailService;
 
     private MockMvc mockMvc;
     private Job job;
@@ -134,9 +139,22 @@ public class SubmitQuoteControllerIntegrationTest {
                         .param("workTime", "10")
                         .param("email", "jane@doe.nz")
                         .param("phoneNumber", "123456789")
-                        .param("description", "")
+                        .param("description", "lldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjk" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll" +
+                                "ncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvllldjkncvlll")
                         .principal(principal))
-                .andExpect(model().attribute("descriptionErrorMessage", "Quote description cannot be empty"));
+                .andExpect(model().attribute("descriptionErrorMessage", "Quote description must be 512 characters or less"));
     }
 
     @Test
@@ -176,6 +194,24 @@ public class SubmitQuoteControllerIntegrationTest {
                         .param("description", "Hi")
                         .principal(principal))
                 .andExpect(model().attribute("phoneNumberErrorMessage", "Phone number must be a valid phone number"));
+    }
+
+    @Test
+    public void PostSubmitQuote_AlreadyQuoted_QuotedErrorIsShown() throws Exception {
+        Quote quote = new Quote("13", "3", "jane@doe.nz", "123456789", "hello there");
+        quote.setJob(job);
+        List<Quote> quotes = new ArrayList<>();
+        quotes.add(quote);
+        when(quoteRepository.findAllByUser(user)).thenReturn(quotes);
+        mockMvc.perform(post("/submit-quote")
+                        .param("jobId", job.getId().toString())
+                        .param("price", "2")
+                        .param("workTime", "10")
+                        .param("email", "jane@doe.nz")
+                        .param("phoneNumber", "123456789")
+                        .param("description", "Hi")
+                        .principal(principal))
+                .andExpect(model().attribute("quotedErrorMessage", "You have already submitted a quote for this job"));
     }
 
 }

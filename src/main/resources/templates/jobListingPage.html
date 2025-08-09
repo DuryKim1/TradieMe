@@ -20,14 +20,6 @@
       padding-top: 80px;
       transition: 0.25s;
     }
-    .sidepanel a {
-      padding: 8px 8px 8px 32px;
-      text-decoration: none;
-      font-size: 15px;
-      color: #000000;
-      display: block;
-      transition: 0.15s;
-    }
     .sidepanel .closebtn {
       padding-top: 80px;
       position: absolute;
@@ -35,6 +27,10 @@
       right: 25px;
       font-size: 36px;
       margin-left: 50px;
+      text-decoration: none;
+      color: #000000;
+      display: block;
+      transition: 0.15s;
     }
     .openbtn {
       font-size: 17px;
@@ -55,7 +51,6 @@
     }
     .search-container {
       position: relative;
-      width: 250px;
       margin: 20px;
     }
     .search-input {
@@ -102,7 +97,7 @@
             <form th:action="@{/job-listings(job-page=${jobPage})}" method="get">
                 <input type="text" class="search-input" id="keywords-filter" th:name="'keywords-filter'" th:value="${keywordsFilter}" placeholder="Keywords...">
                 <label for="type-filter" class="form-label mt-3">Job Type</label>
-                <select class="form-select" id="type-filter" th:name="type-filter">
+                <select class="form-select mb-3" id="type-filter" th:name="type-filter">
                   <option th:value="null" >No Filter</option>
                   <option th:value="Carpentry" th:selected="(${typeFilter} == 'Carpentry')">Carpentry</option>
                   <option th:value="Electrical" th:selected="(${typeFilter} == 'Electrical')">Electrical</option>
@@ -121,7 +116,7 @@
                     <label for="jobStartDate" class="form-label">Start Date</label>
                     <input type="text" class="form-control"
                            th:classappend="${jobStartDateErrorMessage != null && !jobStartDateErrorMessage.isEmpty()} ? ' is-invalid' : ''"
-                           id="jobStartDate" name="jobStartDate"
+                           id="jobStartDate" name="jobStartDate" autocomplete="off"
                            th:value="${jobStartDate}" placeholder="DD/MM/YYYY">
                     <div id="jobStartDateErrorMessage" th:text="${jobStartDateErrorMessage}" class="invalid-feedback"></div>
                 </div>
@@ -129,11 +124,12 @@
                     <label for="jobDueDate" class="form-label">Due Date</label>
                     <input type="text" class="form-control"
                            th:classappend="${jobDueDateErrorMessage != null && !jobDueDateErrorMessage.isEmpty()} ? ' is-invalid' : ''"
-                           id="jobDueDate" name="jobDueDate"
+                           id="jobDueDate" name="jobDueDate" autocomplete="off"
                            th:value="${jobDueDate}" placeholder="DD/MM/YYYY">
                     <div id="jobDueDateErrorMessage" th:text="${jobDueDateErrorMessage}" class="invalid-feedback"></div>
                 </div>
-                <button class="btn btn-primary" style="translate: 0 20px" type="submit">Filter results</button>
+                <button class="btn btn-primary" style="translate: 0 20px" type="submit">Search</button>
+                <a th:href="@{/job-listings}" style="translate: 0 20px" class="btn btn-secondary">Clear filters</a>
             </form>
           </div>
         </div>
@@ -206,7 +202,7 @@
             </span>
             <input type="text" class="search-input" id="keywords-filter-mobile" th:name="'keywords-filter'" th:value="${keywordsFilter}" placeholder="Keywords...">
             <label for="type-filter-mobile" class="form-label mt-3">Job Type</label>
-            <select class="form-select" id="type-filter-mobile" th:name="type-filter">
+            <select class="form-select mb-3" id="type-filter-mobile" th:name="type-filter">
               <option th:value="null" >No Filter</option>
               <option th:value="Carpentry" th:selected="(${typeFilter} == 'Carpentry')">Carpentry</option>
               <option th:value="Electrical" th:selected="(${typeFilter} == 'Electrical')">Electrical</option>
@@ -237,7 +233,8 @@
                      th:value="${jobDueDate}" placeholder="DD/MM/YYYY">
               <div id="jobDueDateMobileErrorMessage" th:text="${jobDueDateErrorMessage}" class="invalid-feedback"></div>
             </div>
-            <button class="btn btn-primary" style="translate: 0 20px" type="submit">Filter results</button>
+            <button class="btn btn-primary" style="translate: 0 20px" type="submit">Search</button>
+            <a th:href="@{/job-listings}" style="translate: 0 20px" class="btn btn-secondary">Clear filters</a>
           </form>
         </div>
       </div>
@@ -388,8 +385,6 @@
   })
 </script>
 <script>
-
-
   function openNav() {
     document.getElementById("mySidepanel").style.width = "90%";
   }

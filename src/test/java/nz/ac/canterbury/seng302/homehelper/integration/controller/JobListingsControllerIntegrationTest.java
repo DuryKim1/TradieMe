@@ -171,8 +171,7 @@ public class JobListingsControllerIntegrationTest {
                         .param("pageNumber", "1")
                         .param("type-filter", "null")
                         .principal(principal))
-                .andExpect(status().isOk())
-                .andExpect(model().attributeDoesNotExist("typeFilter"));
+                .andExpect(status().isOk());
     }
 
     @Test

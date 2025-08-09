@@ -7,10 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.service.ExpenseService;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,13 +31,16 @@ public class JobDetailsController {
     private final JobService jobService;
     private final RenovationRecordService renovationRecordService;
     private final UserService userService;
+    private final QuoteService quoteService;
 
     @Autowired
-    public JobDetailsController(JobService jobService, RenovationRecordService renovationRecordService, UserService userService, ExpenseService expenseService) {
+    public JobDetailsController(JobService jobService, RenovationRecordService renovationRecordService, UserService userService,
+                                ExpenseService expenseService, QuoteService quoteService) {
         this.jobService = jobService;
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
         this.expenseService = expenseService;
+        this.quoteService = quoteService;
     }
 
     /**
@@ -81,6 +81,13 @@ public class JobDetailsController {
             if (session.getAttribute("jobListingPageUrl") == null) {
                 session.setAttribute("jobListingPageUrl", request.getHeader("Referer"));
             }
+            String userEmail = principal.getName();
+            User user = userService.getUser(userEmail);
+            if (quoteService.checkIfAlreadyQuoted(user, jobService.getJobById(jobId))) {
+                model.addAttribute("quoted", true);
+            } else {
+                model.addAttribute("quoted", false);
+            }
             model.addAttribute("job", job);
             model.addAttribute("renovationRecord", job.getRenovationRecord());
             model.addAttribute("publicUser", publicUser);
@@ -94,8 +101,6 @@ public class JobDetailsController {
             model.addAttribute("lastPage", expenseService.getNumPages(allExpenses));
             model.addAttribute("loggedIn", principal != null);
             model.addAttribute("fromSearch", fromSearch);
-            String email = principal.getName();
-            User user = userService.getUser(email);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }

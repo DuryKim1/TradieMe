@@ -17,6 +17,10 @@ public class LocationService {
     public static final String CITY_INVALID = "City contains invalid characters";
     public static final String POSTCODE_INVALID = "Postcode contains invalid characters";
     public static final String COUNTRY_INVALID = "Country contains invalid characters";
+    public static final String CITY_EMPTY = "Country must not be empty if location supplied";
+    public static final String POSTCODE_EMPTY = "Country must not be empty if location supplied";
+    public static final String COUNTRY_EMPTY = "Country must not be empty if location supplied";
+
 
     @Autowired
     public LocationService(ValidationService validationService) {
@@ -66,6 +70,15 @@ public class LocationService {
         }
         if (errorMessages.contains("COUNTRY")) {
             model.addAttribute("countryErrorMessage", COUNTRY_INVALID);
+        }
+        if (errorMessages.contains("CITY_EMPTY")) {
+            model.addAttribute("cityErrorMessage", CITY_EMPTY);
+        }
+        if (errorMessages.contains("POSTCODE_EMPTY")) {
+            model.addAttribute("postcodeErrorMessage", POSTCODE_EMPTY);
+        }
+        if (errorMessages.contains("COUNTRY_EMPTY")) {
+            model.addAttribute("countryErrorMessage", COUNTRY_EMPTY);
         }
     }
 }

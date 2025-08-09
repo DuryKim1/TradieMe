@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -76,21 +77,29 @@ public class JobListingController {
 
         JobFilter filter = new JobFilter(keywordsFilter, typeFilter, cityFilter, suburbFilter, jobStartDate, jobDueDate);
         Map<String, List<String>> citySuburbs = renovationRecordService.getCityAndSuburb();
+        try {
+            jobService.validateJobFilter(filter);
+        } catch (IllegalArgumentException e) {
+            filter = new JobFilter(null, null, null, null, null, null);
+            setErrorMessages(model, e.getMessage());
+        }
+
         User user = userService.getUser(principal.getName());
         jobService.setNumberOfJobs(9);
         List<Job> filteredJobs = jobService.getFilteredJobs(filter);
         List<Integer> pages = jobService.getPageListPosted(jobPage, filteredJobs);
         List<Job> paginatedJobs = jobService.getPostedJobPages(jobPage, filteredJobs);
 
+        // Maybe delete?
         if ((pages.isEmpty() && jobPage > pages.size() + 1) ||
                 (!pages.isEmpty() && jobPage > pages.get(pages.size() - 1))) {
             throw new NullPointerException("Page number is above the range of available pages");
         }
+        // This ^
 
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
-
         session.removeAttribute("jobListingPageUrl");
         model.addAttribute("loggedIn", true);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
@@ -99,7 +108,7 @@ public class JobListingController {
         model.addAttribute("jobPage", jobPage);
         model.addAttribute("lastPage", jobService.getNumPages(filteredJobs));
         model.addAttribute("keywordsFilter", keywordsFilter != null ? keywordsFilter : "");
-        model.addAttribute("typeFilter", typeFilter);
+        model.addAttribute("typeFilter",  typeFilter != null ? typeFilter : "");
         model.addAttribute("jobStartDate", jobStartDate != null ? jobStartDate : "");
         model.addAttribute("jobDueDate", jobDueDate != null ? jobDueDate : "");
         model.addAttribute("cityFilter", cityFilter != null ?cityFilter : "");
@@ -108,7 +117,6 @@ public class JobListingController {
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
-
         return "jobListingPage";
     }
 

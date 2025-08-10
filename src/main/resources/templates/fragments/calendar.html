@@ -4,6 +4,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             let clickTimeout;
+            let longPressTimer;
             let recordId = `[[${recordId}]]`;
             let jobIds = `[[${jobIds}]]`;
             jobIds = jobIds.slice(1, -1).split(", ");
@@ -57,22 +58,37 @@
                 },
                 fixedWeekCount: false,
                 events: jobs,
-                // JavaScript code for checking for single and double-clicks on calendar events was provided by ChatGPT
+                // JavaScript code for checking for single and double-clicks, and tapping and holding
+                // on calendar events was provided by ChatGPT
                 eventDidMount: function (info) {
                     const el = info.el;
-                    el.addEventListener('click', function (e) {
-                        event.preventDefault();
-                        if (clickTimeout) {
-                            clearTimeout(clickTimeout);
-                            clickTimeout = null;
-                            onEventDoubleClick(info.event);
-                        } else {
-                            clickTimeout = setTimeout(() => {
-                                onEventSingleClick(info.event, e);
+                    if (isMobileView()) {
+                        el.addEventListener('touchstart', function() {
+                            longPressTimer = setTimeout(function() {
+                                window.location = info.event.extendedProps.editJobFormUrl;
+                            }, 500);
+                        });
+                        el.addEventListener('touchend', function() {
+                            clearTimeout(longPressTimer);
+                        });
+                        el.addEventListener('touchcancel', function() {
+                            clearTimeout(longPressTimer);
+                        });
+                    } else {
+                        el.addEventListener('click', function () {
+                            event.preventDefault();
+                            if (clickTimeout) {
+                                clearTimeout(clickTimeout);
                                 clickTimeout = null;
-                            }, 250);
-                        }
-                    });
+                                window.location = info.event.extendedProps.editJobFormUrl;
+                            } else {
+                                clickTimeout = setTimeout(() => {
+                                    console.log('Single click on event:', info.event.title);
+                                    clickTimeout = null;
+                                }, 250);
+                            }
+                        });
+                    }
                 },
                 // JavaScript code for changing calendar views for different screen sizes was provided by ChatGPT
                 windowResize: function () {
@@ -85,15 +101,11 @@
             document.querySelector('#nav-calendar-tab').addEventListener('shown.bs.tab', function () {
                 calendar.render();
             });
-            function onEventSingleClick(event, e) {
-                console.log('Single click on event:', event.title);
-            }
-
-            function onEventDoubleClick(event) {
-                window.location = event.extendedProps.editJobFormUrl;
-            }
             function getResponsiveView() {
-                return window.innerWidth < 768 ? 'dayGridWeek' : 'dayGridMonth';
+                return isMobileView() ? 'dayGridWeek' : 'dayGridMonth';
+            }
+            function isMobileView() {
+                return window.innerWidth < 768 || window.innerHeight < 768;
             }
         });
     </script>

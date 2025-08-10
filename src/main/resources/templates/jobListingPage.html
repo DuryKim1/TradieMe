@@ -108,10 +108,10 @@
                 </select>
                 <label for="city-filter" class="form-label mt-3">City</label>
                 <input type="text" class="form-control" id="city-filter" th:name="city-filter" th:value="${cityFilter}" autocomplete="off">
-                <ul class="suggestions" style="position: absolute" id="citySuggestions"></ul>
+                <ul hidden class="suggestions" style="position: absolute" id="citySuggestions"></ul>
                 <label for="suburb-filter" class="form-label mt-3">Suburb</label>
                 <input autocomplete="off" th:disabled="${cityFilter} == ''" type="text" class="form-control" id="suburb-filter" th:name="suburb-filter" th:value="${suburbFilter}">
-                <ul class="suggestions" style="position: absolute" id="suburbSuggestions"></ul>
+                <ul hidden class="suggestions" style="position: absolute" id="suburbSuggestions"></ul>
                 <div class="mb-3 mt-3">
                     <label for="jobStartDate" class="form-label">Start Date</label>
                     <input type="text" class="form-control"
@@ -213,10 +213,10 @@
             </select>
             <label for="city-filter-mobile" class="form-label mt-3">City</label>
             <input autocomplete="off" type="text" class="form-control" id="city-filter-mobile" th:name="city-filter" th:value="${cityFilter}">
-            <ul class="suggestions" style="position: absolute" id="citySuggestionsMobile"></ul>
+            <ul hidden class="suggestions" style="position: absolute" id="citySuggestionsMobile"></ul>
             <label for="suburb-filter-mobile" class="form-label mt-1">Suburb</label>
-            <input autocomplete="off" type="text" class="form-control" id="suburb-filter-mobile" th:name="suburb-filter" th:value="${suburbFilter}">
-            <ul class="suggestions" style="position: absolute" id="suburbSuggestionsMobile"></ul>
+            <input th:disabled="${cityFilter} == ''" autocomplete="off" type="text" class="form-control" id="suburb-filter-mobile" th:name="suburb-filter" th:value="${suburbFilter}">
+            <ul hidden class="suggestions" style="position: absolute" id="suburbSuggestionsMobile"></ul>
             <div class="mb-3 mt-3">
               <label for="jobStartDate" class="form-label">Start Date</label>
               <input type="text" class="form-control"
@@ -288,6 +288,7 @@
   const cityInput = document.getElementById("city-filter")
   const citySuggestions = document.getElementById("citySuggestions")
   cityInput.addEventListener("input", () => {
+    citySuggestions.hidden = false;
     suburbInput.disabled = !cityInput.value.trim();
     const value = cityInput.value.toLowerCase();
     citySuggestions.innerText = "";
@@ -299,6 +300,7 @@
       li.addEventListener("click", () => {
         cityInput.value = city;
         citySuggestions.innerText = "";
+        citySuggestions.hidden = true;
       });
       citySuggestions.appendChild(li)
     });
@@ -308,6 +310,7 @@
   const suburbInput = document.getElementById("suburb-filter")
   const suburbSuggestions = document.getElementById("suburbSuggestions")
   suburbInput.addEventListener("input", () => {
+    suburbSuggestions.hidden = false;
    const selectedCity = cityInput.value
    const suburbs = citySuburbMap[selectedCity] //Gets the suburbs associated with the inputted city.
    const suburbValue = suburbInput.value.toLowerCase();
@@ -318,27 +321,34 @@
      const li = document.createElement("li");
      li.textContent = suburb;
      li.addEventListener("click", () => {
-       suburbInput.value = suburbs;
+       suburbInput.value = suburb;
        suburbSuggestions.innerText = "";
+       suburbSuggestions.hidden = true;
      });
      suburbSuggestions.appendChild(li)
     });
-  })
+  });
   // Closes the auto-complete sections when the user clicks off of their inputs
-  document.addEventListener('click', (e) => {
-    if (!cityInput.contains(e.target) && !citySuggestions.contains(e.target)) {
-      citySuggestions.innerText = ""
-    }
-    if (!suburbInput.contains(e.target) && !suburbSuggestions.contains(e.target)) {
-      suburbSuggestions.innerText = ""
-    }
-  })
+  ['click', 'focusin'].forEach(function(t) {
+    document.addEventListener(t, (e) => {
+      if (!cityInput.contains(e.target) && !citySuggestions.contains(e.target)) {
+        citySuggestions.innerText = "";
+        citySuggestions.hidden = true;
+
+      }
+      if (!suburbInput.contains(e.target) && !suburbSuggestions.contains(e.target)) {
+        suburbSuggestions.innerText = "";
+        suburbSuggestions.hidden = true;
+      }
+    })
+  });
 
   //Mobile Auto-Complete
   const cityInputMobile = document.getElementById("city-filter-mobile")
   const citySuggestionsMobile = document.getElementById("citySuggestionsMobile")
   cityInputMobile.addEventListener("input", () => {
-    suburbInput.disabled = !cityInputMobile.value.trim();
+    citySuggestionsMobile.hidden = false;
+    suburbInputMobile.disabled = !cityInputMobile.value.trim();
     const value = cityInputMobile.value.toLowerCase();
     citySuggestionsMobile.innerText = "";
     if (value === "") return;
@@ -349,6 +359,7 @@
       li.addEventListener("click", () => {
         cityInputMobile.value = city;
         citySuggestionsMobile.innerText = "";
+        citySuggestionsMobile.hidden = true;
       });
       citySuggestionsMobile.appendChild(li)
     });
@@ -358,6 +369,7 @@
   const suburbInputMobile = document.getElementById("suburb-filter-mobile")
   const suburbSuggestionsMobile = document.getElementById("suburbSuggestionsMobile")
   suburbInputMobile.addEventListener("input", () => {
+    suburbSuggestionsMobile.hidden = false;
     const selectedCity = cityInputMobile.value
     const suburbs = citySuburbMap[selectedCity] //Gets the suburbs associated with the inputted city.
     const suburbValue = suburbInputMobile.value.toLowerCase();
@@ -368,21 +380,26 @@
       const li = document.createElement("li");
       li.textContent = suburb;
       li.addEventListener("click", () => {
-        suburbInputMobile.value = suburbs;
+        suburbInputMobile.value = suburb;
         suburbSuggestionsMobile.innerText = "";
+        suburbSuggestionsMobile.hidden = true;
       });
       suburbSuggestionsMobile.appendChild(li)
     });
-  })
+  });
   // Closes the auto-complete sections when the user clicks off of their inputs
-  document.addEventListener('click', (e) => {
-    if (!cityInputMobile.contains(e.target) && !citySuggestionsMobile.contains(e.target)) {
-      citySuggestionsMobile.innerText = ""
-    }
-    if (!suburbInputMobile.contains(e.target) && !suburbSuggestionsMobile.contains(e.target)) {
-      suburbSuggestionsMobile.innerText = ""
-    }
-  })
+  ['click', 'focusin'].forEach(function(t) {
+    document.addEventListener(t, (e) => {
+      if (!cityInputMobile.contains(e.target) && !citySuggestionsMobile.contains(e.target)) {
+        citySuggestionsMobile.innerText = ""
+        citySuggestionsMobile.hidden = true;
+      }
+      if (!suburbInputMobile.contains(e.target) && !suburbSuggestionsMobile.contains(e.target)) {
+        suburbSuggestionsMobile.innerText = ""
+        suburbSuggestionsMobile.hidden = true;
+      }
+    })
+  });
 </script>
 <script>
   function openNav() {

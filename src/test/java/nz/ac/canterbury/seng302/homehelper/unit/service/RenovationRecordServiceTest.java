@@ -16,10 +16,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import jakarta.persistence.Tuple;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+
+import java.util.*;
 import java.util.stream.Stream;
 
 @ExtendWith(MockitoExtension.class)
@@ -227,5 +227,36 @@ public class RenovationRecordServiceTest {
         List<RenovationRecord> recordsList = makeRenovationRecordList(38);
 
         Assertions.assertEquals(recordsList.subList(36, 38), renovationRecordService.getRenovationRecordPages(currentPage, recordsList));
+    }
+
+    @Test
+    public void getCityandSuburb_ReturnsExpectedCityandSuburb() {
+        Tuple tuple1 = Mockito.mock(Tuple.class);
+        Tuple tuple2 = Mockito.mock(Tuple.class);
+        Tuple tuple3 = Mockito.mock(Tuple.class);
+        Tuple tuple4 = Mockito.mock(Tuple.class);
+
+        Mockito.when(tuple1.get(0)).thenReturn("Christchurch");
+        Mockito.when(tuple1.get(1)).thenReturn("Ilam");
+
+        Mockito.when(tuple2.get(0)).thenReturn("Auckland");
+        Mockito.when(tuple2.get(1)).thenReturn("Epsom");
+
+        Mockito.when(tuple3.get(0)).thenReturn("Tauranga");
+        Mockito.when(tuple3.get(1)).thenReturn("Greerton");
+
+        Mockito.when(tuple4.get(0)).thenReturn("Christchurch");
+        Mockito.when(tuple4.get(1)).thenReturn("Riccarton");
+
+        Mockito.when(renovationRecordRepository.findCitySuburbs()).thenReturn(List.of(tuple1, tuple2, tuple3, tuple4));
+
+        Map<String, List<String>> expected = new HashMap<>();
+        expected.put("Christchurch", List.of("Ilam", "Riccarton"));
+        expected.put("Auckland", List.of("Epsom"));
+        expected.put("Tauranga", List.of("Greerton"));
+
+        Map<String, List<String>> actual = renovationRecordService.getCityAndSuburb();
+
+        Assertions.assertEquals(expected, actual);
     }
 }

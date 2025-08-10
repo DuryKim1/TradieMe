@@ -625,10 +625,10 @@ public class JobService {
             }).toList();
         }
         if (filter.city() != null && !filter.city().isEmpty()) {
-            jobs = jobs.stream().filter(j -> Objects.equals(j.getRenovationRecord().getCity().toUpperCase(), filter.city().toUpperCase())).toList();
+            jobs = jobs.stream().filter(j -> j.getRenovationRecord().getCity() != null && Objects.equals(j.getRenovationRecord().getCity().toUpperCase(), filter.city().toUpperCase())).toList();
         }
         if (filter.suburb() != null && !filter.suburb().isEmpty()) {
-            jobs = jobs.stream().filter(j -> Objects.equals(j.getRenovationRecord().getSuburb().toUpperCase(), filter.suburb().toUpperCase())).toList();
+            jobs = jobs.stream().filter(j -> j.getRenovationRecord().getSuburb() != null && Objects.equals(j.getRenovationRecord().getSuburb().toUpperCase(), filter.suburb().toUpperCase())).toList();
         }
         return jobs;
     }

@@ -8,3 +8,13 @@ Feature: U10004 - As a tradie, I want to see all of the quotes that I have submi
     Given I am on the My Quotes Page
     When Another user creates a quote for a job I own
     Then I can see a list that contains that received quote
+
+  Scenario Outline: AC4 - I can filter quotes by status
+    Given I am a logged in user on the My Quotes page
+    When I filter quotes by "<status>"
+    Then I can see only quotes with that "<status>"
+    Examples:
+    |status  |
+    |Pending |
+    |Accepted|
+    |Rejected|

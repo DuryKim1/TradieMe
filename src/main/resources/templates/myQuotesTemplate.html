@@ -127,18 +127,19 @@
                   </div>
                   <div class="modal-footer">
                     <button type="button" class="btn btn-success" data-bs-dismiss="modal">Accept</button>
-                    <button type="submit" class="btn btn-danger" data-bs-dismiss="modal">Reject</button>
+<!--                    <button type="submit" class="btn btn-danger" data-bs-dismis="modal" data-bs-toggle="modal" data-bs-target="#rejectQuoteModal" th:data-quote-id="${quote.getId()}">Reject</button>-->
+                    <form th:action="@{/reject-quote}" method="post">
+                      <input type="hidden" th:name="quoteId" id="confirmQuoteReject" th:value="${quote.getId()}">
+                      <button type="submit" class="btn btn-danger" data-bs-dismis="modal">Reject</button>
+                    </form>
                   </div>
               </div>
             </div>
           </div>
-
-
         </div>
       </div>
     </div>
   </div>
-
 </div>
 
 <form id="retractForm" action="/my-quotes" method="POST" style="display: none;">

@@ -71,26 +71,26 @@ public class JobFormController {
     /**
      * Posts the name, description, due date and selected renovation record rooms entered into the form
      * and creates a new job using them
-     * @param jobName Job name entered into the form
+     * @param recordId       ID of the renovation record the job will belong to
+     * @param jobName        Job name entered into the form
      * @param jobDescription Job description entered into the form
-     * @param jobType Job type entered into the form
-     * @param jobDueDate Job due date entered into the form
-     * @param jobStartDate Job start date entered into the form
-     * @param selectedRooms Room names selected in the form
-     * @param recordId ID of the renovation record the job will belong to
-     * @param principal the currently authenticated user
-     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param jobType        Job type entered into the form
+     * @param jobDueDate     Job due date entered into the form
+     * @param jobStartDate   Job start date entered into the form
+     * @param selectedRooms  Room names selected in the form
+     * @param principal      the currently authenticated user
+     * @param model          (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf jobFormTemplate
      */
     @PostMapping("/my-renovations/create-job")
     public String postNewJob(
+            @RequestParam(name = "recordId") long recordId,
             @RequestParam(name = "newJobName") String jobName,
             @RequestParam(name = "jobDescription") String jobDescription,
             @RequestParam(name = "jobType") String jobType,
             @RequestParam(name = "jobDueDate") String jobDueDate,
             @RequestParam(name = "jobStartDate") String jobStartDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
-            @RequestParam(name = "recordId") long recordId,
             @RequestParam(name = "search", required = false) String search,
             Principal principal,
             Model model) {

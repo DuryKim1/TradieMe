@@ -83,7 +83,7 @@ public class JobService {
      */
     public Job getAndAuthenticateJob(long id, RenovationRecord record) {
         Job job = getJobById(id);
-        job = (job != null && job.getRenovationRecord() == record) ? job : null;
+        job = (job != null && Objects.equals(job.getRenovationRecord().getId(), record.getId())) ? job : null;
         return job;
     }
 

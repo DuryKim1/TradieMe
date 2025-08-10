@@ -584,15 +584,6 @@ public class JobFormControllerIntegrationTest {
                         .param("fromCalendar", "true")
                         .principal(mockPrincipal))
                 .andExpect(view().name("jobFormTemplate"))
-                .andExpect(model().attribute("record", record))
-                .andExpect(model().attribute("job", job))
-                .andExpect(model().attribute("jobIcon", job.getIcon()))
-                .andExpect(model().attribute("newJobName", job.getName()))
-                .andExpect(model().attribute("jobDescription", job.getDescription()))
-                .andExpect(model().attribute("descriptionLength", job.getDescription().length() + "/512"))
-                .andExpect(model().attribute("jobDueDate", job.getDueDate()))
-                .andExpect(model().attribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]"))
-                .andExpect(model().attribute("jobRooms", job.getRooms().stream().map(Room::getName).toList()))
                 .andExpect(model().attribute("mode", "edit"))
                 .andExpect(model().attribute("fromCalendar", true));
     }

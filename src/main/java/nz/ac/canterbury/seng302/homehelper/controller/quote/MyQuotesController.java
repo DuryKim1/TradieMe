@@ -133,9 +133,8 @@ public class MyQuotesController {
         Quote quote = quoteService.findQuoteById(quoteId);
         Job job = quote.getJob();
 
-        quote.setStatus("rejected");
+        quote.setStatus("Rejected");
         quoteService.addQuote(quote);
-        System.out.println(quote.getStatus()+ ":" + quoteId);
         User user = quote.getUser();
         String email = user.getEmail();
         taskScheduler.schedule(

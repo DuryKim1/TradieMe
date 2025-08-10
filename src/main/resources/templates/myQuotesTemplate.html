@@ -72,7 +72,7 @@
         <h4 th:if="${receivedQuotes.size() == 0}">No received quotes.</h4>
         <div class="col" th:each="quote : ${receivedQuotes}">
           <div class="card h-100 shadow-sm">
-            <div type="button" class="card-body d-flex justify-content-between align-items-center" data-bs-toggle="modal" data-bs-target="#receivedQuoteDetails">
+            <div type="button" class="card-body d-flex justify-content-between align-items-center" data-bs-toggle="modal" th:data-bs-target="'#receivedQuoteDetails'+${quote.getId()}">
               <div class="d-block">
                 <h5 class="card-title" th:text="'For: ' + ${quote.getJob().getName()}"></h5>
                 <h6 class="card-subtitle mb-2" th:text="'By ' + ${quote.getUser().getFirstName()} + ' ' + ${quote.getUser().getLastName()}"></h6>
@@ -84,7 +84,7 @@
             </div>
           </div>
 
-          <div class="modal fade" id="receivedQuoteDetails" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+          <div class="modal fade" th:id="'receivedQuoteDetails' + ${quote.getId()}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
             <div class="modal-dialog modal-dialog-centered">
               <div class="modal-content">
                 <div class="modal-header">

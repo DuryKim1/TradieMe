@@ -562,4 +562,38 @@ public class JobFormControllerIntegrationTest {
                 .andExpect(view().name("jobFormTemplate"))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    public void testGetEditJobForm_AccessedFromCalendar_FromCalendarTrue() throws Exception {
+        Principal mockPrincipal = Mockito.mock(Principal.class);
+        Mockito.when(mockPrincipal.getName()).thenReturn("jane@doe.nz");
+
+        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", List.of(), String.valueOf(mockPrincipal.getName()));
+        record.setId(1L);
+        Job job = new Job("Job", "Job", null, null);
+        job.setId(1L);
+        job.setRenovationRecord(record);
+        record.setJobs(List.of(job));
+        Mockito.when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
+        Mockito.when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
+
+        mockMvc.perform(get("/my-renovations/edit-job")
+                        .param("recordId", Long.toString(record.getId()))
+                        .param("jobId", Long.toString(job.getId()))
+                        .param("search", "false")
+                        .param("fromCalendar", "true")
+                        .principal(mockPrincipal))
+                .andExpect(view().name("jobFormTemplate"))
+                .andExpect(model().attribute("record", record))
+                .andExpect(model().attribute("job", job))
+                .andExpect(model().attribute("jobIcon", job.getIcon()))
+                .andExpect(model().attribute("newJobName", job.getName()))
+                .andExpect(model().attribute("jobDescription", job.getDescription()))
+                .andExpect(model().attribute("descriptionLength", job.getDescription().length() + "/512"))
+                .andExpect(model().attribute("jobDueDate", job.getDueDate()))
+                .andExpect(model().attribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]"))
+                .andExpect(model().attribute("jobRooms", job.getRooms().stream().map(Room::getName).toList()))
+                .andExpect(model().attribute("mode", "edit"))
+                .andExpect(model().attribute("fromCalendar", true));
+    }
 }

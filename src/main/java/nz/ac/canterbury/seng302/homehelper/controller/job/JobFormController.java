@@ -58,6 +58,7 @@ public class JobFormController {
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("descriptionLength", "0/512");
             model.addAttribute("search", search);
+            model.addAttribute("fromCalendar", false);
             return "jobFormTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
@@ -148,6 +149,7 @@ public class JobFormController {
             @RequestParam(name = "recordId") long recordId,
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "search", required = false) String search,
+            @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
             Model model,
             Principal principal) {
         logger.info("GET /my-renovations/edit-job");
@@ -169,6 +171,7 @@ public class JobFormController {
             model.addAttribute("jobRooms", job.getRooms().stream().map(Room::getName).toList());
             model.addAttribute("mode", "edit");
             model.addAttribute("search", search);
+            model.addAttribute("fromCalendar", fromCalendar);
 
             return "jobFormTemplate";
         } catch (NullPointerException e) {

@@ -130,6 +130,7 @@ public class RenovationDetailsController {
             model.addAttribute("jobNames", jobs.stream().map(Job::getName).toList());
             model.addAttribute("jobStartDates", jobService.convertJobStartDatesForCalendar(jobs));
             model.addAttribute("jobDueDates", jobService.convertJobDueDatesForCalendar(jobs));
+            model.addAttribute("jobStatuses", jobs.stream().map(Job::getStatus).toList());
 
             String email = principal.getName();
             User user = userService.getUser(email);

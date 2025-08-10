@@ -13,12 +13,14 @@
             jobStartDates = jobStartDates.slice(1, -1).split(", ");
             let jobDueDates = `[[${jobDueDates}]]`;
             jobDueDates = jobDueDates.slice(1, -1).split(", ");
+            let jobStatuses = `[[${jobStatuses}]]`;
+            jobStatuses = jobStatuses.slice(1, -1).split(", ");
             let jobs = [];
             for (let i = 0; i < jobNames.length; i++) {
                 let job = {
                     title: jobNames[i],
                     extendedProps: {
-                        editJobFormUrl: '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]
+                        editJobFormUrl: '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true'
                     }
                 }
                 if (jobStartDates[i] !== "null" && jobDueDates[i] !== "null") {
@@ -32,6 +34,10 @@
                     job.start = jobStartDates[i]
                     job.end = null
                     job.title = jobNames[i] + ' starts'
+                }
+                job.classNames = [jobStatuses[i].toLowerCase().replace(" ", "")]
+                if (jobStatuses[i] === "Blocked") {
+                    job.textColor = "black"
                 }
                 jobs.push(job)
             }
@@ -59,7 +65,7 @@
                         if (clickTimeout) {
                             clearTimeout(clickTimeout);
                             clickTimeout = null;
-                            onEventDoubleClick(info.event, e);
+                            onEventDoubleClick(info.event);
                         } else {
                             clickTimeout = setTimeout(() => {
                                 onEventSingleClick(info.event, e);
@@ -83,7 +89,7 @@
                 console.log('Single click on event:', event.title);
             }
 
-            function onEventDoubleClick(event, e) {
+            function onEventDoubleClick(event) {
                 window.location = event.extendedProps.editJobFormUrl;
             }
             function getResponsiveView() {

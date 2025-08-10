@@ -193,4 +193,14 @@ public class QuoteService {
         }
         return false;
     }
+
+    /**
+     * Finds a quote based of a quote id
+     * @param id a quote id
+     * @return Returns a quote or null if no quote exists with given id
+     */
+    public Quote findQuoteById(Long id) {
+        return quoteRepository.findById(id).orElse(null);
+    }
+
 }

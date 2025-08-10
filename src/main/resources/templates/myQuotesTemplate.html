@@ -148,6 +148,24 @@
   <input type="hidden" th:name="_csrf" th:value="${_csrf.token}">
 </form>
 
+<!--Modal for rejecting quotes-->
+<div class="modal fade" data-bs-keyboard="false" tabindex="-1" id="rejectQuoteModal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body">
+                Are you sure you want to reject this quote?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelQuoteReject" data-bs-target="#receivedQuoteDetails" data-bs-toggle="modal" data-bs-dismiss="modal">Cancel</button>
+                <form th:action="@{/reject-quote}" method="post">
+                    <input type="hidden" th:name="quoteId" id="confirmQuoteReject">
+                    <button type="submit" class="btn btn-danger" data-bs-dismis="modal">Reject</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 </body>
 <script>
   // Chatgpt helped me write this javascript -Luke
@@ -161,6 +179,15 @@
       window.location.href = `/my-quotes?status=${encodedStatus}`;
     }
   }
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+  document.addEventListener("show.bs.modal", function (event) {
+    let button = event.relatedTarget;
+    let quoteId = button.getAttribute("data-quote-id");
+    document.getElementById("confirmQuoteReject").value = quoteId;
+    document.getElementById("cancelQuoteReject").setAttribute("data-bs-target", "#receivedQuoteDetails"+quoteId);
+    console.log(quoteId)
+  });
 
   document.addEventListener("DOMContentLoaded", function () {
     const tabLinks = document.querySelectorAll('a[data-bs-toggle="tab"]');

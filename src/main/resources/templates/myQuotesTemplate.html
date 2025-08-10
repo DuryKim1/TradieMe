@@ -42,26 +42,27 @@
                 <div class="rounded-3 px-3 py-1" th:classappend='${quote.getStatus().toLowerCase()}' th:text="${quote.getStatus()}"></div>
               </div>
             </div>
-          </div>
 
-          <div class="modal fade" id="sentQuoteDetails" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered">
-              <div class="modal-content">
-                <div class="modal-header">
-                  <h5 class="modal-title" th:text="'$' + ${quote.getPrice()} + ' for ' + ${quote.getWorkTime()} + 'h'"></h5>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                  <h6 th:text="'For: ' + ${quote.getJob().getName()}"></h6>
-                  <h6 th:text="${quote.getDescription()}"></h6>
-                  <h6 th:text="'Email: ' + ${quote.getEmail()}"></h6>
-                  <h6 th:text="'Phone number: ' + ${quote.getPhoneNumber()}"></h6>
-                </div>
-                <div class="modal-footer">
-                  <button type="submit" class="btn btn-danger" data-bs-dismiss="modal">Retract</button>
+            <div class="modal fade" id="sentQuoteDetails" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title" th:text="'$' + ${quote.getPrice()} + ' for ' + ${quote.getWorkTime()} + 'h'"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    <h6 th:text="'For: ' + ${quote.getJob().getName()}"></h6>
+                    <h6 th:text="${quote.getDescription()}"></h6>
+                    <h6 th:text="'Email: ' + ${quote.getEmail()}"></h6>
+                    <h6 th:text="'Phone number: ' + ${quote.getPhoneNumber()}"></h6>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger" data-bs-dismiss="modal">Retract</button>
+                  </div>
                 </div>
               </div>
             </div>
+
           </div>
         </div>
       </div>
@@ -71,7 +72,7 @@
         <h4 th:if="${receivedQuotes.size() == 0}">No received quotes.</h4>
         <div class="col" th:each="quote : ${receivedQuotes}">
           <div class="card h-100 shadow-sm">
-            <div type="button" class="card-body d-flex justify-content-between align-items-center" data-bs-toggle="modal" data-bs-target="#receivedQuoteDetails">
+            <div type="button" class="card-body d-flex justify-content-between align-items-center" data-bs-toggle="modal" th:data-bs-target="'#receivedQuoteDetails-' + ${quote.id}">
               <div class="d-block">
                 <h5 class="card-title" th:text="'For: ' + ${quote.getJob().getName()}"></h5>
                 <h6 class="card-subtitle mb-2" th:text="'By ' + ${quote.getUser().getFirstName()} + ' ' + ${quote.getUser().getLastName()}"></h6>
@@ -85,32 +86,34 @@
               </div>
             </div>
           </div>
+
+          <div class="modal fade" th:id="'receivedQuoteDetails-' + ${quote.id}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title" th:text="'$' + ${quote.getPrice()} + ' for ' + ${quote.getWorkTime()} + 'h'"></h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                  <h6 th:text="'For: ' + ${quote.getJob().getName()}"></h6>
+                  <h6 th:text="'By: ' + ${quote.getUser().getFirstName()} + ' ' + ${quote.getUser().getLastName()}"></h6>
+                  <h6 th:text="${quote.getDescription()}"></h6>
+                  <h6 th:text="'Email: ' + ${quote.getEmail()}"></h6>
+                </div>
+                <div class="modal-footer">
+                  <button th:if="${quote.getStatus().equals('Pending')}" type="button" class="btn btn-success" id="detailsModelAccept"
+                          data-bs-toggle="modal" data-bs-target="#confirmAccept" th:data-quote-id="${quote.getId()}">Accept</button>
+                  <button th:if="${quote.getStatus().equals('Pending')}" type="submit" class="btn btn-danger" data-bs-dismiss="modal">Reject</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </div>
-<div class="modal fade" id="receivedQuoteDetails" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" th:text="'$' + ${quote.getPrice()} + ' for ' + ${quote.getWorkTime()} + 'h'"></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <h6 th:text="'For: ' + ${quote.getJob().getName()}"></h6>
-                <h6 th:text="'By: ' + ${quote.getUser().getFirstName()} + ' ' + ${quote.getUser().getLastName()}"></h6>
-                <h6 th:text="${quote.getDescription()}"></h6>
-                <h6 th:text="'Email: ' + ${quote.getEmail()}"></h6>
-                <h6 th:text="'Phone number: ' + ${quote.getPhoneNumber()}"></h6>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-success" data-bs-dismiss="modal">Accept</button>
-                <button type="submit" class="btn btn-danger" data-bs-dismiss="modal">Reject</button>
-            </div>
-        </div>
-    </div>
-</div>
+
 <!--Modal for accepting quotes-->
 <div class="modal fade" id="confirmAccept" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
@@ -158,6 +161,14 @@
       let quoteId = button.getAttribute("data-quote-id");
       document.getElementById("acceptQuoteButton").setAttribute("data-quote-id", quoteId);
     });
+
+    let modalAccept = document.getElementById("detailsModelAccept");
+
+    modalAccept.addEventListener("show.bs.modal", function (event) {
+      let button = event.relatedTarget;
+      let quoteId = button.getAttribute("data-quote-id");
+      document.getElementById("acceptQuoteButton").setAttribute("data-quote-id", quoteId);
+    });
   });
 
   document.getElementById('acceptQuoteButton').addEventListener('click', function () {
@@ -167,7 +178,6 @@
 
     document.getElementById('confirmAccept').addEventListener('hidden.bs.modal', function () {
       const quoteId = document.getElementById("acceptQuoteButton").getAttribute("data-quote-id")
-      console.log(quoteId)
       document.getElementById("modalQuoteId").value = quoteId;
       document.getElementById("modalQuoteId2").value = quoteId;
 
@@ -175,6 +185,8 @@
       retractJobModal.show();
     }, { once: true });
   });
+
+  document.getElementById()
 
 
 </script>

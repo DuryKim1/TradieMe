@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -64,6 +65,8 @@ public class JobListingController {
             @RequestParam(name = "jobStartDate", required = false) String jobStartDate,
             @RequestParam(name = "jobDueDate", required = false) String jobDueDate,
             @RequestParam(name = "type-filter", required = false) String typeFilter,
+            @RequestParam(name = "city-filter", required = false) String cityFilter,
+            @RequestParam(name = "suburb-filter", required = false) String suburbFilter,
             Principal principal,
             HttpSession session,
             Model model) {
@@ -72,11 +75,12 @@ public class JobListingController {
             typeFilter = null;
         }
 
-        JobFilter filter = new JobFilter(keywordsFilter, typeFilter, null, jobStartDate, jobDueDate);
+        JobFilter filter = new JobFilter(keywordsFilter, typeFilter, cityFilter, suburbFilter, jobStartDate, jobDueDate);
+        Map<String, List<String>> citySuburbs = renovationRecordService.getCityAndSuburb();
         try {
             jobService.validateJobFilter(filter);
         } catch (IllegalArgumentException e) {
-            filter = new JobFilter(null, null, null, null, null);
+            filter = new JobFilter(null, null, null, null, null, null);
             setErrorMessages(model, e.getMessage());
         }
 
@@ -85,6 +89,13 @@ public class JobListingController {
         List<Job> filteredJobs = jobService.getFilteredJobs(filter);
         List<Integer> pages = jobService.getPageListPosted(jobPage, filteredJobs);
         List<Job> paginatedJobs = jobService.getPostedJobPages(jobPage, filteredJobs);
+
+        // Maybe delete?
+        if ((pages.isEmpty() && jobPage > pages.size() + 1) ||
+                (!pages.isEmpty() && jobPage > pages.get(pages.size() - 1))) {
+            throw new NullPointerException("Page number is above the range of available pages");
+        }
+        // This ^
 
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
@@ -100,6 +111,9 @@ public class JobListingController {
         model.addAttribute("typeFilter",  typeFilter != null ? typeFilter : "");
         model.addAttribute("jobStartDate", jobStartDate != null ? jobStartDate : "");
         model.addAttribute("jobDueDate", jobDueDate != null ? jobDueDate : "");
+        model.addAttribute("cityFilter", cityFilter != null ?cityFilter : "");
+        model.addAttribute("suburbFilter", suburbFilter != null ? suburbFilter : "");
+        model.addAttribute("citySuburb", citySuburbs);
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
@@ -113,26 +127,28 @@ public class JobListingController {
             @RequestParam(name = "jobStartDate", required = false) String jobStartDate,
             @RequestParam(name = "jobDueDate", required = false) String jobDueDate,
             @RequestParam(name = "type-filter", required = false) String typeFilter,
+            @RequestParam(name = "city-filter", required = false) String cityFilter,
+            @RequestParam(name = "suburb-filter", required = false) String suburbFilter,
             Principal principal,
             Model model) {
         logger.info("POST /job-listings-filter");
-
+        JobFilter filter = new JobFilter(keywordsFilter, typeFilter, cityFilter, suburbFilter, jobStartDate, jobDueDate);
         try {
-            JobFilter filter = new JobFilter(keywordsFilter, null, null, jobStartDate, jobDueDate);
             jobService.validateJobFilter(filter);
-
             return "redirect:/job-listings" +
                     "?job-page=1" +
                     "&keywords-filter=" + keywordsFilter +
                     "&jobStartDate=" + jobStartDate +
                     "&jobDueDate=" + jobDueDate +
-                    "&type-filter=" + typeFilter;
+                    "&type-filter=" + typeFilter +
+                    "&city-filter=" + cityFilter +
+                    "&suburb-filter=" + suburbFilter;
         } catch (IllegalArgumentException e) {
-            JobFilter filter = new JobFilter(keywordsFilter, null, null, jobStartDate, jobDueDate);
             jobService.setNumberOfJobs(9);
             List<Job> filteredJobs = jobService.getFilteredJobs(filter);
             List<Integer> pages = jobService.getPageListPosted(jobPage, filteredJobs);
             List<Job> paginatedJobs = jobService.getPostedJobPages(jobPage, filteredJobs);
+            Map<String, List<String>> citySuburbs = renovationRecordService.getCityAndSuburb();
 
             model.addAttribute("loggedIn", true);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
@@ -144,6 +160,9 @@ public class JobListingController {
             model.addAttribute("typeFilter", typeFilter);
             model.addAttribute("jobStartDate", jobStartDate != null ? jobStartDate : "");
             model.addAttribute("jobDueDate", jobDueDate != null ? jobDueDate : "");
+            model.addAttribute("cityFilter", cityFilter != null ?cityFilter : "");
+            model.addAttribute("suburbFilter", suburbFilter != null ? suburbFilter : "");
+            model.addAttribute("citySuburb", citySuburbs);
 
             setErrorMessages(model, e.getMessage());
             return "jobListingPage";
@@ -164,12 +183,15 @@ public class JobListingController {
             @RequestParam(name = "keywords-filter", required = false) String keywordsFilter,
             @RequestParam(name = "jobStartDate", required = false) String jobStartDate,
             @RequestParam(name = "jobDueDate", required = false) String jobDueDate,
-            @RequestParam(name = "type-filter", required = false) String typeFilter) {
+            @RequestParam(name = "type-filter", required = false) String typeFilter,
+            @RequestParam(name = "city-filter", required = false) String cityFilter,
+            @RequestParam(name = "suburb-filter", required = false) String suburbFilter) {
         logger.info("POST /job-listings-page-number");
         JobFilter filter = new JobFilter(
                 keywordsFilter,
                 typeFilter,
-                null,
+                cityFilter,
+                suburbFilter,
                 jobStartDate,
                 jobDueDate
         );
@@ -185,11 +207,17 @@ public class JobListingController {
                     "?job-page=%s" +
                     "&keywords-filter=%s" +
                     "&jobStartDate=%s" +
-                    "&jobDueDate=%s",
+                    "&jobDueDate=%s" +
+                    "&type-filter=%s" +
+                    "&city-filter=%s" +
+                    "&suburb-filter=%s",
                     currentPageNumber,
                     keywordsFilter != null ? keywordsFilter : "",
                     jobStartDate,
-                    jobDueDate
+                    jobDueDate,
+                    typeFilter,
+                    cityFilter,
+                    suburbFilter
             );
         } catch (Exception e) {
             logger.warn(e.getMessage());

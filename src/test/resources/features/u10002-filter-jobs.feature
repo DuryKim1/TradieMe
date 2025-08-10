@@ -72,3 +72,28 @@ Feature: U10002
       | 01/01/2024 |
       | 06/08/2025 |
       | 31/12/2024 |
+
+  Scenario Outline: AC6.1 - Filter jobs by city
+    Given I am on the Available Jobs page
+    When I select the city "<city>" and click filter results
+    Then I am shown only posted jobs whose city is "<city>"
+    Examples:
+      | city         |
+      | Christchurch |
+      | Auckland     |
+
+  Scenario Outline: AC6.2 - Filter jobs by city and suburb
+    Given I am on the Available Jobs page
+    When I select the city "<city>" and suburb "<suburb>" and click filter results
+    Then I am shown only posted jobs whose city is "<city>" and suburb is "<suburb>"
+    Examples:
+      | city         | suburb           |
+      | Christchurch | Ilam             |
+      | Auckland     | Epsom            |
+      | Auckland     | Auckland Central |
+
+  Scenario: AC9 - I can clear job filters I have entered
+    Given I am on the Available Jobs page
+    And I have added some job filters
+    When I click the Clear Filters button
+    Then All job filters are cleared

@@ -119,4 +119,30 @@ public class MyQuotesController {
         );
         return "redirect:/my-quotes";
     }
+
+    /**
+     * Post mapping for rejecting a quote
+     * @param quoteId The id of the quote which is getting rejected
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the currently authenticated user
+     * @return Redirects user back to the my-quotes page
+     */
+    @PostMapping("/reject-quote")
+    public String acceptQuote(@RequestParam(name = "quoteId") long quoteId,
+                              Model model, Principal principal) {
+        Quote quote = quoteService.findQuoteById(quoteId);
+        Job job = quote.getJob();
+
+        quote.setStatus("rejected");
+        quoteService.addQuote(quote);
+        System.out.println(quote.getStatus()+ ":" + quoteId);
+        User user = quote.getUser();
+        String email = user.getEmail();
+        taskScheduler.schedule(
+                () -> emailService.sendQuoteRejectedEmail(email, job),
+                Instant.now()
+        );
+        return "redirect:/my-quotes";
+    }
+
 }

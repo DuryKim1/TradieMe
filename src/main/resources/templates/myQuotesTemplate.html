@@ -73,7 +73,7 @@
         </div>
       </div>
       <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%, -50%);" id="sentPagination">
-        <div th:replace="~{fragments/Pagination.html :: page-navigation(
+        <div th:replace="~{fragments/pagination.html :: page-navigation(
           @{/my-quotes(status=${status},receivedPage=${receivedPage})},
           ${sentResults},
           ${sentPage},
@@ -127,7 +127,7 @@
         </div>
       </div>
       <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%, -50%);" id="receivedPagination">
-        <div th:replace="~{fragments/Pagination.html :: page-navigation(
+        <div th:replace="~{fragments/pagination.html :: page-navigation(
           @{/my-quotes(status=${status},sentPage=${sentPage})},
           ${receivedResults},
           ${receivedPage},

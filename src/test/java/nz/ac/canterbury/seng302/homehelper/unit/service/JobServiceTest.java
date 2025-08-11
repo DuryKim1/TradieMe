@@ -18,11 +18,13 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -49,9 +51,9 @@ public class JobServiceTest {
 
         Job capturedJob = formResultCaptor.getValue();
         Assertions.assertNotNull(capturedJob);
-        Assertions.assertEquals("Job 1", capturedJob.getName());
-        Assertions.assertEquals("First job", capturedJob.getDescription());
-        Assertions.assertEquals("01/01/3025", capturedJob.getDueDate());
+        assertEquals("Job 1", capturedJob.getName());
+        assertEquals("First job", capturedJob.getDescription());
+        assertEquals("01/01/3025", capturedJob.getDueDate());
     }
 
     @Test
@@ -67,9 +69,9 @@ public class JobServiceTest {
 
         Job capturedJob = formResultCaptor.getValue();
         Assertions.assertNotNull(capturedJob);
-        Assertions.assertEquals("Job 2", capturedJob.getName());
-        Assertions.assertEquals("Second job", capturedJob.getDescription());
-        Assertions.assertNull(capturedJob.getDueDate());
+        assertEquals("Job 2", capturedJob.getName());
+        assertEquals("Second job", capturedJob.getDescription());
+        assertNull(capturedJob.getDueDate());
     }
 
     static Stream<Arguments> jobNameErrorMessages() {
@@ -87,7 +89,7 @@ public class JobServiceTest {
 
         List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
 
-        Assertions.assertEquals(jobNameErrorMessage, errorMessages.get(0));
+        assertEquals(jobNameErrorMessage, errorMessages.get(0));
     }
 
     static Stream<Arguments> jobDescriptionErrorMessages() {
@@ -105,7 +107,7 @@ public class JobServiceTest {
 
         List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
 
-        Assertions.assertEquals(jobDescriptionErrorMessage, errorMessages.get(1));
+        assertEquals(jobDescriptionErrorMessage, errorMessages.get(1));
     }
 
     static Stream<Arguments> jobTypeErrorMessages() {
@@ -121,7 +123,7 @@ public class JobServiceTest {
 
         List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
 
-        Assertions.assertEquals(jobTypeErrorMessage, errorMessages.get(2));
+        assertEquals(jobTypeErrorMessage, errorMessages.get(2));
     }
 
     static Stream<Arguments> jobDueDateErrorMessages() {
@@ -148,7 +150,7 @@ public class JobServiceTest {
 
         List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
 
-        Assertions.assertEquals(jobDueDateErrorMessage, errorMessages.get(3));
+        assertEquals(jobDueDateErrorMessage, errorMessages.get(3));
     }
 
     static Stream<Arguments> jobStartDateErrorMessages() {
@@ -175,7 +177,7 @@ public class JobServiceTest {
 
         List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
 
-        Assertions.assertEquals(jobStartDateErrorMessage, errorMessages.get(4));
+        assertEquals(jobStartDateErrorMessage, errorMessages.get(4));
     }
 
     private RenovationRecord establishRenovationRecord() {
@@ -192,7 +194,7 @@ public class JobServiceTest {
     public void getNumberOfJobPages_DefaultJobAmount_LessJobsThanFullPage() {
         RenovationRecord renovationRecord = establishRenovationRecord();
 
-        Assertions.assertEquals(1, jobService.getNumPages(renovationRecord, "false"));
+        assertEquals(1, jobService.getNumPages(renovationRecord, "false"));
     }
 
     @Test
@@ -200,14 +202,14 @@ public class JobServiceTest {
         jobService.setNumberOfJobs(1);
         RenovationRecord renovationRecord = establishRenovationRecord();
 
-        Assertions.assertEquals(4, jobService.getNumPages(renovationRecord, "false"));
+        assertEquals(4, jobService.getNumPages(renovationRecord, "false"));
     }
 
     @Test
     public void getNumberOfJobPages_NoJobs() {
         RenovationRecord renovationRecord = new RenovationRecord("Test", "Test", Arrays.asList(new Room("room"), new Room("secondRoom")), "test@email.com");
 
-        Assertions.assertEquals(0, jobService.getNumPages(renovationRecord, "false"));
+        assertEquals(0, jobService.getNumPages(renovationRecord, "false"));
     }
 
     private RenovationRecord establishRenovationRecordMoreThanTenJobs() {
@@ -264,7 +266,7 @@ public class JobServiceTest {
         int currentPage = 11;
         List<Integer> expectedPages = Arrays.asList(1, 9, 10, 11);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
+        assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -274,7 +276,7 @@ public class JobServiceTest {
         int currentPage = 1;
         List<Integer> expectedPages = Arrays.asList(1, 2, 3, 11);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
+        assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -284,7 +286,7 @@ public class JobServiceTest {
         int currentPage = 3;
         List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 11);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
+        assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -294,7 +296,7 @@ public class JobServiceTest {
         int currentPage = 9;
         List<Integer> expectedPages = Arrays.asList(1, 7, 8, 9, 10, 11);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
+        assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -304,7 +306,7 @@ public class JobServiceTest {
         int currentPage = 6;
         List<Integer> expectedPages = Arrays.asList(1, 4, 5, 6, 7, 8, 11);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
+        assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -314,7 +316,7 @@ public class JobServiceTest {
         int currentPage = 9;
         List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
+        assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -324,7 +326,7 @@ public class JobServiceTest {
         int currentPage = 2;
         List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
+        assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "false"));
     }
 
     @Test
@@ -471,7 +473,7 @@ public class JobServiceTest {
         int currentPage = 1;
         List<Integer> expectedPages = List.of(1);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "Not Started"));
+        assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "Not Started"));
     }
 
     @Test
@@ -481,7 +483,7 @@ public class JobServiceTest {
         int currentPage = 1;
         List<Integer> expectedPages = List.of(1, 2);
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "In Progress"));
+        assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "In Progress"));
     }
 
     @Test
@@ -491,7 +493,7 @@ public class JobServiceTest {
         int currentPage = 1;
         List<Integer> expectedPages = List.of();
 
-        Assertions.assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "Completed"));
+        assertEquals(expectedPages, jobService.getPageList(currentPage, renovationRecord, "Completed"));
     }
 
     @Test
@@ -519,5 +521,58 @@ public class JobServiceTest {
 
         Assertions.assertTrue(jobService.getJobCards(userService, jobSlice).size() == 1);
         Assertions.assertTrue(jobService.getJobCards(userService, jobSlice).get(0).getTitle().equals("job"));
+    }
+
+    @Test
+    public void convertJobStartDatesForCalendar() {
+        Job job1 = new Job("job1", "job1", "28/03/2077", "28/02/2077");
+        job1.setId(1L);
+        Job job2 = new Job("job2", "job2", null, "28/02/2077");
+        job2.setId(2L);
+        Job job3 = new Job("job3", "job3", "28/03/2077", null);
+        job3.setId(2L);
+        Job job4 = new Job("job4", "job4", null, null);
+        job4.setId(2L);
+
+        List<String> convertedDates = jobService.convertJobStartDatesForCalendar(List.of(job1, job2, job3, job4));
+        assertEquals("2077-02-28", convertedDates.get(0));
+        assertEquals("2077-02-28", convertedDates.get(1));
+        assertNull(convertedDates.get(2));
+        assertNull(convertedDates.get(3));
+    }
+
+    @Test
+    public void convertJobDueDatesForCalendar() {
+        Job job1 = new Job("job1", "job1", "28/03/2077", "28/02/2077");
+        Job job2 = new Job("job2", "job2", null, "28/02/2077");
+        Job job3 = new Job("job3", "job3", "28/03/2077", null);
+        Job job4 = new Job("job4", "job4", null, null);
+
+        List<String> convertedDates = jobService.convertJobDueDatesForCalendar(List.of(job1, job2, job3, job4));
+        assertEquals("2077-03-29", convertedDates.get(0));
+        assertNull(convertedDates.get(1));
+        assertEquals("2077-03-28", convertedDates.get(2));
+        assertNull(convertedDates.get(3));
+    }
+
+    @Test
+    public void jobsWereModified() {
+        LocalDateTime tenSecondsAgo = LocalDateTime.now().minusSeconds(10);
+        LocalDateTime now = LocalDateTime.now();
+
+        Job job1 = new Job("job1", "job1", "28/03/2077", "28/02/2077");
+        job1.setLastUpdated(tenSecondsAgo);
+        Job job2 = new Job("job2", "job2", null, "28/02/2077");
+        job2.setLastUpdated(tenSecondsAgo);
+        Job job3 = new Job("job3", "job3", "28/03/2077", null);
+        job3.setLastUpdated(tenSecondsAgo);
+        Job job4 = new Job("job4", "job4", null, null);
+        job4.setLastUpdated(now);
+
+        List<Boolean> jobWasModified = jobService.jobsWereModified(List.of(job1, job2, job3, job4));
+        assertFalse(jobWasModified.get(0));
+        assertFalse(jobWasModified.get(1));
+        assertFalse(jobWasModified.get(2));
+        assertTrue(jobWasModified.get(3));
     }
 }

@@ -16,6 +16,8 @@
             jobDueDates = jobDueDates.slice(1, -1).split(", ");
             let jobStatuses = `[[${jobStatuses}]]`;
             jobStatuses = jobStatuses.slice(1, -1).split(", ");
+            let jobWasModified = `[[${jobWasModified}]]`;
+            jobWasModified = jobWasModified.slice(1, -1).split(", ");
             let jobs = [];
             for (let i = 0; i < jobNames.length; i++) {
                 let job = {
@@ -39,6 +41,9 @@
                 job.classNames = [jobStatuses[i].toLowerCase().replace(" ", "")]
                 if (jobStatuses[i] === "Blocked") {
                     job.textColor = "black"
+                }
+                if (jobWasModified[i] === "true") {
+                    job.borderColor = "black"
                 }
                 jobs.push(job)
             }

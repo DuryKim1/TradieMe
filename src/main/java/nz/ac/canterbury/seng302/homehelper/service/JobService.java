@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -155,6 +157,7 @@ public class JobService {
         } else {
             job.setStartDate(newStartDate);
         }
+        job.setLastUpdated(LocalDateTime.now());
         jobRepository.save(job);
     }
 
@@ -742,6 +745,20 @@ public class JobService {
             } catch (ParseException e) {
                 return null;
             }
+        }).toList();
+    }
+
+    /**
+     * Returns a list of boolean values indicating if a job in a list of jobs was modified in the last 10 seconds
+     * @param jobs List of jobs being displayed on the calendar
+     * @return Boolean list indicating which jobs have been modified
+     */
+    public List<Boolean> jobsWereModified(List<Job> jobs) {
+        return jobs.stream().map(j -> {
+            LocalDateTime now = LocalDateTime.now();
+            Duration duration = Duration.between(now, j.getLastUpdated());
+            long diff = Math.abs(duration.toSeconds());
+            return diff < 10;
         }).toList();
     }
 }

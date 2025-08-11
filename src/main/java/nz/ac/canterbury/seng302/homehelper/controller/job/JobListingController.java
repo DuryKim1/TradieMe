@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.JobFilter;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -17,7 +18,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -32,6 +32,7 @@ public class JobListingController {
     private final JobService jobService;
     private final RenovationRecordService renovationRecordService;
     private final UserService userService;
+    private final LocationService locationService;
 
     /**
      * Constructor for the Job listings controller. This sets up the services used for
@@ -45,10 +46,11 @@ public class JobListingController {
     public JobListingController(
             JobService jobService,
             RenovationRecordService renovationRecordService,
-            UserService userService) {
+            UserService userService, LocationService locationService) {
         this.jobService = jobService;
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
+        this.locationService = locationService;
     }
 
     /**
@@ -90,13 +92,6 @@ public class JobListingController {
         List<Integer> pages = jobService.getPageListPosted(jobPage, filteredJobs);
         List<Job> paginatedJobs = jobService.getPostedJobPages(jobPage, filteredJobs);
 
-        // Maybe delete?
-        if ((pages.isEmpty() && jobPage > pages.size() + 1) ||
-                (!pages.isEmpty() && jobPage > pages.get(pages.size() - 1))) {
-            throw new NullPointerException("Page number is above the range of available pages");
-        }
-        // This ^
-
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
@@ -111,7 +106,7 @@ public class JobListingController {
         model.addAttribute("typeFilter",  typeFilter != null ? typeFilter : "");
         model.addAttribute("jobStartDate", jobStartDate != null ? jobStartDate : "");
         model.addAttribute("jobDueDate", jobDueDate != null ? jobDueDate : "");
-        model.addAttribute("cityFilter", cityFilter != null ?cityFilter : "");
+        model.addAttribute("cityFilter", cityFilter != null ? cityFilter : "");
         model.addAttribute("suburbFilter", suburbFilter != null ? suburbFilter : "");
         model.addAttribute("citySuburb", citySuburbs);
         if (user != null && user.getProfilePicture() != null) {
@@ -231,8 +226,11 @@ public class JobListingController {
      * @param allErrorMessages String of all error messages wanting to be displayed
      */
     private void setErrorMessages(Model model, String allErrorMessages) {
-        List<String> errorMessages = jobService.getErrorMessages(allErrorMessages);
-        model.addAttribute("jobDueDateErrorMessage", errorMessages.get(3));
-        model.addAttribute("jobStartDateErrorMessage", errorMessages.get(4));
+        List<String> jobErrorMessages = jobService.getErrorMessages(allErrorMessages);
+        List<String> locationErrorMessages = locationService.getErrorMessages(allErrorMessages);
+        model.addAttribute("cityErrorMessage", locationErrorMessages.get(2));
+        model.addAttribute("suburbErrorMessage", locationErrorMessages.get(1));
+        model.addAttribute("jobDueDateErrorMessage", jobErrorMessages.get(3));
+        model.addAttribute("jobStartDateErrorMessage", jobErrorMessages.get(4));
     }
 }

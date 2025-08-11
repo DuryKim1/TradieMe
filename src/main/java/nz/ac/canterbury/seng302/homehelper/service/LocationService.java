@@ -81,4 +81,53 @@ public class LocationService {
             model.addAttribute("countryErrorMessage", COUNTRY_EMPTY);
         }
     }
+
+    /**
+     * Goes through a string of all detected errors from a form with location support
+     * and assigns an error message from the string to be displayed for each
+     * field of the form
+     * @param allErrorMessages String of all errors detected from the form with location support
+     * @return List of error messages (one for each input field of the form) that will
+     * be displayed on the form
+     */
+    public List<String> getErrorMessages(String allErrorMessages) {
+        String streetAddressErrorMessage = "";
+        if (allErrorMessages.contains(STREET_ADDRESS_EMPTY)) {
+            streetAddressErrorMessage = STREET_ADDRESS_EMPTY;
+        }
+        if (allErrorMessages.contains(STREET_ADDRESS_INVALID)) {
+            streetAddressErrorMessage = STREET_ADDRESS_INVALID;
+        }
+
+        String suburbErrorMessage = "";
+        if (allErrorMessages.contains(SUBURB_INVALID)) {
+            suburbErrorMessage = SUBURB_INVALID;
+        }
+
+        String cityErrorMessage = "";
+        if (allErrorMessages.contains(CITY_EMPTY)) {
+            cityErrorMessage = CITY_EMPTY;
+        }
+        if (allErrorMessages.contains(CITY_INVALID)) {
+            cityErrorMessage = CITY_INVALID;
+        }
+
+        String postcodeErrorMessage = "";
+        if (allErrorMessages.contains(POSTCODE_EMPTY)) {
+            postcodeErrorMessage = POSTCODE_EMPTY;
+        }
+        if (allErrorMessages.contains(POSTCODE_INVALID)) {
+            postcodeErrorMessage = POSTCODE_INVALID;
+        }
+
+        String countryErrorMessage = "";
+        if (allErrorMessages.contains(COUNTRY_EMPTY)) {
+            countryErrorMessage = COUNTRY_EMPTY;
+        }
+        if (allErrorMessages.contains(COUNTRY_INVALID)) {
+            countryErrorMessage = COUNTRY_INVALID;
+        }
+
+        return List.of(streetAddressErrorMessage, suburbErrorMessage, cityErrorMessage, postcodeErrorMessage, countryErrorMessage);
+    }
 }

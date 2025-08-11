@@ -115,55 +115,6 @@ public class JobListingController {
         return "jobListingPage";
     }
 
-    @PostMapping("/job-listings-filter")
-    public String postJobPageFilter(
-            @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
-            @RequestParam(name = "keywords-filter", required = false) String keywordsFilter,
-            @RequestParam(name = "jobStartDate", required = false) String jobStartDate,
-            @RequestParam(name = "jobDueDate", required = false) String jobDueDate,
-            @RequestParam(name = "type-filter", required = false) String typeFilter,
-            @RequestParam(name = "city-filter", required = false) String cityFilter,
-            @RequestParam(name = "suburb-filter", required = false) String suburbFilter,
-            Principal principal,
-            Model model) {
-        logger.info("POST /job-listings-filter");
-        JobFilter filter = new JobFilter(keywordsFilter, typeFilter, cityFilter, suburbFilter, jobStartDate, jobDueDate);
-        try {
-            jobService.validateJobFilter(filter);
-            return "redirect:/job-listings" +
-                    "?job-page=1" +
-                    "&keywords-filter=" + keywordsFilter +
-                    "&jobStartDate=" + jobStartDate +
-                    "&jobDueDate=" + jobDueDate +
-                    "&type-filter=" + typeFilter +
-                    "&city-filter=" + cityFilter +
-                    "&suburb-filter=" + suburbFilter;
-        } catch (IllegalArgumentException e) {
-            jobService.setNumberOfJobs(9);
-            List<Job> filteredJobs = jobService.getFilteredJobs(filter);
-            List<Integer> pages = jobService.getPageListPosted(jobPage, filteredJobs);
-            List<Job> paginatedJobs = jobService.getPostedJobPages(jobPage, filteredJobs);
-            Map<String, List<String>> citySuburbs = renovationRecordService.getCityAndSuburb();
-
-            model.addAttribute("loggedIn", true);
-            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            model.addAttribute("jobs", jobService.getJobCards(userService, paginatedJobs));
-            model.addAttribute("pages", pages);
-            model.addAttribute("jobPage", jobPage);
-            model.addAttribute("lastPage", jobService.getNumPages(filteredJobs));
-            model.addAttribute("keywordsFilter", keywordsFilter != null ? keywordsFilter : "");
-            model.addAttribute("typeFilter", typeFilter);
-            model.addAttribute("jobStartDate", jobStartDate != null ? jobStartDate : "");
-            model.addAttribute("jobDueDate", jobDueDate != null ? jobDueDate : "");
-            model.addAttribute("cityFilter", cityFilter != null ?cityFilter : "");
-            model.addAttribute("suburbFilter", suburbFilter != null ? suburbFilter : "");
-            model.addAttribute("citySuburb", citySuburbs);
-
-            setErrorMessages(model, e.getMessage());
-            return "jobListingPage";
-        }
-    }
-
     /**
      * Posts the job page number the user has inputted, validates the number
      * then redirects to the corresponding job page

@@ -103,7 +103,6 @@ public class SubmitQuoteController {
                     () -> emailService.sendQuoteReceivedEmail(job),
                     Instant.now()
             );
-            System.out.println(quote.getId());
             return "redirect:/my-renovations/job-details?jobId=" + jobId;
         } catch (IllegalArgumentException e) {
             model.addAttribute("jobId", jobId);

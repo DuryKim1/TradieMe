@@ -126,10 +126,10 @@
     const selectedValue = document.getElementById('jobState').value;
 
     if (selectedValue === 'Filter Status') {
-      window.location.href = '/my-quotes';
+      window.location.href = './my-quotes';
     } else {
       const encodedStatus = encodeURIComponent(selectedValue);
-      window.location.href = `/my-quotes?status=${encodedStatus}`;
+      window.location.href = `./my-quotes?status=${encodedStatus}`;
     }
   }
 

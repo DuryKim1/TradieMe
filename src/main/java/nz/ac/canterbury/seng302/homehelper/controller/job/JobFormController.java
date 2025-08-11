@@ -65,10 +65,6 @@ public class JobFormController {
 
         try {
             RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
-            if (session.getAttribute("urlBeforeCurrentPage") == null) {
-                session.setAttribute("urlBeforeCurrentPage", request.getHeader("Referer"));
-            }
-
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
@@ -180,10 +176,6 @@ public class JobFormController {
         try {
             RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
             Job job = jobService.getAndAuthenticateJob(jobName, jobId, record);
-
-            if (session.getAttribute("urlBeforeCurrentPage") == null) {
-                session.setAttribute("urlBeforeCurrentPage", request.getHeader("Referer"));
-            }
 
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);

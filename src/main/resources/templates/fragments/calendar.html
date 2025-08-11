@@ -111,6 +111,7 @@
             }
 
             function onDaySingleClick(info) {
+                localStorage.setItem("renovationDetailsTab", "#nav-calendar-tab")
                 window.location.href = '../my-renovations/create-job'
                     + '?name=' + renoName
                     + '&id=' + renoId

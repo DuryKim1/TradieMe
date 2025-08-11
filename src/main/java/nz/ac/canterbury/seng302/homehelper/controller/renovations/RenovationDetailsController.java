@@ -16,9 +16,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.net.URI;
 import java.security.Principal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 /**
  * Controller for the renovation record details page
@@ -94,13 +94,14 @@ public class RenovationDetailsController {
                 throw new NullPointerException("Page number is above the range of available pages");
             }
 
-//            back button
+            // back button
             model.addAttribute("publicUser", publicUser);
             model.addAttribute("searched", search.split("-", 4)[0]);
             model.addAttribute("searchPage", search.split("-", 4)[1]);
             model.addAttribute("search", ((Objects.equals(search.split("-", 4)[2], "null"))) ? "" : search.split("-", 4)[2]);
             model.addAttribute("searchTags", search.split("-", 4)[3]);
-//            reno info
+
+            // reno info
             model.addAttribute("renoName", record.getName());
             model.addAttribute("renoId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());
@@ -111,7 +112,7 @@ public class RenovationDetailsController {
             model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
             model.addAttribute("loggedIn", principal != null);
 
-//            job info
+            // job info
             model.addAttribute("jobs", jobSlice.getContent());
             model.addAttribute("jobPages", jobPages);
             model.addAttribute("jobPage", jobPage);
@@ -119,7 +120,8 @@ public class RenovationDetailsController {
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("icons", JobService.ICON_LIST);
             model.addAttribute("filter", filter);
-//            expenses info
+
+            // expenses info
             model.addAttribute("totalExpenses", expenses.size());
             model.addAttribute("totalCost", totalCost);
             model.addAttribute("expenses", expenseSlice);
@@ -127,6 +129,12 @@ public class RenovationDetailsController {
             model.addAttribute("expensePage", expensePage);
             model.addAttribute("lastExpensePage", expenseService.getNumPages(expenses));
 
+            // calendar info
+            List<Job> jobs = record.getJobs();
+            model.addAttribute("jobIds", jobs.stream().map(Job::getId).toList());
+            model.addAttribute("jobNames", jobs.stream().map(Job::getName).toList());
+            model.addAttribute("jobStartDates", jobService.convertJobStartDatesForCalendar(jobs));
+            model.addAttribute("jobDueDates", jobService.convertJobDueDatesForCalendar(jobs));
 
             String email = principal.getName();
             User user = userService.getUser(email);

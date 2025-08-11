@@ -20,14 +20,6 @@
       padding-top: 80px;
       transition: 0.25s;
     }
-    .sidepanel a {
-      padding: 8px 8px 8px 32px;
-      text-decoration: none;
-      font-size: 15px;
-      color: #000000;
-      display: block;
-      transition: 0.15s;
-    }
     .sidepanel .closebtn {
       padding-top: 80px;
       position: absolute;
@@ -35,6 +27,10 @@
       right: 25px;
       font-size: 36px;
       margin-left: 50px;
+      text-decoration: none;
+      color: #000000;
+      display: block;
+      transition: 0.15s;
     }
     .openbtn {
       font-size: 17px;
@@ -101,7 +97,7 @@
             <form th:action="@{/job-listings(job-page=${jobPage})}" method="get">
                 <input type="text" class="search-input" id="keywords-filter" th:name="'keywords-filter'" th:value="${keywordsFilter}" placeholder="Keywords...">
                 <label for="type-filter" class="form-label mt-3">Job Type</label>
-                <select class="form-select" id="type-filter" th:name="type-filter">
+                <select class="form-select mb-3" id="type-filter" th:name="type-filter">
                   <option th:value="null" >No Filter</option>
                   <option th:value="Carpentry" th:selected="(${typeFilter} == 'Carpentry')">Carpentry</option>
                   <option th:value="Electrical" th:selected="(${typeFilter} == 'Electrical')">Electrical</option>
@@ -110,7 +106,13 @@
                   <option th:value="Plastering" th:selected="(${typeFilter} == 'Plastering')">Plastering</option>
                   <option th:value="Painting" th:selected="(${typeFilter} == 'Painting')">Painting</option>
                 </select>
-                <div class="mb-3">
+                <label for="city-filter" class="form-label mt-3">City</label>
+                <input type="text" class="form-control" id="city-filter" th:name="city-filter" th:value="${cityFilter}" autocomplete="off">
+                <ul hidden class="suggestions" style="position: absolute" id="citySuggestions"></ul>
+                <label for="suburb-filter" class="form-label mt-3">Suburb</label>
+                <input autocomplete="off" th:disabled="${cityFilter} == ''" type="text" class="form-control" id="suburb-filter" th:name="suburb-filter" th:value="${suburbFilter}">
+                <ul hidden class="suggestions" style="position: absolute" id="suburbSuggestions"></ul>
+                <div class="mb-3 mt-3">
                     <label for="jobStartDate" class="form-label">Start Date</label>
                     <input type="text" class="form-control"
                            th:classappend="${jobStartDateErrorMessage != null && !jobStartDateErrorMessage.isEmpty()} ? ' is-invalid' : ''"
@@ -126,14 +128,15 @@
                            th:value="${jobDueDate}" placeholder="DD/MM/YYYY">
                     <div id="jobDueDateErrorMessage" th:text="${jobDueDateErrorMessage}" class="invalid-feedback"></div>
                 </div>
-                <button class="btn btn-primary" style="translate: 0 20px" type="submit">Filter results</button>
+                <button class="btn btn-primary" style="translate: 0 20px" type="submit">Search</button>
+                <a th:href="@{/job-listings}" style="translate: 0 20px" class="btn btn-secondary">Clear filters</a>
             </form>
           </div>
         </div>
         <!-- Pagination -->
-        <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%,-50%);">
+        <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 0%);">
           <div th:replace="~{fragments/jobListingsPagination.html :: page-navigation(
-          @{/job-listings(keywords-filter=${keywordsFilter},jobStartDate=${jobStartDate},jobDueDate=${jobDueDate},type-filter=${typeFilter})},
+          @{/job-listings(keywords-filter=${keywordsFilter},jobStartDate=${jobStartDate},jobDueDate=${jobDueDate},type-filter=${typeFilter}, city-filter=${cityFilter}, suburb-filter=${suburbFilter})},
           ${pages},
           ${jobPage},
           ${lastPage},
@@ -199,7 +202,7 @@
             </span>
             <input type="text" class="search-input" id="keywords-filter-mobile" th:name="'keywords-filter'" th:value="${keywordsFilter}" placeholder="Keywords...">
             <label for="type-filter-mobile" class="form-label mt-3">Job Type</label>
-            <select class="form-select" id="type-filter-mobile" th:name="type-filter">
+            <select class="form-select mb-3" id="type-filter-mobile" th:name="type-filter">
               <option th:value="null" >No Filter</option>
               <option th:value="Carpentry" th:selected="(${typeFilter} == 'Carpentry')">Carpentry</option>
               <option th:value="Electrical" th:selected="(${typeFilter} == 'Electrical')">Electrical</option>
@@ -208,7 +211,13 @@
               <option th:value="Plastering" th:selected="(${typeFilter} == 'Plastering')">Plastering</option>
               <option th:value="Painting" th:selected="(${typeFilter} == 'Painting')">Painting</option>
             </select>
-            <div class="mb-3">
+            <label for="city-filter-mobile" class="form-label mt-3">City</label>
+            <input autocomplete="off" type="text" class="form-control" id="city-filter-mobile" th:name="city-filter" th:value="${cityFilter}">
+            <ul hidden class="suggestions" style="position: absolute" id="citySuggestionsMobile"></ul>
+            <label for="suburb-filter-mobile" class="form-label mt-1">Suburb</label>
+            <input th:disabled="${cityFilter} == ''" autocomplete="off" type="text" class="form-control" id="suburb-filter-mobile" th:name="suburb-filter" th:value="${suburbFilter}">
+            <ul hidden class="suggestions" style="position: absolute" id="suburbSuggestionsMobile"></ul>
+            <div class="mb-3 mt-3">
               <label for="jobStartDate" class="form-label">Start Date</label>
               <input type="text" class="form-control"
                      th:classappend="${jobStartDateErrorMessage != null && !jobStartDateErrorMessage.isEmpty()} ? ' is-invalid' : ''"
@@ -224,7 +233,8 @@
                      th:value="${jobDueDate}" placeholder="DD/MM/YYYY">
               <div id="jobDueDateMobileErrorMessage" th:text="${jobDueDateErrorMessage}" class="invalid-feedback"></div>
             </div>
-            <button class="btn btn-primary" style="translate: 0 20px" type="submit">Filter results</button>
+            <button class="btn btn-primary" style="translate: 0 20px" type="submit">Search</button>
+            <a th:href="@{/job-listings}" style="translate: 0 20px" class="btn btn-secondary">Clear filters</a>
           </form>
         </div>
       </div>
@@ -270,6 +280,127 @@
 </div>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:inline="javascript">
+  let citySuburbMap = /*[[${citySuburb}]]*/ {};
+  let cities = Object.keys(citySuburbMap);
+
+  // Auto-Complete for the city input
+  const cityInput = document.getElementById("city-filter")
+  const citySuggestions = document.getElementById("citySuggestions")
+  cityInput.addEventListener("input", () => {
+    citySuggestions.hidden = false;
+    suburbInput.disabled = !cityInput.value.trim();
+    const value = cityInput.value.toLowerCase();
+    citySuggestions.innerText = "";
+    if (value === "") return;
+    const filtered = cities.filter(city => city.toLowerCase().startsWith(value));
+    filtered.forEach(city => {
+      const li = document.createElement("li");
+      li.textContent = city;
+      li.addEventListener("click", () => {
+        cityInput.value = city;
+        citySuggestions.innerText = "";
+        citySuggestions.hidden = true;
+      });
+      citySuggestions.appendChild(li)
+    });
+  })
+
+  // Auto-Complete for the suburb input
+  const suburbInput = document.getElementById("suburb-filter")
+  const suburbSuggestions = document.getElementById("suburbSuggestions")
+  suburbInput.addEventListener("input", () => {
+    suburbSuggestions.hidden = false;
+   const selectedCity = cityInput.value
+   const suburbs = citySuburbMap[selectedCity] //Gets the suburbs associated with the inputted city.
+   const suburbValue = suburbInput.value.toLowerCase();
+   suburbSuggestions.innerText = "";
+   if (suburbValue === "") return;
+   const sFiltered = suburbs.filter(suburb => suburb.toLowerCase().startsWith(suburbValue));
+   sFiltered.forEach(suburb => {
+     const li = document.createElement("li");
+     li.textContent = suburb;
+     li.addEventListener("click", () => {
+       suburbInput.value = suburb;
+       suburbSuggestions.innerText = "";
+       suburbSuggestions.hidden = true;
+     });
+     suburbSuggestions.appendChild(li)
+    });
+  });
+  // Closes the auto-complete sections when the user clicks off of their inputs
+  ['click', 'focusin'].forEach(function(t) {
+    document.addEventListener(t, (e) => {
+      if (!cityInput.contains(e.target) && !citySuggestions.contains(e.target)) {
+        citySuggestions.innerText = "";
+        citySuggestions.hidden = true;
+
+      }
+      if (!suburbInput.contains(e.target) && !suburbSuggestions.contains(e.target)) {
+        suburbSuggestions.innerText = "";
+        suburbSuggestions.hidden = true;
+      }
+    })
+  });
+
+  //Mobile Auto-Complete
+  const cityInputMobile = document.getElementById("city-filter-mobile")
+  const citySuggestionsMobile = document.getElementById("citySuggestionsMobile")
+  cityInputMobile.addEventListener("input", () => {
+    citySuggestionsMobile.hidden = false;
+    suburbInputMobile.disabled = !cityInputMobile.value.trim();
+    const value = cityInputMobile.value.toLowerCase();
+    citySuggestionsMobile.innerText = "";
+    if (value === "") return;
+    const filtered = cities.filter(city => city.toLowerCase().startsWith(value));
+    filtered.forEach(city => {
+      const li = document.createElement("li");
+      li.textContent = city;
+      li.addEventListener("click", () => {
+        cityInputMobile.value = city;
+        citySuggestionsMobile.innerText = "";
+        citySuggestionsMobile.hidden = true;
+      });
+      citySuggestionsMobile.appendChild(li)
+    });
+  })
+
+  // Auto-Complete for the suburb input
+  const suburbInputMobile = document.getElementById("suburb-filter-mobile")
+  const suburbSuggestionsMobile = document.getElementById("suburbSuggestionsMobile")
+  suburbInputMobile.addEventListener("input", () => {
+    suburbSuggestionsMobile.hidden = false;
+    const selectedCity = cityInputMobile.value
+    const suburbs = citySuburbMap[selectedCity] //Gets the suburbs associated with the inputted city.
+    const suburbValue = suburbInputMobile.value.toLowerCase();
+    suburbSuggestionsMobile.innerText = "";
+    if (suburbValue === "") return;
+    const sFiltered = suburbs.filter(suburb => suburb.toLowerCase().startsWith(suburbValue));
+    sFiltered.forEach(suburb => {
+      const li = document.createElement("li");
+      li.textContent = suburb;
+      li.addEventListener("click", () => {
+        suburbInputMobile.value = suburb;
+        suburbSuggestionsMobile.innerText = "";
+        suburbSuggestionsMobile.hidden = true;
+      });
+      suburbSuggestionsMobile.appendChild(li)
+    });
+  });
+  // Closes the auto-complete sections when the user clicks off of their inputs
+  ['click', 'focusin'].forEach(function(t) {
+    document.addEventListener(t, (e) => {
+      if (!cityInputMobile.contains(e.target) && !citySuggestionsMobile.contains(e.target)) {
+        citySuggestionsMobile.innerText = ""
+        citySuggestionsMobile.hidden = true;
+      }
+      if (!suburbInputMobile.contains(e.target) && !suburbSuggestionsMobile.contains(e.target)) {
+        suburbSuggestionsMobile.innerText = ""
+        suburbSuggestionsMobile.hidden = true;
+      }
+    })
+  });
+</script>
 <script>
   function openNav() {
     document.getElementById("mySidepanel").style.width = "90%";

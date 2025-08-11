@@ -1,9 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -522,4 +519,36 @@ public class JobServiceTest {
         Assertions.assertTrue(jobService.getJobCards(userService, jobSlice).size() == 1);
         Assertions.assertTrue(jobService.getJobCards(userService, jobSlice).get(0).getTitle().equals("job"));
     }
+
+    @Test
+    public void getLocationFilteredJobs_ReturnsCorrectJobs() {
+        RenovationRecord ChristchurchIlam = new RenovationRecord();
+        ChristchurchIlam.setCity("Christchurch");
+        ChristchurchIlam.setSuburb("Ilam");
+
+        RenovationRecord ChristchurchRiccarton = new RenovationRecord();
+        ChristchurchRiccarton.setCity("Christchurch");
+        ChristchurchRiccarton.setSuburb("Riccarton");
+
+        RenovationRecord WellingtonTeAro = new RenovationRecord();
+        WellingtonTeAro.setCity("Wellington");
+        WellingtonTeAro.setSuburb("Te Aro");
+
+        Job job1 = new Job("Job1", "Desc", "01/01/2027", "01/01/2026");
+        job1.setRenovationRecord(ChristchurchIlam);
+
+        Job job2 = new Job("Job2", "Desc", "01/01/2027", "01/01/2026");
+        job2.setRenovationRecord(ChristchurchRiccarton);
+
+        Job job3 = new Job("Job3", "Desc", "01/01/2027", "01/01/2026");
+        job3.setRenovationRecord(WellingtonTeAro);
+
+        Mockito.when(jobRepository.findPostedJobs()).thenReturn(List.of(job1, job2, job3));
+        JobFilter filter = new JobFilter(null, null, "Christchurch", "Ilam", null, null);
+        List<Job> filteredJobs = jobService.getFilteredJobs(filter);
+        Assertions.assertEquals(1, filteredJobs.size());
+        Assertions.assertEquals("Ilam", filteredJobs.get(0).getRenovationRecord().getSuburb());
+        Assertions.assertEquals("Christchurch", filteredJobs.get(0).getRenovationRecord().getCity());
+    }
+
 }

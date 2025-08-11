@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.Before;
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobListingController;
@@ -48,6 +49,8 @@ public class JobFilterFeature {
 
         postedJob = new Job("Job", "Job\uD83D\uDE00", "02/02/2026", "01/01/2026");
         record = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
+        record.setCity("Auckland");
+        record.setSuburb("Epsom");
         user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         postedJob.setId(1L);
         postedJob.setIsPosted(true);
@@ -152,5 +155,94 @@ public class JobFilterFeature {
     public void i_am_shown_the_start_date_error_message(String string) {
         ModelAndView mav = mvcResult.getModelAndView();
         assertEquals(mav.getModel().get("jobStartDateErrorMessage"), string);
+    }
+
+    @Given("I have added some job filters")
+    public void i_have_added_some_job_filters() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();
+
+        mvcResult = mockMvc.perform(get("/job-listings")
+                        .param("keywords-filter", "Test")
+                        .param("type-filter", "Carpentry")
+                        .param("jobStartDate", "12/10/2025")
+                        .param("jobDueDate", "12/11/2025")
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andReturn();
+
+        ModelAndView mav = mvcResult.getModelAndView();
+        List<JobCardInfo> jobCards = (List<JobCardInfo>) mav.getModel().get("jobs");
+        assertEquals(0, jobCards.size());
+    }
+
+    @When("I click the Clear Filters button")
+    public void i_click_the_clear_filters_button() throws Exception {
+        mvcResult = mockMvc.perform(get("/job-listings")
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andReturn();
+    }
+
+    @Then("All job filters are cleared")
+    public void all_job_filters_are_cleared() {
+        ModelAndView mav = mvcResult.getModelAndView();
+        assertEquals("", mav.getModel().get("keywordsFilter"));
+        assertEquals("", mav.getModel().get("typeFilter"));
+        assertEquals("", mav.getModel().get("jobStartDate"));
+        assertEquals("", mav.getModel().get("jobDueDate"));
+        List<JobCardInfo> jobCards = (List<JobCardInfo>) mav.getModel().get("jobs");
+        assertEquals(postedJob.getName(), jobCards.getFirst().getTitle());
+    }
+
+    @When("I select the city {string} and click filter results")
+    public void i_select_the_city_and_click_filter_results(String string) throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();
+
+        mvcResult = mockMvc.perform(get("/job-listings")
+                        .param("job-page", "1")
+                        .param("city-filter", string)
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andReturn();
+    }
+
+    @Then("I am shown only posted jobs whose city is {string}")
+    public void i_am_shown_only_posted_jobs_whose_city_is(String string) {
+        ModelAndView mav = mvcResult.getModelAndView();
+        List<Job> jobs = ((List<JobCardInfo>) mav.getModel().get("jobs")).stream()
+                .map(j -> jobService.getJobById(j.getJobId()))
+                .collect(Collectors.toList());
+
+        assertNotNull(jobs);
+        for (Job job : jobs) {
+            assertEquals(job.getRenovationRecord().getCity(), string);
+        }
+    }
+
+    @When("I select the city {string} and suburb {string} and click filter results")
+    public void i_select_the_city_and_suburb_and_click_filter_results(String cityString, String suburbString) throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();
+
+        mvcResult = mockMvc.perform(get("/job-listings")
+                        .param("job-page", "1")
+                        .param("city-filter", cityString)
+                        .param("suburb-filter", suburbString)
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andReturn();
+    }
+
+    @Then("I am shown only posted jobs whose city is {string} and suburb is {string}")
+    public void i_am_shown_only_posted_jobs_whose_city_is_and_suburb_is(String cityString, String suburbString) {
+        ModelAndView mav = mvcResult.getModelAndView();
+        List<Job> jobs = ((List<JobCardInfo>) mav.getModel().get("jobs")).stream()
+                .map(j -> jobService.getJobById(j.getJobId()))
+                .collect(Collectors.toList());
+
+        assertNotNull(jobs);
+        for (Job job : jobs) {
+            assertEquals(job.getRenovationRecord().getCity(), cityString);
+            assertEquals(job.getRenovationRecord().getSuburb(), suburbString);
+        }
     }
 }

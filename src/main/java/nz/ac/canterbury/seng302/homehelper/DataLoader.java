@@ -222,7 +222,7 @@ public class DataLoader implements CommandLineRunner {
         quoteService.addQuote(quote);
 
         Random rand = new Random();
-        for (int i = 1; i <= 100; i++) {
+        for (int i = 1; i <= 200; i++) {
             try {
                 Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
                 q.setJob(jobService.getJobById(2));

@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import org.slf4j.Logger;
@@ -11,6 +12,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Service for helping with quotes
@@ -33,6 +36,7 @@ public class QuoteService {
     public static final String QUOTE_TIME_TOO_LONG = "Estimated work time must be 5 characters or less";
 
     public static final Integer maxWorkTimeLength = 5;
+    private Integer numberOfQuotes = 15;
 
 
     @Autowired
@@ -214,5 +218,36 @@ public class QuoteService {
             }
         }
         return false;
+    }
+
+    public List<Integer> getPageList(Integer currentPage, List<Quote> quotes) {
+        int numPages = getNumPages(quotes);
+        if (numPages > 10) {
+            return Stream.of(1, currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2, numPages)
+                    .filter(num -> num > 0 && num <= numPages).distinct().toList();
+        } else {
+            return IntStream.range(1, (numPages+1)).boxed().toList();
+        }
+    }
+
+    public int getNumPages(List<Quote> quotes) {
+        if (quotes == null || quotes.isEmpty()) {
+            return 0;
+        }
+        return (int)Math.ceil((double) (quotes.size()) / numberOfQuotes);
+    }
+
+    public List<Quote> getRenovationRecordPages(Integer page, List<Quote> quotes) {
+        int pageIndex = page - 1;
+        int startIndex = pageIndex * numberOfQuotes;
+        if (quotes.size() <= numberOfQuotes) {
+            startIndex = 0;
+        }
+
+        int endIndex = (pageIndex + 1) * numberOfQuotes;
+        if (endIndex > quotes.size()) {
+            endIndex = quotes.size();
+        }
+        return quotes.subList(startIndex, endIndex);
     }
 }

@@ -139,14 +139,15 @@ public class JobService {
      * @param newDueDate new due date to either be rejected or saved
      * @param newStartDate new start date to either be rejected or saved
      */
-    public void editJob(Job job, String newName, String newDescription, String newType, String newDueDate, String newStartDate) throws IllegalArgumentException, ParseException {
+    public void editJob(Job job, String newName, String newDescription, String newType, String newDueDate, String newStartDate)
+            throws IllegalArgumentException, ParseException {
         Job validatejob = new Job(newName, newDescription, newDueDate, newStartDate);
         validatejob.setType(newType);
         validateJob(validatejob);
 
-        List<String> newDetails = List.of(newName, newDescription, newType, newDueDate, newStartDate);
-        List<String> oldDetails = List.of(job.getName(), job.getDescription(), job.getType(), job.getDueDate(), job.getStartDate());
-        if (!newDetails.equals(oldDetails)) {
+        List<String> newDetails = List.of(newName, newDescription, newType);
+        List<String> oldDetails = List.of(job.getName(), job.getDescription(), job.getType());
+        if (!newDetails.equals(oldDetails) || !job.getStartDate().equals(newStartDate) || !job.getDueDate().equals(newDueDate)) {
             job.setLastUpdated(LocalDateTime.now());
         }
 

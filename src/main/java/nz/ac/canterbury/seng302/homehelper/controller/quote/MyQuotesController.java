@@ -19,6 +19,7 @@ import java.security.Principal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Controller for My-Quotes page.
@@ -83,6 +84,9 @@ public class MyQuotesController {
         Quote quote = quoteService.findQuoteById(quoteId);
         Job job = quote.getJob();
 
+        if (!Objects.equals(principal.getName(), job.getRenovationRecord().getUserEmail())) {
+            return "error";
+        }
         if (retract) {
             job.setIsPosted(false);
             jobService.addJob(job);

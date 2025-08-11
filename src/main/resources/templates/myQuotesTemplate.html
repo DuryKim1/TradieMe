@@ -74,7 +74,7 @@
       </div>
       <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%, -50%);" id="sentPagination">
         <div th:replace="~{fragments/jobListingsPagination.html :: page-navigation(
-          @{/my-quotes(status=${status})},
+          @{/my-quotes(status=${status},receivedPage=${receivedPage})},
           ${sentResults},
           ${sentPage},
           ${lastPageSent},
@@ -124,10 +124,20 @@
               </div>
             </div>
           </div>
-
-
         </div>
       </div>
+      <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%, -50%);" id="receivedPagination">
+        <div th:replace="~{fragments/jobListingsPagination.html :: page-navigation(
+          @{/my-quotes(status=${status},sentPage=${sentPage})},
+          ${receivedResults},
+          ${receivedPage},
+          ${lastPageReceived},
+          'receivedPageNumber',
+          'receivedPage',
+          'receivedPageField',
+          'receivedGoButton',
+          'receivedPageFieldError')}">
+        </div>
     </div>
   </div>
 
@@ -164,10 +174,14 @@
       }
     }
   });
+
   window.addEventListener('load', function() {
     const lastPageSent = "[[${lastPageSent}]]"
-    const offset = lastPageSent >= 10 ? 20 : 200;
-    document.getElementById("sentPagination").style.transform = `translate(-50%, -${offset}%)`;
+    const lastPageReceived = "[[${lastPageReceived}]]"
+    const offsetSent = lastPageSent >= 10 ? 20 : 200;
+    const offsetReceived = lastPageReceived >= 10 ? 20 : 200;
+    document.getElementById("sentPagination").style.transform = `translate(-50%, -${offsetSent}%)`;
+    document.getElementById("receivedPagination").style.transform = `translate(-50%, -${offsetReceived}%)`;
   });
 </script>
 </html>

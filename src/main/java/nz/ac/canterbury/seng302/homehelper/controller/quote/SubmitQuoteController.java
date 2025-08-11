@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.controller.quote;
 
-import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
@@ -104,7 +103,7 @@ public class SubmitQuoteController {
                     () -> emailService.sendQuoteReceivedEmail(job),
                     Instant.now()
             );
-
+            System.out.println(quote.getId());
             return "redirect:/my-renovations/job-details?jobId=" + jobId;
         } catch (IllegalArgumentException e) {
             model.addAttribute("jobId", jobId);

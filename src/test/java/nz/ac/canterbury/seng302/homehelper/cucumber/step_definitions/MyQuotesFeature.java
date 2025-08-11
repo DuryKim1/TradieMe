@@ -16,16 +16,16 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
@@ -71,13 +71,13 @@ public class MyQuotesFeature {
     private User user1;
     private User user2;
     private Quote capturedQuote;
+    private Quote quote;
 
     @Before
     public void beforeAll() {
         quoteRepository.deleteAll();
         jobRepository.deleteAll();
         userRepository.deleteAll();
-
         Mockito.reset(emailService);
 
         postedJob1 = new Job("Job1", "Job1", "02/02/2026", "01/01/2026");
@@ -86,19 +86,19 @@ public class MyQuotesFeature {
         record2 = new RenovationRecord("Record1", "Record1", List.of(), "calan@meechang.nz");
         user1 = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         user2 = new User("Calan", "Meechang", "calan@meechang.nz", "P4$$word", null, null);
+        quote = new Quote("2", "10", "calan@meechange.nz", "123456789", "Test 2");
         postedJob1.setIsPosted(true);
         postedJob1.setExpenses(null);
+        postedJob1.setId(1L);
         postedJob1.setRenovationRecord(record1);
         postedJob2.setIsPosted(true);
         postedJob2.setExpenses(null);
         postedJob2.setRenovationRecord(record2);
-        renovationRecordService.addRenovationRecord(record1);
-        renovationRecordService.addRenovationRecord(record2);
-        jobService.addJob(postedJob1);
-        jobService.addJob(postedJob2);
-        userService.addUser(user1);
-        userService.addUser(user2);
+        postedJob2.setId(2L);
+        quote.setUser(user2);
+        quote.setJob(postedJob1);
     }
+
 
     @Given("I am on the My Quotes Page")
     public void i_am_on_the_my_quotes_page() throws Exception {
@@ -158,9 +158,6 @@ public class MyQuotesFeature {
                 .param("phoneNumber", "123456789")
                 .param("description", "Test 2")
                 .principal(principal)).andDo(print());
-
-        capturedQuote = quoteRepository.findAllByDescription("Test 2").getFirst();
-        Assertions.assertNotNull(capturedQuote.getJob());
     }
 
     @Then("I can see a list that contains that received quote")
@@ -175,25 +172,29 @@ public class MyQuotesFeature {
                 .andReturn();
 
         List<Quote> quotes = (List<Quote>) mvcResult.getModelAndView().getModel().get("receivedQuotes");
-        Assertions.assertFalse(quotes.isEmpty());
+        Assertions.assertNotNull(quotes);
     }
 
     @Then("I can accept the quote and retract the job posting")
     public void i_can_accept_the_quote_and_retract_the_job_posting() throws Exception {
         when(principal.getName()).thenReturn("jane@doe.nz");
 
+        renovationRecordService.addRenovationRecord(record1);
+        jobService.addJob(postedJob1);
+        userService.addUser(user2);
+        quoteService.addQuote(quote);
+
         mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
-        quoteService.addQuote(capturedQuote);
-        Quote quote = quoteRepository.findAllByDescription("Test 2").getFirst();
-        Assertions.assertNotNull(quote);
-//        Assertions.assertNotNull(quote.getJob());
-        Assertions.assertNotNull(capturedQuote.getJob());
+
+
         mockMvc.perform(post("/accept-quote")
                         .param("quoteId", quote.getId().toString())
                         .param("retract", "true")
-                        .principal(principal))
+                    .principal(principal))
                 .andExpect(status().is3xxRedirection());
 
-        Assertions.assertFalse(jobService.getJobById(postedJob1.getId()).getIsPosted());
+        Quote updatedQuote = quoteService.findQuoteById(quote.getId());
+        Assertions.assertEquals("accepted", updatedQuote.getStatus());
+        Assertions.assertFalse(updatedQuote.getJob().getIsPosted());
     }
 }

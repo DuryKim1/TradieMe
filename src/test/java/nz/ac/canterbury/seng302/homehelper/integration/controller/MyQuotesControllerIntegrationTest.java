@@ -12,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
@@ -64,7 +65,7 @@ public class MyQuotesControllerIntegrationTest {
     private List<RenovationRecord> records;
     private List<Job> jobs;
 
-    @PostConstruct
+    @BeforeEach
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
         User user = new User("Jane", "Doe", "john@doe.nz", "P4$$word", null, null);

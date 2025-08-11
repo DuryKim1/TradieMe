@@ -86,6 +86,8 @@ public class SubmitQuoteFeature {
 
         postedJob = new Job("Job", "Job", "02/02/2026", "01/01/2026");
         record = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
+        record.setCity("Auckland");
+        record.setSuburb("Auckland Central");
         user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         userService.addUser(user);
         renovationRecordService.addRenovationRecord(record);

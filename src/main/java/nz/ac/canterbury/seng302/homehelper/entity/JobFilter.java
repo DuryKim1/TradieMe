@@ -4,6 +4,7 @@ public record JobFilter(
         String keywords,
         String jobTypes,
         String city,
+        String suburb,
         String startDate,
         String dueDate
 ) {

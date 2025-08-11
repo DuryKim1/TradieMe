@@ -8,6 +8,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -94,6 +95,50 @@ public class DataLoader implements CommandLineRunner {
             erRenovationRecord = renovationRecordService.addRenovationRecord(erRenovationRecord);
             jERenovationRecord = renovationRecordService.addRenovationRecord(jERenovationRecord);
 
+            // Different Locations
+            RenovationRecord aucklandRenovation = new RenovationRecord("Auckland Epsom Renovation", "Seoul Chicken Epsom", Collections.emptyList(), "john@example.com" );
+            aucklandRenovation.setStreetAddress("563 Manukau Road");
+            aucklandRenovation.setSuburb("Epsom");
+            aucklandRenovation.setCity("Auckland");
+            aucklandRenovation.setPostcode("1023");
+            aucklandRenovation.setCountry("New Zealand");
+            Job jobAuckland = new Job("Epsom Job", "Epsom Example",
+                    "31/12/2025", "13/10/2025");
+            jobAuckland.setType("Carpentry");
+            jobAuckland.setRenovationRecord(aucklandRenovation);
+            jobAuckland.setIsPosted(true);
+            renovationRecordService.addRenovationRecord(aucklandRenovation);
+            jobService.addJob(jobAuckland);
+
+            RenovationRecord aucklandCentralRenovation = new RenovationRecord("Auckland Central Renovation", "Tsujiri Auckland Central", Collections.emptyList(), "john@example.com" );
+            aucklandCentralRenovation.setStreetAddress("10 Lorne Street");
+            aucklandCentralRenovation.setSuburb("Auckland Central");
+            aucklandCentralRenovation.setCity("Auckland");
+            aucklandCentralRenovation.setPostcode("1010");
+            aucklandCentralRenovation.setCountry("New Zealand");
+            RenovationRecord centralPersisted = renovationRecordService.addRenovationRecord(aucklandCentralRenovation);
+            Job jobAucklandCentral = new Job("Auckland Job", "Example Job Central",
+                    "31/12/2025", "13/10/2025");
+            jobAucklandCentral.setType("Carpentry");
+            jobAucklandCentral.setRenovationRecord(centralPersisted);
+            jobAucklandCentral.setIsPosted(true);
+            jobService.addJob(jobAucklandCentral);
+
+            RenovationRecord cambridgeRenovation = new RenovationRecord("Cambridge Renovation", "Mitre 10 MEGA Cambridge", Collections.emptyList(), "john@example.com" );
+            cambridgeRenovation.setStreetAddress("1 Oliver Street");
+            cambridgeRenovation.setSuburb("");
+            cambridgeRenovation.setCity("Cambridge");
+            cambridgeRenovation.setPostcode("3434");
+            cambridgeRenovation.setCountry("New Zealand");
+            RenovationRecord cambridgePersisted = renovationRecordService.addRenovationRecord(cambridgeRenovation);
+            Job jobCambridge = new Job("Cambridge Job", "Cambridge Example",
+                    "31/12/2025", "13/10/2025");
+            jobCambridge.setType("Carpentry");
+            jobCambridge.setRenovationRecord(cambridgePersisted);
+            jobCambridge.setIsPosted(true);
+            jobService.addJob(jobCambridge);
+
+            // Jobs
             Job jobC = new Job("Example Job Carpentry", "Example Job Carpentry",
                     "13/10/2025", "13/10/2025");
             jobC.setType("Carpentry");

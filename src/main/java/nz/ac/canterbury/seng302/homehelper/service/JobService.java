@@ -144,6 +144,12 @@ public class JobService {
         validatejob.setType(newType);
         validateJob(validatejob);
 
+        List<String> newDetails = List.of(newName, newDescription, newType, newDueDate, newStartDate);
+        List<String> oldDetails = List.of(job.getName(), job.getDescription(), job.getType(), job.getDueDate(), job.getStartDate());
+        if (!newDetails.equals(oldDetails)) {
+            job.setLastUpdated(LocalDateTime.now());
+        }
+
         job.setName(newName);
         job.setDescription(newDescription);
         job.setType(newType);
@@ -157,7 +163,6 @@ public class JobService {
         } else {
             job.setStartDate(newStartDate);
         }
-        job.setLastUpdated(LocalDateTime.now());
         jobRepository.save(job);
     }
 
@@ -352,65 +357,6 @@ public class JobService {
 
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join("\n", errors));
-        }
-    }
-
-    public boolean validateStartDate(String startDate, List<String> errors) throws IllegalArgumentException {
-
-        boolean isValidStart = false;
-        String jobStartDateTrim = startDate == null ? "" : startDate.trim();
-        if (!validationService.stringEmpty(jobStartDateTrim)) {
-            if (!validationService.correctDateFormat(jobStartDateTrim)) {
-                errors.add(JOB_START_DATE_INVALID_FORMAT);
-            } else {
-                try {
-                    if (validationService.dateInThePast(jobStartDateTrim)) {
-                        errors.add(JOB_START_DATE_NOT_IN_FUTURE);
-                    } else {
-                        isValidStart = true;
-                    }
-                } catch (ParseException e) {
-                    errors.add(JOB_START_DATE_INVALID_DATE);
-                }
-            }
-        }
-        return isValidStart;
-    }
-
-    public boolean validateDueDate(String dueDate, List<String> errors) throws IllegalArgumentException {
-        boolean isValidDueDate = false;
-        String jobDueDateTrim = dueDate == null ? "" : dueDate.trim();
-
-        if (!validationService.stringEmpty(jobDueDateTrim)) {
-            if (!validationService.correctDateFormat(jobDueDateTrim)) {
-                errors.add(JOB_DUE_DATE_INVALID_FORMAT);
-            } else {
-                try {
-                    if (validationService.dateInThePast(jobDueDateTrim)) {
-                        errors.add(JOB_DUE_DATE_NOT_IN_FUTURE);
-                    } else {
-                        isValidDueDate = true;
-                    }
-                } catch (ParseException e) {
-                    errors.add(JOB_DUE_DATE_INVALID_DATE);
-                }
-            }
-        }
-        return isValidDueDate;
-    }
-
-    public void isBothValid(String startDate, String dueDate,  List<String> errors) throws IllegalArgumentException {
-        String safeStart = startDate == null ? "" : startDate.trim();
-        String safeDue = dueDate == null ? "" : dueDate.trim();
-
-        if (!safeStart.isEmpty() && !safeDue.isEmpty()) {
-            try {
-                if (validationService.dateAfterAnotherDate(safeStart, safeDue)) {
-                    errors.add(JOB_START_DATE_AFTER_DUE);
-                }
-            } catch (ParseException e) {
-                errors.add("Error comparing start and due dates.");
-            }
         }
     }
 
@@ -626,7 +572,12 @@ public class JobService {
                 }
             }).toList();
         }
-
+        if (filter.city() != null && !filter.city().isEmpty()) {
+            jobs = jobs.stream().filter(j -> j.getRenovationRecord().getCity() != null && Objects.equals(j.getRenovationRecord().getCity().toUpperCase(), filter.city().toUpperCase())).toList();
+        }
+        if (filter.suburb() != null && !filter.suburb().isEmpty()) {
+            jobs = jobs.stream().filter(j -> j.getRenovationRecord().getSuburb() != null && Objects.equals(j.getRenovationRecord().getSuburb().toUpperCase(), filter.suburb().toUpperCase())).toList();
+        }
         return jobs;
     }
 

@@ -223,4 +223,14 @@ public class JobListingsControllerIntegrationTest {
             assertIterableEquals(expectedMap.get(city), result.get(city));
         }
     }
+
+    @Test
+    public void getJobListingPage_ValidCityGiven() throws Exception {
+        mockMvc.perform(get("/job-listings")
+                        .param("job-page", "1")
+                        .param("city-filter", "Christchurch")
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andExpect(model().attribute("cityFilter", "Christchurch"));
+    }
 }

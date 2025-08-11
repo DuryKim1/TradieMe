@@ -246,9 +246,15 @@ public class JobFilterFeature {
         }
     }
 
-    @Then("I am shown the error message {string}")
-    public void i_am_shown_the_error_message(String string) {
+    @Then("I am shown the suburb error message {string}")
+    public void i_am_shown_the_suburb_error_message(String string) {
         ModelAndView mav = mvcResult.getModelAndView();
         assertEquals(string, mav.getModel().get("suburbErrorMessage"));
+    }
+
+    @Then("I am shown the city error message {string}")
+    public void i_am_shown_the_city_error_message(String string) {
+        ModelAndView mav = mvcResult.getModelAndView();
+        assertEquals(string, mav.getModel().get("cityErrorMessage"));
     }
 }

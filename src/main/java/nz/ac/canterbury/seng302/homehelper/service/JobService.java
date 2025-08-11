@@ -301,13 +301,14 @@ public class JobService {
     public void validateJobFilter(JobFilter jobFilter) throws IllegalArgumentException {
         List<String> errors = new ArrayList<>();
 
-        if (!validationService.stringEmpty(jobFilter.city()) &&
-            !validationService.stringEmpty(jobFilter.suburb())) {
+        if (!validationService.stringEmpty(jobFilter.city())) {
             if (!validationService.checkCity(jobFilter.city())) {
                 errors.add(LocationService.CITY_INVALID);
             }
-            if (!validationService.checkSuburb(jobFilter.suburb())) {
-                errors.add(LocationService.SUBURB_INVALID);
+            if (!validationService.stringEmpty(jobFilter.suburb())) {
+                if (!validationService.checkSuburb(jobFilter.suburb())) {
+                    errors.add(LocationService.SUBURB_INVALID);
+                }
             }
         }
 

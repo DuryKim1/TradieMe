@@ -10,6 +10,10 @@
 
             const renoName = params.get("name");
             const renoId = params.get("id");
+            const searched = params.get("searched")
+            const searchPage = params.get("searchPage")
+            const search = params.get("search")
+            const searchTags = params.get("searchTags")
 
             let jobIds = `[[${jobIds}]]`;
             jobIds = jobIds.slice(1, -1).split(", ");
@@ -82,6 +86,7 @@
                     } else {
                         // 🕒 Possible single click — wait a bit to see if another click happens
                         dayClickTimeout = setTimeout(() => {
+                            sessionStorage.setItem("renovationDetailsTab", "#nav-calendar")
                             onDaySingleClick(info);
                             dayClickTimeout = null;
                         }, 250);
@@ -111,11 +116,11 @@
             }
 
             function onDaySingleClick(info) {
-                localStorage.setItem("renovationDetailsTab", "#nav-calendar-tab")
                 window.location.href = '../my-renovations/create-job'
                     + '?name=' + renoName
                     + '&id=' + renoId
-                    + '&search=false'
+                    + '&search=' + searched  + '-' + searchPage  + '-' + search  + '-' + searchTags
+                    + '&returnTab=#nav-calendar';
             }
 
             function onDayDoubleClick(info) {

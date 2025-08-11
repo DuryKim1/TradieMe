@@ -56,7 +56,6 @@ public class JobFormController {
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "name") String renoName,
             @RequestParam(name = "search", required = false) String search,
-            HttpSession session,
             Principal principal,
             Model model,
             HttpServletRequest request) {
@@ -105,7 +104,7 @@ public class JobFormController {
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "name") String renoName,
             @RequestParam(name = "search", required = false) String search,
-            HttpSession session,
+            @RequestParam(name = "returnTab") String returnTab,
             Principal principal,
             Model model) {
         logger.info("POST /my-renovations/create-job");
@@ -124,8 +123,12 @@ public class JobFormController {
             job.setRenovationRecord(record);
             jobService.addJob(job);
 
-            return (String) session.getAttribute("urlBeforeCurrentPage");
-        } catch (IllegalArgumentException e) {
+            return "redirect:/my-renovations/details?name="
+                    +new URI(null, null, record.getName(), null).toASCIIString()
+                    +"&id="+record.getId()
+                    +"&search="+search
+                    + returnTab;
+        } catch (IllegalArgumentException | URISyntaxException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
             model.addAttribute("renoRooms", "[" + String.join("`",
@@ -167,10 +170,8 @@ public class JobFormController {
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "jobName") String jobName,
             @RequestParam(name = "search", required = false) String search,
-            HttpSession session,
             Model model,
-            Principal principal,
-            HttpServletRequest request) {
+            Principal principal) {
         logger.info("GET /my-renovations/edit-job");
 
         try {
@@ -232,7 +233,7 @@ public class JobFormController {
             @RequestParam(name = "jobStartDate") String jobStartDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
             @RequestParam(name = "search", required = false) String search,
-            HttpSession session,
+            @RequestParam(name = "returnTab") String returnTab,
             Model model,
             Principal principal) {
         logger.info("POST /my-renovations/edit-job");
@@ -249,8 +250,12 @@ public class JobFormController {
                 jobService.editJobRooms(record, job, jobRoomNamesList);
             }
 
-            return (String) session.getAttribute("urlBeforeCurrentPage");
-        } catch (IllegalArgumentException | ParseException e) {
+            return "redirect:/my-renovations/details?name="
+                    +new URI(null, null, record.getName(), null).toASCIIString()
+                    +"&id="+record.getId()
+                    +"&search="+search
+                    + returnTab;
+        } catch (IllegalArgumentException | ParseException | URISyntaxException e) {
             model.addAttribute("renoId", renoId);
             model.addAttribute("renoName", renoName);
             model.addAttribute("jobId", jobId);

@@ -12,8 +12,9 @@
             <h3 class="display-3" th:text="${mode == 'edit' ? 'Edit Job' : 'Add Job'}"></h3>
         </div>
         <i th:class="${jobIcon}" style="font-size: 48px; display: block; margin: auto"></i>
-        <form th:action="@{${mode == 'edit' ? '/my-renovations/edit-job?recordId='+record.getId()+'&jobId='+job.getId()
-              : '/my-renovations/create-job?recordId='+record.getId()} + ${fromCalendar ? '#nav-calendar' : '#nav-jobs'}}"
+        <form th:action="@{${mode == 'edit' ? '/my-renovations/edit-job?recordId='+record.getId()+'&jobId='+job.getId()+'&fromCalendar='+fromCalendar
+              : '/my-renovations/create-job?recordId='+record.getId()+'&fromCalendar='+fromCalendar} +
+              ${fromCalendar ? '#nav-calendar' : '#nav-jobs'}}"
               method="post" id="jobForm">
             <div class="mb-3">
                 <label for="newJobName" class="form-label">Name</label>

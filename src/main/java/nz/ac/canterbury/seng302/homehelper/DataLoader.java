@@ -8,6 +8,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.Collections;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -178,18 +179,20 @@ public class DataLoader implements CommandLineRunner {
             dueJob.setRenovationRecord(erRenovationRecord);
             jobService.addJob(dueJob);
 
-            SimpleDateFormat originalFormat = new SimpleDateFormat("dd/MM/yyyy");
+            SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
             Calendar calendar = Calendar.getInstance();
-            Date startDate = originalFormat.parse("13/10/2025");
-            Date dueDate = originalFormat.parse("18/10/2025");
+            Date startDate = new Date();
+            calendar.setTime(startDate);
+            calendar.add(Calendar.DATE, 5);
+            Date dueDate = calendar.getTime();
             int dateSeparatedInDays = 0;
             for (int i = 1; i <= 95; i++) {
                 calendar.setTime(startDate);
                 calendar.add(Calendar.DATE, dateSeparatedInDays);
-                String startDateString = originalFormat.format(calendar.getTime());
+                String startDateString = format.format(calendar.getTime());
                 calendar.setTime(dueDate);
                 calendar.add(Calendar.DATE, dateSeparatedInDays);
-                String dueDateString = originalFormat.format(calendar.getTime());
+                String dueDateString = format.format(calendar.getTime());
                 Job job = new Job("Example Job "+i, "Example Job "+i,
                         dueDateString, startDateString);
                 job.setRenovationRecord(persistedRecord);

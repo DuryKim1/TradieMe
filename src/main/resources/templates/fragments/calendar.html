@@ -38,7 +38,7 @@
                     job.end = null
                     job.title = jobNames[i] + ' starts'
                 }
-                job.classNames = [jobStatuses[i].toLowerCase().replace(" ", "")]
+                job.classNames = [jobStatuses[i].toLowerCase().replace(" ", ""), "pe-auto"]
                 if (jobStatuses[i] === "Blocked") {
                     job.textColor = "black"
                 }
@@ -67,6 +67,8 @@
                 // on calendar events was provided by ChatGPT
                 eventDidMount: function (info) {
                     const el = info.el;
+                    el.setAttribute('tabindex', '0');
+                    el.style.borderWidth = '3px';
                     if (isMobileView()) {
                         el.addEventListener('touchstart', function() {
                             longPressTimer = setTimeout(function() {
@@ -101,8 +103,24 @@
                     if (calendar.view.type !== newView) {
                         calendar.changeView(newView);
                     }
+                },
+                eventMouseEnter: function(info) {
+                    info.el.style.cursor = 'pointer';
+                },
+                eventMouseLeave: function(info) {
+                    info.el.style.cursor = '';
                 }
             });
+            for (let i = 0; i < jobNames.length; i++) {
+                if (jobWasModified[i]) {
+                    if (jobStartDates[i] !== "null") {
+                        calendar.gotoDate(jobStartDates[i]);
+                    } else {
+                        calendar.gotoDate(jobDueDates[i]);
+                    }
+                    break;
+                }
+            }
             document.querySelector('#nav-calendar-tab').addEventListener('shown.bs.tab', function () {
                 calendar.render();
             });

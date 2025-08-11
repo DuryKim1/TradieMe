@@ -124,6 +124,7 @@ public class JobFormController {
             model.addAttribute("jobStartDate", jobStartDate);
             model.addAttribute("jobRooms", selectedRooms);
             model.addAttribute("search", search);
+            model.addAttribute("fromCalendar", false);
 
             setErrorMessages(model, e.getMessage());
 
@@ -208,6 +209,7 @@ public class JobFormController {
             @RequestParam(name = "jobStartDate") String jobStartDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
             @RequestParam(name = "search", required = false) String search,
+            @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
             Model model,
             Principal principal) {
         logger.info("POST /my-renovations/edit-job");
@@ -241,6 +243,7 @@ public class JobFormController {
             model.addAttribute("jobRooms", selectedRooms);
             model.addAttribute("mode", "edit");
             model.addAttribute("search", search);
+            model.addAttribute("fromCalendar", fromCalendar);
 
             setErrorMessages(model, e.getMessage());
 

@@ -85,4 +85,5 @@ public class LocationServiceTest {
         Assertions.assertEquals("ADDRESS CITY_EMPTY POSTCODE_EMPTY COUNTRY_EMPTY", locationService.locationErrors(locations));
     }
 
+
 }

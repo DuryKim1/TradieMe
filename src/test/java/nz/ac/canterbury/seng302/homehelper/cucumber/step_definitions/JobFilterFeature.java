@@ -245,4 +245,10 @@ public class JobFilterFeature {
             assertEquals(job.getRenovationRecord().getSuburb(), suburbString);
         }
     }
+
+    @Then("I am shown the error message {string}")
+    public void i_am_shown_the_error_message(String string) {
+        ModelAndView mav = mvcResult.getModelAndView();
+        assertEquals(string, mav.getModel().get("suburbErrorMessage"));
+    }
 }

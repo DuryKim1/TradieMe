@@ -92,6 +92,16 @@ Feature: U10002
       | Auckland     | Epsom            |
       | Auckland     | Auckland Central |
 
+  Scenario Outline: AC7 - I cannot enter invalid suburb names
+    Given I am on the Available Jobs page
+    When I select the city "<city>" and suburb "<invalidSuburb>" and click filter results
+    Then I am shown the error message "Suburb contains invalid characters"
+    Examples:
+      | city        | invalidSuburb      |
+      | Christchurch| Ilam#              |
+      | Auckland    | \"Epsom\"          |
+      | Auckland    | Auckland1 Central! |
+
   Scenario: AC9 - I can clear job filters I have entered
     Given I am on the Available Jobs page
     And I have added some job filters

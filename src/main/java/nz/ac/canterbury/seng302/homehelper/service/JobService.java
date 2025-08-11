@@ -301,8 +301,8 @@ public class JobService {
     public void validateJobFilter(JobFilter jobFilter) throws IllegalArgumentException {
         List<String> errors = new ArrayList<>();
 
-        System.out.println(jobFilter.city());
-        if (!validationService.stringEmpty(jobFilter.city())) {
+        if (!validationService.stringEmpty(jobFilter.city()) &&
+            !validationService.stringEmpty(jobFilter.suburb())) {
             if (!validationService.checkCity(jobFilter.city())) {
                 errors.add(LocationService.CITY_INVALID);
             }

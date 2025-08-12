@@ -113,6 +113,66 @@ public class ValidationService {
     }
 
     /**
+     *
+     * @param streetAddress the string to be checked
+     * @return true if the street address is 512 characters or fewer. False if the string is longer than 512 character.
+     */
+    public boolean correctStreetAddressLength(String streetAddress) {
+        if (streetAddress != null) {
+            return streetAddress.length() <= 512;
+        }
+        return true;
+    }
+
+    /**
+     *
+     * @param suburb the string to be checked
+     * @return true if the suburb is 64 characters or fewer. False if the string is longer than 64 character.
+     */
+    public boolean correctSuburbLength(String suburb) {
+        if (suburb != null) {
+            return suburb.length() <= 512;
+        }
+        return true;
+    }
+
+    /**
+     *
+     * @param city the string to be checked
+     * @return true if the city is 64 characters or fewer. False if the string is longer than 64 character.
+     */
+    public boolean correctCityLength(String city) {
+        if (city != null) {
+            return city.length() <= 512;
+        }
+        return true;
+    }
+
+    /**
+     *
+     * @param postcode the string to be checked
+     * @return true if the postcode is 64 characters or fewer. False if the string is longer than 64 character.
+     */
+    public boolean correctPostcodeLength(String postcode) {
+        if (postcode != null) {
+            return postcode.length() <= 512;
+        }
+        return true;
+    }
+
+    /**
+     *
+     * @param country the string to be checked
+     * @return true if the country is 64 characters or fewer. False if the string is longer than 64 character.
+     */
+    public boolean correctCountryLength(String country) {
+        if (country != null) {
+            return country.length() <= 512;
+        }
+        return true;
+    }
+
+    /**
      * Checks that a given description string is 512 characters long or less
      * @param description the string to be checked
      * @return true if the description is 512 characters long or less, false if the string is longer than 512 characters
@@ -257,34 +317,65 @@ public class ValidationService {
         for (int i = 0; i < 5; i++) {
             switch (i) {
                case 0:
-                   if (locationInfo.get(i) != null && !checkStreetAddress(locationInfo.get(i))) {
-                       errorList.add("ADDRESS");
+                   if (locationInfo.get(i) != null) {
+                       if (!correctStreetAddressLength(locationInfo.get(i))) {
+                           errorList.add("STREET_ADDRESS_OVER_512_CHARS");
+                       } else if (!checkStreetAddress(locationInfo.get(i))) {
+                           errorList.add("ADDRESS");
+                       }
                    }
                    break;
                case 1:
                    if (locationInfo.get(i) != null && !checkSuburb(locationInfo.get(i))) {
                        errorList.add("SUBURB");
                    }
+                   if (locationInfo.get(i) != null && !correctSuburbLength(locationInfo.get(i))) {
+                       errorList.add("SUBURB_OVER_64_CHARS");
+                   }
                    break;
                case 2:
                    if (locationInfo.get(i) != null && !checkCity(locationInfo.get(i))) {
                        errorList.add("CITY");
+                   }
+                   if (locationInfo.get(i) != null && !correctCityLength(locationInfo.get(i))) {
+                       errorList.add("CITY_OVER_64_CHARS");
                    }
                    break;
                case 3:
                    if (locationInfo.get(i) != null && !checkPostCode(locationInfo.get(i))) {
                        errorList.add("POSTCODE");
                    }
+                   if (locationInfo.get(i) != null && !correctPostcodeLength(locationInfo.get(i))) {
+                       errorList.add("POSTCODE_OVER_64_CHARS");
+                   }
                    break;
                case 4:
                    if (locationInfo.get(i) != null && !checkCountry(locationInfo.get(i))) {
                        errorList.add("COUNTRY");
                    }
+                   if (locationInfo.get(i) != null && !correctCountryLength(locationInfo.get(i))) {
+                       errorList.add("COUNTRY_OVER_64_CHARS");
+                   }
                    break;
             }
         }
+
+
+        String street = locationInfo.getFirst();
+        String city = locationInfo.get(2);
+        String postcode = locationInfo.get(3);
+        String country = locationInfo.get(4);
+
+        if ((street != null && !street.isEmpty())){
+            if (city == null) errorList.add("CITY_EMPTY");
+            if (postcode == null) errorList.add("POSTCODE_EMPTY");
+            if (country == null) errorList.add("COUNTRY_EMPTY");
+        }
+
+        System.out.println("Errors found: " + errorList);
         return errorList;
     }
+
 
     /**
      * Checks if a tag name contains at least one letter

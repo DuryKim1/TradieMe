@@ -29,3 +29,9 @@ Feature: U10004 - As a tradie, I want to see all of the quotes that I have submi
     Given I am on the My Quotes Page
     When Another user creates a quote for a job I own
     Then I can reject a quote
+
+  Scenario: AC11 - When I reject a quote, the sender is notified
+    Given I am on the My Quotes Page
+    When Another user creates a quote for a job I own
+    And I reject a quote
+    Then The quote sender is sent an email

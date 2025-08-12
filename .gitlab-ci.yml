@@ -4,6 +4,7 @@ stages:
   - test
   - sonarqube
   - deploy
+  - e2eTests
 
 workflow:
   rules:
@@ -39,9 +40,6 @@ branch-build:
   stage: build
   script:
     - ./gradlew bootJar
-  artifacts:
-    paths:
-      - build/libs
   except:
     - tags
     - main
@@ -118,3 +116,10 @@ generate-test-coverage-reports:
   artifacts:
     paths:
       - build/jacoco/*
+
+endToEndTests:
+  stage: e2eTests
+  script:
+    - ./gradlew end2end
+  only:
+    - dev

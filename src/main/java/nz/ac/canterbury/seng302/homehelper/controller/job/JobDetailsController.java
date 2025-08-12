@@ -90,6 +90,7 @@ public class JobDetailsController {
                 model.addAttribute("quoted", false);
             }
             model.addAttribute("job", job);
+            model.addAttribute("jobId", job.getId());
             model.addAttribute("renovationRecord", job.getRenovationRecord());
             model.addAttribute("publicUser", publicUser);
             model.addAttribute("icons", JobService.ICON_LIST);
@@ -102,6 +103,7 @@ public class JobDetailsController {
             model.addAttribute("lastPage", expenseService.getNumPages(allExpenses));
             model.addAttribute("loggedIn", principal != null);
             model.addAttribute("fromSearch", fromSearch);
+            model.addAttribute("fromCalendar", fromCalendar);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }

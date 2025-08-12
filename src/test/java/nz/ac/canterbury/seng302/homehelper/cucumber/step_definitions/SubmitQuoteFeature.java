@@ -17,7 +17,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +31,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -88,6 +86,8 @@ public class SubmitQuoteFeature {
 
         postedJob = new Job("Job", "Job", "02/02/2026", "01/01/2026");
         record = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
+        record.setCity("Auckland");
+        record.setSuburb("Auckland Central");
         user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         userService.addUser(user);
         renovationRecordService.addRenovationRecord(record);

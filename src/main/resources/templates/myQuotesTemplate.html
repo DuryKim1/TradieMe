@@ -21,11 +21,18 @@
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 <div class="rounded container mt-3">
-  <nav>
-    <div class="nav nav-tabs" id="nav-tab" role="tablist">
+  <div class="mt-3" >
+  <nav style="display: flex; justify-content: space-between; align-items: center;">
+    <div class="nav nav-tabs" id="nav-tab" role="tablist" style="width:100%">
       <a class="nav-link active" id="nav-details-tab" data-bs-toggle="tab" href="#nav-sent" type="button" role="tab">Sent</a>
       <a class="nav-link" id="nav-expenses-tab" data-bs-toggle="tab" href="#nav-received" type="button" role="tab">Received</a>
     </div>
+    <select id="jobState" class="form-select" style="width: 150px;" onchange="goToStatusPage()">
+      <option value="Filter Status" th:selected="${status.equals(null)}">Filter Status</option>
+      <option value="Pending" th:selected="${status.equals('pending')}">Pending</option>
+      <option value="Accepted" th:selected="${status.equals('accepted')}">Accepted</option>
+      <option value="Rejected" th:selected="${status.equals('rejected')}">Rejected</option>
+    </select>
   </nav>
   <div class="tab-content" id="nav-tabContent">
     <div class="tab-pane fade show active" id="nav-sent" role="tabpanel">
@@ -63,7 +70,19 @@
               </div>
             </div>
           </div>
-
+        </div>
+      </div>
+      <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 20%);" id="sentPagination">
+        <div th:replace="~{fragments/pagination.html :: page-navigation(
+          @{/my-quotes(status=${status},receivedPage=${receivedPage})},
+          ${sentResults},
+          ${sentPage},
+          ${lastPageSent},
+          'sentPageNumber',
+          'sentPage',
+          'sentPageField',
+          'sentGoButton',
+          'sentPageFieldError')}">
         </div>
       </div>
     </div>
@@ -72,7 +91,7 @@
         <h4 th:if="${receivedQuotes.size() == 0}">No received quotes.</h4>
         <div class="col" th:each="quote : ${receivedQuotes}">
           <div class="card h-100 shadow-sm">
-            <div type="button" class="card-body d-flex justify-content-between align-items-center" data-bs-toggle="modal" th:data-bs-target="'#receivedQuoteDetails'+${quote.getId()}">
+            <div tabindex="0" type="button" class="card-body d-flex justify-content-between align-items-center" data-bs-toggle="modal" th:data-bs-target="'#receivedQuoteDetails'+${quote.getId()}">
               <div class="d-block">
                 <h5 class="card-title" th:text="'For: ' + ${quote.getJob().getName()}"></h5>
                 <h6 class="card-subtitle mb-2" th:text="'By ' + ${quote.getUser().getFirstName()} + ' ' + ${quote.getUser().getLastName()}"></h6>
@@ -101,18 +120,28 @@
                   <div class="modal-footer">
                     <button type="button" class="btn btn-success" data-bs-dismiss="modal">Accept</button>
                     <button type="submit" class="btn btn-danger" data-bs-dismis="modal" data-bs-toggle="modal" data-bs-target="#rejectQuoteModal" th:data-quote-id="${quote.getId()}">Reject</button>
-<!--                    <form th:action="@{/reject-quote}" method="post">-->
-<!--                      <input type="hidden" th:name="quoteId" id="confirmQuoteReject" th:value="${quote.getId()}">-->
-<!--                      <button type="submit" class="btn btn-danger" data-bs-dismis="modal">Reject</button>-->
-<!--                    </form>-->
                   </div>
               </div>
             </div>
           </div>
         </div>
       </div>
+      <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 20%);" id="receivedPagination">
+        <div th:replace="~{fragments/pagination.html :: page-navigation(
+          @{/my-quotes(status=${status},sentPage=${sentPage})},
+          ${receivedResults},
+          ${receivedPage},
+          ${lastPageReceived},
+          'receivedPageNumber',
+          'receivedPage',
+          'receivedPageField',
+          'receivedGoButton',
+          'receivedPageFieldError')}">
+        </div>
     </div>
   </div>
+</div>
+</div>
 </div>
 <!--Modal for rejecting quotes-->
 <div class="modal fade" data-bs-keyboard="false" tabindex="-1" id="rejectQuoteModal">
@@ -141,5 +170,69 @@
     document.getElementById("cancelQuoteReject").setAttribute("data-bs-target", "#receivedQuoteDetails"+quoteId);
   });
 
+</script>
+<script>
+  // Chatgpt helped me write this javascript -Luke
+  function goToStatusPage() {
+    const selectedValue = document.getElementById('jobState').value;
+
+    if (selectedValue === 'Filter Status') {
+      window.location.href = './my-quotes?sentPage=1';
+    } else {
+      const encodedStatus = encodeURIComponent(selectedValue);
+      window.location.href = `./my-quotes?status=${encodedStatus}&sentPage=1`;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const tabLinks = document.querySelectorAll('a[data-bs-toggle="tab"]');
+    tabLinks.forEach(tab => {
+      tab.addEventListener('shown.bs.tab', function (e) {
+        localStorage.setItem('activeTab', e.target.getAttribute('href'));
+      });
+    });
+
+    const activeTab = localStorage.getItem('activeTab');
+    if (activeTab) {
+      const tabTrigger = document.querySelector(`a[href="${activeTab}"]`);
+      if (tabTrigger) {
+        new bootstrap.Tab(tabTrigger).show();
+      }
+    }
+  });
+
+  function positionPagination() {
+    const lastPageSent = "[[${lastPageSent}]]"
+    const lastPageReceived = "[[${lastPageReceived}]]"
+    let offsetSent;
+    let offsetReceived;
+    if (isTouchDevice()) {
+      offsetSent = 0;
+      offsetReceived = 0;
+      document.getElementById("sentPagination").style.position = `relative`;
+      document.getElementById("receivedPagination").style.position = `relative`;
+    } else {
+      offsetSent = lastPageSent >= 10 ? 40 : 200;
+      offsetReceived = lastPageReceived >= 10 ? 40 : 200;
+      document.getElementById("sentPagination").style.position = `absolute`;
+      document.getElementById("receivedPagination").style.position = `absolute`;
+    }
+    document.getElementById("sentPagination").style.transform = `translate(-50%, -${offsetSent}%)`;
+    document.getElementById("receivedPagination").style.transform = `translate(-50%, -${offsetReceived}%)`;
+  }
+
+  function isTouchDevice() {
+    return (('ontouchstart' in window) ||
+            (navigator.maxTouchPoints > 0) ||
+            (navigator.msMaxTouchPoints > 0)) ||
+            window.innerWidth < 768 ||
+            window.innerHeight < 768;
+  }
+  window.addEventListener('resize', function() {
+    positionPagination();
+  });
+  window.addEventListener('load', function() {
+    positionPagination();
+  });
 </script>
 </html>

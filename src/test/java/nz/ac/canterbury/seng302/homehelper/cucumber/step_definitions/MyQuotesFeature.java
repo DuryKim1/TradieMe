@@ -14,6 +14,10 @@ import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +27,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -53,9 +58,9 @@ public class MyQuotesFeature {
     private MyQuotesController myQuotesController;
     @Autowired
     private JobListingController jobListingController;
-
     @Autowired
     private QuoteService quoteService;
+
     @Autowired
     private EmailService emailService;
 
@@ -66,6 +71,7 @@ public class MyQuotesFeature {
     private RenovationRecord record2;
     private User user1;
     private User user2;
+    private MvcResult mvcResult;
 
     @Before
     public void beforeAll() {
@@ -85,6 +91,17 @@ public class MyQuotesFeature {
         postedJob2.setIsPosted(true);
         postedJob2.setExpenses(null);
         postedJob2.setRenovationRecord(record2);
+
+        Random rand = new Random();
+        for (int i = 1; i <= 100; i++) {
+            try {
+                Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), user1.getEmail(), "123456", "Quote");
+                q.setJob(jobService.getJobById(2));
+                q.setUser(user1);
+                q.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
+                quoteService.addQuote(q);
+            } catch (Exception e) {}
+        }
     }
 
     @Given("I am on the My Quotes Page")
@@ -158,6 +175,37 @@ public class MyQuotesFeature {
 
         List<Quote> quotes = (List<Quote>) mvcResult.getModelAndView().getModel().get("receivedQuotes");
         Assertions.assertNotNull(quotes);
+    }
+
+    @When("I filter quotes by {string}")
+    public void i_filter_quotes_by_pending(String string) throws Exception {
+        when(principal.getName()).thenReturn("jane@doe.nz");
+
+        mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
+
+        mvcResult = mockMvc.perform(get("/my-quotes")
+                        .param("filter-status", string)
+                        .principal(principal))
+                .andExpect(view().name("myQuotesTemplate"))
+                .andReturn();
+    }
+
+    @Then("I can see only quotes with that {string}")
+    public void i_can_see_only_quotes_with_that_pending(String string) throws Exception {
+        List<Quote> quotes = (List<Quote>) mvcResult.getModelAndView().getModel().get("sentQuotes");
+        Assertions.assertNotNull(quotes);
+        for (Quote quote : quotes) {
+            assertEquals(string.toLowerCase(), quote.getStatus().toLowerCase());
+        }
+    }
+
+    @Given("I am a logged in user on the My Quotes page")
+    public void I_am_a_logged_in_user_on_the_My_Quotes_page() throws Exception {
+        when(principal.getName()).thenReturn("jane@doe.nz");
+        mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
+        mockMvc.perform(get("/my-quotes")
+                        .principal(principal))
+                .andExpect(view().name("myQuotesTemplate"));
     }
 
     @Then("I can reject a quote")

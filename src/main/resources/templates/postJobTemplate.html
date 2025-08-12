@@ -57,7 +57,7 @@
       </div>
       <div class="mt-3">
         <button type="submit" formnovalidate class="btn btn-primary" style="display: block; width: 75%; margin: 4px auto">Post</button>
-        <a th:href="@{/my-renovations/details(name=${renovationRecord.getName()},id=${renovationRecord.getId()})}" style="display: block; width: 75%; margin: 4px auto"
+        <a th:href="@{/my-renovations/details(recordId=${renovationRecord.getId()})}" style="display: block; width: 75%; margin: 4px auto"
            class="btn btn-secondary">Cancel</a>
       </div>
     </form>

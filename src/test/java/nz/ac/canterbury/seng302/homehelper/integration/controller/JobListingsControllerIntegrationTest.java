@@ -1,21 +1,23 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
+import jakarta.persistence.Tuple;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobListingController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.data.domain.SliceImpl;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,14 +26,15 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
 import java.security.Principal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.text.SimpleDateFormat;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.mockito.ArgumentMatchers.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -62,6 +65,10 @@ public class JobListingsControllerIntegrationTest {
     private final Job testJob = new Job("Test Job", "Test desc", "01/01/01", "01/01/01");
     private List<Job> jobs;
     private Integer pageNumbers;
+    @Autowired
+    private RoomRepository roomRepository;
+    @Autowired
+    private LocationService locationService;
 
     @BeforeEach
     public void setup() {
@@ -123,7 +130,7 @@ public class JobListingsControllerIntegrationTest {
                         .param("pageNumber", "-1")
                         .principal(principal))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/job-listings?job-page=1&keywords-filter=&jobStartDate=null&jobDueDate=null"));
+                .andExpect(view().name("redirect:/job-listings?job-page=1&keywords-filter=&jobStartDate=null&jobDueDate=null&type-filter=null&city-filter=null&suburb-filter=null"));
     }
 
     @Test
@@ -176,5 +183,154 @@ public class JobListingsControllerIntegrationTest {
                         .principal(principal))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("typeFilter", "Carpentry"));
+    }
+
+    @Test
+    public void testGetJobListing_CityAndSuburb() throws Exception {
+        List<Tuple> mockTuples = new ArrayList<>();
+
+        // Mocking individual Tuple objects
+        Tuple tuple1 = mock(Tuple.class);
+        when(tuple1.get(0)).thenReturn("Auckland");
+        when(tuple1.get(1)).thenReturn("CBD");
+        mockTuples.add(tuple1);
+
+        Tuple tuple2 = mock(Tuple.class);
+        when(tuple2.get(0)).thenReturn("Christchurch");
+        when(tuple2.get(1)).thenReturn("Avonhead");
+        mockTuples.add(tuple2);
+
+        Tuple tuple3 = mock(Tuple.class);
+        when(tuple3.get(0)).thenReturn("Christchurch");
+        when(tuple3.get(1)).thenReturn("Sumner");
+        mockTuples.add(tuple3);
+
+        RenovationRecordRepository renovationRecordRepository = mock(RenovationRecordRepository.class);
+        when(renovationRecordRepository.findCitySuburbs()).thenReturn(mockTuples);
+
+        RenovationRecordService renovationRecordService = new RenovationRecordService(renovationRecordRepository, roomRepository, locationService);
+
+        Map<String, List<String>> expectedMap = new HashMap<>();
+        expectedMap.put("Christchurch", List.of("Avonhead", "Sumner"));
+        expectedMap.put("Auckland", List.of("CBD"));
+
+        Map<String, List<String>> result = renovationRecordService.getCityAndSuburb();
+
+        assertEquals(expectedMap.keySet(), result.keySet());
+        for (String city : expectedMap.keySet()) {
+            assertTrue(result.containsKey(city));
+            assertIterableEquals(expectedMap.get(city), result.get(city));
+        }
+    }
+
+    @Test
+    public void getJobListingPage_ValidCityGiven() throws Exception {
+        mockMvc.perform(get("/job-listings")
+                        .param("job-page", "1")
+                        .param("city-filter", "Christchurch")
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andExpect(model().attribute("cityFilter", "Christchurch"));
+    }
+
+    static Stream<Arguments> invalidCities() {
+        return Stream.of(
+                Arguments.of("city#"),
+                Arguments.of("city."),
+                Arguments.of("city123"),
+                Arguments.of("❤️")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidCities")
+    public void getJobListingPage_invalidCityGiven_CorrectErrorMessageShown(String invalidCity) throws Exception {
+        mockMvc.perform(get("/job-listings")
+                        .param("job-page", "1")
+                        .param("city-filter", invalidCity)
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andExpect(model().attribute("cityFilter", invalidCity))
+                .andExpect(model().attribute("cityErrorMessage", LocationService.CITY_INVALID));
+    }
+
+    static Stream<Arguments> invalidSuburbs() {
+        return Stream.of(
+                Arguments.of("suburb#"),
+                Arguments.of("suburb."),
+                Arguments.of("❤️")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidSuburbs")
+    public void getJobListingPage_invalidSuburbGiven_CorrectErrorMessageShown(String invalidSuburb) throws Exception {
+        mockMvc.perform(get("/job-listings")
+                        .param("job-page", "1")
+                        .param("city-filter", "Christchurch")
+                        .param("suburb-filter", invalidSuburb)
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andExpect(model().attribute("suburbFilter", invalidSuburb))
+                .andExpect(model().attribute("suburbErrorMessage", LocationService.SUBURB_INVALID));
+    }
+
+    static Stream<Arguments> invalidStartDates() {
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.DATE, -1);
+
+        return Stream.of(
+                Arguments.of("3025/01/01", JobService.JOB_START_DATE_INVALID_FORMAT),
+                Arguments.of("01-01-3025", JobService.JOB_START_DATE_INVALID_FORMAT),
+                Arguments.of(sdf.format(calendar.getTime()), JobService.JOB_START_DATE_NOT_IN_FUTURE),
+                Arguments.of("30/02/3025", JobService.JOB_START_DATE_INVALID_DATE)
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidStartDates")
+    public void getJobListingPage_invalidStartDateGiven_CorrectErrorMessageShown(String invalidStartDate, String errorMessage) throws Exception {
+        mockMvc.perform(get("/job-listings")
+                        .param("job-page", "1")
+                        .param("jobStartDate", invalidStartDate)
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andExpect(model().attribute("jobStartDate", invalidStartDate))
+                .andExpect(model().attribute("jobStartDateErrorMessage", errorMessage));
+    }
+
+    static Stream<Arguments> invalidDueDates() {
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.DATE, -1);
+
+        return Stream.of(
+                Arguments.of("3025/01/01", JobService.JOB_DUE_DATE_INVALID_FORMAT),
+                Arguments.of("01-01-3025", JobService.JOB_DUE_DATE_INVALID_FORMAT),
+                Arguments.of(sdf.format(calendar.getTime()), JobService.JOB_DUE_DATE_NOT_IN_FUTURE),
+                Arguments.of("30/02/3025", JobService.JOB_DUE_DATE_INVALID_DATE)
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidDueDates")
+    public void getJobListingPage_invalidDueDateGiven_CorrectErrorMessageShown(String invalidDueDate, String errorMessage) throws Exception {
+        mockMvc.perform(get("/job-listings")
+                        .param("job-page", "1")
+                        .param("jobDueDate", invalidDueDate)
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andExpect(model().attribute("jobDueDate", invalidDueDate))
+                .andExpect(model().attribute("jobDueDateErrorMessage", errorMessage));
+    }
+
+    @Test
+    public void getJobListingPage_startDateAfterDueDate_CorrectErrorMessageShown() throws Exception {
+        mockMvc.perform(get("/job-listings")
+                        .param("job-page", "1")
+                        .param("jobStartDate", "01/01/2026")
+                        .param("jobDueDate", "31/12/2025")
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"))
+                .andExpect(model().attribute("jobStartDate", "01/01/2026"))
+                .andExpect(model().attribute("jobDueDate", "31/12/2025"))
+                .andExpect(model().attribute("jobStartDateErrorMessage", JobService.JOB_START_DATE_AFTER_DUE));
     }
 }

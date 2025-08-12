@@ -40,9 +40,6 @@ branch-build:
   stage: build
   script:
     - ./gradlew bootJar
-  artifacts:
-    paths:
-      - build/libs
   except:
     - tags
     - main

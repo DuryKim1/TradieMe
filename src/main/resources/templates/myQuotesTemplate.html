@@ -21,11 +21,17 @@
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 <div class="rounded container mt-3">
-  <nav>
-    <div class="nav nav-tabs" id="nav-tab" role="tablist">
+  <nav style="display: flex; justify-content: space-between; align-items: center;">
+    <div class="nav nav-tabs" id="nav-tab" role="tablist" style="width:100%">
       <a class="nav-link active" id="nav-details-tab" data-bs-toggle="tab" href="#nav-sent" type="button" role="tab">Sent</a>
       <a class="nav-link" id="nav-expenses-tab" data-bs-toggle="tab" href="#nav-received" type="button" role="tab">Received</a>
     </div>
+    <select id="jobState" class="form-select" style="width: 150px;" onchange="goToStatusPage()">
+      <option value="Filter Status" th:selected="${status.equals(null)}">Filter Status</option>
+      <option value="Pending" th:selected="${status.equals('pending')}">Pending</option>
+      <option value="Accepted" th:selected="${status.equals('accepted')}">Accepted</option>
+      <option value="Rejected" th:selected="${status.equals('rejected')}">Rejected</option>
+    </select>
   </nav>
   <div class="tab-content" id="nav-tabContent">
     <div class="tab-pane fade show active" id="nav-sent" role="tabpanel">
@@ -114,4 +120,34 @@
 
 </div>
 </body>
+<script>
+  // Chatgpt helped me write this javascript -Luke
+  function goToStatusPage() {
+    const selectedValue = document.getElementById('jobState').value;
+
+    if (selectedValue === 'Filter Status') {
+      window.location.href = './my-quotes';
+    } else {
+      const encodedStatus = encodeURIComponent(selectedValue);
+      window.location.href = `./my-quotes?status=${encodedStatus}`;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const tabLinks = document.querySelectorAll('a[data-bs-toggle="tab"]');
+    tabLinks.forEach(tab => {
+      tab.addEventListener('shown.bs.tab', function (e) {
+        localStorage.setItem('activeTab', e.target.getAttribute('href'));
+      });
+    });
+
+    const activeTab = localStorage.getItem('activeTab');
+    if (activeTab) {
+      const tabTrigger = document.querySelector(`a[href="${activeTab}"]`);
+      if (tabTrigger) {
+        new bootstrap.Tab(tabTrigger).show();
+      }
+    }
+  });
+</script>
 </html>

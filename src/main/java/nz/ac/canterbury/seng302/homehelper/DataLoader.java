@@ -231,7 +231,7 @@ public class DataLoader implements CommandLineRunner {
                 Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
                 q.setJob(jobService.getJobById(2));
                 q.setUser(jane);
-                q.setStatus(List.of("pending", "accepted", "rejected").get(rand.nextInt(0,3)));
+                q.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
                 quoteService.addQuote(q);
             } catch (Exception e) {}
         }

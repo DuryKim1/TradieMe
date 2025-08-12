@@ -20,6 +20,11 @@ public class LocationService {
     public static final String CITY_EMPTY = "Country must not be empty if location supplied";
     public static final String POSTCODE_EMPTY = "Country must not be empty if location supplied";
     public static final String COUNTRY_EMPTY = "Country must not be empty if location supplied";
+    public static final String STREET_ADDRESS_OVER_512_CHARS = "Street address must be 512 characters long or less";
+    public static final String SUBURB_OVER_64_CHARS = "Suburb must be 64 characters long or less";
+    public static final String CITY_OVER_64_CHARS = "City must be 64 characters long or less";
+    public static final String POSTCODE_OVER_64_CHARS = "State must be 64 characters long or less";
+    public static final String COUNTRY_OVER_64_CHARS = "Country must be 64 characters long or less";
 
 
     @Autowired
@@ -48,6 +53,7 @@ public class LocationService {
         }
     }
 
+
     /**
      * Adds the location error messages to a given model for a html template.
      * @param errorMessages The string containing the error messages.
@@ -56,29 +62,85 @@ public class LocationService {
     public void setLocationErrorMessages(String errorMessages, Model model) {
         if (errorMessages.contains("INVALID-LOCATION")) {
             model.addAttribute("addressErrorMessage", STREET_ADDRESS_EMPTY);
+        } else if (errorMessages.contains("STREET_ADDRESS_OVER_512_CHARS")) {
+            model.addAttribute("addressErrorMessage", STREET_ADDRESS_OVER_512_CHARS);
         } else if (errorMessages.contains("ADDRESS")) {
             model.addAttribute("addressErrorMessage", STREET_ADDRESS_INVALID);
         }
-        if (errorMessages.contains("SUBURB")) {
+        if (errorMessages.contains("SUBURB_OVER_64_CHARS")) {
+            model.addAttribute("suburbErrorMessage", SUBURB_OVER_64_CHARS);
+        } else if (errorMessages.contains("SUBURB")) {
             model.addAttribute("suburbErrorMessage", SUBURB_INVALID);
-        }
-        if (errorMessages.contains("CITY")) {
-            model.addAttribute("cityErrorMessage", CITY_INVALID);
-        }
-        if (errorMessages.contains("POSTCODE")) {
-            model.addAttribute("postcodeErrorMessage", POSTCODE_INVALID);
-        }
-        if (errorMessages.contains("COUNTRY")) {
-            model.addAttribute("countryErrorMessage", COUNTRY_INVALID);
         }
         if (errorMessages.contains("CITY_EMPTY")) {
             model.addAttribute("cityErrorMessage", CITY_EMPTY);
+        } else if (errorMessages.contains("CITY_OVER_64_CHARS")) {
+            model.addAttribute("cityErrorMessage", CITY_OVER_64_CHARS);
+        } else if (errorMessages.contains("CITY")) {
+            model.addAttribute("cityErrorMessage", CITY_INVALID);
         }
         if (errorMessages.contains("POSTCODE_EMPTY")) {
             model.addAttribute("postcodeErrorMessage", POSTCODE_EMPTY);
+        } else if (errorMessages.contains("POSTCODE_OVER_64_CHARS")) {
+            model.addAttribute("postcodeErrorMessage", POSTCODE_OVER_64_CHARS);
+        } else if (errorMessages.contains("POSTCODE")) {
+            model.addAttribute("postcodeErrorMessage", POSTCODE_INVALID);
         }
         if (errorMessages.contains("COUNTRY_EMPTY")) {
             model.addAttribute("countryErrorMessage", COUNTRY_EMPTY);
+        } else if (errorMessages.contains("COUNTRY_OVER_64_CHARS")) {
+            model.addAttribute("countryErrorMessage", COUNTRY_OVER_64_CHARS);
+        } else if (errorMessages.contains("COUNTRY")) {
+            model.addAttribute("countryErrorMessage", COUNTRY_INVALID);
         }
+    }
+
+    /**
+     * Goes through a string of all detected errors from a form with location support
+     * and assigns an error message from the string to be displayed for each
+     * field of the form
+     * @param allErrorMessages String of all errors detected from the form with location support
+     * @return List of error messages (one for each input field of the form) that will
+     * be displayed on the form
+     */
+    public List<String> getErrorMessages(String allErrorMessages) {
+        String streetAddressErrorMessage = "";
+        if (allErrorMessages.contains(STREET_ADDRESS_EMPTY)) {
+            streetAddressErrorMessage = STREET_ADDRESS_EMPTY;
+        }
+        if (allErrorMessages.contains(STREET_ADDRESS_INVALID)) {
+            streetAddressErrorMessage = STREET_ADDRESS_INVALID;
+        }
+
+        String suburbErrorMessage = "";
+        if (allErrorMessages.contains(SUBURB_INVALID)) {
+            suburbErrorMessage = SUBURB_INVALID;
+        }
+
+        String cityErrorMessage = "";
+        if (allErrorMessages.contains(CITY_EMPTY)) {
+            cityErrorMessage = CITY_EMPTY;
+        }
+        if (allErrorMessages.contains(CITY_INVALID)) {
+            cityErrorMessage = CITY_INVALID;
+        }
+
+        String postcodeErrorMessage = "";
+        if (allErrorMessages.contains(POSTCODE_EMPTY)) {
+            postcodeErrorMessage = POSTCODE_EMPTY;
+        }
+        if (allErrorMessages.contains(POSTCODE_INVALID)) {
+            postcodeErrorMessage = POSTCODE_INVALID;
+        }
+
+        String countryErrorMessage = "";
+        if (allErrorMessages.contains(COUNTRY_EMPTY)) {
+            countryErrorMessage = COUNTRY_EMPTY;
+        }
+        if (allErrorMessages.contains(COUNTRY_INVALID)) {
+            countryErrorMessage = COUNTRY_INVALID;
+        }
+
+        return List.of(streetAddressErrorMessage, suburbErrorMessage, cityErrorMessage, postcodeErrorMessage, countryErrorMessage);
     }
 }

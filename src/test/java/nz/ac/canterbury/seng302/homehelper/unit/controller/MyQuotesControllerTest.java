@@ -49,7 +49,7 @@ public class MyQuotesControllerTest {
 
     @Test
     public void getMyQuotesPage_MyQuotesPageTemplateReturned() {
-        String viewName = myQuotesController.getMyQuotesPage(model, principal);
+        String viewName = myQuotesController.getMyQuotesPage("no status",model, principal);
         assertEquals("myQuotesTemplate", viewName);
     }
 }

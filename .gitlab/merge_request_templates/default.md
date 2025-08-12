@@ -1,5 +1,6 @@
 - [ ] JavaDocs
 - [ ] Tests if needed
+- [ ] Cucumber Tests!!
 - [ ] Passing the pipeline
 - [ ] No magic numbers
 - [ ] Follows naming conventions 

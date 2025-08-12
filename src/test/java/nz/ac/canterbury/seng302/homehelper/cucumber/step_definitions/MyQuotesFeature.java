@@ -12,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
@@ -55,6 +56,8 @@ public class MyQuotesFeature {
     private JobListingController jobListingController;
 
     @Autowired
+    private RenovationRecordRepository renovationRecordRepository;
+    @Autowired
     private QuoteService quoteService;
 
     @Autowired
@@ -74,6 +77,7 @@ public class MyQuotesFeature {
         userRepository.deleteAll();
         jobRepository.deleteAll();
         quoteRepository.deleteAll();
+        renovationRecordRepository.deleteAll();
 
         when(principal.getName()).thenReturn("jane@doe.nz");
 
@@ -83,7 +87,7 @@ public class MyQuotesFeature {
         record2 = new RenovationRecord("Record1", "Record1", List.of(), "calan@meechang.nz");
         user1 = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         user2 = new User("Calan", "Meechang", "calan@meechang.nz", "P4$$word", null, null);
-        user2.setId(1L);
+//        user2.setId(1L);
         postedJob1.setId(1L);
         postedJob1.setIsPosted(true);
         postedJob1.setExpenses(null);
@@ -94,6 +98,7 @@ public class MyQuotesFeature {
         postedJob2.setRenovationRecord(record2);
         quote = new Quote("10", "10", "calan@meechang.nz", "1234567890", "quote");
         quote.setUser(user2);
+        userRepository.save(user1);
         userRepository.save(user2);
         quoteRepository.save(quote);
 

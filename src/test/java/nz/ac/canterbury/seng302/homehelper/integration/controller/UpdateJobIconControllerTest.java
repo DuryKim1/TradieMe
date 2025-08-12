@@ -75,7 +75,7 @@ public class UpdateJobIconControllerTest {
         when(principal.getName()).thenReturn("jane@example.com");
 
         mockMvc.perform(post("/my-renovations/update-icon")
-                        .param("id", renovationRecord1.getId().toString())
+                        .param("recordId", renovationRecord1.getId().toString())
                         .param("jobId", job.getId().toString())
                         .param("selectedIcon", "")
                         .principal(principal))
@@ -101,7 +101,7 @@ public class UpdateJobIconControllerTest {
         when(principal.getName()).thenReturn("jane@example.com");
 
         mockMvc.perform(post("/my-renovations/update-icon")
-                        .param("id", String.valueOf(renovationRecord1.getId().intValue()))
+                        .param("recordId", String.valueOf(renovationRecord1.getId().intValue()))
                         .param("jobId", String.valueOf(job.getId().intValue()))
                         .param("selectedIcon", "")
                         .principal(principal));
@@ -127,7 +127,7 @@ public class UpdateJobIconControllerTest {
         when(principal.getName()).thenReturn("jane@example.com");
 
         mockMvc.perform(post("/my-renovations/update-icon")
-                .param("id", String.valueOf(renovationRecord1.getId().intValue()))
+                .param("recordId", String.valueOf(renovationRecord1.getId().intValue()))
                 .param("jobId", String.valueOf(job.getId().intValue()))
                 .param("selectedIcon", "not an icon") // input not an icon
                 .principal(principal));

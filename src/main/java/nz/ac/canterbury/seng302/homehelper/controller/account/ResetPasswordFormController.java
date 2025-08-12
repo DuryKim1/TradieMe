@@ -7,7 +7,6 @@ import nz.ac.canterbury.seng302.homehelper.service.ResetPasswordService;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.ui.Model;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.slf4j.Logger;

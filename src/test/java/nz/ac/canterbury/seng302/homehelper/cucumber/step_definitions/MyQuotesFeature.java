@@ -83,7 +83,7 @@ public class MyQuotesFeature {
         record2 = new RenovationRecord("Record1", "Record1", List.of(), "calan@meechang.nz");
         user1 = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         user2 = new User("Calan", "Meechang", "calan@meechang.nz", "P4$$word", null, null);
-//        user2.setId(1L);
+        user2.setId(1L);
         postedJob1.setId(1L);
         postedJob1.setIsPosted(true);
         postedJob1.setExpenses(null);

@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
@@ -71,5 +73,32 @@ public class MyQuotesController {
         model.addAttribute("receivedQuotes", quoteService.getReceivedQuotes(user.getEmail(), status));
         model.addAttribute("status", status == null ? "Filter Status" : status);
         return "myQuotesTemplate";
+    }
+
+    /**
+     *
+     * @param quoteId the id of the quote to be deleted
+     * @param status the status of the page
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the currently authenticated user
+     * @return thymeleaf template for my quotes page with retracted quote removed
+     */
+    @PostMapping("/my-quotes")
+    public String postEditMyQuotesPage(
+            @RequestParam(name = "quoteId", required = false) Long quoteId,
+            @RequestParam(name = "status", required = false) String status,
+            Model model,
+            Principal principal) {
+        logger.info("POST /my-quotes");
+        User user = userService.getUser(principal.getName());
+        String email = user.getEmail();
+        Quote quote = quoteService.getQuote(email, status, quoteId);
+        System.out.println(quote.getId());
+        quoteService.retractQuote(quote);
+
+        model.addAttribute("sentQuotes", quoteService.getSentQuotes(user.getEmail(), status));
+        model.addAttribute("receivedQuotes", quoteService.getReceivedQuotes(user.getEmail(), status));
+        model.addAttribute("status", status == null ? "Filter Status" : status);
+        return "redirect:/my-quotes";
     }
 }

@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
@@ -93,6 +95,9 @@ public class QuoteService {
         return quoteRepository.findReceivedQuotes(userEmail, status);
     }
 
+    public Quote getQuote(String userEmail, String status, Long id) {
+        return quoteRepository.findQuoteById(userEmail, status, id);
+    }
     /**
      * Saves the quote to the repository
      * @param quote A quote
@@ -101,8 +106,13 @@ public class QuoteService {
         quoteRepository.save(quote);
     }
 
-    public void removeQuotes(Quote quote) {
-        quoteRepository.delete(quote);
+    /**
+     * Retracts the quote from the repository
+     * @param quote The quote to be retracted
+     */
+    @Transactional
+    public void retractQuote(Quote quote) {
+        quoteRepository.deleteQuoteById(quote.getId());
     }
     /**
      * validates that the quote is in the correct format

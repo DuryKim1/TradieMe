@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.quote;
 
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
@@ -8,6 +9,8 @@ import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,6 +26,7 @@ import java.util.List;
  */
 @Controller
 public class MyQuotesController {
+    Logger logger = LoggerFactory.getLogger(JobFormController.class);
     private QuoteService quoteService;
     private RenovationRecordService renovationRecordService;
     private JobService jobService;
@@ -52,6 +56,9 @@ public class MyQuotesController {
             @RequestParam(name = "status", required = false) String status,
             Model model,
             Principal principal) {
+
+        logger.info("GET /my-quotes");
+
         if (status != null && !QUOTES_STATES.contains(status.toLowerCase())) {
             status = null;
         } else if (status != null) {

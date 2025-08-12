@@ -39,7 +39,7 @@
         <h4 th:if="${sentQuotes.size() == 0}">No sent quotes.</h4>
         <div class="col" th:each="quote : ${sentQuotes}">
           <div class="card h-100 shadow-sm">
-            <div type="button" class="card-body d-flex justify-content-between align-items-center" data-bs-toggle="modal" data-bs-target="#sentQuoteDetails">
+            <div type="button" class="card-body d-flex justify-content-between align-items-center" data-bs-toggle="modal" th:data-bs-target="'#sentQuoteDetails' + ${quote.getId()}">
               <div class="d-block">
                 <h5 class="card-title" th:text="'For: ' + ${quote.getJob().getName()}"></h5>
                 <h6 class="card-subtitle mb-2" th:text="'$'+${quote.getPrice()}+' for ' + ${quote.getWorkTime()}+'h'"></h6>
@@ -50,7 +50,7 @@
             </div>
           </div>
 
-          <div class="modal fade" id="sentQuoteDetails" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+          <div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" th:id="'sentQuoteDetails' + ${quote.getId()}">
             <div class="modal-dialog modal-dialog-centered">
               <div class="modal-content">
                 <div class="modal-header">
@@ -62,9 +62,10 @@
                   <h6 th:text="${quote.getDescription()}"></h6>
                   <h6 th:text="'Email: ' + ${quote.getEmail()}"></h6>
                   <h6 th:text="'Phone number: ' + ${quote.getPhoneNumber()}"></h6>
+                  <input type="hidden" id="sentQuoteId" th:value="${quote.getJob().getId()}" />
                 </div>
                 <div class="modal-footer">
-                  <button type="submit" class="btn btn-danger" id="retractBtn" data-bs-dismiss="modal">Retract</button>
+                  <button type="button" class="btn btn-danger retractBtn" th:data-quoteid="${quote.getId()}" data-bs-dismiss="modal">Retract</button>
                 </div>
               </div>
             </div>
@@ -97,7 +98,7 @@
         <h4 th:if="${receivedQuotes.size() == 0}">No received quotes.</h4>
         <div class="col" th:each="quote : ${receivedQuotes}">
           <div class="card h-100 shadow-sm">
-            <div type="button" class="card-body d-flex justify-content-between align-items-center" data-bs-toggle="modal" data-bs-target="#receivedQuoteDetails">
+            <div type="button" class="card-body d-flex justify-content-between align-items-center" data-bs-toggle="modal" th:data-bs-target="'#receivedQuoteDetails' + ${quote.getId()}">
               <div class="d-block">
                 <h5 class="card-title" th:text="'For: ' + ${quote.getJob().getName()}"></h5>
                 <h6 class="card-subtitle mb-2" th:text="'By ' + ${quote.getUser().getFirstName()} + ' ' + ${quote.getUser().getLastName()}"></h6>
@@ -109,7 +110,7 @@
             </div>
           </div>
 
-          <div class="modal fade" id="receivedQuoteDetails" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+          <div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" th:id="'receivedQuoteDetails' + ${quote.getId()}">
             <div class="modal-dialog modal-dialog-centered">
               <div class="modal-content">
                 <div class="modal-header">
@@ -122,6 +123,7 @@
                     <h6 th:text="${quote.getDescription()}"></h6>
                     <h6 th:text="'Email: ' + ${quote.getEmail()}"></h6>
                     <h6 th:text="'Phone number: ' + ${quote.getPhoneNumber()}"></h6>
+                    <input type="hidden" id="receivedQuoteId" th:value="${quote.getJob().getId()}" />
                   </div>
                   <div class="modal-footer">
                     <button type="button" class="btn btn-success" data-bs-dismiss="modal">Accept</button>
@@ -168,13 +170,21 @@
       }
     }
 
-    document.getElementById('retractBtn').addEventListener('click', function () {
-      let quoteModal = bootstrap.Modal.getInstance(document.getElementById('sentQuoteDetails'));
-      quoteModal.hide();
+    document.querySelectorAll('.retractBtn').forEach(button => {
+      button.addEventListener('click', function (e) {
+        const quoteId = e.target.getAttribute('data-quoteid');
+        const quoteModal = document.getElementById('sentQuoteDetails' + quoteId);
+        const quoteModalInstance = bootstrap.Modal.getInstance(quoteModal)
+        if (quoteModalInstance) {
+          quoteModalInstance.hide();
+        }
+        const confirmModalElement = document.getElementById('retractConfirmation')
+        confirmModalElement.setAttribute('data-quoteid', quoteId);
+        const confirmModal = new bootstrap.Modal(confirmModalElement)
+        confirmModal.show();
+      })
+    })
 
-      let confirmModal = new bootstrap.Modal(document.getElementById('retractConfirmation'));
-      confirmModal.show();
-    });
   });
 </script>
 </html>

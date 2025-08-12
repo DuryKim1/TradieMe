@@ -111,8 +111,8 @@
                     info.el.style.cursor = '';
                 }
             });
-            for (let i = 0; i < jobNames.length; i++) {
-                if (jobWasModified[i]) {
+            for (let i = 0; i < jobWasModified.length; i++) {
+                if (jobWasModified[i] === "true") {
                     if (jobStartDates[i] !== "null") {
                         calendar.gotoDate(jobStartDates[i]);
                     } else {

@@ -14,6 +14,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
@@ -53,6 +54,9 @@ public class MyQuotesFeature {
     private MyQuotesController myQuotesController;
     @Autowired
     private JobListingController jobListingController;
+
+    @Autowired
+    private QuoteService quoteService;
 
     private Job postedJob1;
     private Job postedJob2;
@@ -152,5 +156,26 @@ public class MyQuotesFeature {
 
         List<Quote> quotes = (List<Quote>) mvcResult.getModelAndView().getModel().get("receivedQuotes");
         Assertions.assertNotNull(quotes);
+    }
+
+    @Then("I can reject a quote")
+    public void i_can_reject_a_quote() throws Exception {
+        Quote quote = new Quote("10", "10", "calan@meechang.nz", "1234567890", "quote");
+        quote.setUser(user2);
+        quote.setJob(postedJob1);
+        userRepository.save(user2);
+        jobService.addJob(postedJob1);
+        quote = quoteRepository.save(quote);
+
+
+        mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
+        MvcResult mvcResult = mockMvc.perform(post("/reject-quote")
+                        .param("quoteId", quote.getId().toString())
+                        .principal(principal))
+                .andExpect(view().name("redirect:/my-quotes"))
+                .andReturn();
+
+        Assertions.assertEquals("Rejected", quoteService.findQuoteById(quote.getId()).getStatus());
+
     }
 }

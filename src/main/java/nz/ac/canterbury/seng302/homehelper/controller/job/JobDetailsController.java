@@ -55,6 +55,7 @@ public class JobDetailsController {
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "expense-page", defaultValue = "1") Integer expensePage,
             @RequestParam(name = "fromSearch", required = false) boolean fromSearch,
+            @RequestParam(name = "fromCalendar", required = false) boolean fromCalendar,
             HttpSession session,
             HttpServletRequest request,
             Model model,

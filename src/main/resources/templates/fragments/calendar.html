@@ -23,7 +23,8 @@
                 let job = {
                     title: jobNames[i],
                     extendedProps: {
-                        editJobFormUrl: '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true'
+                        editJobFormUrl: '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true',
+                        viewJobUrl: '../my-renovations/job-details?jobId='+jobIds[i]+'&fromCalendar=true'
                     }
                 }
                 if (jobStartDates[i] !== "null" && jobDueDates[i] !== "null") {
@@ -92,6 +93,7 @@
                                 clickTimeout = setTimeout(() => {
                                     console.log('Single click on event:', info.event.title);
                                     clickTimeout = null;
+                                    window.location = info.event.extendedProps.viewJobUrl;
                                 }, 250);
                             }
                         });

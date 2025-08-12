@@ -101,6 +101,9 @@ public class QuoteService {
         quoteRepository.save(quote);
     }
 
+    public void removeQuotes(Quote quote) {
+        quoteRepository.delete(quote);
+    }
     /**
      * validates that the quote is in the correct format
      * @param quote the quote being checked

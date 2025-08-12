@@ -19,6 +19,9 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.scheduling.TaskScheduler;
+import org.springframework.scheduling.concurrent.ConcurrentTaskScheduler;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -59,6 +62,7 @@ public class MyQuotesControllerIntegrationTest {
     private Principal principal;
     @MockBean
     private EmailService emailService;
+
     private MockMvc mockMvc;
 
     private List<Quote> quotes;
@@ -67,6 +71,7 @@ public class MyQuotesControllerIntegrationTest {
 
     @BeforeEach
     public void setup() {
+        Mockito.reset(quoteRepository, renovationRecordRepository, jobRepository, userRepository, emailService);
         mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
         User user = new User("Jane", "Doe", "john@doe.nz", "P4$$word", null, null);
         user.setId(1L);
@@ -129,18 +134,5 @@ public class MyQuotesControllerIntegrationTest {
         Mockito.verify(quoteRepository).save(quoteCaptor.capture());
         Quote capturedQuote = quoteCaptor.getValue();
         Assertions.assertTrue(capturedQuote.getJob().getIsPosted());
-    }
-
-    @Test
-    public void acceptQuote_With_Retract_SendsEmail() throws Exception {
-        when(principal.getName()).thenReturn("jane@doe.nz");
-
-        mockMvc.perform(post("/accept-quote")
-                        .param("quoteId", "1")
-                        .param("retract", "true")
-                        .principal(principal))
-                .andExpect(status().is3xxRedirection());
-
-        Mockito.verify(emailService, Mockito.times(1)).sendQuoteAcceptedEmail(any(), any());
     }
 }

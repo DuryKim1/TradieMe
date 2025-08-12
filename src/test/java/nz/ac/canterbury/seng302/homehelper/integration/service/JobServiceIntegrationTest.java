@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.JobFilter;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
@@ -112,5 +112,59 @@ public class JobServiceIntegrationTest {
 
         Assertions.assertThrows(IllegalArgumentException.class, () ->
                 jobService.validateJobBeforePosting(job));
+    }
+
+    static Stream<Arguments> validJobFilters() {
+        return Stream.of(
+                Arguments.of(null, null, null, null, null, null),
+                Arguments.of("Keyword", null, null, null, null, null),
+                Arguments.of(null, "Carpentry", null, null, null, null),
+                Arguments.of(null, null, "Christchurch", null, null, null),
+                Arguments.of(null, null, "-", null, null, null),
+                Arguments.of(null, null, "'", null, null, null),
+                Arguments.of(null, null, " ", null, null, null),
+                Arguments.of(null, null, "Christchurch", "Ilam", null, null),
+                Arguments.of(null, null, "Christchurch", "2", null, null),
+                Arguments.of(null, null, "Christchurch", "-", null, null),
+                Arguments.of(null, null, "Christchurch", "'", null, null),
+                Arguments.of(null, null, "Christchurch", " ", null, null),
+                Arguments.of(null, null, null, null, "01/01/2026", null),
+                Arguments.of(null, null, null, null, null, "01/01/2026")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("validJobFilters")
+    public void validateJobFilter_validFilters_ExceptionNotThrown(
+            String keyword, String jobType, String city, String suburb, String startDate, String dueDate) {
+        JobFilter filter = new JobFilter(keyword, jobType, city, suburb, startDate, dueDate);
+        Assertions.assertDoesNotThrow(() -> {
+            jobService.validateJobFilter(filter);
+        });
+    }
+
+    static Stream<Arguments> invalidJobFilters() {
+        return Stream.of(
+                Arguments.of(null, null, "2", null, null, null),
+                Arguments.of(null, null, "!", null, null, null),
+                Arguments.of(null, null, "\"\"", null, null, null),
+                Arguments.of(null, null, "Christchurch", "!", null, null),
+                Arguments.of(null, null, "Christchurch", "\"\"", null, null),
+                Arguments.of(null, null, null, null, "2026/01/01", null),
+                Arguments.of(null, null, null, null, "01/01/2024", null),
+                Arguments.of(null, null, null, null, "31/02/2026", null),
+                Arguments.of(null, null, null, null, null, "2026/01/01"),
+                Arguments.of(null, null, null, null, null, "01/01/2024"),
+                Arguments.of(null, null, null, null, null, "31/02/2026"),
+                Arguments.of(null, null, null, null, "01/01/2027", "01/01/2026")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidJobFilters")
+    public void validateJobFilter_invalidFilters_ExceptionThrown(
+            String keyword, String jobType, String city, String suburb, String startDate, String dueDate) {
+        JobFilter filter = new JobFilter(keyword, jobType, city, suburb, startDate, dueDate);
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            jobService.validateJobFilter(filter);
+        });
     }
 }

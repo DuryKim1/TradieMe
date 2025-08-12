@@ -202,11 +202,6 @@ public class QuoteService {
      */
     public Boolean checkIfAlreadyQuoted(User user, Job job) {
         List<Quote> quotes = quoteRepository.findAllByUser(user);
-        logger.info("Checking if user {} has quoted job {}: found {}",
-                user.getId(), job.getId(), quotes.size());
-        for (Quote quote : quotes) {
-            logger.info(quote.getJob().getId().toString());
-        }
         if (quotes.isEmpty()) {
             return false;
         }

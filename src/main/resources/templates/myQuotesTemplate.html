@@ -151,10 +151,10 @@
     const selectedValue = document.getElementById('jobState').value;
 
     if (selectedValue === 'Filter Status') {
-      window.location.href = '/my-quotes?sentPage=1';
+      window.location.href = './my-quotes?sentPage=1';
     } else {
       const encodedStatus = encodeURIComponent(selectedValue);
-      window.location.href = `/my-quotes?status=${encodedStatus}&sentPage=1`;
+      window.location.href = `./my-quotes?status=${encodedStatus}&sentPage=1`;
     }
   }
 

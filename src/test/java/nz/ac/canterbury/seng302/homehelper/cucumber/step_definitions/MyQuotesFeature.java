@@ -13,11 +13,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -27,6 +25,7 @@ import java.security.Principal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -57,6 +56,9 @@ public class MyQuotesFeature {
 
     @Autowired
     private QuoteService quoteService;
+    @Autowired
+    private EmailService emailService;
+
 
     private Job postedJob1;
     private Job postedJob2;
@@ -177,5 +179,30 @@ public class MyQuotesFeature {
 
         Assertions.assertEquals("Rejected", quoteService.findQuoteById(quote.getId()).getStatus());
 
+    }
+
+    @When("I reject a quote")
+    public void i_reject_a_quote() throws Exception {
+        Quote quote = new Quote("10", "10", "calan@meechang.nz", "1234567890", "quote");
+        quote.setUser(user2);
+        quote.setJob(postedJob1);
+        userRepository.save(user2);
+        jobService.addJob(postedJob1);
+        quote = quoteRepository.save(quote);
+
+
+        mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
+        MvcResult mvcResult = mockMvc.perform(post("/reject-quote")
+                        .param("quoteId", quote.getId().toString())
+                        .principal(principal))
+                .andExpect(view().name("redirect:/my-quotes"))
+                .andReturn();
+
+        Assertions.assertEquals("Rejected", quoteService.findQuoteById(quote.getId()).getStatus());
+    }
+
+    @Then("The quote sender is sent an email")
+    public void the_quote_sender_is_sent_an_email() throws Exception {
+        Mockito.verify(emailService, Mockito.times(1)).sendQuoteRejectedEmail(any(), any());
     }
 }

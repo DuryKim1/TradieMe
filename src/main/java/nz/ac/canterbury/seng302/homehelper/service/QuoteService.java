@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import org.slf4j.Logger;
@@ -11,6 +12,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Service for helping with quotes
@@ -33,7 +36,6 @@ public class QuoteService {
     public static final String QUOTE_TIME_TOO_LONG = "Estimated work time must be 5 characters or less";
 
     public static final Integer maxWorkTimeLength = 5;
-
 
     @Autowired
     public QuoteService(QuoteRepository quoteRepository, ValidationService validationService) {

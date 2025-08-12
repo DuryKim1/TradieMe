@@ -215,25 +215,42 @@ public class DataLoader implements CommandLineRunner {
                 expense.setJob(job);
                 expenseService.addExpense(expense);
             }
-        }
 
-        User john = userService.getUser("john@example.com");
-        User jane = userService.getUser("jane@example.com");
+            User john = userService.getUser("john@example.com");
+            User jane = userService.getUser("jane@example.com");
+            Quote quote = new Quote("100", "24", "jane@example.com", "123456", "Quote");
+            quote.setJob(jobService.getJobById(2));
+            quote.setUser(jane);
+            quoteService.addQuote(quote);
 
-        Quote quote = new Quote("100", "24", "jane@example.com", "123456", "Quote");
-        quote.setJob(jobService.getJobById(2));
-        quote.setUser(jane);
-        quoteService.addQuote(quote);
+            Job janeJob = new Job("Example Jane Job", "desc", "13/09/2025", "15/09/2025");
+            janeJob.setRenovationRecord(erRenovationRecord);
 
-        Random rand = new Random();
-        for (int i = 1; i <= 100; i++) {
-            try {
-                Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
-                q.setJob(jobService.getJobById(2));
-                q.setUser(jane);
-                q.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
-                quoteService.addQuote(q);
-            } catch (Exception e) {}
+            Job jobJane = new Job("Example Job Jane", "Example Job Jane",
+                    "13/10/2025", "13/10/2025");
+            jobJane.setType("Carpentry");
+            RenovationRecord recordJane = new RenovationRecord("janeRecord", "desc", List.of(), "jane@example.com");
+            renovationRecordService.addRenovationRecord(recordJane);
+            jobJane.setRenovationRecord(recordJane);
+            jobJane.setIsPosted(true);
+            jobService.addJob(jobJane);
+
+            Random rand = new Random();
+            for (int i = 1; i <= 200; i++) {
+                try {
+                    Quote q1 = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), john.getEmail(), "123456", "Quote");
+                    q1.setJob(jobJane);
+                    q1.setUser(john);
+                    q1.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
+                    quoteService.addQuote(q1);
+
+                    Quote q2 = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
+                    q2.setJob(jobService.getJobById(2));
+                    q2.setUser(jane);
+                    q2.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
+                    quoteService.addQuote(q2);
+                } catch (Exception e) {}
+            }
         }
     }
 }

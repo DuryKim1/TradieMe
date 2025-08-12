@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.Before;
-import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -244,4 +243,25 @@ public class MyQuotesFeature {
         Assertions.assertFalse(exists, "Failed to remove quote.");
     }
 
+
+    @Then("I can reject a quote")
+    public void i_can_reject_a_quote() throws Exception {
+        Quote quote = new Quote("10", "10", "calan@meechang.nz", "1234567890", "quote");
+        quote.setUser(user2);
+        quote.setJob(postedJob1);
+        userRepository.save(user2);
+        jobService.addJob(postedJob1);
+        quote = quoteRepository.save(quote);
+
+
+        mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
+        MvcResult mvcResult = mockMvc.perform(post("/reject-quote")
+                        .param("quoteId", quote.getId().toString())
+                        .principal(principal))
+                .andExpect(view().name("redirect:/my-quotes"))
+                .andReturn();
+
+        Assertions.assertEquals("Rejected", quoteService.findQuoteById(quote.getId()).getStatus());
+
+    }
 }

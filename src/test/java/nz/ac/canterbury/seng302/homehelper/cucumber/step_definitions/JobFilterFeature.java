@@ -26,7 +26,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class JobFilterFeature {
-
     @Autowired
     private MockMvc mockMvc;
     @Autowired

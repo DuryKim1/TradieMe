@@ -4,6 +4,8 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             let clickTimeout;
+            let longPressTimer;
+            let recordId = `[[${recordId}]]`;
             let jobIds = `[[${jobIds}]]`;
             jobIds = jobIds.slice(1, -1).split(", ");
             let jobNames = `[[${jobNames}]]`;
@@ -12,11 +14,17 @@
             jobStartDates = jobStartDates.slice(1, -1).split(", ");
             let jobDueDates = `[[${jobDueDates}]]`;
             jobDueDates = jobDueDates.slice(1, -1).split(", ");
+            let jobStatuses = `[[${jobStatuses}]]`;
+            jobStatuses = jobStatuses.slice(1, -1).split(", ");
+            let jobWasModified = `[[${jobWasModified}]]`;
+            jobWasModified = jobWasModified.slice(1, -1).split(", ");
             let jobs = [];
             for (let i = 0; i < jobNames.length; i++) {
                 let job = {
                     title: jobNames[i],
-                    url: '../my-renovations/job-details?jobId=' + jobIds[i]
+                    extendedProps: {
+                        editJobFormUrl: '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true'
+                    }
                 }
                 if (jobStartDates[i] !== "null" && jobDueDates[i] !== "null") {
                     job.start = jobStartDates[i]
@@ -29,6 +37,13 @@
                     job.start = jobStartDates[i]
                     job.end = null
                     job.title = jobNames[i] + ' starts'
+                }
+                job.classNames = [jobStatuses[i].toLowerCase().replace(" ", ""), "pe-auto"]
+                if (jobStatuses[i] === "Blocked") {
+                    job.textColor = "black"
+                }
+                if (jobWasModified[i] === "true") {
+                    job.borderColor = "black"
                 }
                 jobs.push(job)
             }
@@ -48,22 +63,39 @@
                 },
                 fixedWeekCount: false,
                 events: jobs,
-                // JavaScript code for checking for single and double-clicks on calendar events was provided by ChatGPT
+                // JavaScript code for checking for single and double-clicks, and tapping and holding
+                // on calendar events was provided by ChatGPT
                 eventDidMount: function (info) {
                     const el = info.el;
-                    el.addEventListener('click', function (e) {
-                        event.preventDefault();
-                        if (clickTimeout) {
-                            clearTimeout(clickTimeout);
-                            clickTimeout = null;
-                            onEventDoubleClick(info.event, e);
-                        } else {
-                            clickTimeout = setTimeout(() => {
-                                onEventSingleClick(info.event, e);
+                    el.setAttribute('tabindex', '0');
+                    el.style.borderWidth = '3px';
+                    if (isMobileView()) {
+                        el.addEventListener('touchstart', function() {
+                            longPressTimer = setTimeout(function() {
+                                window.location = info.event.extendedProps.editJobFormUrl;
+                            }, 500);
+                        });
+                        el.addEventListener('touchend', function() {
+                            clearTimeout(longPressTimer);
+                        });
+                        el.addEventListener('touchcancel', function() {
+                            clearTimeout(longPressTimer);
+                        });
+                    } else {
+                        el.addEventListener('click', function () {
+                            event.preventDefault();
+                            if (clickTimeout) {
+                                clearTimeout(clickTimeout);
                                 clickTimeout = null;
-                            }, 250);
-                        }
-                    });
+                                window.location = info.event.extendedProps.editJobFormUrl;
+                            } else {
+                                clickTimeout = setTimeout(() => {
+                                    console.log('Single click on event:', info.event.title);
+                                    clickTimeout = null;
+                                }, 250);
+                            }
+                        });
+                    }
                 },
                 // JavaScript code for changing calendar views for different screen sizes was provided by ChatGPT
                 windowResize: function () {
@@ -71,20 +103,32 @@
                     if (calendar.view.type !== newView) {
                         calendar.changeView(newView);
                     }
+                },
+                eventMouseEnter: function(info) {
+                    info.el.style.cursor = 'pointer';
+                },
+                eventMouseLeave: function(info) {
+                    info.el.style.cursor = '';
                 }
             });
+            for (let i = 0; i < jobWasModified.length; i++) {
+                if (jobWasModified[i] === "true") {
+                    if (jobStartDates[i] !== "null") {
+                        calendar.gotoDate(jobStartDates[i]);
+                    } else {
+                        calendar.gotoDate(jobDueDates[i]);
+                    }
+                    break;
+                }
+            }
             document.querySelector('#nav-calendar-tab').addEventListener('shown.bs.tab', function () {
                 calendar.render();
             });
-            function onEventSingleClick(event, e) {
-                console.log('Single click on event:', event.title);
-            }
-
-            function onEventDoubleClick(event, e) {
-                console.log('Double click on event:', event.title);
-            }
             function getResponsiveView() {
-                return window.innerWidth < 768 ? 'dayGridWeek' : 'dayGridMonth';
+                return isMobileView() ? 'dayGridWeek' : 'dayGridMonth';
+            }
+            function isMobileView() {
+                return window.innerWidth < 768 || window.innerHeight < 768;
             }
         });
     </script>

@@ -101,8 +101,8 @@
                   <h6 th:text="'Email: ' + ${quote.getEmail()}"></h6>
                 </div>
                 <div class="modal-footer">
-                  <button th:if="${quote.getStatus().equals('Pending')}" type="button" class="btn btn-success" id="detailsModelAccept"
-                          data-bs-toggle="modal" data-bs-target="#confirmAccept" th:data-quote-id="${quote.getId()}">Accept</button>
+                  <button th:if="${quote.getStatus().equals('Pending')}" type="button" data-bs-dismiss="modal"
+                          class="detailsModalAccept btn btn-success" th:data-quote-id="${quote.getId()}">Accept</button>
                   <button th:if="${quote.getStatus().equals('Pending')}" type="submit" class="btn btn-danger" data-bs-dismiss="modal">Reject</button>
                 </div>
               </div>
@@ -161,16 +161,18 @@
       let quoteId = button.getAttribute("data-quote-id");
       document.getElementById("acceptQuoteButton").setAttribute("data-quote-id", quoteId);
     });
-
-    let modalAccept = document.getElementById("detailsModelAccept");
-
-    modalAccept.addEventListener("show.bs.modal", function (event) {
-      let button = event.relatedTarget;
-      let quoteId = button.getAttribute("data-quote-id");
-      document.getElementById("acceptQuoteButton").setAttribute("data-quote-id", quoteId);
-    });
   });
 
+  document.querySelectorAll(".detailsModalAccept").forEach(button => {
+    button.addEventListener("click", () => {
+      const quoteId = button.getAttribute("data-quote-id");
+
+      document.getElementById("acceptQuoteButton").setAttribute("data-quote-id", quoteId);
+
+      const confirmAcceptModal = new bootstrap.Modal(document.getElementById("confirmAccept"))
+      confirmAcceptModal.show();
+    });
+  });
   document.getElementById('acceptQuoteButton').addEventListener('click', function () {
 
     const acceptModal = bootstrap.Modal.getInstance(document.getElementById('confirmAccept'));

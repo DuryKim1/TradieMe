@@ -87,6 +87,8 @@ public class MyQuotesFeature {
         user1 = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         user2 = new User("Calan", "Meechang", "calan@meechang.nz", "P4$$word", null, null);
         quote = new Quote("2", "10", "calan@meechange.nz", "123456789", "Test 2");
+        userService.addUser(user1);
+        userService.addUser(user2);
         postedJob1.setIsPosted(true);
         postedJob1.setExpenses(null);
         postedJob1.setId(1L);

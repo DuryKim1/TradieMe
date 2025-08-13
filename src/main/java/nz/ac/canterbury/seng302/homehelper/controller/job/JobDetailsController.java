@@ -54,6 +54,7 @@ public class JobDetailsController {
     public String getJobDetailsPage(
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "expense-page", defaultValue = "1") Integer expensePage,
+            @RequestParam(name = "quotes-page", defaultValue = "1") Integer quotesPage,
             @RequestParam(name = "fromSearch", required = false) boolean fromSearch,
             HttpSession session,
             HttpServletRequest request,
@@ -99,6 +100,11 @@ public class JobDetailsController {
             model.addAttribute("pages", pages);
             model.addAttribute("expensePage", expensePage);
             model.addAttribute("lastPage", expenseService.getNumPages(allExpenses));
+            quotesPage = quotesPage == null ? 1 : quotesPage;
+            model.addAttribute("receivedResults", PaginationUtil.getPageNumbers(quoteService.getQuotesByJobId(job.getId()).size(), 12));
+            model.addAttribute("receivedPage", quotesPage);
+            model.addAttribute("lastPageReceived", PaginationUtil.getLastPageNumber(quoteService.getQuotesByJobId(job.getId()).size(), 12));
+            model.addAttribute("receivedQuotes", PaginationUtil.getPage(quoteService.getQuotesByJobId(job.getId()), quotesPage, 12));
             model.addAttribute("loggedIn", principal != null);
             model.addAttribute("fromSearch", fromSearch);
             if (user.getProfilePicture() != null) {

@@ -99,8 +99,11 @@ public class QuotesTabFeature {
     public void i_am_on_the_details_page_of_a_job_i_ve_posted() throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
 
+        renovationRecordService.addRenovationRecord(record2);
+        jobService.addJob(postedJob2);
+
         mockMvc.perform((get("/my-renovations/job-details"))
-                    .param("jobId", String.valueOf(postedJob1.getId()))
+                    .param("jobId", postedJob2.getId().toString())
                     .principal(principal))
                 .andExpect(view().name("jobDetailsTemplate"));
     }
@@ -108,7 +111,7 @@ public class QuotesTabFeature {
     @When("I click on the quotes tab")
     public void i_click_on_the_quotes_tab() throws Exception {
         mvcResult = mockMvc.perform((get("/my-renovations/job-details#nav-calendar"))
-                        .param("jobId", String.valueOf(postedJob1.getId()))
+                        .param("jobId", postedJob2.getId().toString())
                         .principal(principal))
                 .andExpect(view().name("jobDetailsTemplate"))
                 .andReturn();
@@ -118,5 +121,6 @@ public class QuotesTabFeature {
     public void i_can_see_all_the_quotes_which_have_been_offered() {
         List<Quote> quotes = (List<Quote>) mvcResult.getModelAndView().getModel().get("receivedQuotes");
         Assertions.assertNotNull(quotes);
+        System.out.println(quotes.size());
     }
 }

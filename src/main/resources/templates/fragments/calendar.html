@@ -1,4 +1,12 @@
 <div th:fragment="calendar">
+    <style>
+        .fc-header-toolbar .fc-toolbar-chunk:nth-child(2) {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin: 3px;
+        }
+    </style>
     <div class="container mb-3 mt-3" id='calendar'></div>
     <script th:src="@{/webjars/fullcalendar/6.1.15/index.global.js}"></script>
     <script>
@@ -159,13 +167,13 @@
                 if (isMobileView()) {
                     return {
                         start: 'prev',
-                        center: 'title',
+                        center: 'title,today',
                         end: 'next'
                     }
                 } else {
                     return {
                         start: 'previousMonth',
-                        center: 'title',
+                        center: 'title,today',
                         end: 'nextMonth'
                     }
                 }

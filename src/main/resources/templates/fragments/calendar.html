@@ -109,6 +109,12 @@
                     const newView = getResponsiveView();
                     if (calendar.view.type !== newView) {
                         calendar.changeView(newView);
+                        if (isMobileView()) {
+                            document.querySelector('.fc-previousMonth-button').textContent = ""
+                            document.querySelector('.fc-nextMonth-button').textContent = ""
+                        } else {
+                            setTimeout(updateMonthButtons, 0);
+                        }
                         calendar.setOption('headerToolbar', getHeaderToolbar())
                     }
                 },

@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
@@ -14,7 +15,7 @@ import java.util.List;
  * Repository for quotes
  */
 @Repository
-public interface QuoteRepository extends CrudRepository<Quote, Long> {
+public interface QuoteRepository extends JpaRepository<Quote, Long> {
     List<Quote> findAllByDescription(String description);
     List<Quote> findAllByUserId(Long userId);
     List<Quote> findAllByJobId(Long jobId);
@@ -42,6 +43,14 @@ public interface QuoteRepository extends CrudRepository<Quote, Long> {
     Quote findQuoteById(String userEmail, String status, Long id);
 
     void deleteAll();
+
+    /**
+     * Manually queries database for quote and deletes it if matches id
+     * @param id id of quote
+     */
+    @Modifying
+    @Query ("DELETE FROM Quote q WHERE q.id = :id")
     void deleteQuoteById(Long id);
+
     List<Quote> findAll();
 }

@@ -1,10 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.controller.quote;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
@@ -33,7 +35,6 @@ public class MyQuotesController {
     private RenovationRecordService renovationRecordService;
     private JobService jobService;
     private UserService userService;
-
     private final List<String> QUOTES_STATES = List.of("pending", "accepted", "rejected");
 
     @Autowired
@@ -93,9 +94,7 @@ public class MyQuotesController {
         User user = userService.getUser(principal.getName());
         String email = user.getEmail();
         Quote quote = quoteService.getQuote(email, status, quoteId);
-        System.out.println(quote.getId());
         quoteService.retractQuote(quote);
-
         model.addAttribute("sentQuotes", quoteService.getSentQuotes(user.getEmail(), status));
         model.addAttribute("receivedQuotes", quoteService.getReceivedQuotes(user.getEmail(), status));
         model.addAttribute("status", status == null ? "Filter Status" : status);

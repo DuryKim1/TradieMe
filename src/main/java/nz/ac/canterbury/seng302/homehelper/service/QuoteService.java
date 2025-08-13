@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
@@ -20,7 +22,6 @@ import java.util.List;
 @Service
 public class QuoteService {
     Logger logger = LoggerFactory.getLogger(QuoteService.class);
-
     private final QuoteRepository quoteRepository;
     private final ValidationService validationService;
 

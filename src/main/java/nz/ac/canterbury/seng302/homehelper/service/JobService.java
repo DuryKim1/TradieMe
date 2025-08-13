@@ -353,64 +353,6 @@ public class JobService {
         }
     }
 
-    public boolean validateStartDate(String startDate, List<String> errors) throws IllegalArgumentException {
-
-        boolean isValidStart = false;
-        String jobStartDateTrim = startDate == null ? "" : startDate.trim();
-        if (!validationService.stringEmpty(jobStartDateTrim)) {
-            if (!validationService.correctDateFormat(jobStartDateTrim)) {
-                errors.add(JOB_START_DATE_INVALID_FORMAT);
-            } else {
-                try {
-                    if (validationService.dateInThePast(jobStartDateTrim)) {
-                        errors.add(JOB_START_DATE_NOT_IN_FUTURE);
-                    } else {
-                        isValidStart = true;
-                    }
-                } catch (ParseException e) {
-                    errors.add(JOB_START_DATE_INVALID_DATE);
-                }
-            }
-        }
-        return isValidStart;
-    }
-
-    public boolean validateDueDate(String dueDate, List<String> errors) throws IllegalArgumentException {
-        boolean isValidDueDate = false;
-        String jobDueDateTrim = dueDate == null ? "" : dueDate.trim();
-
-        if (!validationService.stringEmpty(jobDueDateTrim)) {
-            if (!validationService.correctDateFormat(jobDueDateTrim)) {
-                errors.add(JOB_DUE_DATE_INVALID_FORMAT);
-            } else {
-                try {
-                    if (validationService.dateInThePast(jobDueDateTrim)) {
-                        errors.add(JOB_DUE_DATE_NOT_IN_FUTURE);
-                    } else {
-                        isValidDueDate = true;
-                    }
-                } catch (ParseException e) {
-                    errors.add(JOB_DUE_DATE_INVALID_DATE);
-                }
-            }
-        }
-        return isValidDueDate;
-    }
-
-    public void isBothValid(String startDate, String dueDate,  List<String> errors) throws IllegalArgumentException {
-        String safeStart = startDate == null ? "" : startDate.trim();
-        String safeDue = dueDate == null ? "" : dueDate.trim();
-
-        if (!safeStart.isEmpty() && !safeDue.isEmpty()) {
-            try {
-                if (validationService.dateAfterAnotherDate(safeStart, safeDue)) {
-                    errors.add(JOB_START_DATE_AFTER_DUE);
-                }
-            } catch (ParseException e) {
-                errors.add("Error comparing start and due dates.");
-            }
-        }
-    }
 
     /**
      * Goes through a string of all detected errors from the add job or edit job form

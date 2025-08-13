@@ -385,9 +385,12 @@ public class RenovationRecordService {
      * @return a location string
      */
     public static String writeLocationString(RenovationRecord renovationRecord) {
+        String suburb = renovationRecord.getSuburb();
+        suburb = (suburb == null || suburb.isEmpty()) ? "" : suburb + ", ";
+
         return renovationRecord.getCity() == null ? "Location not set by owner" :
                 renovationRecord.getStreetAddress() + ", "
-                        + renovationRecord.getSuburb() + ", "
+                        + suburb
                         + renovationRecord.getCity();
     }
 
@@ -403,7 +406,12 @@ public class RenovationRecordService {
                 cityAndSuburb.get(location.get(0).toString()).add(location.get(1).toString());
             } else {
                 cityAndSuburb.put(location.get(0).toString(), new ArrayList<String>());
-                cityAndSuburb.get(location.get(0).toString()).add(location.get(1).toString());
+                if (location.get(1) != null) {
+                    cityAndSuburb.get(location.get(0).toString()).add(location.get(1).toString());
+                } else {
+                    cityAndSuburb.get(location.get(0).toString()).add("");
+                }
+
             }
         }
         return cityAndSuburb;

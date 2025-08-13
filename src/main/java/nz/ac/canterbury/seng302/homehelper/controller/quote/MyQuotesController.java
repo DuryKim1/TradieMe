@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
@@ -77,7 +79,7 @@ public class MyQuotesController {
     }
 
     /**
-     *
+     * Used to retract quotes I have sent
      * @param quoteId the id of the quote to be deleted
      * @param status the status of the page
      * @param model (map-like) representation of data to be used in thymeleaf display
@@ -98,6 +100,10 @@ public class MyQuotesController {
         model.addAttribute("sentQuotes", quoteService.getSentQuotes(user.getEmail(), status));
         model.addAttribute("receivedQuotes", quoteService.getReceivedQuotes(user.getEmail(), status));
         model.addAttribute("status", status == null ? "Filter Status" : status);
+        // this does not work currently (if you have a status filter it refreshes to no filter eveyr time you remove something)
+        if (status != null && !status.isBlank()) {
+            return "redirect:/my-quotes?status=" + URLEncoder.encode(status, StandardCharsets.UTF_8);
+        }
         return "redirect:/my-quotes";
     }
 }

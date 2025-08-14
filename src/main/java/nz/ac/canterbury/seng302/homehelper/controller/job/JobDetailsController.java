@@ -11,14 +11,12 @@ import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.net.URI;
 import java.security.Principal;
 import java.util.Objects;
 import java.util.List;
@@ -53,7 +51,8 @@ public class JobDetailsController {
     @GetMapping("/my-renovations/job-details")
     public String getJobDetailsPage(
             @RequestParam(name = "jobId") long jobId,
-            @RequestParam(name = "expense-page", defaultValue = "1") Integer expensePage,
+            @RequestParam(name = "expensesPage", defaultValue = "1") Integer expensePage,
+            @RequestParam(name = "quotesPage", defaultValue = "1") Integer quotesPage,
             @RequestParam(name = "fromSearch", required = false) boolean fromSearch,
             @RequestParam(name = "fromCalendar", required = false) boolean fromCalendar,
             HttpSession session,
@@ -68,14 +67,6 @@ public class JobDetailsController {
             List<Expense> allExpenses = job.getExpenses();
             double totalCost = allExpenses.stream().mapToDouble(e -> Double.parseDouble(e.getCost()))
                             .sum();
-
-            Slice<Expense> expenseSlice = expenseService.getExpensePages(expensePage, job);
-            List<Integer> pages = expenseService.getPageList(expensePage, allExpenses);
-
-            if ((pages.isEmpty() && expensePage > pages.size() + 1) ||
-                    (!pages.isEmpty() && expensePage > pages.get(pages.size() - 1))) {
-                throw new NullPointerException("Page number is above the range of available pages");
-            }
             if (!job.getRenovationRecord().getUserEmail().equals(principal.getName())) {
                 publicUser = true;
             }
@@ -97,10 +88,19 @@ public class JobDetailsController {
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("totalExpenses", allExpenses.size());
             model.addAttribute("totalCost", totalCost);
-            model.addAttribute("expenses", expenseSlice.getContent());
-            model.addAttribute("pages", pages);
-            model.addAttribute("expensePage", expensePage);
-            model.addAttribute("lastPage", expenseService.getNumPages(allExpenses));
+
+            expensePage = expensePage == null ? 1 : expensePage;
+            model.addAttribute("expensesResults", PaginationUtil.getPageNumbers(expenseService.getExpensesByJobId(job.getId()).size(), 9));
+            model.addAttribute("expensesPage", expensePage);
+            model.addAttribute("lastPageExpenses", PaginationUtil.getLastPageNumber(expenseService.getExpensesByJobId(job.getId()).size(), 9));
+            model.addAttribute("expenses", PaginationUtil.getPage(expenseService.getExpensesByJobId(job.getId()), expensePage, 9));
+
+            quotesPage = quotesPage == null ? 1 : quotesPage;
+            model.addAttribute("quotesResults", PaginationUtil.getPageNumbers(quoteService.getQuotesByJobId(job.getId()).size(), 12));
+            model.addAttribute("quotesPage", quotesPage);
+            model.addAttribute("lastPageQuotes", PaginationUtil.getLastPageNumber(quoteService.getQuotesByJobId(job.getId()).size(), 12));
+            model.addAttribute("receivedQuotes", PaginationUtil.getPage(quoteService.getQuotesByJobId(job.getId()), quotesPage, 12));
+
             model.addAttribute("loggedIn", principal != null);
             model.addAttribute("fromSearch", fromSearch);
             model.addAttribute("fromCalendar", fromCalendar);
@@ -178,41 +178,39 @@ public class JobDetailsController {
     }
 
     /**
-     * Posts the expense page number the user has inputted, validates the number
-     * then redirects to the corresponding job page
+     * Posts the page numbers entered into the pagination input bars for expenses and quotes
+     * and redirects to the pagination page of either expenses or quotes depending on which input
+     * bar was used to change a pagination page
      * @param jobId ID of the job
-     * @param currentPageNumber Current job page the user is on
-     * @param newPageNumber Job page number the user wants to go to
-     * @param principal The currently authenticated user
-     * @param model (map-like) representation of data to be used in thymeleaf display
-     * @return thymeleaf renovationDetailsTemplate
+     * @param fromSearch Boolean variable for if the user found the job through searching
+     * @param expensesPage Current pagination page the expenses tab is on
+     * @param quotesPage Current pagination page the quotes tab is on
+     * @param expensesPageNumber Number entered into the expenses pagination input bar
+     * @param quotesPageNumber Number entered into the quotes pagination input bar
+     * @return redirect to the correct pagination pages for expenses and quotes
      */
     @PostMapping("/my-renovations/job-details")
     public String postExpensePageNumber(
             @RequestParam(name = "jobId") long jobId,
-            @RequestParam(name = "expense-page", defaultValue = "1") Integer currentPageNumber,
-            @RequestParam(name = "pageNumber") Integer newPageNumber,
             @RequestParam(name = "fromSearch") boolean fromSearch,
-            Model model,
-            Principal principal) {
+            @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
+            @RequestParam(name = "quotesPage", required = false) Integer quotesPage,
+            @RequestParam(name = "expensesPageNumber", required = false) Integer expensesPageNumber,
+            @RequestParam(name = "quotesPageNumber", required = false) Integer quotesPageNumber) {
         logger.info("POST /my-renovations/job-details");
 
-        try {
-            Job job = jobService.getJobById(jobId);
-            List<Integer> pages = expenseService.getPageList(currentPageNumber, job.getExpenses());
-
-            if (expenseService.pageNumberIsInExpensePageList(pages, newPageNumber)) {
-                currentPageNumber = newPageNumber;
-            }
-
+        if (expensesPageNumber != null) {
             return "redirect:/my-renovations/job-details?jobId="
-                    +new URI(null, null, job.getId().toString(), null).toASCIIString()
-                    +"&expense-page="+currentPageNumber +"&fromSearch=" +fromSearch;
-        } catch (Exception e) {
-            logger.warn(e.getMessage());
-            model.addAttribute("loggedIn", principal != null);
-            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            return "error";
+                    +jobId
+                    +"&fromSearch=" +fromSearch
+                    +"&expensesPage="+expensesPageNumber
+                    +"&quotesPage="+quotesPage;
+        } else {
+            return "redirect:/my-renovations/job-details?jobId="
+                    +jobId
+                    +"&fromSearch=" +fromSearch
+                    +"&expensesPage="+expensesPage
+                    +"&quotesPage="+quotesPageNumber;
         }
     }
 }

@@ -114,7 +114,7 @@ public class RenovationDetailsControllerTest {
 
         Assertions.assertEquals("redirect:/my-renovations/details?recordId="+testRecord.getId()
                 +"&job-page=1"
-                +"&expense-page=1"
+                +"&expensesPage=1"
                 +"&search=false-0-", viewName);
     }
 
@@ -135,7 +135,7 @@ public class RenovationDetailsControllerTest {
 
         Assertions.assertEquals("redirect:/my-renovations/details?recordId="+testRecord.getId()
                 +"&job-page=1"
-                +"&expense-page=1"
+                +"&expensesPage=1"
                 +"&search=false-0--", viewName);
     }
 

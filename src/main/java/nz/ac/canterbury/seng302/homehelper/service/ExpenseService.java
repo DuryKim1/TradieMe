@@ -40,6 +40,10 @@ public class ExpenseService {
         this.expenseRepository = expenseRepository;
     }
 
+    public List<Expense> getExpensesByJobId(Long jobId) {
+        return expenseRepository.findAllByJobId(jobId);
+    }
+
     /**
      * Adds an expense object to storage
      * @param expense expense object being stored

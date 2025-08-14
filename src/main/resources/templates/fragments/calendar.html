@@ -13,12 +13,6 @@
         document.addEventListener('DOMContentLoaded', function() {
             let dayClickTimeout = null;
             let eventClickTimeout = null;
-
-            const params = new URLSearchParams(window.location.search);
-
-            const renoName = params.get("name");
-            const renoId = params.get("id");
-
             let longPressTimer;
             let recordId = `[[${recordId}]]`;
             let jobIds = `[[${jobIds}]]`;
@@ -209,10 +203,7 @@
             }
 
             function onDaySingleClick(info) {
-                window.location.href = '../my-renovations/create-job'
-                    + '?name=' + renoName
-                    + '&id=' + renoId
-                    + '&search=false'
+                window.location = '../my-renovations/create-job?recordId='+recordId+'&fromCalendar=true'
             }
 
             function onDayDoubleClick(info) {

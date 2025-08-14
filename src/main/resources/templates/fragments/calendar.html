@@ -11,14 +11,7 @@
     <script th:src="@{/webjars/fullcalendar/6.1.15/index.global.js}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            let dayClickTimeout = null;
-            let eventClickTimeout = null;
-
-            const params = new URLSearchParams(window.location.search);
-
-            const renoName = params.get("name");
-            const renoId = params.get("id");
-
+            let clickTimeout;
             let longPressTimer;
             let recordId = `[[${recordId}]]`;
             let jobIds = `[[${jobIds}]]`;
@@ -33,12 +26,16 @@
             jobStatuses = jobStatuses.slice(1, -1).split(", ");
             let jobWasModified = `[[${jobWasModified}]]`;
             jobWasModified = jobWasModified.slice(1, -1).split(", ");
+            let lastViewedJob = localStorage.getItem("lastViewedJobFromCalendar");
+            localStorage.removeItem("lastViewedJobFromCalendar");
             let jobs = [];
             for (let i = 0; i < jobNames.length; i++) {
                 let job = {
                     title: jobNames[i],
+                    id: jobIds[i],
                     extendedProps: {
-                        editJobFormUrl: '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true'
+                        editJobFormUrl: '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true',
+                        viewJobUrl: '../my-renovations/job-details?jobId='+jobIds[i]+'&fromCalendar=true'
                     }
                 }
                 if (jobStartDates[i] !== "null" && jobDueDates[i] !== "null") {
@@ -98,6 +95,7 @@
                             }, 500);
                         });
                         el.addEventListener('touchend', function() {
+                            window.location = info.event.extendedProps.viewJobUrl;
                             clearTimeout(longPressTimer);
                         });
                         el.addEventListener('touchcancel', function() {
@@ -106,35 +104,20 @@
                     } else {
                         el.addEventListener('click', function () {
                             event.preventDefault();
-                            if (eventClickTimeout) {
-                                clearTimeout(eventClickTimeout);
-                                eventClickTimeout = null;
+                            if (clickTimeout) {
+                                clearTimeout(clickTimeout);
+                                clickTimeout = null;
                                 window.location = info.event.extendedProps.editJobFormUrl;
                             } else {
-                                eventClickTimeout = setTimeout(() => {
+                                clickTimeout = setTimeout(() => {
                                     console.log('Single click on event:', info.event.title);
-                                    eventClickTimeout = null;
+                                    clickTimeout = null;
+                                    window.location = info.event.extendedProps.viewJobUrl;
                                 }, 250);
                             }
                         });
                     }
                 },
-                // JavaScript code for checking for single and double-clicks on calendar dates was provided by ChatGPT
-                dateClick: function (info) {
-                    if (dayClickTimeout) {
-                        // ✅ Detected double click
-                        clearTimeout(dayClickTimeout);
-                        dayClickTimeout = null;
-                        onDayDoubleClick(info);
-                    } else {
-                        // 🕒 Possible single click — wait a bit to see if another click happens
-                        dayClickTimeout = setTimeout(() => {
-                            onDaySingleClick(info);
-                            dayClickTimeout = null;
-                        }, 250);
-                    }
-                },
-
                 // JavaScript code for changing calendar views for different screen sizes was provided by ChatGPT
                 windowResize: function () {
                     const newView = getResponsiveView();
@@ -161,6 +144,16 @@
             });
             for (let i = 0; i < jobWasModified.length; i++) {
                 if (jobWasModified[i] === "true") {
+                    if (jobStartDates[i] !== "null") {
+                        calendar.gotoDate(jobStartDates[i]);
+                    } else {
+                        calendar.gotoDate(jobDueDates[i]);
+                    }
+                    break;
+                }
+            }
+            for (let i = 0; i < jobIds.length; i++) {
+                if (jobIds[i] === lastViewedJob) {
                     if (jobStartDates[i] !== "null") {
                         calendar.gotoDate(jobStartDates[i]);
                     } else {
@@ -206,17 +199,6 @@
             }
             function isMobileView() {
                 return window.innerWidth < 768 || window.innerHeight < 768;
-            }
-
-            function onDaySingleClick(info) {
-                window.location.href = '../my-renovations/create-job'
-                    + '?name=' + renoName
-                    + '&id=' + renoId
-                    + '&search=false'
-            }
-
-            function onDayDoubleClick(info) {
-                alert('Double clicked day: ' + info.dateStr);
             }
         });
     </script>

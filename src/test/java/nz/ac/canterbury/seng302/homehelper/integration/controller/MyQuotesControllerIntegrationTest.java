@@ -183,4 +183,23 @@ public class MyQuotesControllerIntegrationTest {
                 .andExpect(view().name("redirect:/my-quotes?status=" + status));
 
     }
+
+//    @Test
+//    public void rejectQuotesTest() throws Exception {
+//        when(quoteRepository.findById(1L)).thenReturn(Optional.ofNullable(quotes.getFirst()));
+//        System.out.println(quotes.getFirst());
+//        MvcResult mvcResult = mockMvc.perform(post("/reject-quote")
+//                        .param("quoteId", "1")
+//                        .principal(principalJohn))
+//                .andExpect(view().name("redirect:/my-quotes"))
+//                .andReturn();
+//
+//        List<Quote> receivedQuotes = (List<Quote>) mvcResult.getModelAndView().getModel().get("receivedQuotes");
+//        Quote quote = receivedQuotes.getFirst();
+////        ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
+////        Mockito.verify(quoteRepository).save();
+//
+////        Quote quote = quoteCaptor.getValue();
+//        Assertions.assertEquals("rejected", quote.getStatus().toLowerCase());
+//    }
 }

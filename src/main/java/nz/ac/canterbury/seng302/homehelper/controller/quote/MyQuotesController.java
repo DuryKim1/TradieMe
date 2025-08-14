@@ -128,19 +128,22 @@ public class MyQuotesController {
      * @return Redirects user back to the my-quotes page
      */
     @PostMapping("/reject-quote")
-    public String acceptQuote(@RequestParam(name = "quoteId") long quoteId,
+    public String rejectQuote(@RequestParam(name = "quoteId") long quoteId,
                               Model model, Principal principal) {
         Quote quote = quoteService.findQuoteById(quoteId);
-        Job job = quote.getJob();
+        if (quote.getJob().getRenovationRecord().getUserEmail().equals(principal.getName())) {
+            Job job = quote.getJob();
 
-        quote.setStatus("Rejected");
-        quoteService.addQuote(quote);
-        User user = quote.getUser();
-        String email = user.getEmail();
-        taskScheduler.schedule(
-                () -> emailService.sendQuoteRejectedEmail(email, job),
-                Instant.now()
-        );
+            quote.setStatus("Rejected");
+            quoteService.addQuote(quote);
+            User user = quote.getUser();
+            String email = user.getEmail();
+            taskScheduler.schedule(
+                    () -> emailService.sendQuoteRejectedEmail(email, job),
+                    Instant.now()
+            );
+
+        }
         return "redirect:/my-quotes";
     }
 

@@ -56,6 +56,7 @@ public class JobFormController {
             @RequestParam(name = "id") long renoId,
             @RequestParam(name = "name") String renoName,
             @RequestParam(name = "search", required = false) String search,
+            @RequestParam(name = "returnTab") String returnTab,
             Principal principal,
             Model model,
             HttpServletRequest request) {
@@ -69,6 +70,7 @@ public class JobFormController {
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("descriptionLength", "0/512");
             model.addAttribute("search", search);
+            model.addAttribute("returnTab", returnTab);
             return "jobFormTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
@@ -170,6 +172,7 @@ public class JobFormController {
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "jobName") String jobName,
             @RequestParam(name = "search", required = false) String search,
+            @RequestParam(name = "returnTab") String returnTab,
             Model model,
             Principal principal) {
         logger.info("GET /my-renovations/edit-job");
@@ -193,6 +196,7 @@ public class JobFormController {
             model.addAttribute("jobRooms", job.getRooms().stream().map(Room::getName).toList());
             model.addAttribute("mode", "edit");
             model.addAttribute("search", search);
+            model.addAttribute("returnTab", returnTab);
 
             return "jobFormTemplate";
         } catch (NullPointerException e) {

@@ -64,6 +64,7 @@
                 <input type="hidden" th:name="selectedRooms" id="hiddenSelectedRoomsList">
             </div>
             <div class="mt-3">
+                <input type="hidden" th:name="returnTab" th:value="${returnTab}">
                 <button id="createJobBtn" type="submit" formnovalidate class="btn btn-primary" style="display: block; width: 75%; margin: 4px auto" th:text="${mode == 'edit' ? 'Submit' : 'Create'}"></button>
                 <a id="cancelButton" th:href="@{/my-renovations/details(name=${renoName},id=${renoId})} + ${returnTab}" style="display: block; width: 75%; margin: 4px auto" class="btn btn-secondary">Cancel</a>
             </div>

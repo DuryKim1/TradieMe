@@ -120,17 +120,34 @@
                 },
                 // JavaScript code for checking for single and double-clicks on calendar dates was provided by ChatGPT
                 dateClick: function (info) {
-                    if (dayClickTimeout) {
-                        // ✅ Detected double click
-                        clearTimeout(dayClickTimeout);
-                        dayClickTimeout = null;
-                        onDayDoubleClick(info);
-                    } else {
-                        // 🕒 Possible single click — wait a bit to see if another click happens
-                        dayClickTimeout = setTimeout(() => {
+                    const el = info.el;
+                    if (isMobileView()) {
+                        el.addEventListener('touchstart', function() {
+                            longPressTimer = setTimeout(function() {
+                                onDayDoubleClick(info);
+                            }, 500);
+                        });
+                        el.addEventListener('touchend', function() {
                             onDaySingleClick(info);
+                            clearTimeout(longPressTimer);
+                        });
+                        el.addEventListener('touchcancel', function() {
+                            clearTimeout(longPressTimer);
+                        });
+                    } else {
+
+                        if (dayClickTimeout) {
+                            // ✅ Detected double click
+                            clearTimeout(dayClickTimeout);
                             dayClickTimeout = null;
-                        }, 250);
+                            onDayDoubleClick(info);
+                        } else {
+                            // 🕒 Possible single click — wait a bit to see if another click happens
+                            dayClickTimeout = setTimeout(() => {
+                                onDaySingleClick(info);
+                                dayClickTimeout = null;
+                            }, 250);
+                        }
                     }
                 },
 
@@ -218,11 +235,10 @@
             }
 
             function onDaySingleClick(info) {
-                window.location = '../my-renovations/create-job?recordId='+recordId+'&fromCalendar=true'
             }
 
             function onDayDoubleClick(info) {
-                alert('Double clicked day: ' + info.dateStr);
+                window.location = '../my-renovations/create-job?recordId='+recordId+'&fromCalendar=true'
             }
         });
     </script>

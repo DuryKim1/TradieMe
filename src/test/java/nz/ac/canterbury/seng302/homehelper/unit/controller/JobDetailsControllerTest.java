@@ -74,14 +74,14 @@ public class JobDetailsControllerTest {
 
         when(jobService.getJobById(1L)).thenReturn(testJob);
 
-        String viewName = jobDetailsController.getJobDetailsPage(testJob.getId(), 1, 1, false, session, servletRequest, model, principal);
+        String viewName = jobDetailsController.getJobDetailsPage(testJob.getId(), 1, 1, false, false, session, servletRequest, model, principal);
 
         assertEquals("jobDetailsTemplate", viewName);
     }
 
     @Test
     public void getJobDetailsPage_JobDoesNotExist_ErrorTemplateReturned() {
-        String viewName = jobDetailsController.getJobDetailsPage(1000L, 1, 1, false, session, servletRequest, model, principal);
+        String viewName = jobDetailsController.getJobDetailsPage(1000L, 1, 1, false, false, session, servletRequest, model, principal);
         assertEquals("error", viewName);
     }
 

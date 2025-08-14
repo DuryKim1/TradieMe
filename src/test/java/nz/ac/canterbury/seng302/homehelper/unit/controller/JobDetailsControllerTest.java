@@ -74,7 +74,6 @@ public class JobDetailsControllerTest {
 
         when(jobService.getJobById(1L)).thenReturn(testJob);
 
-        when(expenseService.getExpensePages(any(), any(Job.class))).thenReturn(new SliceImpl<>(new ArrayList<>()));
         String viewName = jobDetailsController.getJobDetailsPage(testJob.getId(), 1, 1, false, session, servletRequest, model, principal);
 
         assertEquals("jobDetailsTemplate", viewName);

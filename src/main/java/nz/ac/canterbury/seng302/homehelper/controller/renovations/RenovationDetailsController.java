@@ -53,7 +53,7 @@ public class RenovationDetailsController {
     public String getRenovationDetails(
             @RequestParam(name = "recordId") long recordId,
             @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
-            @RequestParam(name = "expense-page", defaultValue = "1") Integer expensePage,
+            @RequestParam(name = "expensesPage", defaultValue = "1") Integer expensePage,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
             @RequestParam(name = "filter", defaultValue = "false", required = false) String filter,
             Model model,
@@ -191,7 +191,7 @@ public class RenovationDetailsController {
             @RequestParam(name = "recordId") long recordId,
             @RequestParam(name = "job-page", defaultValue = "1") Integer currentJobPageNumber,
             @RequestParam(name = "jobPageNumber") Integer newJobPageNumber,
-            @RequestParam(name = "expense-page", defaultValue = "1") Integer currentExpensePageNumber,
+            @RequestParam(name = "expensesPage", defaultValue = "1") Integer currentExpensePageNumber,
             @RequestParam(name = "expensePageNumber") Integer newExpensePageNumber,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
             @RequestParam(name = "filter", defaultValue = "false", required = false) String filter,
@@ -218,7 +218,7 @@ public class RenovationDetailsController {
 
             return "redirect:/my-renovations/details?recordId="+record.getId()
                     +"&job-page="+currentJobPageNumber
-                    +"&expense-page="+currentExpensePageNumber
+                    +"&expensesPage="+currentExpensePageNumber
                     +"&search="+search;
         } catch (Exception e) {
             logger.warn(e.getMessage());

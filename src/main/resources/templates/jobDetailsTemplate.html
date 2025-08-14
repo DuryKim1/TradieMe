@@ -249,17 +249,17 @@
                     </div>
                 </div>
             </div>
-            <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 20%);" id="sentPagination">
+            <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 20%);" id="expensesPagination">
                 <div th:replace="~{fragments/pagination.html :: page-navigation(
-                  @{/my-renovations/job-details(jobId=${job.getId()},quotes-page=${quotesPage},fromSearch=${fromSearch})},
-                  ${sentResults},
-                  ${expensePage},
-                  ${lastPageSent},
-                  'sentPageNumber',
-                  'expense-Page',
-                  'sentPageField',
-                  'sentGoButton',
-                  'sentPageFieldError')}">
+                  @{/my-renovations/job-details(jobId=${job.getId()},quotesPage=${quotesPage},fromSearch=${fromSearch})},
+                  ${expensesResults},
+                  ${expensesPage},
+                  ${lastPageExpenses},
+                  'expensesPageNumber',
+                  'expensesPage',
+                  'expensesPageField',
+                  'expensesGoButton',
+                  'expensesPageFieldError')}">
                 </div>
             </div>
         </div>
@@ -281,17 +281,17 @@
                     </div>
                 </div>
             </div>
-            <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 20%);" id="receivedPagination">
+            <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 20%);" id="quotesPagination">
                 <div th:replace="~{fragments/pagination.html :: page-navigation(
-                  @{/my-renovations/job-details(jobId=${job.getId()},expense-page=${expensePage},fromSearch=${fromSearch})},
-                  ${receivedResults},
+                  @{/my-renovations/job-details(jobId=${job.getId()},expensesPage=${expensesPage},fromSearch=${fromSearch})},
+                  ${quotesResults},
                   ${quotesPage},
-                  ${lastPageReceived},
-                  'receivedPageNumber',
-                  'quotes-page',
-                  'receivedPageField',
-                  'receivedGoButton',
-                  'receivedPageFieldError')}">
+                  ${lastPageQuotes},
+                  'quotesPageNumber',
+                  'quotesPage',
+                  'quotesPageField',
+                  'quotesGoButton',
+                  'quotesPageFieldError')}">
                 </div>
             </div>
         </div>
@@ -354,6 +354,55 @@
                 }
             })
         }
+
+        const tabLinks = document.querySelectorAll('a[data-bs-toggle="tab"]');
+        tabLinks.forEach(tab => {
+            tab.addEventListener('shown.bs.tab', function (e) {
+                localStorage.setItem('activeTab', e.target.getAttribute('href'));
+            });
+        });
+
+        const activeTab = localStorage.getItem('activeTab');
+        if (activeTab) {
+            const tabTrigger = document.querySelector(`a[href="${activeTab}"]`);
+            if (tabTrigger) {
+                new bootstrap.Tab(tabTrigger).show();
+            }
+        }
+    });
+
+    function positionPagination() {
+        const lastPageExpenses = "[[${lastPageExpenses}]]"
+        const lastPageQuotes = "[[${lastPageQuotes}]]"
+        let offsetExpenses;
+        let offsetQuotes;
+        if (isTouchDevice()) {
+            offsetExpenses = 0;
+            offsetQuotes = 0;
+            document.getElementById("expensesPagination").style.position = `relative`;
+            document.getElementById("quotesPagination").style.position = `relative`;
+        } else {
+            offsetExpenses = lastPageExpenses >= 10 ? 10 : 200;
+            offsetQuotes = lastPageQuotes >= 10 ? 10 : 200;
+            document.getElementById("expensesPagination").style.position = `absolute`;
+            document.getElementById("quotesPagination").style.position = `absolute`;
+        }
+        document.getElementById("expensesPagination").style.transform = `translate(-50%, -${offsetExpenses}%)`;
+        document.getElementById("quotesPagination").style.transform = `translate(-50%, -${offsetQuotes}%)`;
+    }
+
+    function isTouchDevice() {
+        return (('ontouchstart' in window) ||
+                (navigator.maxTouchPoints > 0) ||
+                (navigator.msMaxTouchPoints > 0)) ||
+            window.innerWidth < 768 ||
+            window.innerHeight < 768;
+    }
+    window.addEventListener('resize', function() {
+        positionPagination();
+    });
+    window.addEventListener('load', function() {
+        positionPagination();
     });
 </script>
 </body>

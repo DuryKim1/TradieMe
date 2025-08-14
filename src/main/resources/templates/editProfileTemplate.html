@@ -69,6 +69,7 @@
                  th:name="streetAddress" th:value="*{streetAddress}">
           <div id="suggestions" class="position-absolute"></div>
           <div id="streetAddressErrorMessage" th:text="${addressErrorMessage}" class="invalid-feedback"></div>
+          <div id="streetAddressLengthErrorMessage" th:text="${streetAddressLengthErrorMessage}" class="invalid-feedback" ></div>
         </div>
         <div class="mb-3 col-md-6">
           <div class="d-flex">
@@ -78,6 +79,7 @@
           <input type="text" class="form-control" id="suburb" placeholder="Suburb"
                  th:name="suburb" th:value="${suburb}">
           <div id="suburbErrorMessage" th:text="${suburbErrorMessage}" class="invalid-feedback"></div>
+          <div id="suburbLengthErrorMessage" th:text="${suburbLengthErrorMessage}" class="invalid-feedback" ></div>
         </div>
       </div>
       <div class="row">
@@ -88,6 +90,7 @@
           <input type="text" class="form-control" id="city" placeholder="City"
                  th:name="city" th:value="${city}">
           <div id="cityErrorMessage" th:text="${cityErrorMessage}" class="invalid-feedback"></div>
+          <div id="cityLengthErrorMessage" th:text="${cityLengthErrorMessage}" class="invalid-feedback" ></div>
         </div>
         <div class="mb-3 col-md-4">
           <div class="d-flex">
@@ -96,6 +99,7 @@
           <input type="text" class="form-control" id="postcode" placeholder="Postcode"
                  th:name="postcode" th:value="${postcode}">
           <div id="postcodeErrorMessage" th:text="${postcodeErrorMessage}" class="invalid-feedback"></div>
+          <div id="postcodeLengthErrorMessage" th:text="${postcodeLengthErrorMessage}" class="invalid-feedback" ></div>
         </div>
         <div class="mb-3 col-md-4">
           <div class="d-flex">
@@ -104,9 +108,10 @@
           <input type="text" class="form-control" id="country" placeholder="Country"
                  th:name="country" th:value="${country}">
           <div id="countryErrorMessage" th:text="${countryErrorMessage}" class="invalid-feedback"></div>
+          <div id="countryLengthErrorMessage" th:text="${countryLengthErrorMessage}" class="invalid-feedback" ></div>
         </div>
       </div>
-      <button type="submit" class="btn btn-primary d-block col-6 mx-auto m-1">Submit</button>
+      <button type="submit" id="submitId" class="btn btn-primary d-block col-6 mx-auto m-1">Submit</button>
     </form>
     <a class="btn btn-secondary col-6 mx-auto m-1" th:href="@{profile}" role="button">Cancel</a>
   </div>

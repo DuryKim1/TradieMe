@@ -12,9 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -136,7 +134,7 @@ public class ExpenseService {
     /**
      * Gets the total number of pages of expenses when paginating by the set numberOfExpenses
      * Uses Math.ceil to round up the result so that the remaining expenses have a page.
-     * @param job The job for which the expenses are being paginated.
+     * @param expenses The expenses are being paginated.
      * @return The total number of pages to be displayed.
      */
     public int getNumPages(List<Expense> expenses) {

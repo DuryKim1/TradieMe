@@ -14,7 +14,7 @@
     <div class="container mt-5">
       <div class="d-flex justify-content-center">
         <div class="btn-group-vertical w-50">
-          <a th:if="${loggedIn == false}" th:href="@{login}" class="btn btn-primary mb-2">Sign In</a>
+          <a th:if="${loggedIn == false}" th:href="@{login}" class="btn btn-primary mb-2" id="signInButton">Sign In</a>
           <a th:if="${loggedIn == false}" th:href="@{registration-form}" class="btn btn-secondary mb-2">Register</a>
         </div>
       </div>

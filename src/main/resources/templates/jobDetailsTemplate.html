@@ -125,7 +125,7 @@
 <div th:replace="~{fragments/header :: header}"></div>
 <div class="container">
     <a class="button btn-primary m-3"
-       th:href="${fromSearch} ? ${session.jobListingPageUrl} : @{/my-renovations/details(name=${renovationRecord.name},id=${renovationRecord.id})} + '#nav-jobs'"
+       th:href="${fromSearch} ? ${session.jobListingPageUrl} : @{/my-renovations/details(recordId=${renovationRecord.getId()})} + '#nav-jobs'"
        th:text="${fromSearch} ? 'Back to search' : 'Back to renovation record'">
     </a>
     <nav>
@@ -138,7 +138,7 @@
         <div class="tab-pane fade show active" id="nav-details" role="tabpanel" aria-labelledby="nav-details-tab">
             <div class="mt-xxl-3 mb-3">
                 <div class="header-container d-flex flex-column flex-md-row">
-                    <form th:action="@{/my-renovations/update-icon(id=${renovationRecord.getId()}, jobId=${job.getId()}, selectedIcon=${icon})}" method="post" >
+                    <form th:action="@{/my-renovations/update-icon(recordId=${renovationRecord.getId()}, jobId=${job.getId()}, selectedIcon=${icon})}" method="post" >
                         <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
                             <img class="job-icon"
                                  th:src="@{'/icons/' + ${job.getIcon() ?: 'plus-solid'} + '.svg'}"
@@ -170,8 +170,7 @@
                     </a>
 
                     <a th:if="${publicUser == false}"
-                       th:href="@{/my-renovations/edit-job(name=${renovationRecord.getName()},id=${renovationRecord.getId()},jobName=${job.getName()},
-                       jobId=${job.getId()})}" class="btn btn-secondary ms-2 mb-2 w-auto">
+                       th:href="@{/my-renovations/edit-job(recordId=${renovationRecord.getId()},jobId=${job.getId()})}" class="btn btn-secondary ms-2 mb-2 w-auto">
                         <i class="bi bi-x-circle"></i>Edit &#10000
                     </a>
 
@@ -229,8 +228,7 @@
                 <div class="header-container d-flex flex-content mb-3 mt-3">
                     <h3>Expense Breakdown</h3>
                     <a th:if="${publicUser == false}"
-                       th:href="@{/my-renovations/add-expense(name=${renovationRecord.getName()},id=${renovationRecord.getId()},jobName=${job.getName()},
-                                jobId=${job.getId()})}" class="btn btn-primary ms-4">
+                       th:href="@{/my-renovations/add-expense(recordId=${renovationRecord.getId()},jobId=${job.getId()})}" class="btn btn-primary ms-4">
                         Add Expense
                     </a>
                 </div>

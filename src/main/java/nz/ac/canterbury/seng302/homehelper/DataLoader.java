@@ -8,6 +8,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+import java.util.Collections;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -94,6 +96,50 @@ public class DataLoader implements CommandLineRunner {
             erRenovationRecord = renovationRecordService.addRenovationRecord(erRenovationRecord);
             jERenovationRecord = renovationRecordService.addRenovationRecord(jERenovationRecord);
 
+            // Different Locations
+            RenovationRecord aucklandRenovation = new RenovationRecord("Auckland Epsom Renovation", "Seoul Chicken Epsom", Collections.emptyList(), "john@example.com" );
+            aucklandRenovation.setStreetAddress("563 Manukau Road");
+            aucklandRenovation.setSuburb("Epsom");
+            aucklandRenovation.setCity("Auckland");
+            aucklandRenovation.setPostcode("1023");
+            aucklandRenovation.setCountry("New Zealand");
+            Job jobAuckland = new Job("Epsom Job", "Epsom Example",
+                    "31/12/2025", "13/10/2025");
+            jobAuckland.setType("Carpentry");
+            jobAuckland.setRenovationRecord(aucklandRenovation);
+            jobAuckland.setIsPosted(true);
+            renovationRecordService.addRenovationRecord(aucklandRenovation);
+            jobService.addJob(jobAuckland);
+
+            RenovationRecord aucklandCentralRenovation = new RenovationRecord("Auckland Central Renovation", "Tsujiri Auckland Central", Collections.emptyList(), "john@example.com" );
+            aucklandCentralRenovation.setStreetAddress("10 Lorne Street");
+            aucklandCentralRenovation.setSuburb("Auckland Central");
+            aucklandCentralRenovation.setCity("Auckland");
+            aucklandCentralRenovation.setPostcode("1010");
+            aucklandCentralRenovation.setCountry("New Zealand");
+            RenovationRecord centralPersisted = renovationRecordService.addRenovationRecord(aucklandCentralRenovation);
+            Job jobAucklandCentral = new Job("Auckland Job", "Example Job Central",
+                    "31/12/2025", "13/10/2025");
+            jobAucklandCentral.setType("Carpentry");
+            jobAucklandCentral.setRenovationRecord(centralPersisted);
+            jobAucklandCentral.setIsPosted(true);
+            jobService.addJob(jobAucklandCentral);
+
+            RenovationRecord cambridgeRenovation = new RenovationRecord("Cambridge Renovation", "Mitre 10 MEGA Cambridge", Collections.emptyList(), "john@example.com" );
+            cambridgeRenovation.setStreetAddress("1 Oliver Street");
+            cambridgeRenovation.setSuburb("");
+            cambridgeRenovation.setCity("Cambridge");
+            cambridgeRenovation.setPostcode("3434");
+            cambridgeRenovation.setCountry("New Zealand");
+            RenovationRecord cambridgePersisted = renovationRecordService.addRenovationRecord(cambridgeRenovation);
+            Job jobCambridge = new Job("Cambridge Job", "Cambridge Example",
+                    "31/12/2025", "13/10/2025");
+            jobCambridge.setType("Carpentry");
+            jobCambridge.setRenovationRecord(cambridgePersisted);
+            jobCambridge.setIsPosted(true);
+            jobService.addJob(jobCambridge);
+
+            // Jobs
             Job jobC = new Job("Example Job Carpentry", "Example Job Carpentry",
                     "13/10/2025", "13/10/2025");
             jobC.setType("Carpentry");
@@ -133,21 +179,24 @@ public class DataLoader implements CommandLineRunner {
             dueJob.setRenovationRecord(erRenovationRecord);
             jobService.addJob(dueJob);
 
-            SimpleDateFormat originalFormat = new SimpleDateFormat("dd/MM/yyyy");
+            SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
             Calendar calendar = Calendar.getInstance();
-            Date startDate = originalFormat.parse("13/10/2025");
-            Date dueDate = originalFormat.parse("18/10/2025");
+            Date startDate = new Date();
+            calendar.setTime(startDate);
+            calendar.add(Calendar.DATE, 5);
+            Date dueDate = calendar.getTime();
             int dateSeparatedInDays = 0;
             for (int i = 1; i <= 95; i++) {
                 calendar.setTime(startDate);
                 calendar.add(Calendar.DATE, dateSeparatedInDays);
-                String startDateString = originalFormat.format(calendar.getTime());
+                String startDateString = format.format(calendar.getTime());
                 calendar.setTime(dueDate);
                 calendar.add(Calendar.DATE, dateSeparatedInDays);
-                String dueDateString = originalFormat.format(calendar.getTime());
+                String dueDateString = format.format(calendar.getTime());
                 Job job = new Job("Example Job "+i, "Example Job "+i,
                         dueDateString, startDateString);
                 job.setRenovationRecord(persistedRecord);
+                job.setType("Carpentry");
                 job.setIsPosted(true);
                 jobService.addJob(job);
                 dateSeparatedInDays += 4;
@@ -166,25 +215,42 @@ public class DataLoader implements CommandLineRunner {
                 expense.setJob(job);
                 expenseService.addExpense(expense);
             }
-        }
 
-        User john = userService.getUser("john@example.com");
-        User jane = userService.getUser("jane@example.com");
+            User john = userService.getUser("john@example.com");
+            User jane = userService.getUser("jane@example.com");
+            Quote quote = new Quote("100", "24", "jane@example.com", "123456", "Quote");
+            quote.setJob(jobService.getJobById(2));
+            quote.setUser(jane);
+            quoteService.addQuote(quote);
 
-        Quote quote = new Quote("100", "24", "jane@example.com", "123456", "Quote");
-        quote.setJob(jobService.getJobById(2));
-        quote.setUser(jane);
-        quoteService.addQuote(quote);
+            Job janeJob = new Job("Example Jane Job", "desc", "13/09/2025", "15/09/2025");
+            janeJob.setRenovationRecord(erRenovationRecord);
 
-        Random rand = new Random();
-        for (int i = 1; i <= 100; i++) {
-            try {
-                Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
-                q.setJob(jobService.getJobById(2));
-                q.setUser(jane);
-                q.setStatus(List.of("pending", "accepted", "rejected").get(rand.nextInt(0,3)));
-                quoteService.addQuote(q);
-            } catch (Exception e) {}
+            Job jobJane = new Job("Example Job Jane", "Example Job Jane",
+                    "13/10/2025", "13/10/2025");
+            jobJane.setType("Carpentry");
+            RenovationRecord recordJane = new RenovationRecord("janeRecord", "desc", List.of(), "jane@example.com");
+            renovationRecordService.addRenovationRecord(recordJane);
+            jobJane.setRenovationRecord(recordJane);
+            jobJane.setIsPosted(true);
+            jobService.addJob(jobJane);
+
+            Random rand = new Random();
+            for (int i = 1; i <= 200; i++) {
+                try {
+                    Quote q1 = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), john.getEmail(), "123456", "Quote");
+                    q1.setJob(jobJane);
+                    q1.setUser(john);
+                    q1.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
+                    quoteService.addQuote(q1);
+
+                    Quote q2 = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
+                    q2.setJob(jobService.getJobById(2));
+                    q2.setUser(jane);
+                    q2.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
+                    quoteService.addQuote(q2);
+                } catch (Exception e) {}
+            }
         }
     }
 }

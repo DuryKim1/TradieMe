@@ -83,15 +83,11 @@ public class ExpenseFormControllerIntegrationTest {
     @Test
     public void getExpenseForm() throws Exception {
         mockMvc.perform(get("/my-renovations/add-expense")
-                    .param("name", record.getName())
-                    .param("id", Long.toString(record.getId()))
-                    .param("jobId", Long.toString(job.getId()))
-                    .param("jobName", job.getName()))
+                    .param("recordId", Long.toString(record.getId()))
+                    .param("jobId", Long.toString(job.getId())))
                 .andExpect(view().name("expenseFormTemplate"))
-                .andExpect(model().attribute("renoId", record.getId()))
-                .andExpect(model().attribute("renoName", record.getName()))
-                .andExpect(model().attribute("jobId", job.getId()))
-                .andExpect(model().attribute("jobName", job.getName()));
+                .andExpect(model().attribute("recordId", record.getId()))
+                .andExpect(model().attribute("jobId", job.getId()));
     }
 
     static Stream<Arguments> validExpenseInputs() {
@@ -111,16 +107,14 @@ public class ExpenseFormControllerIntegrationTest {
     public void postExpenseForm_ValidInputs_RedirectToDetailsPage(
             String cost, String description, String category, String date) throws Exception {
         mockMvc.perform(post("/my-renovations/add-expense")
-                        .param("name", record.getName())
-                        .param("id", Long.toString(record.getId()))
+                        .param("recordId", Long.toString(record.getId()))
                         .param("jobId", Long.toString(job.getId()))
-                        .param("jobName", job.getName())
                         .param("expenseCost", cost)
                         .param("description", description)
                         .param("category", category)
                         .param("expenseDate", date)
                         .principal(principal))
-                .andExpect(view().name("redirect:/my-renovations/job-details?jobName=" + job.getName() + "&jobId=" + job.getId()));
+                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=" + job.getId()));
 
         ArgumentCaptor<Expense> expenseCaptor = ArgumentCaptor.forClass(Expense.class);
         Mockito.verify(expenseRepository).save(expenseCaptor.capture());
@@ -142,10 +136,8 @@ public class ExpenseFormControllerIntegrationTest {
     @MethodSource("invalidCosts")
     public void postExpenseForm_InvalidCost_ErrorMessageShows(String cost, String expectedErrorMessage) throws Exception {
         mockMvc.perform(post("/my-renovations/add-expense")
-                        .param("name", record.getName())
-                        .param("id", Long.toString(record.getId()))
+                        .param("recordId", Long.toString(record.getId()))
                         .param("jobId", Long.toString(job.getId()))
-                        .param("jobName", job.getName())
                         .param("expenseCost", cost)
                         .param("description", "Description")
                         .param("category", "No Category")
@@ -169,10 +161,8 @@ public class ExpenseFormControllerIntegrationTest {
     @MethodSource("invalidDescriptions")
     public void postExpenseForm_InvalidDescription_ErrorMessageShows(String description, String expectedErrorMessage) throws Exception {
         mockMvc.perform(post("/my-renovations/add-expense")
-                        .param("name", record.getName())
-                        .param("id", Long.toString(record.getId()))
+                        .param("recordId", Long.toString(record.getId()))
                         .param("jobId", Long.toString(job.getId()))
-                        .param("jobName", job.getName())
                         .param("expenseCost", "1.5")
                         .param("description", description)
                         .param("category", "No Category")
@@ -205,10 +195,8 @@ public class ExpenseFormControllerIntegrationTest {
     @MethodSource("invalidDates")
     void postExpenseForm_InvalidDate_ErrorMessageShows(String invalidDate, String expectedErrorMessage) throws Exception {
         mockMvc.perform(post("/my-renovations/add-expense")
-                        .param("name", record.getName())
-                        .param("id", Long.toString(record.getId()))
+                        .param("recordId", Long.toString(record.getId()))
                         .param("jobId", Long.toString(job.getId()))
-                        .param("jobName", job.getName())
                         .param("expenseCost", "1.5")
                         .param("description", "Description")
                         .param("category", "No Category")

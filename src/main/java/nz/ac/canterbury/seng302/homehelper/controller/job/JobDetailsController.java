@@ -100,9 +100,14 @@ public class JobDetailsController {
             model.addAttribute("pages", pages);
             model.addAttribute("expensePage", expensePage);
             model.addAttribute("lastPage", expenseService.getNumPages(allExpenses));
+            expensePage = expensePage == null ? 1 : expensePage;
+            model.addAttribute("sentResults", PaginationUtil.getPageNumbers(expenseService.getExpensesByJobId(job.getId()).size(), 15));
+            model.addAttribute("expensePage", expensePage);
+            model.addAttribute("lastPageSent", PaginationUtil.getLastPageNumber(expenseService.getExpensesByJobId(job.getId()).size(), 15));
+            model.addAttribute("sentQuotes", PaginationUtil.getPage(expenseService.getExpensesByJobId(job.getId()), expensePage, 15));
             quotesPage = quotesPage == null ? 1 : quotesPage;
             model.addAttribute("receivedResults", PaginationUtil.getPageNumbers(quoteService.getQuotesByJobId(job.getId()).size(), 12));
-            model.addAttribute("receivedPage", quotesPage);
+            model.addAttribute("quotesPage", quotesPage);
             model.addAttribute("lastPageReceived", PaginationUtil.getLastPageNumber(quoteService.getQuotesByJobId(job.getId()).size(), 12));
             model.addAttribute("receivedQuotes", PaginationUtil.getPage(quoteService.getQuotesByJobId(job.getId()), quotesPage, 12));
             model.addAttribute("loggedIn", principal != null);
@@ -190,32 +195,32 @@ public class JobDetailsController {
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf renovationDetailsTemplate
      */
-    @PostMapping("/my-renovations/job-details")
-    public String postExpensePageNumber(
-            @RequestParam(name = "jobId") long jobId,
-            @RequestParam(name = "expense-page", defaultValue = "1") Integer currentPageNumber,
-            @RequestParam(name = "pageNumber") Integer newPageNumber,
-            @RequestParam(name = "fromSearch") boolean fromSearch,
-            Model model,
-            Principal principal) {
-        logger.info("POST /my-renovations/job-details");
-
-        try {
-            Job job = jobService.getJobById(jobId);
-            List<Integer> pages = expenseService.getPageList(currentPageNumber, job.getExpenses());
-
-            if (expenseService.pageNumberIsInExpensePageList(pages, newPageNumber)) {
-                currentPageNumber = newPageNumber;
-            }
-
-            return "redirect:/my-renovations/job-details?jobId="
-                    +new URI(null, null, job.getId().toString(), null).toASCIIString()
-                    +"&expense-page="+currentPageNumber +"&fromSearch=" +fromSearch;
-        } catch (Exception e) {
-            logger.warn(e.getMessage());
-            model.addAttribute("loggedIn", principal != null);
-            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            return "error";
-        }
-    }
+//    @PostMapping("/my-renovations/job-details")
+//    public String postExpensePageNumber(
+//            @RequestParam(name = "jobId") long jobId,
+//            @RequestParam(name = "expense-page", defaultValue = "1") Integer currentPageNumber,
+//            @RequestParam(name = "pageNumber") Integer newPageNumber,
+//            @RequestParam(name = "fromSearch") boolean fromSearch,
+//            Model model,
+//            Principal principal) {
+//        logger.info("POST /my-renovations/job-details");
+//
+//        try {
+//            Job job = jobService.getJobById(jobId);
+//            List<Integer> pages = expenseService.getPageList(currentPageNumber, job.getExpenses());
+//
+//            if (expenseService.pageNumberIsInExpensePageList(pages, newPageNumber)) {
+//                currentPageNumber = newPageNumber;
+//            }
+//
+//            return "redirect:/my-renovations/job-details?jobId="
+//                    +new URI(null, null, job.getId().toString(), null).toASCIIString()
+//                    +"&expense-page="+currentPageNumber +"&fromSearch=" +fromSearch;
+//        } catch (Exception e) {
+//            logger.warn(e.getMessage());
+//            model.addAttribute("loggedIn", principal != null);
+//            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+//            return "error";
+//        }
+//    }
 }

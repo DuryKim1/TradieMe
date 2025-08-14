@@ -26,12 +26,16 @@
             jobStatuses = jobStatuses.slice(1, -1).split(", ");
             let jobWasModified = `[[${jobWasModified}]]`;
             jobWasModified = jobWasModified.slice(1, -1).split(", ");
+            let lastViewedJob = localStorage.getItem("lastViewedJobFromCalendar");
+            localStorage.removeItem("lastViewedJobFromCalendar");
             let jobs = [];
             for (let i = 0; i < jobNames.length; i++) {
                 let job = {
                     title: jobNames[i],
+                    id: jobIds[i],
                     extendedProps: {
-                        editJobFormUrl: '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true'
+                        editJobFormUrl: '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true',
+                        viewJobUrl: '../my-renovations/job-details?jobId='+jobIds[i]+'&fromCalendar=true'
                     }
                 }
                 if (jobStartDates[i] !== "null" && jobDueDates[i] !== "null") {
@@ -91,6 +95,7 @@
                             }, 500);
                         });
                         el.addEventListener('touchend', function() {
+                            window.location = info.event.extendedProps.viewJobUrl;
                             clearTimeout(longPressTimer);
                         });
                         el.addEventListener('touchcancel', function() {
@@ -107,6 +112,7 @@
                                 clickTimeout = setTimeout(() => {
                                     console.log('Single click on event:', info.event.title);
                                     clickTimeout = null;
+                                    window.location = info.event.extendedProps.viewJobUrl;
                                 }, 250);
                             }
                         });
@@ -138,6 +144,16 @@
             });
             for (let i = 0; i < jobWasModified.length; i++) {
                 if (jobWasModified[i] === "true") {
+                    if (jobStartDates[i] !== "null") {
+                        calendar.gotoDate(jobStartDates[i]);
+                    } else {
+                        calendar.gotoDate(jobDueDates[i]);
+                    }
+                    break;
+                }
+            }
+            for (let i = 0; i < jobIds.length; i++) {
+                if (jobIds[i] === lastViewedJob) {
                     if (jobStartDates[i] !== "null") {
                         calendar.gotoDate(jobStartDates[i]);
                     } else {

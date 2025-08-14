@@ -7,9 +7,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Repository for quotes
@@ -52,5 +54,14 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
     @Query ("DELETE FROM Quote q WHERE q.id = :id")
     void deleteQuoteById(Long id);
 
+    /**
+     * used for cucumber testing to get the quote by just id
+     * @param id quote id
+     * @return quote object
+     */
+    @Query ("SELECT q FROM Quote q WHERE q.id = :id")
+    Optional<Quote> findQuoteByJustId(@Param("id") Long id);
+
     List<Quote> findAll();
+
 }

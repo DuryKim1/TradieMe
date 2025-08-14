@@ -28,13 +28,15 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -42,7 +44,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class MyQuotesControllerIntegrationTest {
     @Autowired
     private MyQuotesController myQuotesController;
-    @Autowired
+    @MockBean
     private QuoteService quoteService;
     @Autowired
     private JobService jobService;
@@ -72,11 +74,20 @@ public class MyQuotesControllerIntegrationTest {
         mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
         user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         user.setId(1L);
-        Quote quote = new Quote("2", "10", "jane@doe.nz", "123456", "Hi");
+        Quote quote1 = new Quote("1", "10", "jane@doe.nz", "123456", "Hi");
+        quote1.setId(1L);
+        Quote quote2 = new Quote("2", "10", "jane@doe.nz", "123456", "Hi");
+        quote2.setId(2L);
+        Quote quote3 = new Quote("3", "10", "jane@doe.nz", "123456", "Hi");
+        quote3.setId(3L);
+        Quote quote4 = new Quote("4", "10", "jane@doe.nz", "123456", "Hi");
+        quote4.setId(4L);
+        Quote quote5 = new Quote("5", "10", "jane@doe.nz", "123456", "Hi");
+        quote5.setId(5L);
         RenovationRecord record = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
         Job job = new Job("Job", "Job", null, null);
         job.setId(1L);
-        quotes = List.of(quote);
+        quotes = List.of(quote1, quote2, quote3, quote4, quote5);
         jobs = List.of(job);
         record.setJobs(jobs);
         records = List.of(record);
@@ -125,5 +136,51 @@ public class MyQuotesControllerIntegrationTest {
         for (Quote quote : quotes) {
             Assertions.assertEquals(status.toLowerCase(), quote.getStatus().toLowerCase());
         }
+    }
+
+    @Test
+    public void postMyQuotesPage_RetractedQuotesGetRemoved() throws Exception {
+        List<Quote> quotesList = new ArrayList<>(quotes);
+        Quote quote = quotes.get(1);
+        String status = "accepted";
+        when(principal.getName()).thenReturn(user.getEmail());
+        when(userService.getUser(user.getEmail())).thenReturn(user);
+        when(quoteService.getAllQuotes()).thenReturn(quotesList);
+        when(quoteService.getQuote(user.getEmail(), status, quote.getId())).thenReturn(quote);
+        doAnswer(invocation -> {
+            Quote q = invocation.getArgument(0);
+            quotesList.remove(q);
+            return null;
+        }).when(quoteService).retractQuote(any(Quote.class));
+        mockMvc.perform(post("/my-quotes")
+                .param("quoteId", String.valueOf(quote.getId()))
+                .param("status", status)
+                .principal(principal))
+                .andExpect(status().is3xxRedirection());
+
+        Assertions.assertFalse(quotesList.contains(quote));
+    }
+
+    @Test
+    public void postMyQuotesPage_StatusRemainsAfterQuoteRemoval() throws Exception {
+        List<Quote> quotesList = new ArrayList<>(quotes);
+        Quote quote = quotes.get(3);
+        String status = "pending";
+        when(principal.getName()).thenReturn(user.getEmail());
+        when(userService.getUser(user.getEmail())).thenReturn(user);
+        when(quoteService.getAllQuotes()).thenReturn(quotesList);
+        when(quoteService.getQuote(user.getEmail(), status, quote.getId())).thenReturn(quote);
+        doAnswer(invocation -> {
+            Quote q = invocation.getArgument(0);
+            quotesList.remove(q);
+            return null;
+        }).when(quoteService).retractQuote(any(Quote.class));
+        mockMvc.perform(post("/my-quotes")
+                        .param("quoteId", String.valueOf(quote.getId()))
+                        .param("status", status)
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/my-quotes?status=" + status));
+
     }
 }

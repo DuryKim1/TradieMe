@@ -52,6 +52,9 @@ public class QuoteService {
         return quoteRepository.findAll();
     }
 
+    public Quote addQuoteForTest(Quote quote) {
+        return quoteRepository.save(quote);
+    }
     /**
      * Gets all quotes sent by the user with a certain ID
      * @param userId ID of the user

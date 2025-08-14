@@ -26,6 +26,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -93,7 +94,8 @@ public class MyQuotesFeature {
                 q.setJob(jobService.getJobById(2));
                 q.setUser(user1);
                 q.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
-                quoteService.addQuote(q);
+                Quote savedQuote = quoteService.addQuoteForTest(q);
+                System.out.println(savedQuote.getId());
             } catch (Exception e) {}
         }
     }
@@ -201,4 +203,15 @@ public class MyQuotesFeature {
                         .principal(principal))
                 .andExpect(view().name("myQuotesTemplate"));
     }
+
+    @When("I retract a quote")
+    public void i_retract_a_quote() {
+        Optional<Quote> quote = quoteRepository.findQuoteByJustId(1L);
+    }
+
+    @Then("It is removed from the system")
+    public void it_is_removed_from_the_system() {
+        Assertions.assertNull(quoteRepository.findQuoteByJustId(1L));
+    }
+
 }

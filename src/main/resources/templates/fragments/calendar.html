@@ -80,6 +80,7 @@
                             }, 500);
                         });
                         el.addEventListener('touchend', function() {
+                            window.location = info.event.extendedProps.viewJobUrl;
                             clearTimeout(longPressTimer);
                         });
                         el.addEventListener('touchcancel', function() {

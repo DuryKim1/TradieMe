@@ -118,8 +118,8 @@
                     <h6 th:text="'Phone number: ' + ${quote.getPhoneNumber()}"></h6>
                   </div>
                   <div class="modal-footer">
-                    <button type="button" class="btn btn-success" data-bs-dismiss="modal">Accept</button>
-                    <button type="submit" class="btn btn-danger" data-bs-dismis="modal" data-bs-toggle="modal" data-bs-target="#rejectQuoteModal" th:data-quote-id="${quote.getId()}">Reject</button>
+                    <button th:if="${quote.getStatus().toLowerCase() != 'accepted' }" type="button" class="btn btn-success" data-bs-dismiss="modal">Accept</button>
+                    <button th:if="${quote.getStatus().toLowerCase() != 'rejected' }" type="submit" class="btn btn-danger" data-bs-dismis="modal" data-bs-toggle="modal" data-bs-target="#rejectQuoteModal" th:data-quote-id="${quote.getId()}">Reject</button>
                   </div>
               </div>
             </div>

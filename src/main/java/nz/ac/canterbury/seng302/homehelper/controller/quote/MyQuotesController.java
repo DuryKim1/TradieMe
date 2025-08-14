@@ -93,6 +93,12 @@ public class MyQuotesController {
             Model model,
             Principal principal) {
         logger.info("POST /my-quotes");
+
+        if (status != null && !QUOTES_STATES.contains(status.toLowerCase())) {
+            status = null;
+        } else if (status != null) {
+            status = status.toLowerCase();
+        }
         User user = userService.getUser(principal.getName());
         String email = user.getEmail();
         Quote quote = quoteService.getQuote(email, status, quoteId);
@@ -100,7 +106,6 @@ public class MyQuotesController {
         model.addAttribute("sentQuotes", quoteService.getSentQuotes(user.getEmail(), status));
         model.addAttribute("receivedQuotes", quoteService.getReceivedQuotes(user.getEmail(), status));
         model.addAttribute("status", status == null ? "Filter Status" : status);
-        // this does not work currently (if you have a status filter it refreshes to no filter eveyr time you remove something)
         if (status != null && !status.isBlank()) {
             return "redirect:/my-quotes?status=" + URLEncoder.encode(status, StandardCharsets.UTF_8);
         }

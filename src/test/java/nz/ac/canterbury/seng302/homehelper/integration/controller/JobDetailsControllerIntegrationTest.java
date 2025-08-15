@@ -123,7 +123,7 @@ public class JobDetailsControllerIntegrationTest {
 
         mockMvc.perform(get("/my-renovations/job-details")
                         .param("jobId", "1")
-                        .param("expensesPage", "25")
+                        .param("expense-page", "25")
                         .principal(principal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("error"))
@@ -132,30 +132,17 @@ public class JobDetailsControllerIntegrationTest {
     }
 
     @Test
-    public void userInputtedPageForExpensesTab_ValidInput_RedirectsToPaginatedExpensesPage() throws Exception {
+    public void userInputtedPage_ValidInput_RedirectsToPaginatedPage() throws Exception {
         mockMvc.perform(post("/my-renovations/job-details")
                         .param("jobId", "1")
-                        .param("expensesPage", "1")
-                        .param("quotesPage", "1")
-                        .param("expensesPageNumber", "3")
+                        .param("expense-page", "1")
+                        .param("pageNumber", "3")
                         .param("fromSearch", String.valueOf(false))
                         .principal(principal))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=1&fromSearch=false&expensesPage=3&quotesPage=1"));
+                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=1&expense-page=3&fromSearch=false"));
     }
 
-    @Test
-    public void userInputtedPageForQuotesTab_ValidInput_RedirectsToPaginatedQuotesPage() throws Exception {
-        mockMvc.perform(post("/my-renovations/job-details")
-                        .param("jobId", "1")
-                        .param("expensesPage", "1")
-                        .param("quotesPage", "1")
-                        .param("quotesPageNumber", "3")
-                        .param("fromSearch", String.valueOf(false))
-                        .principal(principal))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=1&fromSearch=false&expensesPage=1&quotesPage=3"));
-    }
 
     static Stream<Arguments> jobStatuses() {
         return Stream.of(

@@ -31,7 +31,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Stream;
 
@@ -40,6 +39,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -92,7 +92,7 @@ public class RenovationDetailsControllerIntegrationTest {
         when(moderationService.isProfanity(Mockito.anyString())).thenReturn(false);
 
         mockMvc.perform(post("/my-renovations/details/add-tag")
-                        .param("recordId", "1")
+                        .param("id", "1")
                         .param("newTag", "Chic")
                         .param("job-page", "1")
                         .principal(principal))
@@ -116,7 +116,8 @@ public class RenovationDetailsControllerIntegrationTest {
 
 
         mockMvc.perform(get("/my-renovations/details")
-                        .param("recordId", "1")
+                        .param("name", "Record")
+                        .param("id", "1")
                         .param("job-page", "1")
                         .principal(principal))
                 .andExpect(status().isOk())
@@ -134,7 +135,8 @@ public class RenovationDetailsControllerIntegrationTest {
         when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
 
         mockMvc.perform(get("/my-renovations/details")
-                        .param("recordId", "1")
+                        .param("name", "Record")
+                        .param("id", "1")
                         .principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("error"));
@@ -155,7 +157,8 @@ public class RenovationDetailsControllerIntegrationTest {
 
 
         mockMvc.perform(get("/my-renovations/details")
-                        .param("recordId", "1")
+                        .param("name", "Record")
+                        .param("id", "1")
                         .principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("renovationDetailsTemplate"))
@@ -174,7 +177,8 @@ public class RenovationDetailsControllerIntegrationTest {
         when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
 
         mockMvc.perform(get("/my-renovations/details")
-                        .param("recordId", "1")
+                        .param("name", "Record")
+                        .param("id", "1")
                         .param("job-page", "1000")
                         .principal(mockPrincipal))
                 .andExpect(status().isOk())
@@ -197,7 +201,8 @@ public class RenovationDetailsControllerIntegrationTest {
         when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
 
         mockMvc.perform(get("/my-renovations/details")
-                        .param("recordId", "1")
+                        .param("name", "Record")
+                        .param("id", "1")
                         .param("job-page", "1000")
                         .principal(mockPrincipal))
                 .andExpect(status().isOk())
@@ -214,7 +219,7 @@ public class RenovationDetailsControllerIntegrationTest {
         when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
         when(moderationService.isProfanity("Chic")).thenReturn(false);
         mockMvc.perform(post("/my-renovations/details/add-tag")
-                .param("recordId", "1")
+                .param("id", "1")
                 .param("newTag", "Chic")
                 .param("job-page", "1")
                 .principal(principal));
@@ -237,7 +242,7 @@ public class RenovationDetailsControllerIntegrationTest {
         when(userRepository.findByEmailContainingIgnoreCase("john@cena.com")).thenReturn(user);
 
         mockMvc.perform(post("/my-renovations/details/add-tag")
-                        .param("recordId", "1")
+                        .param("id", "1")
                         .param("newTag", invalidTag)
                         .param("job-page", "1")
                         .param("search", "false-0--")
@@ -256,7 +261,7 @@ public class RenovationDetailsControllerIntegrationTest {
         when(userRepository.findByEmailContainingIgnoreCase("john@cena.com")).thenReturn(user);
 
         mockMvc.perform(post("/my-renovations/details/add-tag")
-                        .param("recordId", "1")
+                        .param("id", "1")
                         .param("newTag", "TagTagTagTagTagT")
                         .param("job-page", "1")
                         .param("search", "false-0--")
@@ -274,7 +279,7 @@ public class RenovationDetailsControllerIntegrationTest {
         when(jobRepository.findAllFromRenovationRecord(eq(renovationRecord), any(Pageable.class))).thenReturn(new SliceImpl<>(Collections.emptyList()));
         when(userRepository.findByEmailContainingIgnoreCase("john@cena.com")).thenReturn(user);
         mockMvc.perform(post("/my-renovations/details/add-tag")
-                        .param("recordId", "1")
+                        .param("id", "1")
                         .param("newTag", "12345")
                         .param("job-page", "1")
                         .param("search", "false-0--")
@@ -298,7 +303,7 @@ public class RenovationDetailsControllerIntegrationTest {
         when(userRepository.findByEmailContainingIgnoreCase("john@cena.com")).thenReturn(user);
 
         mockMvc.perform(post("/my-renovations/details/add-tag")
-                        .param("recordId", "1")
+                        .param("id", "1")
                         .param("newTag", "tag")
                         .param("job-page", "1")
                         .param("search", "false-0--")
@@ -318,7 +323,7 @@ public class RenovationDetailsControllerIntegrationTest {
         when(userRepository.findByEmailContainingIgnoreCase("john@cena.com")).thenReturn(user);
 
         mockMvc.perform(post("/my-renovations/details/add-tag")
-                        .param("recordId", "1")
+                        .param("id", "1")
                         .param("newTag", "a")
                         .param("job-page", "1")
                         .param("search", "false-0--")
@@ -338,7 +343,7 @@ public class RenovationDetailsControllerIntegrationTest {
         when(moderationService.isProfanity("fuck")).thenReturn(Boolean.TRUE);
 
         mockMvc.perform(post("/my-renovations/details/add-tag")
-                        .param("recordId", "1")
+                        .param("id", "1")
                         .param("newTag", "fuck")
                         .param("job-page", "1")
                         .param("search", "false-0--")
@@ -367,7 +372,7 @@ public class RenovationDetailsControllerIntegrationTest {
         Assertions.assertTrue(!tagService.getTagByName("choc").getRenovationRecords().isEmpty());
 
         mockMvc.perform(post("/my-renovations/details/remove-tag")
-                .param("recordId", "1")
+                .param("id", "1")
                 .param("tagNameRemove", "Choc")
                 .principal(principal));
 
@@ -393,7 +398,7 @@ public class RenovationDetailsControllerIntegrationTest {
         Assertions.assertTrue(!tagService.getTagByName("choc").getRenovationRecords().isEmpty());
 
         mockMvc.perform(post("/my-renovations/details/remove-tag")
-                .param("recordId", "1")
+                .param("id", "1")
                 .param("tagNameRemove", "Choc")
                 .principal(principal));
 
@@ -422,7 +427,7 @@ public class RenovationDetailsControllerIntegrationTest {
         Assertions.assertTrue(!tagService.getTagByName("choc").getRenovationRecords().isEmpty());
 
         mockMvc.perform(post("/my-renovations/details/remove-tag")
-                .param("recordId", "1")
+                .param("id", "1")
                 .param("tagNameRemove", "Choc")
                 .principal(principal));
 
@@ -443,7 +448,7 @@ public class RenovationDetailsControllerIntegrationTest {
         int renoSize = renovationRecordService.getRecordById(1).getTags().size();
 
         mockMvc.perform(post("/my-renovations/details/remove-tag")
-                .param("recordId", "1")
+                .param("id", "1")
                 .param("tagNameRemove", "Choc")
                 .principal(principal));
 
@@ -459,7 +464,7 @@ public class RenovationDetailsControllerIntegrationTest {
         renovationRecord.setIsPublic(false);
 
         mockMvc.perform(post("/my-renovations/details/update-public-status")
-                        .param("recordId", "2")
+                        .param("id", "2")
                         .param("public", "true")
                         .principal(mockPrincipal))
                 .andExpect(status().isOk())
@@ -477,7 +482,7 @@ public class RenovationDetailsControllerIntegrationTest {
         when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
 
         mockMvc.perform(post("/my-renovations/details/update-public-status")
-                        .param("recordId", "1")
+                        .param("id", "1")
                         .param("public", "true")
                         .principal(mockPrincipal))
                 .andExpect(status().is3xxRedirection());
@@ -504,7 +509,8 @@ public class RenovationDetailsControllerIntegrationTest {
 
 
         mockMvc.perform(get("/my-renovations/details")
-                        .param("recordId", "1")
+                        .param("name", "Record")
+                        .param("id", "1")
                         .param("job-page", "1")
                         .param("filter", "false")
                         .principal(principal))
@@ -533,7 +539,8 @@ public class RenovationDetailsControllerIntegrationTest {
 
 
         mockMvc.perform(get("/my-renovations/details")
-                        .param("recordId", "1")
+                        .param("name", "Record")
+                        .param("id", "1")
                         .param("job-page", "1")
                         .param("filter", "Not Started")
                         .principal(principal))
@@ -559,7 +566,8 @@ public class RenovationDetailsControllerIntegrationTest {
 
 
         mockMvc.perform(get("/my-renovations/details")
-                        .param("recordId", "1")
+                        .param("name", "Record")
+                        .param("id", "1")
                         .param("job-page", "1")
                         .param("filter", "Blocked")
                         .principal(principal))
@@ -594,7 +602,8 @@ public class RenovationDetailsControllerIntegrationTest {
         List<String> dueDates = jobService.convertJobDueDatesForCalendar(renovationRecord1.getJobs());
 
         mockMvc.perform(get("/my-renovations/details")
-                        .param("recordId", "1")
+                        .param("name", "Record")
+                        .param("id", "1")
                         .param("job-page", "1")
                         .principal(principal))
                 .andExpect(status().isOk())
@@ -603,42 +612,5 @@ public class RenovationDetailsControllerIntegrationTest {
                 .andExpect(model().attribute("jobNames", List.of(job1.getName(), job2.getName(), job3.getName(), job4.getName())))
                 .andExpect(model().attribute("jobStartDates", startDates))
                 .andExpect(model().attribute("jobDueDates", dueDates));
-    }
-
-    @Test
-    public void getRenovationDetails_JobWasModifiedRecently_CorrectLastModifiedJobList() throws Exception {
-        when(principal.getName()).thenReturn("jane@doe.nz");
-        User user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
-        when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
-
-        LocalDateTime tenSecondsAgo = LocalDateTime.now().minusSeconds(10);
-        LocalDateTime now = LocalDateTime.now();
-        RenovationRecord renovationRecord1 = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
-        Job job1 = new Job("job1", "job1", "28/03/2077", "28/02/2077");
-        job1.setId(1L);
-        job1.setLastUpdated(tenSecondsAgo);
-        Job job2 = new Job("job2", "job2", null, "28/02/2077");
-        job2.setId(2L);
-        job2.setLastUpdated(tenSecondsAgo);
-        Job job3 = new Job("job3", "job3", "28/03/2077", null);
-        job3.setId(2L);
-        job3.setLastUpdated(tenSecondsAgo);
-        Job job4 = new Job("job4", "job4", null, null);
-        job4.setId(2L);
-        job4.setLastUpdated(now);
-        renovationRecord1.setJobs(List.of(job1, job2, job3, job4));
-        renovationRecord1.setId(1L);
-        when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord1));
-        when(jobRepository.findAllFromRenovationRecord(eq(renovationRecord1), any(Pageable.class))).thenReturn(new SliceImpl<>(List.of(job1)));
-
-        List<Boolean> jobWasModified = jobService.jobsWereModified(renovationRecord1.getJobs());
-
-        mockMvc.perform(get("/my-renovations/details")
-                        .param("recordId", "1")
-                        .param("job-page", "1")
-                        .principal(principal))
-                .andExpect(status().isOk())
-                .andExpect(view().name("renovationDetailsTemplate"))
-                .andExpect(model().attribute("jobWasModified", jobWasModified));
     }
 }

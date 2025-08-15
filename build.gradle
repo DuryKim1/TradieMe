@@ -1,5 +1,3 @@
-import org.gradle.api.tasks.testing.logging.TestExceptionFormat
-
 // Team Name: Team 1000
 
 plugins {
@@ -42,8 +40,6 @@ dependencies {
 	testImplementation 'io.cucumber:cucumber-spring:7.15.0'
 	testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.15.0'
 	testImplementation 'org.junit.platform:junit-platform-suite:1.10.2'
-
-	implementation "com.microsoft.playwright:playwright:1.45.0"
 }
 
 tasks.named('test', Test) {
@@ -96,22 +92,6 @@ tasks.register("cucumber", Test) {
 	}
 // The cucumberTestReport will be run after the cucumber test task has completed
 	finalizedBy "cucumberTestReport"
-}
-
-tasks.register("end2end", Test) {
-	testLogging.showStandardStreams = true
-	useJUnitPlatform()
-	filter {
-		// Ensure this lines up with the package your end2end tests are located in
-		includeTestsMatching "nz.ac.canterbury.seng302.homehelper.end2end.*"
-	}
-	testLogging {
-		events "passed", "skipped", "failed", "standardOut", "standardError"
-		exceptionFormat TestExceptionFormat.FULL
-	}
-
-	// The end2endTestReport will be run after the cucumber test task has completed
-	finalizedBy "end2endTestReport"
 }
 
 jacocoTestReport { // Generate a report for all generated test data
@@ -202,27 +182,8 @@ tasks.register("cucumberTestReport", JacocoReport) { // Generate a report for cu
 	}
 }
 
-tasks.register("end2endTestReport", JacocoReport) { // Generate a report for end2end tests
-	group = 'verification'
-	onlyIf { // Allow the report to be skipped when -PskipTestReport is passed via commandline
-		return !project.hasProperty('skipTestReport')
-	}
-	dependsOn cucumber
-	executionData project.tasks.end2end
-	sourceDirectories = project.files(project.sourceSets.main.allSource.srcDirs)
-	classDirectories = project.sourceSets.main.output
-	reports {
-// The jacoco coverage report will ge generated in the destination below
-		html.destination file("${buildDir}/reports/coverage/end2end")
-		xml.required = true
-		xml.destination file("${buildDir}/reports/coverage/end2end.xml")
-	}
-}
-
 tasks.named("unitTestReport").configure { finalizedBy 'jacocoTestReport' }
 
 tasks.named("integrationTestReport").configure { finalizedBy 'jacocoTestReport' }
 
 tasks.named("cucumberTestReport").configure { finalizedBy 'jacocoTestReport' }
-
-tasks.named("end2endTestReport").configure { finalizedBy 'jacocoTestReport' }

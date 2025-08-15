@@ -47,9 +47,7 @@ public class MyQuotesController {
     }
 
     /**
-     * Gets the My Quotes page template and fills in the quotes (sent and received).
-     * The number of quotes for each tab is different because the received quotes card
-     * is larger and takes up more space.
+     * Gets the My Quotes page template and fills in the sent and received quotes
      * @param status a status filter is applied to the list of quotes. If the status
      *               is null or doesn't match a real status then the filter is ignored.
      * @param model (map-like) representation of data to be used in thymeleaf display
@@ -59,8 +57,6 @@ public class MyQuotesController {
     @GetMapping("/my-quotes")
     public String getMyQuotesPage(
             @RequestParam(name = "status", required = false) String status,
-            @RequestParam(name = "sentPage", required = false) Integer sentPage,
-            @RequestParam(name = "receivedPage", required = false) Integer receivedPage,
             Model model,
             Principal principal) {
 
@@ -71,25 +67,12 @@ public class MyQuotesController {
         } else if (status != null) {
             status = status.toLowerCase();
         }
-
         User user = userService.getUser(principal.getName());
         model.addAttribute("loggedIn", true);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+        model.addAttribute("sentQuotes", quoteService.getSentQuotes(user.getEmail(), status));
+        model.addAttribute("receivedQuotes", quoteService.getReceivedQuotes(user.getEmail(), status));
         model.addAttribute("status", status == null ? "Filter Status" : status);
-
-        // pagination received quotes
-        receivedPage = receivedPage == null ? 1 : receivedPage;
-        model.addAttribute("receivedResults", PaginationUtil.getPageNumbers(quoteService.getReceivedQuotes(user.getEmail(), status).size(), 12));
-        model.addAttribute("receivedPage", receivedPage);
-        model.addAttribute("lastPageReceived", PaginationUtil.getLastPageNumber(quoteService.getReceivedQuotes(user.getEmail(), status).size(), 12));
-        model.addAttribute("receivedQuotes", PaginationUtil.getPage(quoteService.getReceivedQuotes(user.getEmail(), status), receivedPage, 12));
-        // pagination sent quotes
-        sentPage = sentPage == null ? 1 : sentPage;
-        model.addAttribute("sentResults", PaginationUtil.getPageNumbers(quoteService.getSentQuotes(user.getEmail(), status).size(), 15));
-        model.addAttribute("sentPage", sentPage);
-        model.addAttribute("lastPageSent", PaginationUtil.getLastPageNumber(quoteService.getSentQuotes(user.getEmail(), status).size(), 15));
-        model.addAttribute("sentQuotes", PaginationUtil.getPage(quoteService.getSentQuotes(user.getEmail(), status), sentPage, 15));
-
         return "myQuotesTemplate";
     }
 

@@ -6,7 +6,6 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import org.slf4j.Logger;
@@ -16,8 +15,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 /**
  * Service for helping with quotes
@@ -39,6 +36,7 @@ public class QuoteService {
     public static final String QUOTE_TIME_TOO_LONG = "Estimated work time must be 5 characters or less";
 
     public static final Integer maxWorkTimeLength = 5;
+
 
     @Autowired
     public QuoteService(QuoteRepository quoteRepository, ValidationService validationService) {
@@ -64,12 +62,16 @@ public class QuoteService {
     }
 
     /**
-     * Gets all quotes that have been sent for a certain job
-     * @param jobId ID of the job
+     * Gets all quotes that have been sent for a certain list of jobs
+     * @param jobs List of jobs the quotes have been sent to
      * @return List of all quotes for all jobs in the job list
      */
-    public List<Quote> getQuotesByJobId(Long jobId) {
-        return quoteRepository.findAllByJobId(jobId);
+    public List<Quote> getQuotesByJobs(List<Job> jobs) {
+        List<Quote> quotes = new ArrayList<>();
+        for (Job job : jobs) {
+            quotes.addAll(quoteRepository.findAllByJobId(job.getId()));
+        }
+        return quotes;
     }
 
     /**

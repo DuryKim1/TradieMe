@@ -9,7 +9,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import javax.swing.*;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -226,7 +225,6 @@ public class UserService {
             throw new IllegalArgumentException(String.join(" ", errors));
         }
     }
-
 
     /**
      * Checks that the email entered is not being used by another email.

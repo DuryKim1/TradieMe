@@ -8,7 +8,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
 import java.util.Collections;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -179,24 +178,21 @@ public class DataLoader implements CommandLineRunner {
             dueJob.setRenovationRecord(erRenovationRecord);
             jobService.addJob(dueJob);
 
-            SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
+            SimpleDateFormat originalFormat = new SimpleDateFormat("dd/MM/yyyy");
             Calendar calendar = Calendar.getInstance();
-            Date startDate = new Date();
-            calendar.setTime(startDate);
-            calendar.add(Calendar.DATE, 5);
-            Date dueDate = calendar.getTime();
+            Date startDate = originalFormat.parse("13/10/2025");
+            Date dueDate = originalFormat.parse("18/10/2025");
             int dateSeparatedInDays = 0;
             for (int i = 1; i <= 95; i++) {
                 calendar.setTime(startDate);
                 calendar.add(Calendar.DATE, dateSeparatedInDays);
-                String startDateString = format.format(calendar.getTime());
+                String startDateString = originalFormat.format(calendar.getTime());
                 calendar.setTime(dueDate);
                 calendar.add(Calendar.DATE, dateSeparatedInDays);
-                String dueDateString = format.format(calendar.getTime());
+                String dueDateString = originalFormat.format(calendar.getTime());
                 Job job = new Job("Example Job "+i, "Example Job "+i,
                         dueDateString, startDateString);
                 job.setRenovationRecord(persistedRecord);
-                job.setType("Carpentry");
                 job.setIsPosted(true);
                 jobService.addJob(job);
                 dateSeparatedInDays += 4;
@@ -215,42 +211,25 @@ public class DataLoader implements CommandLineRunner {
                 expense.setJob(job);
                 expenseService.addExpense(expense);
             }
+        }
 
-            User john = userService.getUser("john@example.com");
-            User jane = userService.getUser("jane@example.com");
-            Quote quote = new Quote("100", "24", "jane@example.com", "123456", "Quote");
-            quote.setJob(jobService.getJobById(2));
-            quote.setUser(jane);
-            quoteService.addQuote(quote);
+        User john = userService.getUser("john@example.com");
+        User jane = userService.getUser("jane@example.com");
 
-            Job janeJob = new Job("Example Jane Job", "desc", "13/09/2025", "15/09/2025");
-            janeJob.setRenovationRecord(erRenovationRecord);
+        Quote quote = new Quote("100", "24", "jane@example.com", "123456", "Quote");
+        quote.setJob(jobService.getJobById(2));
+        quote.setUser(jane);
+        quoteService.addQuote(quote);
 
-            Job jobJane = new Job("Example Job Jane", "Example Job Jane",
-                    "13/10/2025", "13/10/2025");
-            jobJane.setType("Carpentry");
-            RenovationRecord recordJane = new RenovationRecord("janeRecord", "desc", List.of(), "jane@example.com");
-            renovationRecordService.addRenovationRecord(recordJane);
-            jobJane.setRenovationRecord(recordJane);
-            jobJane.setIsPosted(true);
-            jobService.addJob(jobJane);
-
-            Random rand = new Random();
-            for (int i = 1; i <= 200; i++) {
-                try {
-                    Quote q1 = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), john.getEmail(), "123456", "Quote");
-                    q1.setJob(jobJane);
-                    q1.setUser(john);
-                    q1.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
-                    quoteService.addQuote(q1);
-
-                    Quote q2 = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
-                    q2.setJob(jobService.getJobById(2));
-                    q2.setUser(jane);
-                    q2.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
-                    quoteService.addQuote(q2);
-                } catch (Exception e) {}
-            }
+        Random rand = new Random();
+        for (int i = 1; i <= 100; i++) {
+            try {
+                Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
+                q.setJob(jobService.getJobById(2));
+                q.setUser(jane);
+                q.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
+                quoteService.addQuote(q);
+            } catch (Exception e) {}
         }
     }
 }

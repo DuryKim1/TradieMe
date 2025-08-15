@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.quote;
 
+import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.User;

@@ -4,7 +4,6 @@ stages:
   - test
   - sonarqube
   - deploy
-  - e2eTests
 
 workflow:
   rules:
@@ -40,6 +39,9 @@ branch-build:
   stage: build
   script:
     - ./gradlew bootJar
+  artifacts:
+    paths:
+      - build/libs
   except:
     - tags
     - main
@@ -61,6 +63,9 @@ deploy-staging:
     - echo "export GOOGLE_API_KEY=${GOOGLE_API_KEY}" >> /home/gitlab-runner/staging/.env
     - echo "export LOCATION_IQ_API_KEY=${LOCATION_IQ_API_KEY}" >> /home/gitlab-runner/staging/.env
     - sudo systemctl restart staging
+  artifacts:
+    paths:
+      - build/libs
   only:
     - dev
 
@@ -80,6 +85,9 @@ deploy-production:
     - echo "export GOOGLE_API_KEY=${GOOGLE_API_KEY}" >> /home/gitlab-runner/production/.env
     - echo "export LOCATION_IQ_API_KEY=${LOCATION_IQ_API_KEY}" >> /home/gitlab-runner/production/.env
     - sudo systemctl restart production
+  artifacts:
+    paths:
+      - build/libs
   only:
     - tags
 
@@ -110,10 +118,3 @@ generate-test-coverage-reports:
   artifacts:
     paths:
       - build/jacoco/*
-
-endToEndTests:
-  stage: e2eTests
-  script:
-    - ./gradlew end2end
-  only:
-    - dev

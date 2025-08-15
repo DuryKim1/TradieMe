@@ -138,4 +138,13 @@ public class RenovationRecordRepositoryTest {
         List<RenovationRecord> expectedRecords = Collections.singletonList(firstRecord);
         Assertions.assertEquals(expectedRecords, retrievedRecord);
     }
+
+//    @Test
+//    public void returnRecordsMatchingStringAndTags_EmptyEmpty() {
+//        List<RenovationRecord> retrievedRecord = renovationRecordRepository.findMatchingRecordsByStringAndTags("", "user@email.com", Collections.emptyList());
+//        List<RenovationRecord> expectedRecords = List.of(firstRecord, secondRecord, thirdRecord, fourthRecord);
+//        Assertions.assertEquals(expectedRecords, retrievedRecord);
+//    }
+
+
 }

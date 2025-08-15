@@ -21,7 +21,6 @@
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 <div class="rounded container mt-3">
-  <div class="mt-3" >
   <nav style="display: flex; justify-content: space-between; align-items: center;">
     <div class="nav nav-tabs" id="nav-tab" role="tablist" style="width:100%">
       <a class="nav-link active" id="nav-details-tab" data-bs-toggle="tab" href="#nav-sent" type="button" role="tab">Sent</a>
@@ -133,24 +132,13 @@
               </div>
             </div>
           </div>
-        </div>
-      </div>
-      <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 20%);" id="receivedPagination">
-        <div th:replace="~{fragments/pagination.html :: page-navigation(
-          @{/my-quotes(status=${status},sentPage=${sentPage})},
-          ${receivedResults},
-          ${receivedPage},
-          ${lastPageReceived},
-          'receivedPageNumber',
-          'receivedPage',
-          'receivedPageField',
-          'receivedGoButton',
-          'receivedPageFieldError')}">
+
+
         </div>
       </div>
     </div>
   </div>
-</div>
+
 </div>
 
 <form id="retractForm" action="/my-quotes" method="POST" style="display: none;">
@@ -166,10 +154,10 @@
     const selectedValue = document.getElementById('jobState').value;
 
     if (selectedValue === 'Filter Status') {
-      window.location.href = './my-quotes?sentPage=1';
+      window.location.href = '/my-quotes';
     } else {
       const encodedStatus = encodeURIComponent(selectedValue);
-      window.location.href = `./my-quotes?status=${encodedStatus}&sentPage=1`;
+      window.location.href = `/my-quotes?status=${encodedStatus}`;
     }
   }
 
@@ -212,40 +200,6 @@
       document.getElementById('statusField').value = document.getElementById('jobState').value;
       document.getElementById('retractForm').submit();
     })
-  });
-
-  function positionPagination() {
-    const lastPageSent = "[[${lastPageSent}]]"
-    const lastPageReceived = "[[${lastPageReceived}]]"
-    let offsetSent;
-    let offsetReceived;
-    if (isTouchDevice()) {
-      offsetSent = 0;
-      offsetReceived = 0;
-      document.getElementById("sentPagination").style.position = `relative`;
-      document.getElementById("receivedPagination").style.position = `relative`;
-    } else {
-      offsetSent = lastPageSent >= 10 ? 40 : 200;
-      offsetReceived = lastPageReceived >= 10 ? 40 : 200;
-      document.getElementById("sentPagination").style.position = `absolute`;
-      document.getElementById("receivedPagination").style.position = `absolute`;
-    }
-    document.getElementById("sentPagination").style.transform = `translate(-50%, -${offsetSent}%)`;
-    document.getElementById("receivedPagination").style.transform = `translate(-50%, -${offsetReceived}%)`;
-  }
-
-  function isTouchDevice() {
-    return (('ontouchstart' in window) ||
-            (navigator.maxTouchPoints > 0) ||
-            (navigator.msMaxTouchPoints > 0)) ||
-            window.innerWidth < 768 ||
-            window.innerHeight < 768;
-  }
-  window.addEventListener('resize', function() {
-    positionPagination();
-  });
-  window.addEventListener('load', function() {
-    positionPagination();
   });
 </script>
 </html>

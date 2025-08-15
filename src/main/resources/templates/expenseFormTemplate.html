@@ -12,7 +12,7 @@
         <div class="jumbotron text-center">
             <h3 class="display-3">Add Expense</h3>
         </div>
-        <form th:action="@{/my-renovations/add-expense(recordId=${recordId},jobId=${jobId})}" method="post" id="expenseForm">
+        <form th:action="@{/my-renovations/add-expense(name=${renoName},id=${renoId},jobId=${jobId},jobName=${jobName})}" method="post" id="expenseForm">
             <label for="expenseCost" class="form-label">Cost</label>
             <div class="input-group mb-3">
                 <span class="input-group-text">$</span>

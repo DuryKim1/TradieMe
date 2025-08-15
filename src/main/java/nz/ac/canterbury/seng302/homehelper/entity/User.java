@@ -290,5 +290,5 @@ public class User {
      * Set the user id for testing purposes only
      * @param id A long
      */
-    public void setId(Long id) {this.id = id;}
+    public void setId(Long id) {this.id = id;};
 }

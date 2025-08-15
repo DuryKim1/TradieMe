@@ -15,8 +15,6 @@ import java.util.List;
 public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     List<Expense> findAll();
 
-    List<Expense> findAllByJobId(Long jobId);
-
     @Query("SELECT t FROM Expense t WHERE t.job = :job")
     Slice<Expense> findAllFromJob(Job job, Pageable pageable);
 

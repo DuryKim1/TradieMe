@@ -193,7 +193,7 @@ public class DataLoader implements CommandLineRunner {
                 calendar.setTime(dueDate);
                 calendar.add(Calendar.DATE, dateSeparatedInDays);
                 String dueDateString = format.format(calendar.getTime());
-                Job job = new Job("Example Job "+i, "Example Job "+i,
+                Job job = new Job("John Example Job "+i, "John Example Job "+i,
                         dueDateString, startDateString);
                 job.setRenovationRecord(persistedRecord);
                 job.setType("Carpentry");
@@ -234,6 +234,27 @@ public class DataLoader implements CommandLineRunner {
             jobJane.setRenovationRecord(recordJane);
             jobJane.setIsPosted(true);
             jobService.addJob(jobJane);
+
+            startDate = new Date();
+            calendar.setTime(startDate);
+            calendar.add(Calendar.DATE, 5);
+            dueDate = calendar.getTime();
+            dateSeparatedInDays = 0;
+            for (int i = 1; i <= 95; i++) {
+                calendar.setTime(startDate);
+                calendar.add(Calendar.DATE, dateSeparatedInDays);
+                String startDateString = format.format(calendar.getTime());
+                calendar.setTime(dueDate);
+                calendar.add(Calendar.DATE, dateSeparatedInDays);
+                String dueDateString = format.format(calendar.getTime());
+                job = new Job("Jane Example Job "+i, "Jane Example Job "+i,
+                        dueDateString, startDateString);
+                job.setRenovationRecord(recordJane);
+                job.setType("Carpentry");
+                job.setIsPosted(true);
+                jobService.addJob(job);
+                dateSeparatedInDays += 4;
+            }
 
             Random rand = new Random();
             for (int i = 1; i <= 200; i++) {

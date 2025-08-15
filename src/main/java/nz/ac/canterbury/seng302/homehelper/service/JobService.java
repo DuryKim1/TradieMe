@@ -98,6 +98,15 @@ public class JobService {
     }
 
     /**
+     * Gets all posted jobs in database storage
+     * @return All posted jobs currently saved in storage
+     */
+    public List<Job> getPostedJobsFromOtherOwners(String userEmail) {
+        return jobRepository.findPostedJobs().stream().filter(
+                job -> !job.getRenovationRecord().getUserEmail().equals(userEmail)).toList();
+    }
+
+    /**
      * Sets empty job due date to null before storing job
      * @param job job being stored
      */

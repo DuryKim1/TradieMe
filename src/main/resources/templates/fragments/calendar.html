@@ -87,99 +87,66 @@
                 fixedWeekCount: false,
                 events: jobs,
 
-                eventClick: function(info) {
+                // JavaScript code for checking for single and double-clicks, and tapping and holding
+                // on calendar events was provided by ChatGPT
+                eventDidMount: function (info) {
+                    const el = info.el;
+                    el.setAttribute('tabindex', '0');
+                    el.style.borderWidth = '3px';
                     if (isMobileView()) {
-                        if (longPressTriggered) {
-                            // Ignore single click if a long press happened
-                            longPressTriggered = false;
-                            return;
-                        }
-                        // Treat normal tap as click
-                        console.log("Mobile tap on event:", info.event.title);
-                        window.location = info.event.extendedProps.viewJobUrl;
-                    } else {
-                        // Desktop single click
-                        clearTimeout(eventClickTimeout);
-                        eventClickTimeout = setTimeout(() => {
-                            console.log("Desktop single click on event:", info.event.title);
-                            window.location = info.event.extendedProps.viewJobUrl;
-                        }, doubleClickDelay);
-                    }
-
-                },
-
-                // ✅ Event double click (desktop)
-                eventDidMount: function(info) {
-                    // --- Long press for mobile ---
-                    if (isMobileView()) {
-                        let pressStarted = 0;
-
-                        info.el.addEventListener('touchstart', function() {
-                            pressStarted = Date.now();
-                            touchTimer = setTimeout(() => {
-                                longPressTriggered = true;
-                                console.log("Mobile long press on event:", info.event.title);
+                        el.addEventListener('touchstart', function() {
+                            longPressTimer = setTimeout(function() {
                                 window.location = info.event.extendedProps.editJobFormUrl;
-                            }, holdDelay);
-                        }, { passive: true });
-
-                        info.el.addEventListener('touchend', function() {
-                            const pressDuration = Date.now() - pressStarted;
-                            if (pressDuration < holdDelay) {
-                                // Short tap → cancel long press
-                                clearTimeout(touchTimer);
-                            }
-                            // If it was long enough, timer already fired and set the flag
+                            }, 500);
                         });
-
-                        info.el.addEventListener('touchcancel', function() {
-                            clearTimeout(touchTimer);
+                        el.addEventListener('touchend', function() {
+                            window.location = info.event.extendedProps.viewJobUrl;
+                            clearTimeout(longPressTimer);
+                        });
+                        el.addEventListener('touchcancel', function() {
+                            clearTimeout(longPressTimer);
+                        });
+                    } else {
+                        el.addEventListener('click', function () {
+                            event.preventDefault();
+                            if (clickTimeout) {
+                                clearTimeout(clickTimeout);
+                                clickTimeout = null;
+                                window.location = info.event.extendedProps.editJobFormUrl;
+                            } else {
+                                clickTimeout = setTimeout(() => {
+                                    console.log('Single click on event:', info.event.title);
+                                    clickTimeout = null;
+                                    window.location = info.event.extendedProps.viewJobUrl;
+                                }, 250);
+                            }
                         });
                     }
-
-                    // --- Double click for desktop ---
-                    info.el.addEventListener('dblclick', function(e) {
-                        if (!isMobileView()) {
-                            clearTimeout(eventClickTimeout);
-                            e.stopPropagation();
-                            console.log("Desktop double click on event:", info.event.title);
-                            window.location = info.event.extendedProps.editJobFormUrl;
-                        }
-                    });
                 },
 
                 // ✅ Day double click (desktop)
                 dayCellDidMount: function(info) {
-                    // Desktop double click
-                    if (!isMobileView()) {
+                    const el = info.el;
+                    el.setAttribute('tabindex', '0');
+                    el.style.borderWidth = '3px';
+                    if (isMobileView()) {
+                        el.addEventListener('touchstart', function () {
+                            if (e.target.closest('.fc-event')) return;
+                            longPressTimer = setTimeout(function () {
+                                onDayDoubleClick(info)
+                            }, 500);
+                        });
+                        el.addEventListener('touchend', function () {
+                            clearTimeout(longPressTimer);
+                        });
+                        el.addEventListener('touchcancel', function () {
+                            clearTimeout(longPressTimer);
+                        });
+                    } else {
                         info.el.addEventListener('dblclick', function (e) {
+                            if (e.target.closest('.fc-event')) return;
                             console.log("Desktop double click on day:", info.dateStr);
                             onDayDoubleClick(info)
-                        });
-                    }
-
-                    // --- Long press for mobile ---
-                    if (isMobileView()) {
-                        let pressStarted = 0;
-
-                        info.el.addEventListener('touchstart', function() {
-                            pressStarted = Date.now();
-                            touchTimer = setTimeout(() => {
-                                longPressTriggered = true;
-                                console.log("Mobile long press on day:", info.dateStr);
-                                onDayDoubleClick(info);
-                            }, holdDelay);
-                        }, { passive: true });
-
-                        info.el.addEventListener('touchend', function() {
-                            const pressDuration = Date.now() - pressStarted;
-                            if (pressDuration < holdDelay) {
-                                clearTimeout(touchTimer);
-                            }
-                        });
-
-                        info.el.addEventListener('touchcancel', function() {
-                            clearTimeout(touchTimer);
                         });
                     }
                 },

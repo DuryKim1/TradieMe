@@ -247,6 +247,7 @@ public class MyQuotesFeature {
 
     @Then("I can reject a quote")
     public void i_can_reject_a_quote() throws Exception {
+        when(principal.getName()).thenReturn("jane@doe.nz");
         Quote quote = new Quote("10", "10", "calan@meechang.nz", "1234567890", "quote");
         quote.setUser(user2);
         quote.setJob(postedJob1);
@@ -268,6 +269,7 @@ public class MyQuotesFeature {
 
     @When("I reject a quote")
     public void i_reject_a_quote() throws Exception {
+        when(principal.getName()).thenReturn("jane@doe.nz");
         Quote quote = new Quote("10", "10", "calan@meechang.nz", "1234567890", "quote");
         quote.setUser(user2);
         quote.setJob(postedJob1);

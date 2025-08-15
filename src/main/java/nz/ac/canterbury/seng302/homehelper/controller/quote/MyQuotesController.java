@@ -132,6 +132,7 @@ public class MyQuotesController {
                               Model model, Principal principal) {
         Quote quote = quoteService.findQuoteById(quoteId);
         System.out.println(quote.getJob().getName() + "record: " + quote.getJob().getRenovationRecord().getUserEmail());
+        System.out.println(principal.getName());
         if (quote.getJob().getRenovationRecord().getUserEmail().equals(principal.getName())) {
             System.out.println("Made it");
             Job job = quote.getJob();

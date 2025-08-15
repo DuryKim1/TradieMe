@@ -1,30 +1,24 @@
 package nz.ac.canterbury.seng302.homehelper.controller.quote;
 
-import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.Principal;
-import java.util.ArrayList;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -37,15 +31,19 @@ public class MyQuotesController {
     private RenovationRecordService renovationRecordService;
     private JobService jobService;
     private UserService userService;
+    private TaskScheduler taskScheduler;
+    private final EmailService emailService;
     private final List<String> QUOTES_STATES = List.of("pending", "accepted", "rejected");
 
     @Autowired
     public MyQuotesController(QuoteService quoteService, RenovationRecordService renovationRecordService,
-                              JobService jobService, UserService userService) {
+                              JobService jobService, UserService userService, TaskScheduler taskScheduler, EmailService emailService) {
         this.quoteService = quoteService;
         this.renovationRecordService = renovationRecordService;
         this.jobService = jobService;
         this.userService = userService;
+        this.taskScheduler = taskScheduler;
+        this.emailService = emailService;
     }
 
     /**
@@ -79,7 +77,7 @@ public class MyQuotesController {
     }
 
     /**
-     * Used to retract quotes I have sent
+     * Used to retract quotes I have sent and sends retraction email to job owner
      * @param quoteId the id of the quote to be deleted
      * @param status the status of the page
      * @param model (map-like) representation of data to be used in thymeleaf display
@@ -94,6 +92,7 @@ public class MyQuotesController {
             Principal principal) {
         logger.info("POST /my-quotes");
 
+
         if (status != null && !QUOTES_STATES.contains(status.toLowerCase())) {
             status = null;
         } else if (status != null) {
@@ -103,12 +102,21 @@ public class MyQuotesController {
         String email = user.getEmail();
         Quote quote = quoteService.getQuote(email, status, quoteId);
         quoteService.retractQuote(quote);
+        Job job = quote.getJob();
         model.addAttribute("sentQuotes", quoteService.getSentQuotes(user.getEmail(), status));
         model.addAttribute("receivedQuotes", quoteService.getReceivedQuotes(user.getEmail(), status));
         model.addAttribute("status", status == null ? "Filter Status" : status);
         if (status != null && !status.isBlank()) {
+            taskScheduler.schedule(
+                    () -> emailService.sendQuoteRetractedEmail(job, user),
+                    Instant.now()
+            );
             return "redirect:/my-quotes?status=" + URLEncoder.encode(status, StandardCharsets.UTF_8);
         }
+        taskScheduler.schedule(
+                () -> emailService.sendQuoteRetractedEmail(job, user),
+                Instant.now()
+        );
         return "redirect:/my-quotes";
     }
 }

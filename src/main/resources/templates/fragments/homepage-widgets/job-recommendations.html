@@ -2,7 +2,7 @@
     <div class="rounded flex-grow-1">
         <div class="d-flex justify-content-between mb-2">
             <h3>Job Recommendations</h3>
-            <a th:href="@{/job-listings}" class="btn btn-primary">Go to Available Jobs</a>
+            <a th:href="@{/job-listings}" class="btn btn-primary ms-2">Go to Available Jobs</a>
         </div>
         <ul class="job-listing-list">
             <li th:each="job : ${recommendedJobs}">

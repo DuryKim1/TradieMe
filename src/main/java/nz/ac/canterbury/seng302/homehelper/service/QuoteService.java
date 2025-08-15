@@ -52,9 +52,6 @@ public class QuoteService {
         return quoteRepository.findAll();
     }
 
-    public Quote addQuoteForTest(Quote quote) {
-        return quoteRepository.save(quote);
-    }
     /**
      * Gets all quotes sent by the user with a certain ID
      * @param userId ID of the user
@@ -102,13 +99,12 @@ public class QuoteService {
     public Quote getQuote(String userEmail, String status, Long id) {
         return quoteRepository.findQuoteById(userEmail, status, id);
     }
+
     /**
      * Saves the quote to the repository
      * @param quote A quote
      */
-    public void addQuote(Quote quote) {
-        quoteRepository.save(quote);
-    }
+    public void addQuote(Quote quote) {quoteRepository.save(quote);}
 
     /**
      * Retracts the quote from the repository

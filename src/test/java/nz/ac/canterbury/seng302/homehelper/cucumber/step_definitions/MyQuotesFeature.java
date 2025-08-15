@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.Before;
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -67,6 +68,7 @@ public class MyQuotesFeature {
     private User user1;
     private User user2;
     private MvcResult mvcResult;
+    private Quote retractableQuote;
 
     @Before
     public void beforeAll() {
@@ -94,8 +96,7 @@ public class MyQuotesFeature {
                 q.setJob(jobService.getJobById(2));
                 q.setUser(user1);
                 q.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
-                Quote savedQuote = quoteService.addQuoteForTest(q);
-                System.out.println(savedQuote.getId());
+                quoteRepository.save(q);
             } catch (Exception e) {}
         }
     }
@@ -204,14 +205,43 @@ public class MyQuotesFeature {
                 .andExpect(view().name("myQuotesTemplate"));
     }
 
+    @And("I have sent multiple quotes")
+    public void i_have_sent_multiple_quotes() {
+        user1 = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        userRepository.save(user1);
+        record1 = new RenovationRecord("Record1", "Record1", List.of(), "jane@doe.nz");
+        renovationRecordService.addRenovationRecord(record1);
+        postedJob1 = new Job("Job1", "Job1", "02/02/2026", "01/01/2026");
+        postedJob1.setIsPosted(true);
+        postedJob1.setExpenses(null);
+        postedJob1.setRenovationRecord(record1);
+        jobService.addJob(postedJob1);
+
+        Random rand = new Random();
+        for (int i = 1; i <= 10; i++) {
+            try {
+                Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), user1.getEmail(), "123456", "Quote" + i);
+                q.setJob(postedJob1);
+                q.setUser(user1);
+                q.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
+                quoteRepository.save(q);
+            } catch (Exception e) {}
+        }
+    }
+
     @When("I retract a quote")
     public void i_retract_a_quote() {
-        Optional<Quote> quote = quoteRepository.findQuoteByJustId(1L);
+        mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
+        String status = "Accepted";
+        List<Quote> quotes = quoteRepository.findSentQuotes(user1.getEmail(), status.toLowerCase());
+        retractableQuote = quotes.getFirst();
+        quoteService.retractQuote(retractableQuote);
     }
 
     @Then("It is removed from the system")
     public void it_is_removed_from_the_system() {
-        Assertions.assertNull(quoteRepository.findQuoteByJustId(1L));
+        boolean exists = quoteRepository.existsById(retractableQuote.getId());
+        Assertions.assertFalse(exists, "Failed to remove quote.");
     }
 
 }

@@ -21,5 +21,6 @@ Feature: U10004 - As a tradie, I want to see all of the quotes that I have submi
 
     Scenario: AC3 - I can retract a quote I have sent
       Given I am on the My Quotes Page
+      And I have sent multiple quotes
       When I retract a quote
       Then It is removed from the system

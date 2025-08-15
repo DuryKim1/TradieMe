@@ -131,7 +131,9 @@ public class MyQuotesController {
     public String rejectQuote(@RequestParam(name = "quoteId") long quoteId,
                               Model model, Principal principal) {
         Quote quote = quoteService.findQuoteById(quoteId);
+        System.out.println(quote.getJob().getName() + "record: " + quote.getJob().getRenovationRecord().getUserEmail());
         if (quote.getJob().getRenovationRecord().getUserEmail().equals(principal.getName())) {
+            System.out.println("Made it");
             Job job = quote.getJob();
 
             quote.setStatus("Rejected");
@@ -143,6 +145,9 @@ public class MyQuotesController {
                     Instant.now()
             );
 
+        }
+        else {
+            System.out.println("Didn't make it");
         }
         return "redirect:/my-quotes";
     }

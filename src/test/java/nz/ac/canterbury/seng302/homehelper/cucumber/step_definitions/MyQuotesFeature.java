@@ -4,6 +4,7 @@ import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobListingController;
 import nz.ac.canterbury.seng302.homehelper.controller.quote.MyQuotesController;
 import nz.ac.canterbury.seng302.homehelper.controller.quote.SubmitQuoteController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;

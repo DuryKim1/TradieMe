@@ -22,6 +22,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -49,17 +50,15 @@ public class MyQuotesControllerTest {
     public void setUp() {
         User user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         user.setId(1L);
-        when(userService.getUser(any())).thenReturn(user);
+        lenient().when(userService.getUser(any())).thenReturn(user);
         jobService = Mockito.mock(JobService.class);
         userService = Mockito.mock(UserService.class);
     }
 
     @Test
     public void getMyQuotesPage_MyQuotesPageTemplateReturned() {
-        User user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
-        user.setId(1L);
-        when(userService.getUser(any())).thenReturn(user);
-        String viewName = myQuotesController.getMyQuotesPage(model, principal);
+        when(principal.getName()).thenReturn("jane@doe.nz");
+        String viewName = myQuotesController.getMyQuotesPage(null, null, null, model, principal);
         assertEquals("myQuotesTemplate", viewName);
     }
 

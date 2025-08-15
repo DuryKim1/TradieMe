@@ -223,7 +223,8 @@ public class MyQuotesControllerIntegrationTest {
 
     @Test
     public void acceptQuote_WithRetract_RedirectedToMyQuotesPage() throws Exception {
-        when(principalJohn.getName()).thenReturn("jane@doe.nz");
+        when(principalJohn.getName()).thenReturn("john@doe.nz");
+        when(quoteRepository.findById(1L)).thenReturn(Optional.ofNullable(johnQuote));
 
         mockMvc.perform(post("/accept-quote")
                 .param("quoteId", "1")
@@ -239,7 +240,8 @@ public class MyQuotesControllerIntegrationTest {
 
     @Test
     public void acceptQuote_WithoutRetract_RedirectedToMyQuotesPage() throws Exception {
-        when(principalJohn.getName()).thenReturn("jane@doe.nz");
+        when(principalJohn.getName()).thenReturn("john@doe.nz");
+        when(quoteRepository.findById(1L)).thenReturn(Optional.ofNullable(johnQuote));
 
         mockMvc.perform(post("/accept-quote")
                         .param("quoteId", "1")

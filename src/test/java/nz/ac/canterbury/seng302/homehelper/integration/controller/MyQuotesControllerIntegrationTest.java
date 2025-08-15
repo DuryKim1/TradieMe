@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
+import nz.ac.canterbury.seng302.homehelper.controller.account.EditProfileController;
 import nz.ac.canterbury.seng302.homehelper.controller.quote.MyQuotesController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
@@ -19,6 +20,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.Mockito;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -30,6 +34,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -61,7 +66,7 @@ public class MyQuotesControllerIntegrationTest {
     @MockBean
     private UserRepository userRepository;
     @MockBean
-    private Principal principal;
+    private Principal principalJohn;
     private MockMvc mockMvc;
 
     private List<Quote> quotes;
@@ -95,13 +100,19 @@ public class MyQuotesControllerIntegrationTest {
         when(renovationRecordRepository.findRenovationRecordsByEmail(any())).thenReturn(records);
 
         Random rand = new Random();
-        for (int i = 1; i <= 100; i++) {
+        for (int i = 1; i <= 200; i++) {
             try {
-                Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), user.getEmail(), "123456", "Quote");
-                q.setJob(jobService.getJobById(2));
-                q.setUser(user);
-                q.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
-                quotes.add(q);
+                Quote quoteJohn = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), john.getEmail(), "123456", "Quote");
+                quoteJohn.setJob(jobJane);
+                quoteJohn.setUser(john);
+                quoteJohn.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
+                quoteService.addQuote(quoteJohn);
+
+                Quote quoteJane = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
+                quoteJane.setJob(jobJohn);
+                quoteJane.setUser(jane);
+                quoteJane.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
+                quoteService.addQuote(quoteJane);
             } catch (Exception e) {}
         }
     }
@@ -109,7 +120,7 @@ public class MyQuotesControllerIntegrationTest {
     @Test
     public void getMyQuotesPage_SentAndReceivedQuotesExist_QuotesShownOnPage() throws Exception {
         mockMvc.perform(get("/my-quotes")
-                    .principal(principal))
+                    .principal(principalJohn))
                 .andExpect(status().isOk())
                 .andExpect(view().name("myQuotesTemplate"))
                 .andExpect(model().attributeExists("sentQuotes"))
@@ -123,15 +134,16 @@ public class MyQuotesControllerIntegrationTest {
             "Rejected"
     })
     public void getMyQuotesPage_FilterByStatus_AllQuotesHaveGivenStatus(String status) throws Exception {
-        when(principal.getName()).thenReturn(user.getEmail());
+
         MvcResult mvcResult = mockMvc.perform(get("/my-quotes")
                         .param("status", status)
-                        .principal(principal))
+                        .principal(principalJohn))
                 .andExpect(status().isOk())
                 .andExpect(view().name("myQuotesTemplate"))
                 .andReturn();
 
         List<Quote> quotes = (List<Quote>) mvcResult.getModelAndView().getModel().get("sentQuotes");
+        Assertions.assertFalse(quotes.isEmpty());
         Assertions.assertNotNull(quotes);
         for (Quote quote : quotes) {
             Assertions.assertEquals(status.toLowerCase(), quote.getStatus().toLowerCase());

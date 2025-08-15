@@ -17,9 +17,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.net.URI;
-import java.net.URISyntaxException;
-
 import java.util.Arrays;
 import java.security.Principal;
 import java.util.List;
@@ -117,10 +114,8 @@ public class RenovationFormController {
             renovationRecordService.setRenovationRecordLocation(record, locationInfo);
             renovationRecordService.addRenovationRecord(record);
 
-            return "redirect:/my-renovations/details?name="
-                    +new URI(null, null, record.getName(), null).toASCIIString()
-                    +"&id="+record.getId();
-        } catch (IllegalArgumentException | URISyntaxException e) {
+            return "redirect:/my-renovations/details?recordId="+record.getId();
+        } catch (IllegalArgumentException e) {
             logger.error("Form submission error {}", e.getMessage());
             model.addAttribute("renoName", title);
             model.addAttribute("renoDescription", description);
@@ -141,8 +136,7 @@ public class RenovationFormController {
 
     /**
      * Gets the details of a renovation record and displays them in the input fields of an edit form
-     * @param renoName Name of the renovation record
-     * @param renoId ID of the renovation record
+     * @param recordId ID of the renovation record
      * @param principal the currently authenticated user.
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @param request HttpServletRequest used to get previous page
@@ -150,8 +144,7 @@ public class RenovationFormController {
      */
     @GetMapping("/my-renovations/edit-renovation")
     public String getEditRenovationRecordForm(
-            @RequestParam(name = "id") long renoId,
-            @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "recordId") long recordId,
             @RequestParam(name = "search", required = false) String search,
             Principal principal,
             Model model,
@@ -162,14 +155,14 @@ public class RenovationFormController {
         try {
             locationQueryService.setLocationQuerySessionAttribute(request, session);
 
-            RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
+            RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(recordId, principal.getName());
 
             model.addAttribute("searched", search.split("-", 2)[0]);
             model.addAttribute("search",
                     ((Objects.equals(search.split("-", 2)[1], "null"))) ? "" : search.split("-", 2)[1]);
-            model.addAttribute("renoName", renoName);
-            model.addAttribute("oldName", renoName);
-            model.addAttribute("renoId", renoId);
+            model.addAttribute("renoName", record.getName());
+            model.addAttribute("oldName", record.getName());
+            model.addAttribute("recordId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());
             model.addAttribute("streetAddress", record.getStreetAddress());
             model.addAttribute("suburb", record.getSuburb());
@@ -204,8 +197,7 @@ public class RenovationFormController {
      * @param rooms new rooms list to be validated
      * @param oldTitle old title of record so we can find the record
      * @param prevPage page that the user was on before trying to edit
-     * @param renoId id of the record so we can find the record
-     * @param renoName link name request
+     * @param recordId id of the record so we can find the record
      * @param search search information
      * @param principal current authenticated user
      * @param model (map-like) representation of data to be used in thymeleaf display
@@ -223,8 +215,7 @@ public class RenovationFormController {
             @RequestParam(name = "rooms") String rooms,
             @RequestParam(name = "oldName") String oldTitle,
             @RequestParam(name = "prevPage") String prevPage,
-            @RequestParam(name = "id") long renoId,
-            @RequestParam(name = "name") String renoName,
+            @RequestParam(name = "recordId") long recordId,
             @RequestParam(name = "search") String search,
             Principal principal,
             Model model) {
@@ -233,7 +224,7 @@ public class RenovationFormController {
         List<String> roomNamesList = splitRoomNamesString(rooms);
         List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
         try {
-            RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
+            RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(recordId, principal.getName());
 
             List<String> locationInfo = renovationRecordService.setEmptyLocationsToNull(
                     List.of(streetAddress, suburb, city, postcode, country));
@@ -243,16 +234,14 @@ public class RenovationFormController {
             renovationRecordService.setRenovationRecordLocation(record, locationInfo);
             renovationRecordService.editRenovationRecord(record, title, description, roomsList);
 
-            return "redirect:/my-renovations/details?name="
-                    +new URI(null, null, record.getName(), null).toASCIIString()
-                    +"&id="+record.getId() + "&search=" + search;
-        } catch (IllegalArgumentException | URISyntaxException e) {
+            return "redirect:/my-renovations/details?recordId="+record.getId() + "&search=" + search;
+        } catch (IllegalArgumentException e) {
             logger.error("Edit form submission error {}", e.getMessage());
 
             model.addAttribute("search", search);
             model.addAttribute("renoName", title);
             model.addAttribute("oldName", oldTitle);
-            model.addAttribute("renoId", renoId);
+            model.addAttribute("recordId", recordId);
             model.addAttribute("renoDescription", description);
             model.addAttribute("streetAddress", streetAddress);
             model.addAttribute("suburb", suburb);

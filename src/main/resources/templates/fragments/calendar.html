@@ -1,9 +1,19 @@
 <div th:fragment="calendar">
+    <style>
+        .fc-header-toolbar .fc-toolbar-chunk:nth-child(2) {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin: 3px;
+        }
+    </style>
     <div class="container mb-3 mt-3" id='calendar'></div>
     <script th:src="@{/webjars/fullcalendar/6.1.15/index.global.js}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             let clickTimeout;
+            let longPressTimer;
+            let recordId = `[[${recordId}]]`;
             let jobIds = `[[${jobIds}]]`;
             jobIds = jobIds.slice(1, -1).split(", ");
             let jobNames = `[[${jobNames}]]`;
@@ -12,11 +22,21 @@
             jobStartDates = jobStartDates.slice(1, -1).split(", ");
             let jobDueDates = `[[${jobDueDates}]]`;
             jobDueDates = jobDueDates.slice(1, -1).split(", ");
+            let jobStatuses = `[[${jobStatuses}]]`;
+            jobStatuses = jobStatuses.slice(1, -1).split(", ");
+            let jobWasModified = `[[${jobWasModified}]]`;
+            jobWasModified = jobWasModified.slice(1, -1).split(", ");
+            let lastViewedJob = localStorage.getItem("lastViewedJobFromCalendar");
+            localStorage.removeItem("lastViewedJobFromCalendar");
             let jobs = [];
             for (let i = 0; i < jobNames.length; i++) {
                 let job = {
                     title: jobNames[i],
-                    url: '../my-renovations/job-details?jobId=' + jobIds[i]
+                    id: jobIds[i],
+                    extendedProps: {
+                        editJobFormUrl: '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true',
+                        viewJobUrl: '../my-renovations/job-details?jobId='+jobIds[i]+'&fromCalendar=true'
+                    }
                 }
                 if (jobStartDates[i] !== "null" && jobDueDates[i] !== "null") {
                     job.start = jobStartDates[i]
@@ -30,61 +50,155 @@
                     job.end = null
                     job.title = jobNames[i] + ' starts'
                 }
+                job.classNames = [jobStatuses[i].toLowerCase().replace(" ", ""), "pe-auto"]
+                if (jobStatuses[i] === "Blocked") {
+                    job.textColor = "black"
+                }
+                if (jobWasModified[i] === "true") {
+                    job.borderColor = "black"
+                }
                 jobs.push(job)
             }
             var calendarEl = document.getElementById('calendar');
             var calendar = new FullCalendar.Calendar(calendarEl, {
                 customButtons: {
-                    custom: {
-                        text: 'hello'
+                    previousMonth: {
+                        text: "",
+                        click: function() {
+                            calendar.prev()
+                            updateMonthButtons()
+                        }
+                    },
+                    nextMonth: {
+                        text: "",
+                        click: function() {
+                            calendar.next()
+                            updateMonthButtons()
+                        }
                     }
                 },
                 initialView: getResponsiveView(),
                 dayMaxEvents: true,
-                headerToolbar: {
-                    start: 'title',
-                    center: '',
-                    end: 'today prev,next'
-                },
+                headerToolbar: getHeaderToolbar(),
                 fixedWeekCount: false,
                 events: jobs,
-                // JavaScript code for checking for single and double-clicks on calendar events was provided by ChatGPT
+                // JavaScript code for checking for single and double-clicks, and tapping and holding
+                // on calendar events was provided by ChatGPT
                 eventDidMount: function (info) {
                     const el = info.el;
-                    el.addEventListener('click', function (e) {
-                        event.preventDefault();
-                        if (clickTimeout) {
-                            clearTimeout(clickTimeout);
-                            clickTimeout = null;
-                            onEventDoubleClick(info.event, e);
-                        } else {
-                            clickTimeout = setTimeout(() => {
-                                onEventSingleClick(info.event, e);
+                    el.setAttribute('tabindex', '0');
+                    el.style.borderWidth = '3px';
+                    if (isMobileView()) {
+                        el.addEventListener('touchstart', function() {
+                            longPressTimer = setTimeout(function() {
+                                window.location = info.event.extendedProps.editJobFormUrl;
+                            }, 500);
+                        });
+                        el.addEventListener('touchend', function() {
+                            window.location = info.event.extendedProps.viewJobUrl;
+                            clearTimeout(longPressTimer);
+                        });
+                        el.addEventListener('touchcancel', function() {
+                            clearTimeout(longPressTimer);
+                        });
+                    } else {
+                        el.addEventListener('click', function () {
+                            event.preventDefault();
+                            if (clickTimeout) {
+                                clearTimeout(clickTimeout);
                                 clickTimeout = null;
-                            }, 250);
-                        }
-                    });
+                                window.location = info.event.extendedProps.editJobFormUrl;
+                            } else {
+                                clickTimeout = setTimeout(() => {
+                                    console.log('Single click on event:', info.event.title);
+                                    clickTimeout = null;
+                                    window.location = info.event.extendedProps.viewJobUrl;
+                                }, 250);
+                            }
+                        });
+                    }
                 },
                 // JavaScript code for changing calendar views for different screen sizes was provided by ChatGPT
                 windowResize: function () {
                     const newView = getResponsiveView();
                     if (calendar.view.type !== newView) {
                         calendar.changeView(newView);
+                        if (isMobileView()) {
+                            document.querySelector('.fc-previousMonth-button').textContent = ""
+                            document.querySelector('.fc-nextMonth-button').textContent = ""
+                        } else {
+                            setTimeout(updateMonthButtons, 0);
+                        }
+                        calendar.setOption('headerToolbar', getHeaderToolbar())
                     }
+                },
+                eventMouseEnter: function(info) {
+                    info.el.style.cursor = 'pointer';
+                },
+                eventMouseLeave: function(info) {
+                    info.el.style.cursor = '';
+                },
+                datesSet: function() {
+                    updateMonthButtons()
                 }
             });
+            for (let i = 0; i < jobWasModified.length; i++) {
+                if (jobWasModified[i] === "true") {
+                    if (jobStartDates[i] !== "null") {
+                        calendar.gotoDate(jobStartDates[i]);
+                    } else {
+                        calendar.gotoDate(jobDueDates[i]);
+                    }
+                    break;
+                }
+            }
+            for (let i = 0; i < jobIds.length; i++) {
+                if (jobIds[i] === lastViewedJob) {
+                    if (jobStartDates[i] !== "null") {
+                        calendar.gotoDate(jobStartDates[i]);
+                    } else {
+                        calendar.gotoDate(jobDueDates[i]);
+                    }
+                    break;
+                }
+            }
             document.querySelector('#nav-calendar-tab').addEventListener('shown.bs.tab', function () {
                 calendar.render();
             });
-            function onEventSingleClick(event, e) {
-                console.log('Single click on event:', event.title);
+            // JavaScript code for changing the month names on the calendar pagination buttons was provided by ChatGPT
+            function updateMonthButtons() {
+                let currentDate = calendar.getDate();
+                let prevMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
+                let nextMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
+                let prevMonthName = prevMonth.toLocaleString('default', { month: 'long' });
+                let nextMonthName = nextMonth.toLocaleString('default', { month: 'long' });
+                let previousMonthBtn = document.querySelector('.fc-previousMonth-button')
+                let nextMonthBtn = document.querySelector('.fc-nextMonth-button')
+                if (previousMonthBtn !== null && nextMonthBtn !== null) {
+                    previousMonthBtn.textContent = prevMonthName;
+                    nextMonthBtn.textContent = nextMonthName;
+                }
             }
-
-            function onEventDoubleClick(event, e) {
-                console.log('Double click on event:', event.title);
+            function getHeaderToolbar() {
+                if (isMobileView()) {
+                    return {
+                        start: 'prev',
+                        center: 'title today',
+                        end: 'next'
+                    }
+                } else {
+                    return {
+                        start: 'previousMonth',
+                        center: 'title today',
+                        end: 'nextMonth'
+                    }
+                }
             }
             function getResponsiveView() {
-                return window.innerWidth < 768 ? 'dayGridWeek' : 'dayGridMonth';
+                return isMobileView() ? 'dayGridWeek' : 'dayGridMonth';
+            }
+            function isMobileView() {
+                return window.innerWidth < 768 || window.innerHeight < 768;
             }
         });
     </script>

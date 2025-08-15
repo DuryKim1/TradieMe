@@ -26,8 +26,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -60,9 +62,13 @@ public class MyQuotesFeature {
     @Autowired
     private MyQuotesController myQuotesController;
     @Autowired
-    private EmailService emailService;
+    private JobListingController jobListingController;
     @Autowired
     private QuoteService quoteService;
+
+    @Autowired
+    private EmailService emailService;
+
 
     private Job postedJob1;
     private Job postedJob2;
@@ -72,9 +78,12 @@ public class MyQuotesFeature {
     private User user2;
     private Quote capturedQuote;
     private Quote quote;
+    private MvcResult mvcResult;
 
     @Before
     public void beforeAll() {
+        when(principal.getName()).thenReturn("jane@doe.nz");
+
         quoteRepository.deleteAll();
         jobRepository.deleteAll();
         userRepository.deleteAll();
@@ -99,6 +108,17 @@ public class MyQuotesFeature {
         postedJob2.setId(2L);
         quote.setUser(user2);
         quote.setJob(postedJob1);
+
+        Random rand = new Random();
+        for (int i = 1; i <= 100; i++) {
+            try {
+                Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), user1.getEmail(), "123456", "Quote");
+                q.setJob(jobService.getJobById(2));
+                q.setUser(user1);
+                q.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
+                quoteService.addQuote(q);
+            } catch (Exception e) {}
+        }
     }
 
 
@@ -110,7 +130,6 @@ public class MyQuotesFeature {
 
         mockMvc.perform(get("/my-quotes")
                         .principal(principal))
-                .andDo(print())
                 .andExpect(view().name("myQuotesTemplate"));
     }
 
@@ -127,8 +146,7 @@ public class MyQuotesFeature {
                 .param("email", "jane@doe.nz")
                 .param("phoneNumber", "123456789")
                 .param("description", "Test 1")
-                .principal(principal))
-                .andDo(print());
+                .principal(principal));
     }
 
     @Then("I can see a list that contains my sent quote")
@@ -149,8 +167,10 @@ public class MyQuotesFeature {
     @When("Another user creates a quote for a job I own")
     public void Another_user_creates_a_quote_for_a_job_i_own() throws Exception {
         when(principal.getName()).thenReturn("calan@meechang.nz");
+        mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();
 
-        mockMvc = MockMvcBuilders.standaloneSetup(submitQuoteController).build();
+        renovationRecordService.addRenovationRecord(record1);
+        jobService.addJob(postedJob1);
 
         mockMvc.perform(post("/submit-quote")
                 .param("jobId", postedJob1.getId().toString())
@@ -159,7 +179,7 @@ public class MyQuotesFeature {
                 .param("email", "calan@meechang.nz")
                 .param("phoneNumber", "123456789")
                 .param("description", "Test 2")
-                .principal(principal)).andDo(print());
+                .principal(principal));
     }
 
     @Then("I can see a list that contains that received quote")
@@ -198,5 +218,84 @@ public class MyQuotesFeature {
         Quote updatedQuote = quoteService.findQuoteById(quote.getId());
         Assertions.assertEquals("accepted", updatedQuote.getStatus());
         Assertions.assertFalse(updatedQuote.getJob().getIsPosted());
+    }
+
+    @When("I filter quotes by {string}")
+    public void i_filter_quotes_by_pending(String string) throws Exception {
+        when(principal.getName()).thenReturn("jane@doe.nz");
+
+        mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
+
+        mvcResult = mockMvc.perform(get("/my-quotes")
+                        .param("filter-status", string)
+                        .principal(principal))
+                .andExpect(view().name("myQuotesTemplate"))
+                .andReturn();
+    }
+
+    @Then("I can see only quotes with that {string}")
+    public void i_can_see_only_quotes_with_that_pending(String string) throws Exception {
+        List<Quote> quotes = (List<Quote>) mvcResult.getModelAndView().getModel().get("sentQuotes");
+        Assertions.assertNotNull(quotes);
+        for (Quote quote : quotes) {
+            assertEquals(string.toLowerCase(), quote.getStatus().toLowerCase());
+        }
+    }
+
+    @Given("I am a logged in user on the My Quotes page")
+    public void I_am_a_logged_in_user_on_the_My_Quotes_page() throws Exception {
+        when(principal.getName()).thenReturn("jane@doe.nz");
+        mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
+        mockMvc.perform(get("/my-quotes")
+                        .principal(principal))
+                .andExpect(view().name("myQuotesTemplate"));
+    }
+
+    @Then("I can reject a quote")
+    public void i_can_reject_a_quote() throws Exception {
+        when(principal.getName()).thenReturn("jane@doe.nz");
+        Quote quote = new Quote("10", "10", "calan@meechang.nz", "1234567890", "quote");
+        quote.setUser(user2);
+        quote.setJob(postedJob1);
+        userRepository.save(user2);
+        jobService.addJob(postedJob1);
+        quote = quoteRepository.save(quote);
+
+
+        mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
+        MvcResult mvcResult = mockMvc.perform(post("/reject-quote")
+                        .param("quoteId", quote.getId().toString())
+                        .principal(principal))
+                .andExpect(view().name("redirect:/my-quotes"))
+                .andReturn();
+
+        Assertions.assertEquals("Rejected", quoteService.findQuoteById(quote.getId()).getStatus());
+
+    }
+
+    @When("I reject a quote")
+    public void i_reject_a_quote() throws Exception {
+        when(principal.getName()).thenReturn("jane@doe.nz");
+        Quote quote = new Quote("10", "10", "calan@meechang.nz", "1234567890", "quote");
+        quote.setUser(user2);
+        quote.setJob(postedJob1);
+        userRepository.save(user2);
+        jobService.addJob(postedJob1);
+        quote = quoteRepository.save(quote);
+
+
+        mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
+        MvcResult mvcResult = mockMvc.perform(post("/reject-quote")
+                        .param("quoteId", quote.getId().toString())
+                        .principal(principal))
+                .andExpect(view().name("redirect:/my-quotes"))
+                .andReturn();
+
+        Assertions.assertEquals("Rejected", quoteService.findQuoteById(quote.getId()).getStatus());
+    }
+
+    @Then("The quote sender is sent an email")
+    public void the_quote_sender_is_sent_an_email() throws Exception {
+        Mockito.verify(emailService, Mockito.times(1)).sendQuoteRejectedEmail(any(), any());
     }
 }

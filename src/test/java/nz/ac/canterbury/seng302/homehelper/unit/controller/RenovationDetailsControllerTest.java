@@ -75,12 +75,11 @@ public class RenovationDetailsControllerTest {
         Mockito.when(jobService.getPageList(1, testRecord, "false")).thenReturn(List.of(1));
         Mockito.when(userService.getUser(testUser.getEmail())).thenReturn(testUser);
 
-        String viewName = renovationDetailsController.getRenovationDetails(testRecord.getName(), testRecord.getId(),
+        String viewName = renovationDetailsController.getRenovationDetails(testRecord.getId(),
                 1, 1,"false-0--", "false", model, principal);
 
         Assertions.assertEquals("renovationDetailsTemplate", viewName);
-        Mockito.verify(model).addAttribute("renoName", testRecord.getName());
-        Mockito.verify(model).addAttribute("renoId", testRecord.getId());
+        Mockito.verify(model).addAttribute("recordId", testRecord.getId());
         Mockito.verify(model).addAttribute("renoDescription", testRecord.getDescription());
         Mockito.verify(model).addAttribute("rooms", testRecord.getRooms());
         Mockito.verify(model).addAttribute("jobPages", List.of(1));
@@ -91,7 +90,7 @@ public class RenovationDetailsControllerTest {
     public void getRenovationDetails_RenovationRecordDoesNotExist_ErrorTemplateShown() {
         Mockito.when(renovationRecordService.getRecordById(2L)).thenReturn(null);
 
-        String viewName = renovationDetailsController.getRenovationDetails(testRecord.getName(), 2L,
+        String viewName = renovationDetailsController.getRenovationDetails(2L,
                 1, 1, "", "false", model, principal);
 
         Assertions.assertEquals("error", viewName);
@@ -113,11 +112,9 @@ public class RenovationDetailsControllerTest {
         String viewName = renovationDetailsController.postJobPageNumber(testRecord.getId(),
                 1, 1, 1, 1, "false-0-", "false", model, principal);
 
-        Assertions.assertEquals("redirect:/my-renovations/details?name="
-                +testRecord.getName()
-                +"&id="+testRecord.getId()
+        Assertions.assertEquals("redirect:/my-renovations/details?recordId="+testRecord.getId()
                 +"&job-page=1"
-                +"&expense-page=1"
+                +"&expensesPage=1"
                 +"&search=false-0-", viewName);
     }
 
@@ -136,11 +133,9 @@ public class RenovationDetailsControllerTest {
         String viewName = renovationDetailsController.postJobPageNumber(testRecord.getId(),
                 1, 2, 1, 1, "false-0--", "false", model, principal);
 
-        Assertions.assertEquals("redirect:/my-renovations/details?name="
-                +testRecord.getName()
-                +"&id="+testRecord.getId()
+        Assertions.assertEquals("redirect:/my-renovations/details?recordId="+testRecord.getId()
                 +"&job-page=1"
-                +"&expense-page=1"
+                +"&expensesPage=1"
                 +"&search=false-0--", viewName);
     }
 

@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import org.slf4j.Logger;
@@ -12,6 +13,8 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Service for helping with quotes
@@ -60,16 +63,34 @@ public class QuoteService {
     }
 
     /**
-     * Gets all quotes that have been sent for a certain list of jobs
-     * @param jobs List of jobs the quotes have been sent to
+     * Gets all quotes that have been sent for a certain job
+     * @param jobId ID of the job
      * @return List of all quotes for all jobs in the job list
      */
-    public List<Quote> getQuotesByJobs(List<Job> jobs) {
-        List<Quote> quotes = new ArrayList<>();
-        for (Job job : jobs) {
-            quotes.addAll(quoteRepository.findAllByJobId(job.getId()));
-        }
-        return quotes;
+    public List<Quote> getQuotesByJobId(Long jobId) {
+        return quoteRepository.findAllByJobId(jobId);
+    }
+
+    /**
+     * Gets the quotes sent by a user, filtered with a given status. If status is null then the
+     * filter is ignored.
+     * @param userEmail the email of the user that sent the quotes.
+     * @param status the status used to filter the quotes
+     * @return a list of quotes sent by a user filtered with a given status.
+     */
+    public List<Quote> getSentQuotes(String userEmail, String status) {
+        return quoteRepository.findSentQuotes(userEmail, status);
+    }
+
+    /**
+     * Gets the received quotes of jobs owned by a given user. The quotes are filtered to a
+     * status. If the status is null then the filter is ignored.
+     * @param userEmail the email of the owner of the jobs for which quotes have been sent to.
+     * @param status the status used to filter the quotes.
+     * @return a list of quotes received by a user filtered with a given status.
+     */
+    public List<Quote> getReceivedQuotes(String userEmail, String status) {
+        return quoteRepository.findReceivedQuotes(userEmail, status);
     }
 
     /**
@@ -198,4 +219,18 @@ public class QuoteService {
     public Quote findQuoteById(Long id) {
         return quoteRepository.findById(id).orElse(null);
     }
+
+    /**
+     * Gets all quotes that have been sent for a certain list of jobs
+     * @param jobs List of jobs the quotes have been sent to
+     * @return List of all quotes for all jobs in the job list
+     */
+    public List<Quote> getQuotesByJobs(List<Job> jobs) {
+        List<Quote> quotes = new ArrayList<>();
+        for (Job job : jobs) {
+            quotes.addAll(quoteRepository.findAllByJobId(job.getId()));
+        }
+        return quotes;
+    }
+
 }

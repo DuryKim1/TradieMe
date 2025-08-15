@@ -1,6 +1,6 @@
 Feature: U10004 - As a tradie, I want to see all of the quotes that I have submitted to jobs posted by renovators so that I can keep track of which ones have been approved by renovators
   Scenario: AC1 - I can see a list of quotes I have sent
-    Given  I am on the My Quotes Page
+    Given I am on the My Quotes Page
     When I have created a quote for a job
     Then I can see a list that contains my sent quote
 

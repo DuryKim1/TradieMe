@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -77,14 +79,13 @@ public class JobService {
 
     /**
      * Gets a job and validates if it belongs to a renovation record
-     * @param name name of the job
      * @param id ID of the job
      * @param record renovation record the job should belong to
      * @return The job if it exists and belongs to the renovation record, otherwise null is returned
      */
-    public Job getAndAuthenticateJob(String name, long id, RenovationRecord record) {
+    public Job getAndAuthenticateJob(long id, RenovationRecord record) {
         Job job = getJobById(id);
-        job = (job != null && Objects.equals(job.getName(), name) && job.getRenovationRecord() == record) ? job : null;
+        job = (job != null && Objects.equals(job.getRenovationRecord().getId(), record.getId())) ? job : null;
         return job;
     }
 
@@ -138,10 +139,17 @@ public class JobService {
      * @param newDueDate new due date to either be rejected or saved
      * @param newStartDate new start date to either be rejected or saved
      */
-    public void editJob(Job job, String newName, String newDescription, String newType, String newDueDate, String newStartDate) throws IllegalArgumentException, ParseException {
+    public void editJob(Job job, String newName, String newDescription, String newType, String newDueDate, String newStartDate)
+            throws IllegalArgumentException, ParseException {
         Job validatejob = new Job(newName, newDescription, newDueDate, newStartDate);
         validatejob.setType(newType);
         validateJob(validatejob);
+
+        List<String> newDetails = List.of(newName, newDescription, newType);
+        List<String> oldDetails = List.of(job.getName(), job.getDescription(), job.getType());
+        if (!newDetails.equals(oldDetails) || !job.getStartDate().equals(newStartDate) || !job.getDueDate().equals(newDueDate)) {
+            job.setLastUpdated(LocalDateTime.now());
+        }
 
         job.setName(newName);
         job.setDescription(newDescription);
@@ -301,6 +309,17 @@ public class JobService {
     public void validateJobFilter(JobFilter jobFilter) throws IllegalArgumentException {
         List<String> errors = new ArrayList<>();
 
+        if (!validationService.stringEmpty(jobFilter.city())) {
+            if (!validationService.checkCity(jobFilter.city())) {
+                errors.add(LocationService.CITY_INVALID);
+            }
+            if (!validationService.stringEmpty(jobFilter.suburb())) {
+                if (!validationService.checkSuburb(jobFilter.suburb())) {
+                    errors.add(LocationService.SUBURB_INVALID);
+                }
+            }
+        }
+
         boolean isValidStart = false;
         boolean isValidDueDate = false;
         String jobStartDateTrim = jobFilter.startDate() == null ? "" : jobFilter.startDate().trim();
@@ -350,65 +369,6 @@ public class JobService {
 
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join("\n", errors));
-        }
-    }
-
-    public boolean validateStartDate(String startDate, List<String> errors) throws IllegalArgumentException {
-
-        boolean isValidStart = false;
-        String jobStartDateTrim = startDate == null ? "" : startDate.trim();
-        if (!validationService.stringEmpty(jobStartDateTrim)) {
-            if (!validationService.correctDateFormat(jobStartDateTrim)) {
-                errors.add(JOB_START_DATE_INVALID_FORMAT);
-            } else {
-                try {
-                    if (validationService.dateInThePast(jobStartDateTrim)) {
-                        errors.add(JOB_START_DATE_NOT_IN_FUTURE);
-                    } else {
-                        isValidStart = true;
-                    }
-                } catch (ParseException e) {
-                    errors.add(JOB_START_DATE_INVALID_DATE);
-                }
-            }
-        }
-        return isValidStart;
-    }
-
-    public boolean validateDueDate(String dueDate, List<String> errors) throws IllegalArgumentException {
-        boolean isValidDueDate = false;
-        String jobDueDateTrim = dueDate == null ? "" : dueDate.trim();
-
-        if (!validationService.stringEmpty(jobDueDateTrim)) {
-            if (!validationService.correctDateFormat(jobDueDateTrim)) {
-                errors.add(JOB_DUE_DATE_INVALID_FORMAT);
-            } else {
-                try {
-                    if (validationService.dateInThePast(jobDueDateTrim)) {
-                        errors.add(JOB_DUE_DATE_NOT_IN_FUTURE);
-                    } else {
-                        isValidDueDate = true;
-                    }
-                } catch (ParseException e) {
-                    errors.add(JOB_DUE_DATE_INVALID_DATE);
-                }
-            }
-        }
-        return isValidDueDate;
-    }
-
-    public void isBothValid(String startDate, String dueDate,  List<String> errors) throws IllegalArgumentException {
-        String safeStart = startDate == null ? "" : startDate.trim();
-        String safeDue = dueDate == null ? "" : dueDate.trim();
-
-        if (!safeStart.isEmpty() && !safeDue.isEmpty()) {
-            try {
-                if (validationService.dateAfterAnotherDate(safeStart, safeDue)) {
-                    errors.add(JOB_START_DATE_AFTER_DUE);
-                }
-            } catch (ParseException e) {
-                errors.add("Error comparing start and due dates.");
-            }
         }
     }
 
@@ -748,6 +708,20 @@ public class JobService {
             } catch (ParseException e) {
                 return null;
             }
+        }).toList();
+    }
+
+    /**
+     * Returns a list of boolean values indicating if a job in a list of jobs was modified in the last 10 seconds
+     * @param jobs List of jobs being displayed on the calendar
+     * @return Boolean list indicating which jobs have been modified
+     */
+    public List<Boolean> jobsWereModified(List<Job> jobs) {
+        return jobs.stream().map(j -> {
+            LocalDateTime now = LocalDateTime.now();
+            Duration duration = Duration.between(now, j.getLastUpdated());
+            long diff = Math.abs(duration.toSeconds());
+            return diff < 10;
         }).toList();
     }
 }

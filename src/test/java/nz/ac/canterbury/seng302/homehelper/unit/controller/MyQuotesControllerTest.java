@@ -45,6 +45,15 @@ public class MyQuotesControllerTest {
     @Mock
     private TaskScheduler taskScheduler;
 
+    @BeforeEach
+    public void setUp() {
+        User user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        user.setId(1L);
+        when(userService.getUser(any())).thenReturn(user);
+        jobService = Mockito.mock(JobService.class);
+        userService = Mockito.mock(UserService.class);
+    }
+
     @Test
     public void getMyQuotesPage_MyQuotesPageTemplateReturned() {
         User user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);

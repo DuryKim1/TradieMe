@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.util.List;
 
 /**
  * Controller for the home page
@@ -21,10 +24,12 @@ public class HomePageController {
 
     private final RenovationRecordService renovationRecordService;
     private final UserService userService;
+    private final JobService jobService;
 
-    public HomePageController(RenovationRecordService renovationRecordService, UserService userService) {
+    public HomePageController(RenovationRecordService renovationRecordService, UserService userService, JobService jobService) {
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
+        this.jobService = jobService;
     }
 
     /**
@@ -57,12 +62,13 @@ public class HomePageController {
                 return "redirect:/registration-code";
             }
 
+            List<Job> jobs = jobService.getJobs().subList(0, 6);
             model.addAttribute("name", name);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            model.addAttribute("jobs", jobService.getJobCards(userService, jobs));
             if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
-
         }
         return "homepage";
     }

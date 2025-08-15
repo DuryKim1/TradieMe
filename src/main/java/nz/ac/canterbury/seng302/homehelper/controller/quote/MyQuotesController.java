@@ -77,7 +77,7 @@ public class MyQuotesController {
     }
 
     /**
-     * Used to retract quotes I have sent and sends retraction email to job owner
+     * Used to retract quotes I have sent and sends retraction email to job owner.
      * @param quoteId the id of the quote to be deleted
      * @param status the status of the page
      * @param model (map-like) representation of data to be used in thymeleaf display

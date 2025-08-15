@@ -9,6 +9,7 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
+
 @Service
 public class EmailService {
 
@@ -81,6 +82,16 @@ public class EmailService {
         message.setTo(user.getEmail());
         message.setSubject("Quote received");
         message.setText("Hey " +user.getFirstName() + "\nYou have received a quote for your job " + job.getName());
+        emailSender.send(message);
+    }
+
+    public void sendQuoteRejectedEmail(String to, Job job) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("seng301team1000@gmail.com");
+        message.setTo(to);
+        message.setSubject("Quote rejected");
+        String emailMessage = "Your quote on the job " + job.getName() + " has been rejected!\n\nTeam 1000";
+        message.setText(emailMessage);
         emailSender.send(message);
     }
 

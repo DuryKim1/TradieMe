@@ -208,4 +208,28 @@ public class QuoteService {
         }
         return false;
     }
+
+    /**
+     * Finds a quote based of a quote id
+     * @param id a quote id
+     * @return Returns a quote or null if no quote exists with given id
+     */
+    public Quote findQuoteById(Long id) {
+        return quoteRepository.findById(id).orElse(null);
+    }
+
+
+    /**
+     * Gets all quotes that have been sent for a certain list of jobs
+     * @param jobs List of jobs the quotes have been sent to
+     * @return List of all quotes for all jobs in the job list
+     */
+    public List<Quote> getQuotesByJobs(List<Job> jobs) {
+        List<Quote> quotes = new ArrayList<>();
+        for (Job job : jobs) {
+            quotes.addAll(quoteRepository.findAllByJobId(job.getId()));
+        }
+        return quotes;
+    }
+
 }

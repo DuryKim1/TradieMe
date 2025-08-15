@@ -268,7 +268,7 @@
                 <h4 th:if="${receivedQuotes.size() == 0}">No received quotes.</h4>
                 <div class="col" th:each="quote : ${receivedQuotes}">
                     <div class="card h-100 shadow-sm">
-                        <div tabindex="0" type="button" class="card-body d-flex justify-content-between align-items-center" data-bs-toggle="modal" data-bs-target="'#quoteDetails-' + ${quote.id}">
+                        <div tabindex="0" type="button" class="card-body d-flex justify-content-between align-items-center" data-bs-toggle="modal" th:data-bs-target="'#quoteDetails-' + ${quote.id}">
                             <div class="d-block">
                                 <h5 class="card-title" th:text="'For: ' + ${quote.getJob().getName()}"></h5>
                                 <h6 class="card-subtitle mb-2" th:text="'By ' + ${quote.getUser().getFirstName()} + ' ' + ${quote.getUser().getLastName()}"></h6>

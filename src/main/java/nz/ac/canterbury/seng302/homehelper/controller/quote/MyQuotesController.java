@@ -3,10 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.controller.quote;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Controller;
@@ -14,11 +13,14 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.slf4j.Logger;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -47,7 +49,9 @@ public class MyQuotesController {
     }
 
     /**
-     * Gets the My Quotes page template and fills in the sent and received quotes
+     * Gets the My Quotes page template and fills in the quotes (sent and received).
+     * The number of quotes for each tab is different because the received quotes card
+     * is larger and takes up more space.
      * @param status a status filter is applied to the list of quotes. If the status
      *               is null or doesn't match a real status then the filter is ignored.
      * @param model (map-like) representation of data to be used in thymeleaf display
@@ -57,6 +61,8 @@ public class MyQuotesController {
     @GetMapping("/my-quotes")
     public String getMyQuotesPage(
             @RequestParam(name = "status", required = false) String status,
+            @RequestParam(name = "sentPage", required = false) Integer sentPage,
+            @RequestParam(name = "receivedPage", required = false) Integer receivedPage,
             Model model,
             Principal principal) {
 
@@ -67,57 +73,60 @@ public class MyQuotesController {
         } else if (status != null) {
             status = status.toLowerCase();
         }
+
         User user = userService.getUser(principal.getName());
+        List<Quote> sentQuotes = quoteService.getQuotesByUserId(user.getId());
+        List<RenovationRecord> records = renovationRecordService.getRenovationRecordsByOwner(principal.getName());
+        List<Job> jobs = new ArrayList<>();
+        for (RenovationRecord record : records) {
+            jobs.addAll(record.getJobs());
+        }
+        List<Quote> receivedQuotes = quoteService.getQuotesByJobs(jobs);
         model.addAttribute("loggedIn", true);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         model.addAttribute("sentQuotes", quoteService.getSentQuotes(user.getEmail(), status));
         model.addAttribute("receivedQuotes", quoteService.getReceivedQuotes(user.getEmail(), status));
         model.addAttribute("status", status == null ? "Filter Status" : status);
+
+        // pagination received quotes
+        receivedPage = receivedPage == null ? 1 : receivedPage;
+        model.addAttribute("receivedResults", PaginationUtil.getPageNumbers(quoteService.getReceivedQuotes(user.getEmail(), status).size(), 12));
+        model.addAttribute("receivedPage", receivedPage);
+        model.addAttribute("lastPageReceived", PaginationUtil.getLastPageNumber(quoteService.getReceivedQuotes(user.getEmail(), status).size(), 12));
+        model.addAttribute("receivedQuotes", PaginationUtil.getPage(quoteService.getReceivedQuotes(user.getEmail(), status), receivedPage, 12));
+        // pagination sent quotes
+        sentPage = sentPage == null ? 1 : sentPage;
+        model.addAttribute("sentResults", PaginationUtil.getPageNumbers(quoteService.getSentQuotes(user.getEmail(), status).size(), 15));
+        model.addAttribute("sentPage", sentPage);
+        model.addAttribute("lastPageSent", PaginationUtil.getLastPageNumber(quoteService.getSentQuotes(user.getEmail(), status).size(), 15));
+        model.addAttribute("sentQuotes", PaginationUtil.getPage(quoteService.getSentQuotes(user.getEmail(), status), sentPage, 15));
+
         return "myQuotesTemplate";
     }
 
     /**
-     * Used to retract quotes I have sent and sends retraction email to job owner
-     * @param quoteId the id of the quote to be deleted
-     * @param status the status of the page
-     * @param model (map-like) representation of data to be used in thymeleaf display
-     * @param principal the currently authenticated user
-     * @return thymeleaf template for my quotes page with retracted quote removed
+     * This functions current purpose is for the pagination input field. This simply redirects the user to the page
+     * number they have given. Since this page has two paginations there is an if to check which page to send the
+     * user to.
+     * @param status status filter
+     * @param sentPage this is the UN-CHANGED page number for the sent-quotes tab.
+     * @param receivedPage this is the UN-CHANGED page number for the received-quotes tab.
+     * @param sentPageNumber this is the CHANGED page number for the sent-quotes tab.
+     * @param receivedPageNumber this is the CHANGED page number for the received-quotes tab.
+     * @return a redirect to the updated my quotes page.
      */
-    @PostMapping("/my-quotes")
-    public String postEditMyQuotesPage(
-            @RequestParam(name = "quoteId", required = false) Long quoteId,
+    @PostMapping(value="/my-quotes", params = "sentPageNumber")
+    public String submitPageNumberSearch(
             @RequestParam(name = "status", required = false) String status,
-            Model model,
-            Principal principal) {
-        logger.info("POST /my-quotes");
-
-
-        if (status != null && !QUOTES_STATES.contains(status.toLowerCase())) {
-            status = null;
-        } else if (status != null) {
-            status = status.toLowerCase();
+            @RequestParam(name = "sentPage", required = false) Integer sentPage,
+            @RequestParam(name = "receivedPage", required = false) Integer receivedPage,
+            @RequestParam(name = "sentPageNumber", required = false) Integer sentPageNumber,
+            @RequestParam(name = "receivedPageNumber", required = false) Integer receivedPageNumber) {
+        if (sentPageNumber != null) {
+            return "redirect:/my-quotes?sentPage=" + sentPageNumber + "&receivedPage=" + receivedPage + "&status=" + status;
+        } else {
+            return "redirect:/my-quotes?sentPage=" + sentPage + "&receivedPage=" + receivedPageNumber + "&status=" + status;
         }
-        User user = userService.getUser(principal.getName());
-        String email = user.getEmail();
-        Quote quote = quoteService.getQuote(email, status, quoteId);
-        quoteService.retractQuote(quote);
-        Job job = quote.getJob();
-        model.addAttribute("sentQuotes", quoteService.getSentQuotes(user.getEmail(), status));
-        model.addAttribute("receivedQuotes", quoteService.getReceivedQuotes(user.getEmail(), status));
-        model.addAttribute("status", status == null ? "Filter Status" : status);
-        if (status != null && !status.isBlank()) {
-            taskScheduler.schedule(
-                    () -> emailService.sendQuoteRetractedEmail(job, user),
-                    Instant.now()
-            );
-            return "redirect:/my-quotes?status=" + URLEncoder.encode(status, StandardCharsets.UTF_8);
-        }
-        taskScheduler.schedule(
-                () -> emailService.sendQuoteRetractedEmail(job, user),
-                Instant.now()
-        );
-        return "redirect:/my-quotes";
     }
 
     /**
@@ -152,5 +161,50 @@ public class MyQuotesController {
         }
         return "redirect:/my-quotes";
     }
+
+    /**
+     * Used to retract quotes I have sent and sends retraction email to job owner
+     * @param quoteId the id of the quote to be deleted
+     * @param status the status of the page
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the currently authenticated user
+     * @return thymeleaf template for my quotes page with retracted quote removed
+     */
+    @PostMapping(value="/my-quotes", params="quoteId")
+    public String postEditMyQuotesPage(
+            @RequestParam(name = "quoteId", required = false) Long quoteId,
+            @RequestParam(name = "status", required = false) String status,
+            Model model,
+            Principal principal) {
+        logger.info("POST /my-quotes");
+
+        if (status != null && !QUOTES_STATES.contains(status.toLowerCase())) {
+            status = null;
+        } else if (status != null) {
+            status = status.toLowerCase();
+        }
+        User user = userService.getUser(principal.getName());
+        String email = user.getEmail();
+        Quote quote = quoteService.getQuote(email, status, quoteId);
+        System.out.println(quote.getId());
+        quoteService.retractQuote(quote);
+        Job job = quote.getJob();
+        model.addAttribute("sentQuotes", quoteService.getSentQuotes(user.getEmail(), status));
+        model.addAttribute("receivedQuotes", quoteService.getReceivedQuotes(user.getEmail(), status));
+        model.addAttribute("status", status == null ? "Filter Status" : status);
+        if (status != null && !status.isBlank()) {
+            taskScheduler.schedule(
+                    () -> emailService.sendQuoteRetractedEmail(job, user),
+                    Instant.now()
+            );
+            return "redirect:/my-quotes?status=" + URLEncoder.encode(status, StandardCharsets.UTF_8);
+        }
+        taskScheduler.schedule(
+                () -> emailService.sendQuoteRetractedEmail(job, user),
+                Instant.now()
+        );
+        return "redirect:/my-quotes";
+    }
+
 
 }

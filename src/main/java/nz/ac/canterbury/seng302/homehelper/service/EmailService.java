@@ -99,4 +99,18 @@ public class EmailService {
         emailSender.send(message);
     }
 
+    public void sendQuoteRetractedEmail(Job job, User retractor) {
+        RenovationRecord renovationRecord = job.getRenovationRecord();
+        String retractorEmail = retractor.getEmail();
+        String ownerEmail = renovationRecord.getUserEmail();
+        User jobOwner = userService.getUser(ownerEmail);
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("seng301team1000@gmail.com");
+        message.setTo(jobOwner.getEmail());
+        message.setSubject("Quote retracted");
+        message.setText("Hey " + jobOwner.getFirstName() + "\nA quote for your job " + job.getName() + " has been retracted by " + retractorEmail);
+        emailSender.send(message);
+    }
+
+
 }

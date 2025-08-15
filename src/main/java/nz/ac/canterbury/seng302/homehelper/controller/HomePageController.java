@@ -63,13 +63,13 @@ public class HomePageController {
                 return "redirect:/registration-code";
             }
 
-            List<Job> jobs = jobService.getPostedJobsFromOtherOwners(principal.getName());
-            if (jobs.size() > 6) {
-                jobs = jobs.subList(0, 6);
+            List<Job> recommendedPostedJobs = jobService.getRecommendedPostedJobs(user);
+            if (recommendedPostedJobs.size() > 6) {
+                recommendedPostedJobs = recommendedPostedJobs.subList(0, 6);
             }
             model.addAttribute("name", name);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            model.addAttribute("jobs", jobService.getJobCards(userService, jobs));
+            model.addAttribute("jobs", jobService.getJobCards(userService, recommendedPostedJobs));
             if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }

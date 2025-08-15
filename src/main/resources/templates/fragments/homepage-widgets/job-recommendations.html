@@ -1,6 +1,9 @@
 <div th:fragment="jobRecommendations">
     <div class="rounded flex-grow-1">
-        <h2>Job Recommendations</h2>
+        <div class="d-flex justify-content-between mb-2">
+            <h3>Job Recommendations</h3>
+            <a th:href="@{/job-listings}" class="btn btn-primary">Go to Available Jobs</a>
+        </div>
         <ul class="job-listing-list">
             <li th:each="job : ${jobs}">
                 <a class="job-listing-card d-block" style="color: black; padding-bottom: 16px; text-decoration: none;" th:href="@{/my-renovations/job-details(jobId=${job.getJobId()},fromSearch=true)}">
@@ -25,6 +28,9 @@
                     </div>
                 </a>
             </li>
+            <div th:if="${jobs.isEmpty()}">
+                <h5>No recommended jobs were found</h5>
+            </div>
         </ul>
     </div>
 </div>

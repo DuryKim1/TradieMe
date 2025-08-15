@@ -11,11 +11,8 @@
     <script th:src="@{/webjars/fullcalendar/6.1.15/index.global.js}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            let touchTimer = null;
-            let eventClickTimeout = null;
             const holdDelay = 500;
             const doubleClickDelay = 250;
-            let longPressTriggered = false;
             let longPressTimer;
             let recordId = `[[${recordId}]]`;
             let jobIds = `[[${jobIds}]]`;
@@ -103,10 +100,10 @@
                         }, doubleClickDelay);
                     }
                 },
-
                 eventDidMount: function(info) {
                     const el = info.el;
-
+                    el.setAttribute('tabindex', '0');
+                    el.style.borderWidth = '3px';
                     // Desktop double click
                     el.addEventListener('dblclick', function(e) {
                         e.stopPropagation(); // prevent bubbling

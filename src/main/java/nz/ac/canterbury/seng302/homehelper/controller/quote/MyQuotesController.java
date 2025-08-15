@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.security.Principal;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -132,12 +131,8 @@ public class MyQuotesController {
     public String rejectQuote(@RequestParam(name = "quoteId") long quoteId,
                               Model model, Principal principal) {
         Quote quote = quoteService.findQuoteById(quoteId);
-        System.out.println(quote.getJob().getName() + "record: " + quote.getJob().getRenovationRecord().getUserEmail());
-        System.out.println(principal.getName());
         if (quote.getJob().getRenovationRecord().getUserEmail().equals(principal.getName())) {
-            System.out.println("Made it");
             Job job = quote.getJob();
-
             quote.setStatus("Rejected");
             quoteService.addQuote(quote);
             User user = quote.getUser();
@@ -147,9 +142,6 @@ public class MyQuotesController {
                     Instant.now()
             );
 
-        }
-        else {
-            System.out.println("Didn't make it");
         }
         return "redirect:/my-quotes";
     }

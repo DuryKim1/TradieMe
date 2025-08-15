@@ -21,6 +21,7 @@ public record JobCardInfo(
         String jobType,
         String budget,
         String jobState,
+        String jobIcon,
         Long jobId
 ) {
     public String getTitle() {
@@ -47,5 +48,6 @@ public record JobCardInfo(
     public String getJobState() {
         return jobState;
     }
+    public String getJobIcon() {return jobIcon;}
     public Long getJobId() {return jobId;}
 }

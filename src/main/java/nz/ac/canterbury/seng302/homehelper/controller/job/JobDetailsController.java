@@ -70,9 +70,6 @@ public class JobDetailsController {
             if (!job.getRenovationRecord().getUserEmail().equals(principal.getName())) {
                 publicUser = true;
             }
-            if (session.getAttribute("jobListingPageUrl") == null) {
-                session.setAttribute("jobListingPageUrl", request.getHeader("Referer"));
-            }
             String userEmail = principal.getName();
             User user = userService.getUser(userEmail);
             if (quoteService.checkIfAlreadyQuoted(user, jobService.getJobById(jobId))) {
@@ -80,6 +77,7 @@ public class JobDetailsController {
             } else {
                 model.addAttribute("quoted", false);
             }
+            userService.addJobToUsersMostRecent(user.getId(), job);
             model.addAttribute("job", job);
             model.addAttribute("jobId", job.getId());
             model.addAttribute("renovationRecord", job.getRenovationRecord());

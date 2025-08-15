@@ -665,6 +665,7 @@ public class JobService {
                     job.getType(),
                     "Budget not set", // this is because there is no budget yet
                     job.getStatus(),
+                    job.getIcon(),
                     job.getId()
             ));
         }

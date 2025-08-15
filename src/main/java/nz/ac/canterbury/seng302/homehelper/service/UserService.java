@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -343,6 +344,24 @@ public class UserService {
      */
     public boolean checkEmailIsUnique(String email){
         return userRepository.findByEmailContainingIgnoreCase(email) == null;
+    }
+
+    /**
+     * Updates a users list of most recently visited jobs, a new job is added to the front of the list.
+     * @param userId the id of the user to be updated.
+     * @param job the job being added to the users list.
+     */
+    public void addJobToUsersMostRecent(long userId, Job job) {
+        User user = userRepository.findById(userId).orElseThrow();
+        List<Job> oldJobs = user.getRecentJobs();
+        oldJobs.remove(job);
+        List<Job> newJobs = new ArrayList<>();
+        newJobs.add(job);
+        for (int i = 0; i < Math.min(oldJobs.size(), 3); i++) {
+            newJobs.add(oldJobs.get(i));
+        }
+        user.setRecentJobs(newJobs);
+        userRepository.save(user);
     }
 
     /**

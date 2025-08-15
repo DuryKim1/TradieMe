@@ -124,7 +124,8 @@
 <div th:replace="~{fragments/header :: header}"></div>
 <div class="container">
     <a class="button btn-primary m-3"
-       th:href="${fromSearch} ? ${session.jobListingPageUrl} : @{/my-renovations/details(recordId=${renovationRecord.getId()})} + (${fromCalendar}? '#nav-calendar' : '#nav-jobs')"
+       href="#"
+       id="back-button"
        th:text="${fromSearch} ? 'Back to search' : 'Back to renovation record'">
     </a>
     <nav>
@@ -320,6 +321,33 @@
         </div>
 </div>
 <script>
+    document.getElementById('back-button').addEventListener('click', function (e) {
+        e.preventDefault();
+
+        const fromSearch = '[[${fromSearch}]]';
+        const fromCalendar = '[[${fromCalendar}]]';
+        const recordId = '[[${renovationRecord.id}]]';
+
+        if (fromSearch) {
+            const backUrl = localStorage.getItem("jobListingPageUrl");
+            if (backUrl) {
+                localStorage.removeItem("jobListingPageUrl");
+                window.location.href = backUrl;
+            } else {
+                // Fallback if somehow nothing is stored
+                window.location.href = "/search"; // Change to your actual search URL
+            }
+        } else {
+            let baseUrl = `/my-renovations/details/${recordId}`;
+            let hash = fromCalendar ? "#nav-calendar" : "#nav-jobs";
+            window.location.href = baseUrl + hash;
+        }
+    });
+
+    if (!localStorage.getItem("jobListingPageUrl")) {
+        localStorage.setItem("jobListingPageUrl", document.referrer);
+    }
+
     // Job icon buttons
     document.addEventListener('DOMContentLoaded', function () {
         const hash = window.location.hash;

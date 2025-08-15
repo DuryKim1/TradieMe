@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -64,12 +63,9 @@ public class HomePageController {
             }
 
             List<Job> recommendedPostedJobs = jobService.getRecommendedPostedJobs(user);
-            if (recommendedPostedJobs.size() > 6) {
-                recommendedPostedJobs = recommendedPostedJobs.subList(0, 6);
-            }
             model.addAttribute("name", name);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            model.addAttribute("jobs", jobService.getJobCards(userService, recommendedPostedJobs));
+            model.addAttribute("recommendedJobs", jobService.getJobCards(userService, recommendedPostedJobs));
             if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }

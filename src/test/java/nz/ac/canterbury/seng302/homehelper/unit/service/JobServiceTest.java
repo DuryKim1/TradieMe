@@ -603,4 +603,62 @@ public class JobServiceTest {
         assertFalse(jobWasModified.get(2));
         assertTrue(jobWasModified.get(3));
     }
+
+    @Test
+    public void getRecommendedPostedJobs_UserHasNoLocation_PostedJobsUserDoesNotOwnReturned() {
+        User user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        RenovationRecord userRecord = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
+
+        RenovationRecord anotherUserRecord = new RenovationRecord("Record", "Record", List.of(), "john@doe.nz");
+        Job job1 = new Job("job1", "job1", "28/03/2077", "28/02/2077");
+        job1.setIsPosted(true);
+        job1.setRenovationRecord(userRecord);
+        Job job2 = new Job("job2", "job2", null, "28/02/2077");
+        job2.setIsPosted(true);
+        job2.setRenovationRecord(userRecord);
+        Job job3 = new Job("job3", "job3", "28/03/2077", null);
+        job3.setIsPosted(true);
+        job3.setRenovationRecord(anotherUserRecord);
+        Job job4 = new Job("job4", "job4", null, null);
+        job4.setIsPosted(true);
+        job4.setRenovationRecord(anotherUserRecord);
+        List<Job> postedJobs = List.of(job1, job2, job3, job4);
+        List<Job> expectedJobs = List.of(job3, job4);
+
+        when(jobRepository.findPostedJobs()).thenReturn(postedJobs);
+        List<Job> recommendedJobs = jobService.getRecommendedPostedJobs(user);
+        assertTrue(recommendedJobs.containsAll(expectedJobs));
+    }
+
+    @Test
+    public void getRecommendedPostedJobs_UserHasLocation_PostedJobsInSameLocationAppearFirst() {
+        User user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        user.setCity("Christchurch");
+
+        RenovationRecord anotherUserRecord1 = new RenovationRecord("Record", "Record", List.of(), "john@doe.nz");
+        anotherUserRecord1.setCity("Christchurch");
+        RenovationRecord anotherUserRecord2 = new RenovationRecord("Record", "Record", List.of(), "john@doe.nz");
+        anotherUserRecord2.setCity("Auckland");
+
+        Job job1 = new Job("job1", "job1", "28/03/2077", "28/02/2077");
+        job1.setIsPosted(true);
+        job1.setRenovationRecord(anotherUserRecord1);
+        Job job2 = new Job("job2", "job2", null, "28/02/2077");
+        job2.setIsPosted(true);
+        job2.setRenovationRecord(anotherUserRecord2);
+        Job job3 = new Job("job3", "job3", "28/03/2077", null);
+        job3.setIsPosted(true);
+        job3.setRenovationRecord(anotherUserRecord1);
+        Job job4 = new Job("job4", "job4", null, null);
+        job4.setIsPosted(true);
+        job4.setRenovationRecord(anotherUserRecord2);
+        List<Job> postedJobs = List.of(job1, job2, job3, job4);
+        List<Job> expectedJobs = List.of(job3, job1, job2, job4);
+
+        when(jobRepository.findPostedJobs()).thenReturn(postedJobs);
+        List<Job> recommendedJobs = jobService.getRecommendedPostedJobs(user);
+        assertTrue(recommendedJobs.containsAll(expectedJobs));
+        assertEquals(recommendedJobs.getFirst(), job3);
+        assertEquals(recommendedJobs.get(1), job1);
+    }
 }

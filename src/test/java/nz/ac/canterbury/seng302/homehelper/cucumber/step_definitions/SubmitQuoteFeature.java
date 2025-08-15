@@ -126,7 +126,7 @@ public class SubmitQuoteFeature {
 
         mockMvc.perform(get("/my-renovations/job-details")
                         .param("jobId",  postedJob.getId().toString())
-                        .param("expense-page", "1")
+                        .param("expensesPage", "1")
                         .param("fromSearch", "true")
                         .principal(principal))
                 .andExpect(view().name("jobDetailsTemplate"));

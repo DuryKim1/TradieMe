@@ -61,16 +61,12 @@ public class QuoteService {
     }
 
     /**
-     * Gets all quotes that have been sent for a certain list of jobs
-     * @param jobs List of jobs the quotes have been sent to
+     * Gets all quotes that have been sent for a certain job
+     * @param jobId ID of the job
      * @return List of all quotes for all jobs in the job list
      */
-    public List<Quote> getQuotesByJobs(List<Job> jobs) {
-        List<Quote> quotes = new ArrayList<>();
-        for (Job job : jobs) {
-            quotes.addAll(quoteRepository.findAllByJobId(job.getId()));
-        }
-        return quotes;
+    public List<Quote> getQuotesByJobId(Long jobId) {
+        return quoteRepository.findAllByJobId(jobId);
     }
 
     /**

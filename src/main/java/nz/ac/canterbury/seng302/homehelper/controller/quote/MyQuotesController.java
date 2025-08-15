@@ -107,14 +107,13 @@ public class MyQuotesController {
      * @param receivedPageNumber this is the CHANGED page number for the received-quotes tab.
      * @return a redirect to the updated my quotes page.
      */
-    @PostMapping("my-quotes")
+    @PostMapping("/my-quotes")
     public String submitPageNumberSearch(
             @RequestParam(name = "status", required = false) String status,
             @RequestParam(name = "sentPage", required = false) Integer sentPage,
             @RequestParam(name = "receivedPage", required = false) Integer receivedPage,
             @RequestParam(name = "sentPageNumber", required = false) Integer sentPageNumber,
-            @RequestParam(name = "receivedPageNumber", required = false) Integer receivedPageNumber
-    ) {
+            @RequestParam(name = "receivedPageNumber", required = false) Integer receivedPageNumber) {
         if (sentPageNumber != null) {
             return "redirect:/my-quotes?sentPage=" + sentPageNumber + "&receivedPage=" + receivedPage + "&status=" + status;
         } else {

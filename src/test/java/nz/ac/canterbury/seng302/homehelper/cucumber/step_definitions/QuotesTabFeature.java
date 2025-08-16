@@ -115,6 +115,9 @@ public class QuotesTabFeature {
                 quoteService.addQuote(q);
             } catch (Exception e) {}
         }
+        jobRepository.flush();
+        quoteRepository.flush();
+
     }
 
     @Given("I am on the details page of a job I've posted")

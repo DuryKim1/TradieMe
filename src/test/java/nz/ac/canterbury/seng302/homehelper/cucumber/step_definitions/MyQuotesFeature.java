@@ -81,14 +81,14 @@ public class MyQuotesFeature {
     private Quote quote;
     private MvcResult mvcResult;
 
-    @Before
+    @Before("@MyQuotes")
     public void beforeAll() {
-        when(principal.getName()).thenReturn("jane@doe.nz");
-
         quoteRepository.deleteAll();
         jobRepository.deleteAll();
         userRepository.deleteAll();
         Mockito.reset(emailService);
+
+        when(principal.getName()).thenReturn("jane@doe.nz");
 
         postedJob1 = new Job("Job1", "Job1", "02/02/2026", "01/01/2026");
         postedJob2 = new Job("Job2", "Job2", "02/02/2026", "01/01/2026");
@@ -109,12 +109,18 @@ public class MyQuotesFeature {
         postedJob2.setId(2L);
         quote.setUser(user2);
         quote.setJob(postedJob1);
+        renovationRecordService.addRenovationRecord(record1);
+        renovationRecordService.addRenovationRecord(record2);
+        jobService.addJob(postedJob1);
+        jobService.addJob(postedJob2);
 
         Random rand = new Random();
         for (int i = 1; i <= 100; i++) {
             try {
                 Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), user1.getEmail(), "123456", "Quote");
-                q.setJob(jobService.getJobById(2));
+                RenovationRecord record = renovationRecordService.getRenovationRecordsByOwner("calan@meechang.nz").getFirst();
+                Job job = record.getJobs().getFirst();
+                q.setJob(job);
                 q.setUser(user1);
                 q.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
                 quoteService.addQuote(q);
@@ -228,7 +234,7 @@ public class MyQuotesFeature {
         mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
 
         mvcResult = mockMvc.perform(get("/my-quotes")
-                        .param("filter-status", string)
+                        .param("status", string)
                         .principal(principal))
                 .andExpect(view().name("myQuotesTemplate"))
                 .andReturn();

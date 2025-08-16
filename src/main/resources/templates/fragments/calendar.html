@@ -17,7 +17,8 @@
             let homepage = false;
             let recordId = `[[${recordId}]]`;
             let recordIds = `[[${recordIds}]]`;
-            if (recordId === "null") {
+            recordIds = recordIds.slice(1, -1).split(", ");
+            if (recordId === "") {
                 homepage = true;
             }
             let jobIds = `[[${jobIds}]]`;
@@ -37,11 +38,8 @@
             let jobs = [];
             for (let i = 0; i < jobNames.length; i++) {
                 let editJobFormUrl = '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true'
-                let addJobUrl = '../my-renovations/create-job?recordId='+recordId+'&fromCalendar=true'
                 if (homepage) {
-                    editJobFormUrl = '../my-renovations/edit-job?recordId='+recordIds[i]+'&jobId='+jobIds[i]+'&fromCalendar=true'
-                    addJobUrl = '../my-renovations/create-job?recordId='+recordIds[i]+'&fromCalendar=true'
-
+                    editJobFormUrl = './my-renovations/edit-job?recordId='+recordIds[i]+'&jobId='+jobIds[i]+'&fromCalendar=true'
                 }
                 let job = {
                     title: jobNames[i],
@@ -49,7 +47,6 @@
                     extendedProps: {
                         editJobFormUrl: editJobFormUrl,
                         viewJobUrl: '../my-renovations/job-details?jobId='+jobIds[i]+'&fromCalendar=true',
-                        addJobUrl: addJobUrl
                     }
                 }
                 if (jobStartDates[i] !== "null" && jobDueDates[i] !== "null") {
@@ -148,35 +145,38 @@
                     }
                 },
 
+
                 dayCellDidMount: function(info) {
-                    const el = info.el;
+                    if (!homepage) {
+                        const el = info.el;
 
-                    // Desktop double click on day
-                    el.addEventListener('dblclick', function(e) {
-                        // Ignore if clicked on an event inside the day
-                        if (e.target.closest('.fc-event')) return;
+                        // Desktop double click on day
+                        el.addEventListener('dblclick', function (e) {
+                            // Ignore if clicked on an event inside the day
+                            if (e.target.closest('.fc-event')) return;
 
-                        console.log("Desktop double click on day:", info.dateStr);
-                        window.location = info.event.extendedProps.addJobUrl;
-                    });
-
-                    // Mobile long press on day
-                    if (isMobileView()) {
-                        el.addEventListener('touchstart', function(e) {
-                            if (e.target.closest('.fc-event')) return; // ignore touches on events
-
-                            longPressTimer = setTimeout(() => {
-                                console.log("Mobile long press on day:", info.dateStr);
-                                window.location = info.event.extendedProps.addJobUrl;
-                            }, holdDelay);
-                        }, { passive: true });
-
-                        el.addEventListener('touchend', function(e) {
-                            clearTimeout(longPressTimer);
+                            console.log("Desktop double click on day:", info.dateStr);
+                            onDayDoubleClick(info);
                         });
-                        el.addEventListener('touchcancel', function(e) {
-                            clearTimeout(longPressTimer);
-                        });
+
+                        // Mobile long press on day
+                        if (isMobileView()) {
+                            el.addEventListener('touchstart', function (e) {
+                                if (e.target.closest('.fc-event')) return; // ignore touches on events
+
+                                longPressTimer = setTimeout(() => {
+                                    console.log("Mobile long press on day:", info.dateStr);
+                                    onDayDoubleClick(info);
+                                }, holdDelay);
+                            }, {passive: true});
+
+                            el.addEventListener('touchend', function (e) {
+                                clearTimeout(longPressTimer);
+                            });
+                            el.addEventListener('touchcancel', function (e) {
+                                clearTimeout(longPressTimer);
+                            });
+                        }
                     }
                 },
 
@@ -269,13 +269,9 @@
                 return window.innerWidth < 768 || window.innerHeight < 768;
             }
 
-            // function onDayDoubleClick(info) {
-            //     let addJobUrl = '../my-renovations/create-job?recordId='+recordId+'&fromCalendar=true'
-            //     if (homepage) {
-            //         addJobUrl = '../my-renovations/create-job?recordId='+recordIds[]+'&fromCalendar=true'
-            //     }
-            //     window.location = '../my-renovations/create-job?recordId='+recordId+'&fromCalendar=true'
-            // }
+            function onDayDoubleClick(info) {
+                window.location = '../my-renovations/create-job?recordId='+recordId+'&fromCalendar=true'
+            }
         });
     </script>
 </div>

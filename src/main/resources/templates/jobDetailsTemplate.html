@@ -125,7 +125,7 @@
 <div class="container">
     <a class="button btn-primary m-3"
        th:href="${fromSearch} ? ${session.jobListingPageUrl} : @{/my-renovations/details(recordId=${renovationRecord.getId()})} + (${fromCalendar}? '#nav-calendar' : '#nav-jobs')"
-       th:text="${fromSearch} ? 'Back to search' : 'Back to renovation record'">
+       th:text=" Back ">
     </a>
     <nav>
         <div class="nav nav-tabs" id="nav-tab" role="tablist">

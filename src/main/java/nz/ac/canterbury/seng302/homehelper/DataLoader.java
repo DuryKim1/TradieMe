@@ -44,11 +44,21 @@ public class DataLoader implements CommandLineRunner {
             String hashedPassword = passwordEncoder.encode("P4$$word");
             User newUser = new User("John", "Doe", "john@example.com", hashedPassword, null, null);
             newUser.grantAuthority("ROLE_USER");
+            newUser.setStreetAddress("123 ABC Street");
+            newUser.setSuburb("Auckland Central");
+            newUser.setCity("Auckland");
+            newUser.setPostcode("1010");
+            newUser.setCountry("New Zealand");
             userService.addUser(newUser);
         }
         if (userService.getUser("jane@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
             User newUser = new User("Jane", "Doe", "jane@example.com", hashedPassword, null, null);
+            newUser.setStreetAddress("123 ABC Street");
+            newUser.setSuburb("Epsom");
+            newUser.setCity("Auckland");
+            newUser.setPostcode("1010");
+            newUser.setCountry("New Zealand");
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
         }
@@ -193,7 +203,7 @@ public class DataLoader implements CommandLineRunner {
                 calendar.setTime(dueDate);
                 calendar.add(Calendar.DATE, dateSeparatedInDays);
                 String dueDateString = format.format(calendar.getTime());
-                Job job = new Job("Example Job "+i, "Example Job "+i,
+                Job job = new Job("John Example Job "+i, "John Example Job "+i,
                         dueDateString, startDateString);
                 job.setRenovationRecord(persistedRecord);
                 job.setType("Carpentry");
@@ -230,10 +240,36 @@ public class DataLoader implements CommandLineRunner {
                     "13/10/2025", "13/10/2025");
             jobJane.setType("Carpentry");
             RenovationRecord recordJane = new RenovationRecord("janeRecord", "desc", List.of(), "jane@example.com");
+            recordJane.setStreetAddress("123 ABC Street");
+            recordJane.setSuburb("Epsom");
+            recordJane.setCity("Auckland");
+            recordJane.setPostcode("1010");
+            recordJane.setCountry("New Zealand");
             renovationRecordService.addRenovationRecord(recordJane);
             jobJane.setRenovationRecord(recordJane);
             jobJane.setIsPosted(true);
             jobService.addJob(jobJane);
+
+            startDate = new Date();
+            calendar.setTime(startDate);
+            calendar.add(Calendar.DATE, 5);
+            dueDate = calendar.getTime();
+            dateSeparatedInDays = 0;
+            for (int i = 1; i <= 95; i++) {
+                calendar.setTime(startDate);
+                calendar.add(Calendar.DATE, dateSeparatedInDays);
+                String startDateString = format.format(calendar.getTime());
+                calendar.setTime(dueDate);
+                calendar.add(Calendar.DATE, dateSeparatedInDays);
+                String dueDateString = format.format(calendar.getTime());
+                job = new Job("Jane Example Job "+i, "Jane Example Job "+i,
+                        dueDateString, startDateString);
+                job.setRenovationRecord(recordJane);
+                job.setType("Carpentry");
+                job.setIsPosted(true);
+                jobService.addJob(job);
+                dateSeparatedInDays += 4;
+            }
 
             Random rand = new Random();
             for (int i = 1; i <= 200; i++) {

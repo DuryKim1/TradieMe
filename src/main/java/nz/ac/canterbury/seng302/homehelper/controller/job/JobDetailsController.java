@@ -222,10 +222,14 @@ public class JobDetailsController {
      * @param quoteId The id of the quote which is getting accepted
      * @param retract A boolean for if a quotes job should be retracted or not
      * @param principal the currently authenticated user
-     * @return Redirects user back to the my-quotes page
+     * @param jobId the id of the job to which the quote belongs to
+     * @param fromSearch boolean stating if the job details page was accessed from the search page
+     * @param expensesPage the current page on the expenses tab
+     * @param quotesPage the current page on the quotes tab
+     * @return Redirects user back to the Job Details page
      */
     @PostMapping("/my-renovations/job-details/accept-quote")
-    public String acceptQuote(@RequestParam(name = "quoteId") long quoteId,
+    public String acceptQuoteJobDetails(@RequestParam(name = "quoteId") long quoteId,
                               @RequestParam(name = "retract") boolean retract,
                               Principal principal,
                               @RequestParam(name = "jobId") long jobId,

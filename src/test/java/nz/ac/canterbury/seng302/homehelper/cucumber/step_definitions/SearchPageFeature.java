@@ -63,7 +63,7 @@ public class SearchPageFeature {
         locationQueryService = Mockito.mock(LocationQueryService.class);
         jobService = Mockito.mock(JobService.class);
         searchPageController = new SearchPageController(renovationRecordService, userService, tagService);
-        homePageController = new HomePageController(renovationRecordService, userService);
+        homePageController = new HomePageController(renovationRecordService, userService, jobService);
         expenseService = Mockito.mock(ExpenseService.class);
         renovationDetailsController = new RenovationDetailsController(renovationRecordService, userService, jobService, tagService, expenseService);
 

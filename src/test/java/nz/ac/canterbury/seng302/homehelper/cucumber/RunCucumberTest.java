@@ -13,8 +13,6 @@ import org.springframework.test.context.ContextConfiguration;
 
 import java.security.Principal;
 
-import static org.mockito.Mockito.when;
-
 @Suite
 @IncludeEngines("cucumber")
 @SelectClasspathResource("features/integration")

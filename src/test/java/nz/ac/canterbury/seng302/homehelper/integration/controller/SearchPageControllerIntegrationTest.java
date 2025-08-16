@@ -18,6 +18,7 @@ import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -31,6 +32,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
+@ActiveProfiles("test")
 public class SearchPageControllerIntegrationTest {
     @SpyBean
     private RenovationRecordService renovationRecordService;
@@ -78,6 +80,17 @@ public class SearchPageControllerIntegrationTest {
                 .andExpect(view().name("searchResultsTemplate"))
                 .andExpect(model().attribute("searchString", "test"));
     }
+
+
+    @Test
+    public void getSearchPageEmojiSearch() throws Exception {
+        mockMvc.perform(get("/search")
+                .param("searchString", "🤣").principal(authentication))
+                .andExpect(status().isOk())
+                .andExpect(view().name("searchResultsTemplate"))
+                .andExpect(model().attribute("searchString", "🤣"));
+    }
+
 
     @Test
     public void postSearch() throws Exception {
@@ -200,4 +213,5 @@ public class SearchPageControllerIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attribute("tagErrorMessage", TagService.FIVE_TAGS_ALREADY_EXIST));
     }
+
 }

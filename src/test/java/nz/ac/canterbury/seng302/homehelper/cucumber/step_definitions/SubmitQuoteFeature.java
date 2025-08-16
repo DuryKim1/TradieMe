@@ -6,7 +6,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobListingController;
-import nz.ac.canterbury.seng302.homehelper.controller.job.SubmitQuoteController;
+import nz.ac.canterbury.seng302.homehelper.controller.quote.SubmitQuoteController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
@@ -17,7 +17,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -87,6 +86,8 @@ public class SubmitQuoteFeature {
 
         postedJob = new Job("Job", "Job", "02/02/2026", "01/01/2026");
         record = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
+        record.setCity("Auckland");
+        record.setSuburb("Auckland Central");
         user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         userService.addUser(user);
         renovationRecordService.addRenovationRecord(record);
@@ -125,7 +126,7 @@ public class SubmitQuoteFeature {
 
         mockMvc.perform(get("/my-renovations/job-details")
                         .param("jobId",  postedJob.getId().toString())
-                        .param("expense-page", "1")
+                        .param("expensesPage", "1")
                         .param("fromSearch", "true")
                         .principal(principal))
                 .andExpect(view().name("jobDetailsTemplate"));
@@ -163,7 +164,8 @@ public class SubmitQuoteFeature {
 
     @Then("the system saves the quote")
     public void the_system_saves_the_quote() {
-        Quote capturedQuote = quoteRepository.findById(1L).get();
+        List<Quote> capturedQuotes = quoteRepository.findAllByDescription("Hi");
+        Quote capturedQuote = capturedQuotes.getLast();
         Assertions.assertEquals("2", capturedQuote.getPrice());
         Assertions.assertEquals("10", capturedQuote.getWorkTime());
         Assertions.assertEquals("jane@doe.nz", capturedQuote.getEmail());

@@ -90,8 +90,7 @@
         </h3>
         <div class="list-group" th:each="record : ${results}">
             <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between">
-                <a th:href="@{/my-renovations/details?name={name}&id={id}&search=true-{searchPage}-{search}-{searchTags}
-                   (id=${record.getId()},name=${record.getName()},searchPage=${searchPage},search=${searchString},
+                <a th:href="@{/my-renovations/details(recordId=${record.getId()},searchPage=${searchPage},search=${searchString},
                    searchTags=${searchTags})}"
                    class="list-group-item-action text-decoration-none text-black">
                     <div th:text="${record.getName()}"></div>
@@ -196,18 +195,6 @@
             input.setSelectionRange(length, length);
         }
 
-        // Validates search string for emojis
-        document.getElementById("searchBtn").addEventListener("click", function(event) {
-            const searchString = document.getElementById("searchString").value;
-            // Regex pattern for checking for emojis was provided by Baeldung: https://www.baeldung.com/java-check-letter-emoji
-            const emojiRegex = /[\uD800-\uDBFF\uDC00-\uDFFF]+/u;
-            if (emojiRegex.test(searchString)) {
-                event.preventDefault();
-                document.getElementById("tagErrorMessage").textContent = "Search string contains invalid characters";
-                document.getElementById("tagsInput").style.border = "1px solid red";
-                document.getElementById('suggestions').innerHTML = '';
-            }
-        })
 
         // Gets the search string currently entered
         function getSearchString() {

@@ -6,7 +6,6 @@
     <title th:text="${job.getName()}"></title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
-    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <style>
         img {
             border: 5px solid #c7c7c7;
@@ -125,22 +124,21 @@
 <div th:replace="~{fragments/header :: header}"></div>
 <div class="container">
     <a class="button btn-primary m-3"
-       th:href="${fromSearch} ? ${session.jobListingPageUrl} : @{/my-renovations/details(name=${renovationRecord.name},id=${renovationRecord.id})} + '#nav-jobs'"
+       th:href="${fromSearch} ? ${session.jobListingPageUrl} : @{/my-renovations/details(recordId=${renovationRecord.getId()})} + (${fromCalendar}? '#nav-calendar' : '#nav-jobs')"
        th:text="${fromSearch} ? 'Back to search' : 'Back to renovation record'">
-    </a>
-
     </a>
     <nav>
         <div class="nav nav-tabs" id="nav-tab" role="tablist">
             <a class="nav-link active" id="nav-details-tab" data-bs-toggle="tab" href="#nav-details" type="button" role="tab" aria-controls="nav-details" aria-selected="true">Details</a>
             <a class="nav-link" id="nav-expenses-tab" data-bs-toggle="tab" href="#nav-expenses" type="button" role="tab" aria-controls="nav-expenses" aria-selected="false">Expenses</a>
+            <a class="nav-link" id="nav-quotes-tab" data-bs-toggle="tab" href="#nav-quotes" type="button" role="tab" aria-controls="nav-quotes" aria-selected="false">Quotes</a>
         </div>
     </nav>
     <div class="tab-content" id="nav-tabContent">
         <div class="tab-pane fade show active" id="nav-details" role="tabpanel" aria-labelledby="nav-details-tab">
             <div class="mt-xxl-3 mb-3">
                 <div class="header-container d-flex flex-column flex-md-row">
-                    <form th:action="@{/my-renovations/update-icon(id=${renovationRecord.getId()}, jobId=${job.getId()}, selectedIcon=${icon})}" method="post" >
+                    <form th:action="@{/my-renovations/update-icon(recordId=${renovationRecord.getId()}, jobId=${job.getId()}, selectedIcon=${icon})}" method="post" >
                         <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
                             <img class="job-icon"
                                  th:src="@{'/icons/' + ${job.getIcon() ?: 'plus-solid'} + '.svg'}"
@@ -172,8 +170,7 @@
                     </a>
 
                     <a th:if="${publicUser == false}"
-                       th:href="@{/my-renovations/edit-job(name=${renovationRecord.getName()},id=${renovationRecord.getId()},jobName=${job.getName()},
-                       jobId=${job.getId()})}" class="btn btn-secondary ms-2 mb-2 w-auto">
+                       th:href="@{/my-renovations/edit-job(recordId=${renovationRecord.getId()},jobId=${job.getId()})}" class="btn btn-secondary ms-2 mb-2 w-auto">
                         <i class="bi bi-x-circle"></i>Edit &#10000
                     </a>
 
@@ -231,8 +228,7 @@
                 <div class="header-container d-flex flex-content mb-3 mt-3">
                     <h3>Expense Breakdown</h3>
                     <a th:if="${publicUser == false}"
-                       th:href="@{/my-renovations/add-expense(name=${renovationRecord.getName()},id=${renovationRecord.getId()},jobName=${job.getName()},
-                                jobId=${job.getId()})}" class="btn btn-primary ms-4">
+                       th:href="@{/my-renovations/add-expense(recordId=${renovationRecord.getId()},jobId=${job.getId()})}" class="btn btn-primary ms-4">
                         Add Expense
                     </a>
                 </div>
@@ -253,53 +249,75 @@
                     </div>
                 </div>
             </div>
-            <div class="d-flex container justify-content-center">
-                <div class="d-block">
-                    <div th:if="${pages.size() > 1}">
-                        <div class="d-flex flex-column flex-md-row justify-content-center">
-                            <ul class="pagination mb-1 d-flex justify-content-center">
-                                <!-- First -->
-                                <li class="page-item" th:classappend="${expensePage == 1} ? 'disabled'">
-                                    <a class="page-link" th:href="@{/my-renovations/job-details(jobId=${job.getId()},expense-page=${1}, fromSearch=${fromSearch})} + '#nav-expenses'">First</a>
-                                </li>
-                                <!-- Prev -->
-                                <li class="page-item" th:classappend="${expensePage == 1} ? 'disabled'">
-                                    <a class="page-link" th:href="@{/my-renovations/job-details(jobId=${job.getId()},expense-page=${expensePage -1}, fromSearch=${fromSearch})} + '#nav-expenses'">Prev</a>
-                                </li>
-                            </ul>
-                            <ul class="pagination mb-1 d-flex justify-content-center">
-                                <!-- pages: -2,-1,+0,+1,+2 -->
-                                <li class="page-item" th:each="page : ${pages}" th:if="${expensePage -2 == page ||expensePage -1 == page || expensePage == page || expensePage +1 == page || expensePage +2 == page}" th:classappend="${page == expensePage} ? ' active'">
-                                    <a class="page-link" th:text="${page}" th:href="@{/my-renovations/job-details(jobId=${job.getId()},expense-page=${page}, fromSearch=${fromSearch})} + '#nav-expenses'"></a>
-                                </li>
-                            </ul>
-                            <ul class="pagination d-flex justify-content-center">
-                                <!-- Next -->
-                                <li class="page-item" th:classappend="${expensePage == lastPage} ? 'disabled'">
-                                    <a class="page-link" th:href="@{/my-renovations/job-details(jobId=${job.getId()},expense-page=${expensePage +1}, fromSearch=${fromSearch})} + '#nav-expenses'">Next</a>
-                                </li>
-                                <!-- Last -->
-                                <li class="page-item" th:classappend="${expensePage == lastPage} ? 'disabled'">
-                                    <a class="page-link" th:href="@{/my-renovations/job-details(jobId=${job.getId()},expense-page=${lastPage}, fromSearch=${fromSearch})} + '#nav-expenses'">Last</a>
-                                </li>
-                            </ul>
+            <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 20%);" id="expensesPagination">
+                <div th:replace="~{fragments/pagination.html :: page-navigation(
+                  @{/my-renovations/job-details(jobId=${job.getId()},quotesPage=${quotesPage},fromSearch=${fromSearch})},
+                  ${expensesResults},
+                  ${expensesPage},
+                  ${lastPageExpenses},
+                  'expensesPageNumber',
+                  'expensesPage',
+                  'expensesPageField',
+                  'expensesGoButton',
+                  'expensesPageFieldError')}">
+                </div>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="nav-quotes" role="tabpanel" aria-labelledby="nav-quotes-tab">
+            <div class="row row-cols-1 row-cols-md-3 g-4 mt-2">
+                <h4 th:if="${receivedQuotes.size() == 0}">No received quotes.</h4>
+                <div class="col" th:each="quote : ${receivedQuotes}">
+                    <div class="card h-100 shadow-sm">
+                        <div tabindex="0" type="button" class="card-body d-flex justify-content-between align-items-center" data-bs-toggle="modal" th:data-bs-target="'#quoteDetails-' + ${quote.id}">
+                            <div class="d-block">
+                                <h5 class="card-title" th:text="'For: ' + ${quote.getJob().getName()}"></h5>
+                                <h6 class="card-subtitle mb-2" th:text="'By ' + ${quote.getUser().getFirstName()} + ' ' + ${quote.getUser().getLastName()}"></h6>
+                                <h6 class="card-subtitle mb-2" th:text="'$'+${quote.getPrice()}+' for ' + ${quote.getWorkTime()}+'h'"></h6>
+                            </div>
+                            <div class="d-block">
+                                <div class="rounded-3 px-3 py-1" th:classappend='${quote.getStatus().toLowerCase()}' th:text="${quote.getStatus()}"></div>
+                            </div>
                         </div>
-                        <!-- Enter page field and go button -->
-                        <div th:if="${pages.size() > 1 && pages.get(pages.size() - 1) > 10}" class="ms-2 mb-3 d-flex justify-content-center">
-                            <form th:action="@{/my-renovations/job-details(jobId=${job.getId()},expense-page=${expensePage}, fromSearch=${fromSearch})}  + '#nav-expenses'" method="post">
-                                <div class="input-group">
-                                    <input type="text" class="form-control w-25" placeholder="Enter page number" id="pageNumber"
-                                           th:name="pageNumber" th:value="${pageNumber}">
-                                    <button id="pageNumberBtn" class="btn btn-primary" type="submit">Go</button>
+                    </div>
+
+                    <div class="modal fade" th:id="'quoteDetails-' + ${quote.id}" tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" th:text="'$' + ${quote.getPrice()} + ' for ' + ${quote.getWorkTime()} + 'h'"></h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                 </div>
-                                <div id="pageNumberErrorMessage" th:text="${pageNumberErrorMessage}" class="invalid-feedback d-block"></div>
-                            </form>
+                                <div class="modal-body">
+                                    <h6 th:text="'For: ' + ${quote.getJob().getName()}"></h6>
+                                    <h6 th:text="'By: ' + ${quote.getUser().getFirstName()} + ' ' + ${quote.getUser().getLastName()}"></h6>
+                                    <h6 th:text="${quote.getDescription()}"></h6>
+                                    <h6 th:text="'Email: ' + ${quote.getEmail()}"></h6>
+                                </div>
+                                <div class="modal-footer">
+                                    <button th:if="${quote.getStatus().equals('Pending')}" type="button" data-bs-dismiss="modal"
+                                            class="detailsModalAccept btn btn-success" th:data-quote-id="${quote.getId()}">Accept</button>
+                                    <button th:if="${quote.getStatus().equals('Pending')}" type="submit" class="btn btn-danger" data-bs-dismiss="modal">Reject</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+            <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 20%);" id="quotesPagination">
+                <div th:replace="~{fragments/pagination.html :: page-navigation(
+                  @{/my-renovations/job-details(jobId=${job.getId()},expensesPage=${expensesPage},fromSearch=${fromSearch})},
+                  ${quotesResults},
+                  ${quotesPage},
+                  ${lastPageQuotes},
+                  'quotesPageNumber',
+                  'quotesPage',
+                  'quotesPageField',
+                  'quotesGoButton',
+                  'quotesPageFieldError')}">
+                </div>
+            </div>
         </div>
-    </div>
+        </div>
 </div>
 <script>
     // Job icon buttons
@@ -331,6 +349,11 @@
             });
         });
 
+        window.addEventListener('unload', function () {
+            if ('[[${fromCalendar}]]') {
+                localStorage.setItem("lastViewedJobFromCalendar", '[[${jobId}]]');
+            }
+        });
 
         document.addEventListener('click', function (event) {
             const isClickInside = event.target.closest('.dropdown, .icon-picker-btn');
@@ -358,6 +381,55 @@
                 }
             })
         }
+
+        const tabLinks = document.querySelectorAll('a[data-bs-toggle="tab"]');
+        tabLinks.forEach(tab => {
+            tab.addEventListener('shown.bs.tab', function (e) {
+                localStorage.setItem('activeTab', e.target.getAttribute('href'));
+            });
+        });
+
+        const activeTab = localStorage.getItem('activeTab');
+        if (activeTab) {
+            const tabTrigger = document.querySelector(`a[href="${activeTab}"]`);
+            if (tabTrigger) {
+                new bootstrap.Tab(tabTrigger).show();
+            }
+        }
+    });
+
+    function positionPagination() {
+        const lastPageExpenses = "[[${lastPageExpenses}]]"
+        const lastPageQuotes = "[[${lastPageQuotes}]]"
+        let offsetExpenses;
+        let offsetQuotes;
+        if (isTouchDevice()) {
+            offsetExpenses = 0;
+            offsetQuotes = 0;
+            document.getElementById("expensesPagination").style.position = `relative`;
+            document.getElementById("quotesPagination").style.position = `relative`;
+        } else {
+            offsetExpenses = lastPageExpenses >= 10 ? 10 : 200;
+            offsetQuotes = lastPageQuotes >= 10 ? 10 : 200;
+            document.getElementById("expensesPagination").style.position = `absolute`;
+            document.getElementById("quotesPagination").style.position = `absolute`;
+        }
+        document.getElementById("expensesPagination").style.transform = `translate(-50%, -${offsetExpenses}%)`;
+        document.getElementById("quotesPagination").style.transform = `translate(-50%, -${offsetQuotes}%)`;
+    }
+
+    function isTouchDevice() {
+        return (('ontouchstart' in window) ||
+                (navigator.maxTouchPoints > 0) ||
+                (navigator.msMaxTouchPoints > 0)) ||
+            window.innerWidth < 768 ||
+            window.innerHeight < 768;
+    }
+    window.addEventListener('resize', function() {
+        positionPagination();
+    });
+    window.addEventListener('load', function() {
+        positionPagination();
     });
 </script>
 </body>

@@ -1,14 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import jakarta.persistence.Tuple;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -74,14 +75,13 @@ public class RenovationRecordService {
 
     /**
      * Gets the renovation record and validates it belongs to a user
-     * @param name name of the renovation record
      * @param id unique id of the renovation record
      * @param email email address of user who owns the renovation record
      * @return The renovation record if it exists and belongs to the user, otherwise null is returned
      */
-    public RenovationRecord getAndAuthenticateRecord(String name, long id, String email) {
+    public RenovationRecord getAndAuthenticateRecord(long id, String email) {
         RenovationRecord record = getRecordById(id);
-        record = (record != null && record.authenticatePage(name, id, email)) ? record : null;
+        record = (record != null && record.authenticatePage(id, email)) ? record : null;
         return record;
     }
 
@@ -385,9 +385,35 @@ public class RenovationRecordService {
      * @return a location string
      */
     public static String writeLocationString(RenovationRecord renovationRecord) {
+        String suburb = renovationRecord.getSuburb();
+        suburb = (suburb == null || suburb.isEmpty()) ? "" : suburb + ", ";
+
         return renovationRecord.getCity() == null ? "Location not set by owner" :
                 renovationRecord.getStreetAddress() + ", "
-                        + renovationRecord.getSuburb() + ", "
+                        + suburb
                         + renovationRecord.getCity();
+    }
+
+    /**
+     * Gets all the city suburb pairs from the database
+     * @return Map of cities which have a list of all the suburbs which are linked to them
+     */
+    public Map<String, List<String>> getCityAndSuburb() {
+        Map<String, List<String>> cityAndSuburb = new HashMap<>();
+        List<Tuple> locations = renovationRecordRepository.findCitySuburbs();
+        for (Tuple location: locations) {
+            if (cityAndSuburb.containsKey(location.get(0).toString())) {
+                cityAndSuburb.get(location.get(0).toString()).add(location.get(1).toString());
+            } else {
+                cityAndSuburb.put(location.get(0).toString(), new ArrayList<String>());
+                if (location.get(1) != null) {
+                    cityAndSuburb.get(location.get(0).toString()).add(location.get(1).toString());
+                } else {
+                    cityAndSuburb.get(location.get(0).toString()).add("");
+                }
+
+            }
+        }
+        return cityAndSuburb;
     }
 }

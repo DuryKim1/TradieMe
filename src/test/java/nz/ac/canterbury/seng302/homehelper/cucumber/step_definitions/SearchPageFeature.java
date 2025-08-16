@@ -63,7 +63,7 @@ public class SearchPageFeature {
         locationQueryService = Mockito.mock(LocationQueryService.class);
         jobService = Mockito.mock(JobService.class);
         searchPageController = new SearchPageController(renovationRecordService, userService, tagService);
-        homePageController = new HomePageController(renovationRecordService, userService);
+        homePageController = new HomePageController(renovationRecordService, userService, jobService);
         expenseService = Mockito.mock(ExpenseService.class);
         renovationDetailsController = new RenovationDetailsController(renovationRecordService, userService, jobService, tagService, expenseService);
 
@@ -92,7 +92,7 @@ public class SearchPageFeature {
         Mockito.when(principal.getName()).thenReturn(renovationRecord.getUserEmail());
 
         mockMvc.perform(post("/my-renovations/details/update-public-status")
-                        .param("id", renovationRecord.getId().toString())
+                        .param("recordId", renovationRecord.getId().toString())
                         .param("public", String.valueOf(Objects.equals(publicStatus, "Public")))
                 .principal(principal));
     }

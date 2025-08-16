@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import org.slf4j.Logger;
@@ -11,6 +12,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Service for helping with quotes
@@ -21,7 +24,6 @@ public class QuoteService {
 
     private final QuoteRepository quoteRepository;
     private final ValidationService validationService;
-
 
     public static final String QUOTE_PRICE_EMPTY = "Quote price cannot be empty";
     public static final String QUOTE_PRICE_INVALID = "Quote price must only include positive numbers, including decimal point numbers";
@@ -35,11 +37,58 @@ public class QuoteService {
 
     public static final Integer maxWorkTimeLength = 5;
 
-
     @Autowired
     public QuoteService(QuoteRepository quoteRepository, ValidationService validationService) {
         this.quoteRepository = quoteRepository;
         this.validationService = validationService;
+    }
+
+    /**
+     * Gets all quotes in storage
+     * @return List of all quotes in storage
+     */
+    public List<Quote> getAllQuotes() {
+        return quoteRepository.findAll();
+    }
+
+    /**
+     * Gets all quotes sent by the user with a certain ID
+     * @param userId ID of the user
+     * @return List of all quotes by the user with a certain ID
+     */
+    public List<Quote> getQuotesByUserId(Long userId) {
+        return quoteRepository.findAllByUserId(userId);
+    }
+
+    /**
+     * Gets all quotes that have been sent for a certain job
+     * @param jobId ID of the job
+     * @return List of all quotes for all jobs in the job list
+     */
+    public List<Quote> getQuotesByJobId(Long jobId) {
+        return quoteRepository.findAllByJobId(jobId);
+    }
+
+    /**
+     * Gets the quotes sent by a user, filtered with a given status. If status is null then the
+     * filter is ignored.
+     * @param userEmail the email of the user that sent the quotes.
+     * @param status the status used to filter the quotes
+     * @return a list of quotes sent by a user filtered with a given status.
+     */
+    public List<Quote> getSentQuotes(String userEmail, String status) {
+        return quoteRepository.findSentQuotes(userEmail, status);
+    }
+
+    /**
+     * Gets the received quotes of jobs owned by a given user. The quotes are filtered to a
+     * status. If the status is null then the filter is ignored.
+     * @param userEmail the email of the owner of the jobs for which quotes have been sent to.
+     * @param status the status used to filter the quotes.
+     * @return a list of quotes received by a user filtered with a given status.
+     */
+    public List<Quote> getReceivedQuotes(String userEmail, String status) {
+        return quoteRepository.findReceivedQuotes(userEmail, status);
     }
 
     /**
@@ -149,11 +198,6 @@ public class QuoteService {
      */
     public Boolean checkIfAlreadyQuoted(User user, Job job) {
         List<Quote> quotes = quoteRepository.findAllByUser(user);
-        logger.info("Checking if user {} has quoted job {}: found {}",
-                user.getId(), job.getId(), quotes.size());
-        for (Quote quote : quotes) {
-            logger.info(quote.getJob().getId().toString());
-        }
         if (quotes.isEmpty()) {
             return false;
         }
@@ -164,4 +208,28 @@ public class QuoteService {
         }
         return false;
     }
+
+    /**
+     * Finds a quote based of a quote id
+     * @param id a quote id
+     * @return Returns a quote or null if no quote exists with given id
+     */
+    public Quote findQuoteById(Long id) {
+        return quoteRepository.findById(id).orElse(null);
+    }
+
+
+    /**
+     * Gets all quotes that have been sent for a certain list of jobs
+     * @param jobs List of jobs the quotes have been sent to
+     * @return List of all quotes for all jobs in the job list
+     */
+    public List<Quote> getQuotesByJobs(List<Job> jobs) {
+        List<Quote> quotes = new ArrayList<>();
+        for (Job job : jobs) {
+            quotes.addAll(quoteRepository.findAllByJobId(job.getId()));
+        }
+        return quotes;
+    }
+
 }

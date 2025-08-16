@@ -1,9 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
@@ -16,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Controller for the home page
@@ -28,11 +29,13 @@ public class HomePageController {
     private final RenovationRecordService renovationRecordService;
     private final UserService userService;
     private final JobService jobService;
+    private final QuoteService quoteService;
 
-    public HomePageController(RenovationRecordService renovationRecordService, UserService userService, JobService jobService) {
+    public HomePageController(RenovationRecordService renovationRecordService, UserService userService, JobService jobService, QuoteService quoteService) {
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
         this.jobService = jobService;
+        this.quoteService = quoteService;
     }
 
     /**
@@ -76,6 +79,14 @@ public class HomePageController {
             for (RenovationRecord record : renovationRecords) {
                 jobs.addAll(record.getJobs());
             }
+            List<Quote> quotes = quoteService.getQuotesByUserId(user.getId());
+            List<Job> quotedJobs = new ArrayList<>();
+            for (Quote quote : quotes) {
+                if (quote.getStatus() == "Accepted") {
+                    quotedJobs.add(quote.getJob());
+                }
+            }
+            jobs.addAll(quotedJobs);
             model.addAttribute("recordIds", jobs.stream().map(j -> j.getRenovationRecord().getId()).toList());
             model.addAttribute("jobIds", jobs.stream().map(Job::getId).toList());
             model.addAttribute("jobNames", jobs.stream().map(Job::getName).toList());
@@ -83,6 +94,7 @@ public class HomePageController {
             model.addAttribute("jobDueDates", jobService.convertJobDueDatesForCalendar(jobs));
             model.addAttribute("jobStatuses", jobs.stream().map(Job::getStatus).toList());
             model.addAttribute("jobWasModified", jobService.jobsWereModified(jobs));
+            model.addAttribute("isQuotedJob", jobs.stream().map(quotedJobs::contains).toList());
             model.addAttribute("publicUser", true);
 
             if (user != null && user.getProfilePicture() != null) {

@@ -68,6 +68,7 @@ public class JobDetailsController {
         try {
             boolean publicUser = false;
             logger.info("JobJob is" +jobId);
+            logger.info("JobJob is" + jobService.getJobById(jobId));
             Job job = jobService.getJobById(jobId);
             List<Expense> allExpenses = job.getExpenses();
             double totalCost = allExpenses.stream().mapToDouble(e -> Double.parseDouble(e.getCost()))

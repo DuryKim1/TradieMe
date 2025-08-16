@@ -672,8 +672,6 @@ public class JobService {
     public List<JobCardInfo> getJobCards(UserService userService, List<Job> jobs) {
         List<JobCardInfo> jobCards = new ArrayList<>();
         for (Job job : jobs.stream().filter(job -> job.getIsPosted()).toList()) {
-            System.out.println(job.getName());
-            System.out.println(job.getRenovationRecord().getName());
             User user = userService.getUser(job.getRenovationRecord().getUserEmail());
             jobCards.add(new JobCardInfo(
                     job.getName(),

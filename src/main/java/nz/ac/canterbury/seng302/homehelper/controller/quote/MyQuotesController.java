@@ -123,7 +123,7 @@ public class MyQuotesController {
             job.setIsPosted(false);
             jobService.addJob(job);
         }
-        quote.setStatus("accepted");
+        quote.setStatus("Accepted");
         quoteService.addQuote(quote);
 
         User user = quote.getUser();

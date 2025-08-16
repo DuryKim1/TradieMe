@@ -3,14 +3,12 @@ package nz.ac.canterbury.seng302.homehelper.controller.job;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
-import nz.ac.canterbury.seng302.homehelper.entity.Expense;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.time.Instant;
 import java.util.Objects;
 import java.util.List;
 
@@ -30,15 +29,19 @@ public class JobDetailsController {
     private final RenovationRecordService renovationRecordService;
     private final UserService userService;
     private final QuoteService quoteService;
+    private final EmailService emailService;
+    private final TaskScheduler taskScheduler;
 
     @Autowired
     public JobDetailsController(JobService jobService, RenovationRecordService renovationRecordService, UserService userService,
-                                ExpenseService expenseService, QuoteService quoteService) {
+                                ExpenseService expenseService, QuoteService quoteService, EmailService emailService, TaskScheduler taskScheduler) {
         this.jobService = jobService;
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
         this.expenseService = expenseService;
         this.quoteService = quoteService;
+        this.emailService = emailService;
+        this.taskScheduler = taskScheduler;
     }
 
     /**
@@ -212,5 +215,46 @@ public class JobDetailsController {
                     +"&expensesPage="+expensesPage
                     +"&quotesPage="+quotesPageNumber;
         }
+    }
+
+    /**
+     * Post mapping for accepting a quote
+     * @param quoteId The id of the quote which is getting accepted
+     * @param retract A boolean for if a quotes job should be retracted or not
+     * @param principal the currently authenticated user
+     * @return Redirects user back to the my-quotes page
+     */
+    @PostMapping("/my-renovations/job-details/accept-quote")
+    public String acceptQuote(@RequestParam(name = "quoteId") long quoteId,
+                              @RequestParam(name = "retract") boolean retract,
+                              Principal principal,
+                              @RequestParam(name = "jobId") long jobId,
+                              @RequestParam(name = "fromSearch") boolean fromSearch,
+                              @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
+                              @RequestParam(name = "quotesPage", required = false) Integer quotesPage) {
+        Quote quote = quoteService.findQuoteById(quoteId);
+        Job job = quote.getJob();
+        if (!Objects.equals(principal.getName(), job.getRenovationRecord().getUserEmail())) {
+            return "error";
+        }
+        if (retract) {
+            job.setIsPosted(false);
+            jobService.addJob(job);
+        }
+        quote.setStatus("Accepted");
+        quoteService.addQuote(quote);
+        User user = quote.getUser();
+        String email = user.getEmail();
+        taskScheduler.schedule(
+                () -> emailService.sendQuoteAcceptedEmail(email, job),
+                Instant.now()
+        );
+        return "redirect:/my-renovations/job-details?jobId="
+                +jobId
+                +"&fromSearch=" +fromSearch
+                +"&expensesPage="+expensesPage
+                +"&quotesPage="+quotesPage
+                +"#nav-quotes";
+
     }
 }

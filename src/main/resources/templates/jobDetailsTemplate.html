@@ -319,6 +319,50 @@
         </div>
         </div>
 </div>
+<!--Modal for accepting quotes-->
+<div class="modal fade" id="confirmAccept" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body">
+                Are you sure you want to accept this quote?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="acceptQuoteButton">Accept</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!--Modal for retracting job when accepting quote -->
+<div class="modal fade" id="retractJob" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body">
+                Do you want to retract the job now that you have accepted a quote?
+            </div>
+            <div class="modal-footer">
+                <form th:action="@{/my-renovations/job-details/accept-quote}" method="POST">
+                    <input type="hidden" name="quoteId" id="modalQuoteId">
+                    <input type="hidden" name="retract" id="retract" th:value="false">
+                    <input type="hidden" th:name="jobId" th:value="${jobId}">
+                    <input type="hidden" th:name="fromSearch" th:value="${fromSearch}">
+                    <input type="hidden" th:name="expensesPage" th:value="${expensesPage}">
+                    <input type="hidden" th:name="quotesPage" th:value="${quotesPage}">
+                    <button type="submit" class="btn btn-secondary" data-bs-dismiss="modal">Don't Retract</button>
+                </form>
+                <form th:action="@{/my-renovations/job-details/accept-quote}" method="POST">
+                    <input type="hidden" name="quoteId" id="modalQuoteId2">
+                    <input type="hidden" name="retract" id="retract2" th:value="true">
+                    <input type="hidden" th:name="jobId" th:value="${jobId}">
+                    <input type="hidden" th:name="fromSearch" th:value="${fromSearch}">
+                    <input type="hidden" th:name="expensesPage" th:value="${expensesPage}">
+                    <input type="hidden" th:name="quotesPage" th:value="${quotesPage}">
+                    <button type="submit" class="btn btn-primary" data-bs-dismiss="modal">Retract</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 <script>
     // Job icon buttons
     document.addEventListener('DOMContentLoaded', function () {
@@ -430,6 +474,42 @@
     });
     window.addEventListener('load', function() {
         positionPagination();
+    });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let confirmAccept = document.getElementById("confirmAccept");
+
+        confirmAccept.addEventListener("show.bs.modal", function (event) {
+            let button = event.relatedTarget;
+            let quoteId = button.getAttribute("data-quote-id");
+            document.getElementById("acceptQuoteButton").setAttribute("data-quote-id", quoteId);
+        });
+    });
+
+    document.querySelectorAll(".detailsModalAccept").forEach(button => {
+        button.addEventListener("click", () => {
+            const quoteId = button.getAttribute("data-quote-id");
+
+            document.getElementById("acceptQuoteButton").setAttribute("data-quote-id", quoteId);
+
+            const confirmAcceptModal = new bootstrap.Modal(document.getElementById("confirmAccept"))
+            confirmAcceptModal.show();
+        });
+    });
+    document.getElementById('acceptQuoteButton').addEventListener('click', function () {
+
+        const acceptModal = bootstrap.Modal.getInstance(document.getElementById('confirmAccept'));
+        acceptModal.hide();
+
+        document.getElementById('confirmAccept').addEventListener('hidden.bs.modal', function () {
+            const quoteId = document.getElementById("acceptQuoteButton").getAttribute("data-quote-id")
+            document.getElementById("modalQuoteId").value = quoteId;
+            document.getElementById("modalQuoteId2").value = quoteId;
+
+            const retractJobModal = new bootstrap.Modal(document.getElementById('retractJob'));
+            retractJobModal.show();
+        }, { once: true });
     });
 </script>
 </body>

@@ -124,6 +124,7 @@ public class QuotesTabFeature {
     public void i_am_on_the_details_page_of_a_job_i_ve_posted() throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
         System.out.println("JoJo is" + postedJob2.getId());
+        System.out.println("JoJo1 is" + postedJob1.getId());
         mockMvc.perform((get("/my-renovations/job-details"))
                         .param("jobId", postedJob2.getId().toString())
                         .param("fromSearch", "false")

@@ -24,7 +24,7 @@ import java.util.List;
 @Controller
 public class JobDetailsController {
     private final ExpenseService expenseService;
-    private final JobRepository jobRepository;
+//    private final JobRepository jobRepository;
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
     private final JobService jobService;
@@ -36,7 +36,7 @@ public class JobDetailsController {
 
     @Autowired
     public JobDetailsController(JobService jobService, RenovationRecordService renovationRecordService, UserService userService,
-                                ExpenseService expenseService, QuoteService quoteService, EmailService emailService, TaskScheduler taskScheduler, JobRepository jobRepository) {
+                                ExpenseService expenseService, QuoteService quoteService, EmailService emailService, TaskScheduler taskScheduler) {
         this.jobService = jobService;
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
@@ -44,7 +44,7 @@ public class JobDetailsController {
         this.quoteService = quoteService;
         this.emailService = emailService;
         this.taskScheduler = taskScheduler;
-        this.jobRepository = jobRepository;
+//        this.jobRepository = jobRepository;
     }
 
     /**
@@ -71,7 +71,7 @@ public class JobDetailsController {
             boolean publicUser = false;
             logger.info("JobJob is" +jobId);
             logger.info("JobJob is" + jobService.getJobById(jobId));
-            jobRepository.findAll().forEach(job -> logger.info(String.valueOf(job.getId())));
+//            jobRepository.findAll().forEach(job -> logger.info(String.valueOf(job.getId())));
             Job job = jobService.getJobById(jobId);
             List<Expense> allExpenses = job.getExpenses();
             double totalCost = allExpenses.stream().mapToDouble(e -> Double.parseDouble(e.getCost()))

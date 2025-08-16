@@ -48,6 +48,4 @@ public class LogInFeature {
     public void i_am_taken_to_the_registration_page() {
         Assertions.assertEquals("Sign Up", PlaywrightCucumberTest.page.locator("title").textContent());
     }
-
-
 }

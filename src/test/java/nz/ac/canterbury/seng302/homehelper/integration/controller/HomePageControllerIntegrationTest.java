@@ -12,24 +12,31 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.servlet.ModelAndView;
 
 import java.security.Principal;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 public class HomePageControllerIntegrationTest {
     @Autowired
@@ -48,8 +55,9 @@ public class HomePageControllerIntegrationTest {
     private RenovationRecordRepository renovationRecordRepository;
     @MockBean
     private Principal principal;
-
+//    @Autowired
     private MockMvc mockMvc;
+
     private User user;
     private User anotherUser;
     private RenovationRecord userRecord;
@@ -79,15 +87,19 @@ public class HomePageControllerIntegrationTest {
         job1 = new Job("job1", "job1", "28/03/2077", "28/02/2077");
         job1.setIsPosted(true);
         job1.setRenovationRecord(userRecord);
+        job1.setId(1L);
         job2 = new Job("job2", "job2", null, "28/02/2077");
         job2.setIsPosted(true);
         job2.setRenovationRecord(userRecord);
+        job2.setId(2L);
         job3 = new Job("job3", "job3", "28/03/2077", null);
         job3.setIsPosted(true);
         job3.setRenovationRecord(anotherUserRecord);
+        job3.setId(3L);
         job4 = new Job("job4", "job4", null, null);
         job4.setIsPosted(true);
         job4.setRenovationRecord(anotherUserRecord);
+        job4.setId(4L);
         postedJobs = List.of(job1, job2, job3, job4);
         when(jobRepository.findPostedJobs()).thenReturn(postedJobs);
     }
@@ -135,5 +147,33 @@ public class HomePageControllerIntegrationTest {
         assertTrue(jobCards.containsAll(expectedJobCards));
         assertEquals(jobCards.getFirst(), jobService.getJobCards(userService, List.of(job3)).getFirst());
         assertEquals(jobCards.get(1), jobService.getJobCards(userService, List.of(job1)).getFirst());
+    }
+
+    @Test
+    public void getLoggedInHomePage_UserHasNoRecentJobs_RecentJobsIsEmpty() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(get("/home")
+                        .param("name", "Jane")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        List<JobCardInfo> jobCards = (List<JobCardInfo>) mvcResult.getModelAndView().getModel().get("recentJobs");
+        Assertions.assertNotNull(jobCards);
+        assertTrue(jobCards.isEmpty());
+    }
+
+    @Test
+    public void getLoggedInHomePage_UserVisitsAJobPage_RecentJobsContainVisitedJob() throws Exception {
+        user.setRecentJobs(List.of(job3));
+
+        MvcResult mvcResult = mockMvc.perform(get("/home")
+                        .param("name", "Jane")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        List<JobCardInfo> jobCards = (List<JobCardInfo>) mvcResult.getModelAndView().getModel().get("recentJobs");
+        Assertions.assertNotNull(jobCards);
+        assertFalse(jobCards.isEmpty());
     }
 }

@@ -93,8 +93,10 @@ public class QuotesTabFeature {
         userService.addUser(user2);
         renovationRecordService.addRenovationRecord(record1);
         renovationRecordService.addRenovationRecord(record2);
-        jobService.addJob(postedJob1);
-        jobService.addJob(postedJob2);
+//        jobService.addJob(postedJob1);
+//        jobService.addJob(postedJob2);
+        postedJob1 = jobRepository.save(postedJob1);
+        postedJob2 = jobRepository.save(postedJob2);
         quote1 = new Quote("50", "12", user2.getEmail(), "123456", "Quote");
         quote1.setJob(postedJob1);
         quote1.setUser(user2);
@@ -122,6 +124,8 @@ public class QuotesTabFeature {
                     .param("jobId", postedJob2.getId().toString())
                         .param("fromSearch", "false")
                         .param("fromCalendar", "false")
+                        .param("expensesPage", "1")
+                        .param("quotesPage", "1")
                     .principal(principal))
                 .andExpect(view().name("jobDetailsTemplate"));
     }

@@ -1,3 +1,5 @@
+@SubmitQuote
+
 Feature: U10003 - As a tradie, I want to give a quote to the renovator on a job that has been posted so that I let them know my price and estimated time I am willing to spend on the job
    Scenario: AC1 - I can see the Submit Quote button on the details page of a posted job
     Given I am on the Available Jobs page

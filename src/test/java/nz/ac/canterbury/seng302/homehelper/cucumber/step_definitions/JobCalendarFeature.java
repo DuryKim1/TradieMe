@@ -58,14 +58,19 @@ public class JobCalendarFeature {
     private RenovationRecord record;
     private User user;
 
-    @Before
+    @Before("@JobCalender")
     public void setup() {
+        jobRepository.deleteAll();
+        userRepository.deleteAll();
+        renovationRecordRepository.deleteAll();
+
         when(principal.getName()).thenReturn("jane@doe.nz");
 
         postedJob = new Job("Job", "Job", "02/02/2026", "01/01/2026");
         record = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
         record.setId(1L);
         user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        userService.addUser(user);
         postedJob.setId(1L);
         postedJob.setIsPosted(true);
         postedJob.setExpenses(null);

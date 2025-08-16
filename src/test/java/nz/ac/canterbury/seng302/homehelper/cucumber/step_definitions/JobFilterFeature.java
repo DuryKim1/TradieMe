@@ -6,7 +6,13 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobListingController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
@@ -36,14 +42,28 @@ public class JobFilterFeature {
     private Principal principal;
     @Autowired
     private ValidationService validationService;
+    @Autowired
+    private JobRepository jobRepository;
+    @Autowired
+    private RenovationRecordRepository renovationRecordRepository;
+    @Autowired
+    private RenovationRecordService renovationRecordService;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private UserRepository userRepository;
     private MvcResult mvcResult;
 
     private Job postedJob;
     private RenovationRecord record;
     private User user;
 
-    @Before
+    @Before("@FilterJobs")
     public void setup() {
+        jobRepository.deleteAll();
+        userRepository.deleteAll();
+        renovationRecordRepository.deleteAll();
+
         when(principal.getName()).thenReturn("jane@doe.nz");
 
         postedJob = new Job("Job", "Job\uD83D\uDE00", "02/02/2026", "01/01/2026");
@@ -51,11 +71,25 @@ public class JobFilterFeature {
         record.setCity("Auckland");
         record.setSuburb("Epsom");
         user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        userService.addUser(user);
         postedJob.setId(1L);
         postedJob.setIsPosted(true);
         postedJob.setExpenses(null);
         postedJob.setRenovationRecord(record);
+        renovationRecordService.addRenovationRecord(record);
+        jobService.addJob(postedJob);
     }
+
+    @Given("I am on the Available Jobs page.")
+    public void i_am_on_the_available_jobs_page() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();
+
+        mockMvc.perform(get("/job-listings")
+                        .param("job-page", "1")
+                        .principal(principal))
+                .andExpect(view().name("jobListingPage"));
+    }
+
     @When("I enter {string} in the search bar and click filter results")
     public void i_enter_a_in_the_search_bar(String string) throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(jobListingController).build();

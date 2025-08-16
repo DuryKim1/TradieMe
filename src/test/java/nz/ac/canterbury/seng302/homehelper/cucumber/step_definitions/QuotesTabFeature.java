@@ -69,12 +69,14 @@ public class QuotesTabFeature {
 
     @Before("@JobDetailsTab")
     public void beforeAll() {
-        when(principal.getName()).thenReturn("jane@doe.nz");
+
 
         quoteRepository.deleteAll();
         jobRepository.deleteAll();
         userRepository.deleteAll();
         renovationRecordRepository.deleteAll();
+
+        when(principal.getName()).thenReturn("jane@doe.nz");
 
         postedJob1 = new Job("Job1", "Job1", "02/02/2026", "01/01/2026");
         postedJob2 = new Job("Job2", "Job2", "02/02/2026", "01/01/2026");
@@ -148,7 +150,6 @@ public class QuotesTabFeature {
     public void i_can_see_all_the_quotes_which_have_been_offered() {
         List<Quote> quotes = (List<Quote>) mvcResult.getModelAndView().getModel().get("receivedQuotes");
         Assertions.assertNotNull(quotes);
-        System.out.println(quotes.size());
     }
 
     @Then("I can reject a quote on the tab")

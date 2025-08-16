@@ -20,6 +20,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,6 +41,7 @@ import java.util.Random;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -68,6 +70,7 @@ public class MyQuotesControllerIntegrationTest {
     private MockMvc mockMvc;
 
     private List<Quote> quotes;
+    private Quote johnQuote;
     private List<RenovationRecord> records;
     private List<Job> jobs;
     private User user;
@@ -81,8 +84,8 @@ public class MyQuotesControllerIntegrationTest {
         Job jobJohn = new Job("Example Job John", "Example Job John", "13/10/2025", "13/10/2025");
         jobJane.setType("Carpentry");
         jobJohn.setType("Carpentry");
-        RenovationRecord recordJane = new RenovationRecord("janeRecord", "desc", List.of(), "jane@doe.com");
-        RenovationRecord recordJohn = new RenovationRecord("johnRecord", "desc", List.of(), "john@doe.com");
+        RenovationRecord recordJane = new RenovationRecord("janeRecord", "desc", List.of(), "jane@doe.nz");
+        RenovationRecord recordJohn = new RenovationRecord("johnRecord", "desc", List.of(), "john@doe.nz");
         renovationRecordService.addRenovationRecord(recordJane);
         renovationRecordService.addRenovationRecord(recordJohn);
         jobJane.setRenovationRecord(recordJane);
@@ -100,7 +103,6 @@ public class MyQuotesControllerIntegrationTest {
 
         quotes = new ArrayList<>();
 
-        when(quoteRepository.save(any(Quote.class))).then(i -> quotes.add(i.getArgument(0)));
         when(quoteRepository.findSentQuotes(anyString(), anyString()))
                 .then(i -> quotes.stream()
                         .filter(q -> i.getArgument(0) != null && q.getUser().getEmail().equalsIgnoreCase(i.getArgument(0)) && q.getStatus().equalsIgnoreCase(i.getArgument(1)))
@@ -117,15 +119,21 @@ public class MyQuotesControllerIntegrationTest {
                 quoteJohn.setJob(jobJane);
                 quoteJohn.setUser(john);
                 quoteJohn.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
-                quoteService.addQuote(quoteJohn);
+                quotes.add(quoteJohn);
 
                 Quote quoteJane = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
                 quoteJane.setJob(jobJohn);
                 quoteJane.setUser(jane);
                 quoteJane.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
-                quoteService.addQuote(quoteJane);
+                quotes.add(quoteJane);
             } catch (Exception e) {}
         }
+        johnQuote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
+        johnQuote.setJob(jobJohn);
+        johnQuote.setUser(jane);
+        johnQuote.setStatus("Pending");
+        quotes.add(johnQuote);
+
     }
 
     @Test
@@ -185,5 +193,22 @@ public class MyQuotesControllerIntegrationTest {
         for (Quote quote : sentQuotes) {
             Assertions.assertEquals(status.toLowerCase(), quote.getStatus().toLowerCase());
         }
+    }
+
+    @Test
+    public void rejectQuotesTest() throws Exception {
+
+        when(quoteRepository.findById(1L)).thenReturn(Optional.ofNullable(johnQuote));
+        MvcResult mvcResult = mockMvc.perform(post("/reject-quote")
+                        .param("quoteId", "1")
+                        .principal(principalJohn))
+                .andExpect(view().name("redirect:/my-quotes"))
+                .andReturn();
+
+        ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
+        Mockito.verify(quoteRepository).save(quoteCaptor.capture());
+
+        Quote quote = quoteCaptor.getValue();
+        Assertions.assertEquals("rejected", quote.getStatus().toLowerCase());
     }
 }

@@ -34,12 +34,11 @@ public class JobFormControllerTest {
     private Principal principal;
     @Mock
     private Model model;
-    private RenovationRecord renovationRecord;
     private Job job;
 
     @BeforeEach
     public void setUp() {
-        renovationRecord = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
+        RenovationRecord renovationRecord = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
         renovationRecord.setId(1L);
         job = new Job("Job", "Job", null, null);
         job.setId(1L);
@@ -49,14 +48,14 @@ public class JobFormControllerTest {
 
     @Test
     public void getCreateJobForm_RecordExists_JobFormTemplateReturned() {
-        String viewName = jobFormController.getCreateJobForm(1L, "", principal, model);
+        String viewName = jobFormController.getCreateJobForm(1L, "", false, principal, model);
         assertEquals("jobFormTemplate", viewName);
     }
 
     @Test
     public void getCreateJobForm_RecordDoesNotExist_JobFormTemplateReturned() {
         when(renovationRecordService.getAndAuthenticateRecord(anyLong(), anyString())).thenReturn(null);
-        String viewName = jobFormController.getCreateJobForm(1L, "", principal, model);
+        String viewName = jobFormController.getCreateJobForm(1L, "", false, principal, model);
         assertEquals("error", viewName);
     }
 

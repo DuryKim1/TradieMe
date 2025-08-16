@@ -48,6 +48,7 @@ public class JobFormController {
     public String getCreateJobForm(
             @RequestParam(name = "recordId") long recordId,
             @RequestParam(name = "search", required = false) String search,
+            @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations/create-job");
@@ -58,7 +59,7 @@ public class JobFormController {
             model.addAttribute("renoRooms", "[" + String.join("`", record.getRooms().stream().map(Room::getName).toList()) + "]");
             model.addAttribute("descriptionLength", "0/512");
             model.addAttribute("search", search);
-            model.addAttribute("fromCalendar", false);
+            model.addAttribute("fromCalendar", fromCalendar);
             return "jobFormTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());

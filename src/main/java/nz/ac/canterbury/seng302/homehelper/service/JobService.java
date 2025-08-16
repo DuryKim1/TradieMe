@@ -101,9 +101,26 @@ public class JobService {
      * Gets all posted jobs in database storage
      * @return All posted jobs currently saved in storage
      */
-    public List<Job> getPostedJobsFromOtherOwners(String userEmail) {
-        return jobRepository.findPostedJobs().stream().filter(
-                job -> !job.getRenovationRecord().getUserEmail().equals(userEmail)).toList();
+    public List<Job> getRecommendedPostedJobs(User user) {
+        List<Job> postedJobs = new ArrayList<>(jobRepository.findPostedJobs().stream().filter(
+                job -> !job.getRenovationRecord().getUserEmail().equals(user.getEmail())).toList());
+
+        List<Job> nearbyJobs = postedJobs.stream().filter(
+                j -> j.getRenovationRecord().getCity() != null &&
+                        Objects.equals(j.getRenovationRecord().getCity().toUpperCase(), user.getCity().toUpperCase())).toList();
+        Collections.shuffle(postedJobs);
+
+        for (Job job : nearbyJobs) {
+            postedJobs.remove(job);
+            postedJobs.addFirst(job);
+        }
+
+        int maxRecommendedJobs = 6;
+        if (postedJobs.size() > maxRecommendedJobs) {
+            postedJobs = postedJobs.subList(0, maxRecommendedJobs);
+        }
+
+        return postedJobs;
     }
 
     /**

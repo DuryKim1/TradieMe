@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -26,16 +28,21 @@ public class MyQuotesController {
     private RenovationRecordService renovationRecordService;
     private JobService jobService;
     private UserService userService;
+    private final TaskScheduler taskScheduler;
+    private final EmailService emailService;
+
 
     private final List<String> QUOTES_STATES = List.of("pending", "accepted", "rejected");
 
     @Autowired
     public MyQuotesController(QuoteService quoteService, RenovationRecordService renovationRecordService,
-                              JobService jobService, UserService userService) {
+                              JobService jobService, UserService userService, TaskScheduler taskScheduler, EmailService emailService) {
         this.quoteService = quoteService;
         this.renovationRecordService = renovationRecordService;
         this.jobService = jobService;
         this.userService = userService;
+        this.taskScheduler = taskScheduler;
+        this.emailService = emailService;
     }
 
     /**
@@ -62,6 +69,13 @@ public class MyQuotesController {
         }
 
         User user = userService.getUser(principal.getName());
+        List<Quote> sentQuotes = quoteService.getQuotesByUserId(user.getId());
+        List<RenovationRecord> records = renovationRecordService.getRenovationRecordsByOwner(principal.getName());
+        List<Job> jobs = new ArrayList<>();
+        for (RenovationRecord record : records) {
+            jobs.addAll(record.getJobs());
+        }
+        List<Quote> receivedQuotes = quoteService.getQuotesByJobs(jobs);
         model.addAttribute("loggedIn", true);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         model.addAttribute("status", status == null ? "Filter Status" : status);
@@ -106,4 +120,38 @@ public class MyQuotesController {
             return "redirect:/my-quotes?sentPage=" + sentPage + "&receivedPage=" + receivedPageNumber + "&status=" + status;
         }
     }
+
+    /**
+     * Post mapping for rejecting a quote
+     * @param quoteId The id of the quote which is getting rejected
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the currently authenticated user
+     * @return Redirects user back to the my-quotes page
+     */
+    @PostMapping("/reject-quote")
+    public String rejectQuote(@RequestParam(name = "quoteId") long quoteId,
+                              Model model, Principal principal) {
+        Quote quote = quoteService.findQuoteById(quoteId);
+        System.out.println(quote.getJob().getName() + "record: " + quote.getJob().getRenovationRecord().getUserEmail());
+        System.out.println(principal.getName());
+        if (quote.getJob().getRenovationRecord().getUserEmail().equals(principal.getName())) {
+            System.out.println("Made it");
+            Job job = quote.getJob();
+
+            quote.setStatus("Rejected");
+            quoteService.addQuote(quote);
+            User user = quote.getUser();
+            String email = user.getEmail();
+            taskScheduler.schedule(
+                    () -> emailService.sendQuoteRejectedEmail(email, job),
+                    Instant.now()
+            );
+
+        }
+        else {
+            System.out.println("Didn't make it");
+        }
+        return "redirect:/my-quotes";
+    }
+
 }

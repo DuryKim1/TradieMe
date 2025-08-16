@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -63,13 +62,10 @@ public class HomePageController {
                 return "redirect:/registration-code";
             }
 
-            List<Job> jobs = jobService.getPostedJobsFromOtherOwners(principal.getName());
-            if (jobs.size() > 6) {
-                jobs = jobs.subList(0, 6);
-            }
+            List<Job> recommendedPostedJobs = jobService.getRecommendedPostedJobs(user);
             model.addAttribute("name", name);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            model.addAttribute("recommendedJobs", jobService.getJobCards(userService, jobs));
+            model.addAttribute("recommendedJobs", jobService.getJobCards(userService,  recommendedPostedJobs));
             model.addAttribute("recentJobs", jobService.getJobCards(userService, user.getRecentJobs()));
             if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());

@@ -84,11 +84,9 @@ public class QuotesTabFeature {
         record2 = new RenovationRecord("Record1", "Record1", List.of(), "calan@meechang.nz");
         user1 = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         user2 = new User("Calan", "Meechang", "calan@meechang.nz", "P4$$word", null, null);
-//        postedJob1.setId(1L);
         postedJob1.setIsPosted(true);
         postedJob1.setExpenses(null);
         postedJob1.setRenovationRecord(record1);
-//        postedJob2.setId(2L);
         postedJob2.setIsPosted(true);
         postedJob2.setExpenses(null);
         postedJob2.setRenovationRecord(record2);
@@ -96,8 +94,6 @@ public class QuotesTabFeature {
         userService.addUser(user2);
         renovationRecordService.addRenovationRecord(record1);
         renovationRecordService.addRenovationRecord(record2);
-//        jobService.addJob(postedJob1);
-//        jobService.addJob(postedJob2);
         postedJob1 = jobRepository.save(postedJob1);
         postedJob2 = jobRepository.save(postedJob2);
         quote1 = new Quote("50", "12", user2.getEmail(), "123456", "Quote");

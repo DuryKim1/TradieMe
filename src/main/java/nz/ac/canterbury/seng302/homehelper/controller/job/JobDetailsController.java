@@ -24,7 +24,6 @@ import java.util.List;
 @Controller
 public class JobDetailsController {
     private final ExpenseService expenseService;
-//    private final JobRepository jobRepository;
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
     private final JobService jobService;
@@ -44,7 +43,6 @@ public class JobDetailsController {
         this.quoteService = quoteService;
         this.emailService = emailService;
         this.taskScheduler = taskScheduler;
-//        this.jobRepository = jobRepository;
     }
 
     /**
@@ -71,7 +69,6 @@ public class JobDetailsController {
             boolean publicUser = false;
             logger.info("JobJob is" +jobId);
             logger.info("JobJob is" + jobService.getJobById(jobId));
-//            jobRepository.findAll().forEach(job -> logger.info(String.valueOf(job.getId())));
             Job job = jobService.getJobById(jobId);
             List<Expense> allExpenses = job.getExpenses();
             double totalCost = allExpenses.stream().mapToDouble(e -> Double.parseDouble(e.getCost()))
@@ -231,7 +228,7 @@ public class JobDetailsController {
      * @param fromSearch boolean stating if the job details page was accessed from the search page
      * @param expensesPage the current page on the expenses tab
      * @param quotesPage the current page on the quotes tab
-     * @return Redirects user back to the my-quotes page
+     * @return Redirects user back to the Job Details page
      */
     @PostMapping("/my-renovations/job-details/reject-quote")
     public String rejectQuoteJobDetails(@RequestParam(name = "quoteId") long quoteId,

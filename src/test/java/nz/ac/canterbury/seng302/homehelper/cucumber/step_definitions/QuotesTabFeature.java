@@ -99,7 +99,6 @@ public class QuotesTabFeature {
         quote1.setJob(postedJob1);
         quote1.setUser(user2);
         quote1.setStatus("Pending");
-//        quote1.setId(1L);
         quote1 = quoteRepository.save(quote1);
 
 
@@ -152,6 +151,19 @@ public class QuotesTabFeature {
                     .param("fromSearch", "false")
                     .param("expensesPage", "1")
                     .param("quotesPage", "1"))
+                .andReturn();
+        Assertions.assertEquals("Rejected", quoteService.findQuoteById(quote1.getId()).getStatus());
+    }
+
+    @When("I reject a quote on the tab")
+    public void i_reject_a_quote_on_the_tab() throws Exception {
+        mvcResult = mockMvc.perform((post("/my-renovations/job-details/reject-quote"))
+                        .param("jobId", postedJob2.getId().toString())
+                        .principal(principal)
+                        .param("quoteId", quote1.getId().toString())
+                        .param("fromSearch", "false")
+                        .param("expensesPage", "1")
+                        .param("quotesPage", "1"))
                 .andReturn();
         Assertions.assertEquals("Rejected", quoteService.findQuoteById(quote1.getId()).getStatus());
     }

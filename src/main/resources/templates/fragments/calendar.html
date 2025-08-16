@@ -14,7 +14,12 @@
             const holdDelay = 500;
             const doubleClickDelay = 250;
             let longPressTimer;
+            let homepage = false;
             let recordId = `[[${recordId}]]`;
+            let recordIds = `[[${recordIds}]]`;
+            if (recordId === "null") {
+                homepage = true;
+            }
             let jobIds = `[[${jobIds}]]`;
             jobIds = jobIds.slice(1, -1).split(", ");
             let jobNames = `[[${jobNames}]]`;
@@ -31,12 +36,20 @@
             localStorage.removeItem("lastViewedJobFromCalendar");
             let jobs = [];
             for (let i = 0; i < jobNames.length; i++) {
+                let editJobFormUrl = '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true'
+                let addJobUrl = '../my-renovations/create-job?recordId='+recordId+'&fromCalendar=true'
+                if (homepage) {
+                    editJobFormUrl = '../my-renovations/edit-job?recordId='+recordIds[i]+'&jobId='+jobIds[i]+'&fromCalendar=true'
+                    addJobUrl = '../my-renovations/create-job?recordId='+recordIds[i]+'&fromCalendar=true'
+
+                }
                 let job = {
                     title: jobNames[i],
                     id: jobIds[i],
                     extendedProps: {
-                        editJobFormUrl: '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true',
-                        viewJobUrl: '../my-renovations/job-details?jobId='+jobIds[i]+'&fromCalendar=true'
+                        editJobFormUrl: editJobFormUrl,
+                        viewJobUrl: '../my-renovations/job-details?jobId='+jobIds[i]+'&fromCalendar=true',
+                        addJobUrl: addJobUrl
                     }
                 }
                 if (jobStartDates[i] !== "null" && jobDueDates[i] !== "null") {
@@ -144,7 +157,7 @@
                         if (e.target.closest('.fc-event')) return;
 
                         console.log("Desktop double click on day:", info.dateStr);
-                        onDayDoubleClick(info);
+                        window.location = info.event.extendedProps.addJobUrl;
                     });
 
                     // Mobile long press on day
@@ -154,7 +167,7 @@
 
                             longPressTimer = setTimeout(() => {
                                 console.log("Mobile long press on day:", info.dateStr);
-                                onDayDoubleClick(info);
+                                window.location = info.event.extendedProps.addJobUrl;
                             }, holdDelay);
                         }, { passive: true });
 
@@ -211,9 +224,15 @@
                     break;
                 }
             }
-            document.querySelector('#nav-calendar-tab').addEventListener('shown.bs.tab', function () {
+            let calendarTab = document.querySelector('#nav-calendar-tab')
+            if (calendarTab != null) {
+                calendarTab.addEventListener('shown.bs.tab', function () {
+                    calendar.render();
+                });
+            } else {
                 calendar.render();
-            });
+            }
+
             // JavaScript code for changing the month names on the calendar pagination buttons was provided by ChatGPT
             function updateMonthButtons() {
                 let currentDate = calendar.getDate();
@@ -250,9 +269,13 @@
                 return window.innerWidth < 768 || window.innerHeight < 768;
             }
 
-            function onDayDoubleClick(info) {
-                window.location = '../my-renovations/create-job?recordId='+recordId+'&fromCalendar=true'
-            }
+            // function onDayDoubleClick(info) {
+            //     let addJobUrl = '../my-renovations/create-job?recordId='+recordId+'&fromCalendar=true'
+            //     if (homepage) {
+            //         addJobUrl = '../my-renovations/create-job?recordId='+recordIds[]+'&fromCalendar=true'
+            //     }
+            //     window.location = '../my-renovations/create-job?recordId='+recordId+'&fromCalendar=true'
+            // }
         });
     </script>
 </div>

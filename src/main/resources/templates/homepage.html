@@ -40,7 +40,9 @@
       </div>
 
       <div th:replace="~{fragments/homepage-widgets/job-recommendations :: jobRecommendations}"></div>
-    </div>
+      <div class="rounded flex-grow-1">
+        <div th:replace="~{fragments/calendar :: calendar}"></div>
+      </div>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 

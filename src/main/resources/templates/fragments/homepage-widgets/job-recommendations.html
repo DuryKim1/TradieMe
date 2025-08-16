@@ -28,7 +28,7 @@
                     </div>
                 </a>
             </li>
-            <div th:if="${recommendedJobs.isEmpty()}">
+            <div th:if="${recommendedJobs == null || recommendedJobs.isEmpty()}">
                 <h5>No recommended jobs were found</h5>
             </div>
         </ul>

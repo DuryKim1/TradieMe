@@ -14,11 +14,9 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 
-import java.util.Objects;
-
 @Suite
 @IncludeEngines("cucumber")
-@SelectClasspathResource("features/end2end")
+@SelectClasspathResource("end2end")
 @ConfigurationParameters({
         @ConfigurationParameter(key = Constants.GLUE_PROPERTY_NAME, value = "nz.ac.canterbury.seng302.homehelper.end2end"),
         @ConfigurationParameter(key = Constants.PLUGIN_PROPERTY_NAME,value = "pretty, html:target/cucumber-report/end2end.html"),

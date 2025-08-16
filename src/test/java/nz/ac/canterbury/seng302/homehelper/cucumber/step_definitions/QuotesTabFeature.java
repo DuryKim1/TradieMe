@@ -13,11 +13,9 @@ import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -27,8 +25,11 @@ import java.security.Principal;
 import java.util.List;
 import java.util.Random;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -55,6 +56,9 @@ public class QuotesTabFeature {
     private RenovationRecordRepository renovationRecordRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private EmailService emailService;
+
 
     private Job postedJob1;
     private Job postedJob2;
@@ -63,9 +67,11 @@ public class QuotesTabFeature {
     private User user1;
     private User user2;
     private MvcResult mvcResult;
+    private Quote quote1;
 
     @Before("@JobDetailsTab")
     public void beforeEach() {
+        Mockito.reset(emailService);
         quoteRepository.deleteAll();
         jobRepository.deleteAll();
         userRepository.deleteAll();
@@ -90,8 +96,14 @@ public class QuotesTabFeature {
         postedJob2.setRenovationRecord(record2);
         renovationRecordService.addRenovationRecord(record1);
         renovationRecordService.addRenovationRecord(record2);
-        jobService.addJob(postedJob1);
-        jobService.addJob(postedJob2);
+        postedJob1 = jobRepository.save(postedJob1);
+        postedJob2 = jobRepository.save(postedJob2);
+        quote1 = new Quote("50", "12", user2.getEmail(), "123456", "Quote");
+        quote1.setJob(postedJob1);
+        quote1.setUser(user2);
+        quote1.setStatus("Pending");
+        quote1 = quoteRepository.save(quote1);
+
 
         Random rand = new Random();
         for (int i = 1; i <= 100; i++) {
@@ -105,6 +117,9 @@ public class QuotesTabFeature {
                 quoteService.addQuote(q);
             } catch (Exception e) {}
         }
+
+        jobRepository.flush();
+        quoteRepository.flush();
     }
 
     @Given("I am on the details page of a job I've posted")
@@ -131,4 +146,39 @@ public class QuotesTabFeature {
         List<Quote> quotes = (List<Quote>) mvcResult.getModelAndView().getModel().get("receivedQuotes");
         Assertions.assertNotNull(quotes);
     }
+
+    @Then("I can accept a quote on the tab")
+    public void i_can_accept_a_quote_on_the_tab() throws Exception {
+        mockMvc.perform(post("/my-renovations/job-details/accept-quote")
+                        .param("quoteId", quote1.getId().toString())
+                        .param("retract", "true")
+                        .param("jobId", postedJob1.getId().toString())
+                        .principal(principal)
+                        .param("fromSearch", "false")
+                        .param("expensesPage", "1")
+                        .param("quotesPage", "1"))
+                .andExpect(status().is3xxRedirection());
+
+        Assertions.assertEquals("Accepted", quoteService.findQuoteById(quote1.getId()).getStatus());
+        Assertions.assertFalse(jobService.getJobById(postedJob1.getId()).getIsPosted());
+    }
+
+    @When("I accept a quote on the tab")
+    public void i_accept_a_quote_on_the_tab() throws Exception {
+        mockMvc.perform(post("/my-renovations/job-details/accept-quote")
+                        .param("quoteId", quote1.getId().toString())
+                        .param("retract", "true")
+                        .param("jobId", postedJob1.getId().toString())
+                        .principal(principal)
+                        .param("fromSearch", "false")
+                        .param("expensesPage", "1")
+                        .param("quotesPage", "1"))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    @Then("The quote tab sender is sent an accepted email")
+    public void the_quote_tab_sender_is_sent_an_accepted_email() throws Exception {
+        Mockito.verify(emailService, Mockito.times(1)).sendQuoteAcceptedEmail(any(), any());
+    }
+
 }

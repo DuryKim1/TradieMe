@@ -223,7 +223,7 @@ public class MyQuotesFeature {
                 .andExpect(status().is3xxRedirection());
 
         Quote updatedQuote = quoteService.findQuoteById(quote.getId());
-        Assertions.assertEquals("accepted", updatedQuote.getStatus());
+        Assertions.assertEquals("Accepted", updatedQuote.getStatus());
         Assertions.assertFalse(updatedQuote.getJob().getIsPosted());
     }
 

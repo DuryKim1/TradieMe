@@ -15,4 +15,4 @@ Feature: U10005 - As Sarah, I want to view the quotes for a job I posted so that
     Given I am on the details page of a job I've posted
     When I click on the quotes tab
     And I reject a quote on the tab
-    Then The quote sender is sent an email
+    Then The quote tab sender is sent an email

@@ -13,11 +13,9 @@ import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -27,6 +25,7 @@ import java.security.Principal;
 import java.util.List;
 import java.util.Random;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -56,6 +55,8 @@ public class QuotesTabFeature {
     private RenovationRecordRepository renovationRecordRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private EmailService emailService;
 
     private Job postedJob1;
     private Job postedJob2;
@@ -81,11 +82,11 @@ public class QuotesTabFeature {
         record2 = new RenovationRecord("Record1", "Record1", List.of(), "calan@meechang.nz");
         user1 = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         user2 = new User("Calan", "Meechang", "calan@meechang.nz", "P4$$word", null, null);
-        postedJob1.setId(1L);
+//        postedJob1.setId(1L);
         postedJob1.setIsPosted(true);
         postedJob1.setExpenses(null);
         postedJob1.setRenovationRecord(record1);
-        postedJob2.setId(2L);
+//        postedJob2.setId(2L);
         postedJob2.setIsPosted(true);
         postedJob2.setExpenses(null);
         postedJob2.setRenovationRecord(record2);
@@ -119,9 +120,9 @@ public class QuotesTabFeature {
     @Given("I am on the details page of a job I've posted")
     public void i_am_on_the_details_page_of_a_job_i_ve_posted() throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
-
+        System.out.println("JoJo is" + postedJob2.getId());
         mockMvc.perform((get("/my-renovations/job-details"))
-                    .param("jobId", postedJob2.getId().toString())
+                        .param("jobId", postedJob2.getId().toString())
                         .param("fromSearch", "false")
                         .param("fromCalendar", "false")
                         .param("expensesPage", "1")
@@ -170,5 +171,10 @@ public class QuotesTabFeature {
                         .param("quotesPage", "1"))
                 .andReturn();
         Assertions.assertEquals("Rejected", quoteService.findQuoteById(quote1.getId()).getStatus());
+    }
+
+    @Then("The quote tab sender is sent an email")
+    public void the_quote_tab_sender_is_sent_an_email() throws Exception {
+        Mockito.verify(emailService, Mockito.times(1)).sendQuoteRejectedEmail(any(), any());
     }
 }

@@ -186,7 +186,6 @@ public class MyQuotesController {
         User user = userService.getUser(principal.getName());
         String email = user.getEmail();
         Quote quote = quoteService.getQuote(email, status, quoteId);
-        System.out.println(quote.getId());
         quoteService.retractQuote(quote);
         Job job = quote.getJob();
         model.addAttribute("sentQuotes", quoteService.getSentQuotes(user.getEmail(), status));

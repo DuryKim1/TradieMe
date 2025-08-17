@@ -17,15 +17,22 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.scheduling.TaskScheduler;
+import org.springframework.scheduling.concurrent.ConcurrentTaskScheduler;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -37,8 +44,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -68,9 +73,13 @@ public class MyQuotesControllerIntegrationTest {
     private UserRepository userRepository;
     @MockBean
     private Principal principalJohn;
+    @MockBean
+    private EmailService emailService;
+
     private MockMvc mockMvc;
 
     private List<Quote> quotes;
+    private Quote johnQuote;
     private List<RenovationRecord> records;
     private List<Job> jobs;
     private User user;
@@ -84,8 +93,8 @@ public class MyQuotesControllerIntegrationTest {
         Job jobJohn = new Job("Example Job John", "Example Job John", "13/10/2025", "13/10/2025");
         jobJane.setType("Carpentry");
         jobJohn.setType("Carpentry");
-        RenovationRecord recordJane = new RenovationRecord("janeRecord", "desc", List.of(), "jane@doe.com");
-        RenovationRecord recordJohn = new RenovationRecord("johnRecord", "desc", List.of(), "john@doe.com");
+        RenovationRecord recordJane = new RenovationRecord("janeRecord", "desc", List.of(), "jane@doe.nz");
+        RenovationRecord recordJohn = new RenovationRecord("johnRecord", "desc", List.of(), "john@doe.nz");
         renovationRecordService.addRenovationRecord(recordJane);
         renovationRecordService.addRenovationRecord(recordJohn);
         jobJane.setRenovationRecord(recordJane);
@@ -103,7 +112,6 @@ public class MyQuotesControllerIntegrationTest {
 
         quotes = new ArrayList<>();
 
-        when(quoteRepository.save(any(Quote.class))).then(i -> quotes.add(i.getArgument(0)));
         when(quoteRepository.findSentQuotes(anyString(), anyString()))
                 .then(i -> quotes.stream()
                         .filter(q -> i.getArgument(0) != null && q.getUser().getEmail().equalsIgnoreCase(i.getArgument(0)) && q.getStatus().equalsIgnoreCase(i.getArgument(1)))
@@ -120,13 +128,13 @@ public class MyQuotesControllerIntegrationTest {
                 quoteJohn.setJob(jobJane);
                 quoteJohn.setUser(john);
                 quoteJohn.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
-                quoteService.addQuote(quoteJohn);
+                quotes.add(quoteJohn);
 
                 Quote quoteJane = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
                 quoteJane.setJob(jobJohn);
                 quoteJane.setUser(jane);
                 quoteJane.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
-                quoteService.addQuote(quoteJane);
+                quotes.add(quoteJane);
             } catch (Exception e) {}
         }
         johnQuote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
@@ -140,7 +148,7 @@ public class MyQuotesControllerIntegrationTest {
     @Test
     public void getMyQuotesPage_SentAndReceivedQuotesExist_QuotesShownOnPage() throws Exception {
         mockMvc.perform(get("/my-quotes")
-                    .principal(principalJohn))
+                        .principal(principalJohn))
                 .andExpect(status().isOk())
                 .andExpect(view().name("myQuotesTemplate"))
                 .andExpect(model().attributeExists("sentQuotes"))
@@ -214,48 +222,36 @@ public class MyQuotesControllerIntegrationTest {
     }
 
     @Test
-    public void postMyQuotesPage_RetractedQuotesGetRemoved() throws Exception {
-        List<Quote> quotesList = new ArrayList<>(quotes);
-        Quote quote = quotes.get(1);
-        String status = "accepted";
-        when(principal.getName()).thenReturn(user.getEmail());
-        when(userService.getUser(user.getEmail())).thenReturn(user);
-        when(quoteService.getAllQuotes()).thenReturn(quotesList);
-        when(quoteService.getQuote(user.getEmail(), status, quote.getId())).thenReturn(quote);
-        doAnswer(invocation -> {
-            Quote q = invocation.getArgument(0);
-            quotesList.remove(q);
-            return null;
-        }).when(quoteService).retractQuote(any(Quote.class));
-        mockMvc.perform(post("/my-quotes")
-                        .param("quoteId", String.valueOf(quote.getId()))
-                        .param("status", status)
-                        .principal(principal))
+    public void acceptQuote_WithRetract_RedirectedToMyQuotesPage() throws Exception {
+        when(principalJohn.getName()).thenReturn("john@doe.nz");
+        when(quoteRepository.findById(1L)).thenReturn(Optional.ofNullable(johnQuote));
+
+        mockMvc.perform(post("/accept-quote")
+                        .param("quoteId", "1")
+                        .param("retract", "true")
+                        .principal(principalJohn))
                 .andExpect(status().is3xxRedirection());
 
-        Assertions.assertFalse(quotesList.contains(quote));
+        ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
+        Mockito.verify(quoteRepository).save(quoteCaptor.capture());
+        Quote capturedQuote = quoteCaptor.getValue();
+        Assertions.assertFalse(capturedQuote.getJob().getIsPosted());
     }
 
     @Test
-    public void postMyQuotesPage_StatusRemainsAfterQuoteRemoval() throws Exception {
-        List<Quote> quotesList = new ArrayList<>(quotes);
-        Quote quote = quotes.get(3);
-        String status = "pending";
-        when(principal.getName()).thenReturn(user.getEmail());
-        when(userService.getUser(user.getEmail())).thenReturn(user);
-        when(quoteService.getAllQuotes()).thenReturn(quotesList);
-        when(quoteService.getQuote(user.getEmail(), status, quote.getId())).thenReturn(quote);
-        doAnswer(invocation -> {
-            Quote q = invocation.getArgument(0);
-            quotesList.remove(q);
-            return null;
-        }).when(quoteService).retractQuote(any(Quote.class));
-        mockMvc.perform(post("/my-quotes")
-                        .param("quoteId", String.valueOf(quote.getId()))
-                        .param("status", status)
-                        .principal(principal))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/my-quotes?status=" + status));
+    public void acceptQuote_WithoutRetract_RedirectedToMyQuotesPage() throws Exception {
+        when(principalJohn.getName()).thenReturn("john@doe.nz");
+        when(quoteRepository.findById(1L)).thenReturn(Optional.ofNullable(johnQuote));
 
+        mockMvc.perform(post("/accept-quote")
+                        .param("quoteId", "1")
+                        .param("retract", "false")
+                        .principal(principalJohn))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
+        Mockito.verify(quoteRepository).save(quoteCaptor.capture());
+        Quote capturedQuote = quoteCaptor.getValue();
+        Assertions.assertTrue(capturedQuote.getJob().getIsPosted());
     }
 }

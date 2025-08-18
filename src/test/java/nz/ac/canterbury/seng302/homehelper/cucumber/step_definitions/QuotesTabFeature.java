@@ -64,8 +64,14 @@ public class QuotesTabFeature {
     private User user2;
     private MvcResult mvcResult;
 
-    @Before
-    public void beforeAll() {
+    @Before("@JobDetailsTab")
+    public void beforeEach() {
+        quoteRepository.deleteAll();
+        jobRepository.deleteAll();
+        userRepository.deleteAll();
+        quoteRepository.deleteAll();
+        renovationRecordRepository.deleteAll();
+
         when(principal.getName()).thenReturn("jane@doe.nz");
 
         postedJob1 = new Job("Job1", "Job1", "02/02/2026", "01/01/2026");
@@ -74,20 +80,26 @@ public class QuotesTabFeature {
         record2 = new RenovationRecord("Record1", "Record1", List.of(), "calan@meechang.nz");
         user1 = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         user2 = new User("Calan", "Meechang", "calan@meechang.nz", "P4$$word", null, null);
-        postedJob1.setId(1L);
+        userService.addUser(user1);
+        userService.addUser(user2);
         postedJob1.setIsPosted(true);
         postedJob1.setExpenses(null);
         postedJob1.setRenovationRecord(record1);
-        postedJob2.setId(2L);
         postedJob2.setIsPosted(true);
         postedJob2.setExpenses(null);
         postedJob2.setRenovationRecord(record2);
+        renovationRecordService.addRenovationRecord(record1);
+        renovationRecordService.addRenovationRecord(record2);
+        jobService.addJob(postedJob1);
+        jobService.addJob(postedJob2);
 
         Random rand = new Random();
         for (int i = 1; i <= 100; i++) {
             try {
                 Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), user1.getEmail(), "123456", "Quote");
-                q.setJob(jobService.getJobById(2));
+                RenovationRecord record = renovationRecordService.getRenovationRecordsByOwner("calan@meechang.nz").getFirst();
+                Job job = record.getJobs().getFirst();
+                q.setJob(job);
                 q.setUser(user1);
                 q.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
                 quoteService.addQuote(q);
@@ -98,9 +110,6 @@ public class QuotesTabFeature {
     @Given("I am on the details page of a job I've posted")
     public void i_am_on_the_details_page_of_a_job_i_ve_posted() throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
-
-        renovationRecordService.addRenovationRecord(record2);
-        jobService.addJob(postedJob2);
 
         mockMvc.perform((get("/my-renovations/job-details"))
                     .param("jobId", postedJob2.getId().toString())
@@ -121,6 +130,5 @@ public class QuotesTabFeature {
     public void i_can_see_all_the_quotes_which_have_been_offered() {
         List<Quote> quotes = (List<Quote>) mvcResult.getModelAndView().getModel().get("receivedQuotes");
         Assertions.assertNotNull(quotes);
-        System.out.println(quotes.size());
     }
 }

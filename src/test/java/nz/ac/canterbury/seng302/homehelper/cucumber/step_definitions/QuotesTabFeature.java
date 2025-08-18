@@ -220,7 +220,7 @@ public class QuotesTabFeature {
         await()
                 .atMost(2, TimeUnit.SECONDS)
                 .untilAsserted(() ->
-                        Mockito.verify(emailService, Mockito.times(1)).sendQuoteAcceptedEmail(any(), any())
+                        Mockito.verify(emailService, Mockito.times(1)).sendQuoteRejectedEmail(any(), any())
                 );
     }
 

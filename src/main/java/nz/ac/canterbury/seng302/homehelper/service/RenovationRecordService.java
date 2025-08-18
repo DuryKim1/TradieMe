@@ -415,6 +415,12 @@ public class RenovationRecordService {
         return cityAndSuburb;
     }
 
+    /**
+     * Gets the information for renovation record info cards.
+     * @param userService the userService to access the users for each record.
+     * @param records the list of RenovationRecords to be used
+     * @return List of RenovationCardInfo objects for the renovations in records
+     */
     public List<RenovationCardInfo> getRenovationRecordCards(UserService userService, List<RenovationRecord> records) {
         List<RenovationCardInfo> cardInfos = new ArrayList<>();
         for (RenovationRecord record: records) {

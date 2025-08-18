@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
@@ -61,11 +62,12 @@ public class HomePageController {
             if (user != null && user.getVerificationCode() != null) {
                 return "redirect:/registration-code";
             }
-
+            List<RenovationRecord> recentRenovations = userService.getRecentRenovations(user);
             List<Job> recommendedPostedJobs = jobService.getRecommendedPostedJobs(user);
             model.addAttribute("name", name);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("recommendedJobs", jobService.getJobCards(userService, recommendedPostedJobs));
+            model.addAttribute("recentRenovations", recentRenovations);
             if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }

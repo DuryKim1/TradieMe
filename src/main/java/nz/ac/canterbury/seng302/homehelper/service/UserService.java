@@ -413,4 +413,15 @@ public class UserService {
         userRepository.save(user);
         renovationRecordRepository.save(viewedRenovation);
     }
+
+    public List<RenovationRecord> getRecentRenovations(User user) {
+        List<RecentRenovation> recentRenovations = user.getRecentRenovations();
+        recentRenovations.sort(Comparator.comparing(RecentRenovation::getTimestamp).reversed());
+        List<RenovationRecord> renovations = new ArrayList<>();
+        for (RecentRenovation r : recentRenovations) {
+            RenovationRecord viewedRenovation = renovationRecordService.getRecordById(r.getId());
+            renovations.addFirst(viewedRenovation);
+        }
+        return renovations;
+    }
 }

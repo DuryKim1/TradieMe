@@ -72,10 +72,6 @@ public class MyQuotesFeature {
     private EmailService emailService;
 
 
-    @Autowired
-    private EmailService emailService;
-
-
     private Job postedJob1;
     private Job postedJob2;
     private RenovationRecord record1;

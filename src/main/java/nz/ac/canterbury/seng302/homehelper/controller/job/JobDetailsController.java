@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.net.URI;
 import java.security.Principal;
 import java.time.Instant;
 import java.util.Objects;
@@ -73,15 +72,7 @@ public class JobDetailsController {
             Job job = jobService.getJobById(jobId);
             List<Expense> allExpenses = job.getExpenses();
             double totalCost = allExpenses.stream().mapToDouble(e -> Double.parseDouble(e.getCost()))
-                            .sum();
-
-            Slice<Expense> expenseSlice = expenseService.getExpensePages(expensePage, job);
-            List<Integer> pages = expenseService.getPageList(expensePage, allExpenses);
-
-            if ((pages.isEmpty() && expensePage > pages.size() + 1) ||
-                    (!pages.isEmpty() && expensePage > pages.get(pages.size() - 1))) {
-                throw new NullPointerException("Page number is above the range of available pages");
-            }
+                    .sum();
             if (!job.getRenovationRecord().getUserEmail().equals(principal.getName())) {
                 publicUser = true;
             }
@@ -134,7 +125,7 @@ public class JobDetailsController {
     /**
      * This post is used to update an icon of a job. After the icon is updated then
      * the user is sent back to the page they were on.
-     * @param id the renovation that has the job. the job is not updated if the
+     * @param recordId the renovation that has the job. the job is not updated if the
      *               job does not belong to this reno.
      * @param jobId the id of the job.
      * @param selectedIcon string representing the html icon class
@@ -207,29 +198,25 @@ public class JobDetailsController {
     @PostMapping("/my-renovations/job-details")
     public String postExpensePageNumber(
             @RequestParam(name = "jobId") long jobId,
-            @RequestParam(name = "expense-page", defaultValue = "1") Integer currentPageNumber,
-            @RequestParam(name = "pageNumber") Integer newPageNumber,
             @RequestParam(name = "fromSearch") boolean fromSearch,
-            Model model,
-            Principal principal) {
+            @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
+            @RequestParam(name = "quotesPage", required = false) Integer quotesPage,
+            @RequestParam(name = "expensesPageNumber", required = false) Integer expensesPageNumber,
+            @RequestParam(name = "quotesPageNumber", required = false) Integer quotesPageNumber) {
         logger.info("POST /my-renovations/job-details");
 
-        try {
-            Job job = jobService.getJobById(jobId);
-            List<Integer> pages = expenseService.getPageList(currentPageNumber, job.getExpenses());
-
-            if (expenseService.pageNumberIsInExpensePageList(pages, newPageNumber)) {
-                currentPageNumber = newPageNumber;
-            }
-
+        if (expensesPageNumber != null) {
             return "redirect:/my-renovations/job-details?jobId="
-                    +new URI(null, null, job.getId().toString(), null).toASCIIString()
-                    +"&expense-page="+currentPageNumber +"&fromSearch=" +fromSearch;
-        } catch (Exception e) {
-            logger.warn(e.getMessage());
-            model.addAttribute("loggedIn", principal != null);
-            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            return "error";
+                    +jobId
+                    +"&fromSearch=" +fromSearch
+                    +"&expensesPage="+expensesPageNumber
+                    +"&quotesPage="+quotesPage;
+        } else {
+            return "redirect:/my-renovations/job-details?jobId="
+                    +jobId
+                    +"&fromSearch=" +fromSearch
+                    +"&expensesPage="+expensesPage
+                    +"&quotesPage="+quotesPageNumber;
         }
     }
 
@@ -245,11 +232,11 @@ public class JobDetailsController {
      */
     @PostMapping("/my-renovations/job-details/reject-quote")
     public String rejectQuoteJobDetails(@RequestParam(name = "quoteId") long quoteId,
-                              Principal principal,
-                              @RequestParam(name = "jobId") long jobId,
-                              @RequestParam(name = "fromSearch") boolean fromSearch,
-                              @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
-                              @RequestParam(name = "quotesPage", required = false) Integer quotesPage) {
+                                        Principal principal,
+                                        @RequestParam(name = "jobId") long jobId,
+                                        @RequestParam(name = "fromSearch") boolean fromSearch,
+                                        @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
+                                        @RequestParam(name = "quotesPage", required = false) Integer quotesPage) {
         Quote quote = quoteService.findQuoteById(quoteId);
         Job job = quote.getJob();
         if (job.getRenovationRecord().getUserEmail().equals(principal.getName())) {
@@ -270,3 +257,4 @@ public class JobDetailsController {
                 +"#nav-quotes";
     }
 }
+

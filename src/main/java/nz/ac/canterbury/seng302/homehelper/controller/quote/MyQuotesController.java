@@ -110,40 +110,6 @@ public class MyQuotesController {
         return "myQuotesTemplate";
     }
 
-    /**
-     * Post mapping for accepting a quote
-     * @param quoteId The id of the quote which is getting accepted
-     * @param retract A boolean for if a quotes job should be retracted or not
-     * @param model (map-like) representation of data to be used in thymeleaf display
-     * @param principal the currently authenticated user
-     * @return Redirects user back to the my-quotes page
-     */
-    @PostMapping("/accept-quote")
-    public String acceptQuote(@RequestParam(name = "quoteId") long quoteId,
-                              @RequestParam(name = "retract") boolean retract,
-                              Model model, Principal principal) {
-        Quote quote = quoteService.findQuoteById(quoteId);
-        Job job = quote.getJob();
-
-        if (!Objects.equals(principal.getName(), job.getRenovationRecord().getUserEmail())) {
-            return "error";
-        }
-        if (retract) {
-            job.setIsPosted(false);
-            jobService.addJob(job);
-        }
-        quote.setStatus("Accepted");
-        quoteService.addQuote(quote);
-
-        User user = quote.getUser();
-        String email = user.getEmail();
-        taskScheduler.schedule(
-                () -> emailService.sendQuoteAcceptedEmail(email, job),
-                Instant.now()
-        );
-        return "redirect:/my-quotes";
-    }
-
 
     /**
      * This functions current purpose is for the pagination input field. This simply redirects the user to the page

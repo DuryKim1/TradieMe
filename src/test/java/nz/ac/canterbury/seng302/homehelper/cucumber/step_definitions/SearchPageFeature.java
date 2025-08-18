@@ -92,8 +92,8 @@ public class SearchPageFeature {
         Mockito.when(principal.getName()).thenReturn(renovationRecord.getUserEmail());
 
         mockMvc.perform(post("/my-renovations/details/update-public-status")
-                        .param("id", renovationRecord.getId().toString())
-                        .param("public", String.valueOf(Objects.equals(publicStatus, "Public")))
+                .param("recordId", renovationRecord.getId().toString())
+                .param("public", String.valueOf(Objects.equals(publicStatus, "Public")))
                 .principal(principal));
     }
 

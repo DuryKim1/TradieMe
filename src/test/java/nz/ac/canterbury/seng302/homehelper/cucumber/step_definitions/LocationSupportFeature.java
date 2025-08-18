@@ -135,14 +135,14 @@ public class LocationSupportFeature {
         renovationRecord.setCountry("");
 
         Mockito.when(principal.getName()).thenReturn("john@example.com");
-        Mockito.when(renovationRecordService.getAndAuthenticateRecord(Mockito.anyString(), Mockito.anyLong(), Mockito.anyString()))
+        Mockito.when(renovationRecordService.getAndAuthenticateRecord(Mockito.anyLong(), Mockito.anyString()))
                 .thenReturn(renovationRecord);
 
         RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService, locationService, locationQueryService);
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
         viewName = renovationFormController.getEditRenovationRecordForm(renovationRecord.getId(),
-                renovationRecord.getName(),"false-", principal, model, request, Mockito.mock(HttpSession.class));
+                "false-", principal, model, request, Mockito.mock(HttpSession.class));
         mockMvc = MockMvcBuilders.standaloneSetup(renovationFormController).build();
 
         Assertions.assertEquals("renovationForm", viewName);
@@ -194,8 +194,7 @@ public class LocationSupportFeature {
     public void i_am_asked_to_supply_the_renovation_details_on_the_edit_renovation_record_page() throws Exception {
         mockMvc.perform(get("/my-renovations/edit-renovation")
                         .principal(principal)
-                        .param("id", renovationRecord.getId().toString())
-                        .param("name", renovationRecord.getName())
+                        .param("recordId", renovationRecord.getId().toString())
                         .param("search", "false-"))
                 .andExpect(model().attribute("renoName", renovationRecord.getName()))
                 .andExpect(model().attribute("renoDescription", renovationRecord.getDescription()))
@@ -275,8 +274,7 @@ public class LocationSupportFeature {
     public void i_can_optionally_supply_a_location_for_that_renovation_on_the_edit_renovation_record_page() throws Exception {
         mockMvc.perform(get("/my-renovations/edit-renovation")
                         .principal(principal)
-                        .param("id", renovationRecord.getId().toString())
-                        .param("name", renovationRecord.getName())
+                        .param("recordId", renovationRecord.getId().toString())
                         .param("search", "false-"))
                 .andExpect(model().attribute("streetAddress", ""))
                 .andExpect(model().attribute("suburb", ""))
@@ -296,3 +294,4 @@ public class LocationSupportFeature {
         Assertions.assertEquals("ABC", user.getCountry());
     }
 }
+

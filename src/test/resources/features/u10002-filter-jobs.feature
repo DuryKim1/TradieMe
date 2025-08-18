@@ -55,15 +55,15 @@ Feature: U10002
       | 1/1/2026     |
       | 01-01-2026   |
 
-    Scenario Outline: AC5.1 - I cannot enter due dates in the past
-      Given I am on the Available Jobs page.
-      When I enter "<dueDate>" in the due date field and click filter results
-      Then I am shown the due date error message "Due date must be in the future"
-      Examples:
-        | dueDate    |
-        | 01/01/2024 |
-        | 06/08/2025 |
-        | 31/12/2024 |
+  Scenario Outline: AC5.1 - I cannot enter due dates in the past
+    Given I am on the Available Jobs page.
+    When I enter "<dueDate>" in the due date field and click filter results
+    Then I am shown the due date error message "Due date must be in the future"
+    Examples:
+      | dueDate    |
+      | 01/01/2024 |
+      | 06/08/2025 |
+      | 31/12/2024 |
 
   Scenario Outline: AC5.2 - I cannot enter start dates in the past
     Given I am on the Available Jobs page.

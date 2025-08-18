@@ -98,8 +98,8 @@ public class ExpenseFormController {
         logger.info("POST /add-expense");
 
         try {
-            RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoName, renoId, principal.getName());
-            Job job = jobService.getAndAuthenticateJob(jobName, jobId, record);
+            RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(renoId, principal.getName());
+            Job job = jobService.getAndAuthenticateJob(jobId, record);
 
             Expense expense = new Expense(expenseCost, description, category, expenseDate);
             expense.setJob(job);

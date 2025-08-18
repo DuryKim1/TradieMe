@@ -96,10 +96,10 @@ public class JobCalendarFeature {
         mockMvc = MockMvcBuilders.standaloneSetup(jobFormController).build();
 
         mvcResult = mockMvc.perform(get("/my-renovations/edit-job")
-                    .param("recordId", record.getId().toString())
-                    .param("jobId", postedJob.getId().toString())
-                    .param("fromCalendar", String.valueOf(true))
-                    .principal(principal))
+                        .param("recordId", record.getId().toString())
+                        .param("jobId", postedJob.getId().toString())
+                        .param("fromCalendar", String.valueOf(true))
+                        .principal(principal))
                 .andExpect(view().name("jobFormTemplate"))
                 .andReturn();
     }
@@ -113,3 +113,4 @@ public class JobCalendarFeature {
         assertEquals(postedJob.getDueDate(), mav.getModel().get("jobDueDate"));
     }
 }
+

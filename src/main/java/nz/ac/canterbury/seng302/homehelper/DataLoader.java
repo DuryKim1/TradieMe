@@ -225,7 +225,6 @@ public class DataLoader implements CommandLineRunner {
                 expense.setJob(job);
                 expenseService.addExpense(expense);
             }
-        }
 
             User john = userService.getUser("john@example.com");
             User jane = userService.getUser("jane@example.com");

@@ -1,6 +1,6 @@
 Feature: U22 - As Sarah, I want to be able to search for public renovation records by tags so that I can find renovations that
-are matching my interest.
-   Scenario: AC1 - I can enter a search string and get a list of matching tag names
+  are matching my interest.
+  Scenario: AC1 - I can enter a search string and get a list of matching tag names
     Given I enter a search string in the search renovation bar
     When The search string partially matches a tag known by the system
     Then I can see the list of matching tags

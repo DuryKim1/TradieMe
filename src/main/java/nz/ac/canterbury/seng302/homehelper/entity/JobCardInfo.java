@@ -49,3 +49,4 @@ public record JobCardInfo(
     }
     public Long getJobId() {return jobId;}
 }
+

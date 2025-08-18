@@ -4,6 +4,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -56,6 +57,9 @@ public class Job {
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "job_id")
     private List<Quote> quotes;
+
+    @Column
+    private LocalDateTime lastUpdated = LocalDateTime.now();
 
     /**
      * JPA required no-args constructor
@@ -126,7 +130,7 @@ public class Job {
 
     public void setType(String type) {
         this.type = type;
-     }
+    }
 
     public boolean getIsPosted() {
         return isPosted;
@@ -143,4 +147,9 @@ public class Job {
     public void addExpense(Expense expense) {this.expenses.add(expense);}
 
     public void removeExpense(Expense expense) {this.expenses.remove(expense);}
+
+    public LocalDateTime getLastUpdated() {return lastUpdated;}
+
+    public void setLastUpdated(LocalDateTime lastUpdated) {this.lastUpdated = lastUpdated;}
 }
+

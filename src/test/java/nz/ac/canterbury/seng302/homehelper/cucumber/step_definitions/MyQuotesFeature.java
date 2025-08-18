@@ -28,7 +28,9 @@ import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.concurrent.TimeUnit;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -303,6 +305,13 @@ public class MyQuotesFeature {
 
     @Then("The quote sender is sent an email")
     public void the_quote_sender_is_sent_an_email() throws Exception {
-        Mockito.verify(emailService, Mockito.times(1)).sendQuoteRejectedEmail(any(), any());
+        await()
+                .atMost(2, TimeUnit.SECONDS)
+                .untilAsserted(() ->
+                        Mockito.verify(emailService, Mockito.times(1)).sendQuoteAcceptedEmail(any(), any())
+                );
     }
+
+
+
 }

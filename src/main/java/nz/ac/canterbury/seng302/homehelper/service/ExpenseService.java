@@ -203,6 +203,11 @@ public class ExpenseService {
         return validationService.pageNumberIsInPageList(pageList, pageNumber);
     }
 
+    /**
+     * Creates a expense for a given quote and saves it to the job given
+     * @param quote The quote which a expense is being made for
+     * @param job The job which the expense is being added to
+     */
     public void transferQuoteToExpense(Quote quote, Job job) {
         String expenseDescription = "Quote from " + quote.getUser().getFirstName() + " " + quote.getUser().getLastName();
         LocalDate expenseDate = LocalDate.now();

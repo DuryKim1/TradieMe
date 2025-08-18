@@ -66,8 +66,6 @@ public class JobDetailsController {
 
         try {
             boolean publicUser = false;
-            logger.info("JobJob is" +jobId);
-            logger.info("JobJob is" + jobService.getJobById(jobId));
             Job job = jobService.getJobById(jobId);
             List<Expense> allExpenses = job.getExpenses();
             double totalCost = allExpenses.stream().mapToDouble(e -> Double.parseDouble(e.getCost()))
@@ -223,21 +221,21 @@ public class JobDetailsController {
      * Post mapping for accepting a quote
      * @param quoteId The id of the quote which is getting accepted
      * @param retract A boolean for if a quotes job should be retracted or not
-     * @param principal the currently authenticated user
      * @param jobId the id of the job to which the quote belongs to
      * @param fromSearch boolean stating if the job details page was accessed from the search page
      * @param expensesPage the current page on the expenses tab
      * @param quotesPage the current page on the quotes tab
+     * @param principal the currently authenticated user
      * @return Redirects user back to the Job Details page
      */
     @PostMapping("/my-renovations/job-details/accept-quote")
     public String acceptQuoteJobDetails(@RequestParam(name = "quoteId") long quoteId,
                                         @RequestParam(name = "retract") boolean retract,
-                                        Principal principal,
                                         @RequestParam(name = "jobId") long jobId,
                                         @RequestParam(name = "fromSearch") boolean fromSearch,
                                         @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
-                                        @RequestParam(name = "quotesPage", required = false) Integer quotesPage) {
+                                        @RequestParam(name = "quotesPage", required = false) Integer quotesPage,
+                                        Principal principal) {
         Quote quote = quoteService.findQuoteById(quoteId);
         Job job = quote.getJob();
         if (!Objects.equals(principal.getName(), job.getRenovationRecord().getUserEmail())) {
@@ -261,26 +259,25 @@ public class JobDetailsController {
                 +"&expensesPage="+expensesPage
                 +"&quotesPage="+quotesPage
                 +"#nav-quotes";
-
     }
 
     /**
      * Post mapping for rejecting a quote on the job details page
      * @param quoteId The id of the quote which is getting rejected
-     * @param principal the currently authenticated user
      * @param jobId the id of the job to which the quote belongs to
      * @param fromSearch boolean stating if the job details page was accessed from the search page
      * @param expensesPage the current page on the expenses tab
      * @param quotesPage the current page on the quotes tab
+     * @param principal the currently authenticated user
      * @return Redirects user back to the Job Details page
      */
     @PostMapping("/my-renovations/job-details/reject-quote")
     public String rejectQuoteJobDetails(@RequestParam(name = "quoteId") long quoteId,
-                              Principal principal,
-                              @RequestParam(name = "jobId") long jobId,
-                              @RequestParam(name = "fromSearch") boolean fromSearch,
-                              @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
-                              @RequestParam(name = "quotesPage", required = false) Integer quotesPage) {
+                                        @RequestParam(name = "jobId") long jobId,
+                                        @RequestParam(name = "fromSearch") boolean fromSearch,
+                                        @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
+                                        @RequestParam(name = "quotesPage", required = false) Integer quotesPage,
+                                        Principal principal) {
         Quote quote = quoteService.findQuoteById(quoteId);
         Job job = quote.getJob();
         if (job.getRenovationRecord().getUserEmail().equals(principal.getName())) {

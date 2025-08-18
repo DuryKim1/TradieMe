@@ -383,7 +383,6 @@
         </div>
     </div>
 </div>
-</body>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>
     document.addEventListener("show.bs.modal", function (event) {
@@ -393,8 +392,6 @@
         document.getElementById("cancelQuoteReject").setAttribute("data-bs-target", "#receivedQuoteDetails"+quoteId);
     });
 
-</script>
-<script>
     // Job icon buttons
     document.addEventListener('DOMContentLoaded', function () {
         const hash = window.location.hash;
@@ -506,8 +503,7 @@
     window.addEventListener('load', function() {
         positionPagination();
     });
-</script>
-<script>
+
     document.addEventListener("DOMContentLoaded", function () {
         let confirmAccept = document.getElementById("confirmAccept");
 

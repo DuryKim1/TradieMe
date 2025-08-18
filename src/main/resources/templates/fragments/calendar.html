@@ -39,39 +39,43 @@
             localStorage.removeItem("lastViewedJobFromCalendar");
             let jobs = [];
             for (let i = 0; i < jobNames.length; i++) {
-                let editJobFormUrl = '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true'
-                if (homepage) {
-                    editJobFormUrl = './my-renovations/edit-job?recordId='+recordIds[i]+'&jobId='+jobIds[i]+'&fromCalendar=true'
-                }
-                let job = {
-                    title: jobNames[i],
-                    id: jobIds[i],
-                    extendedProps: {
-                        isQuotedJob: isQuotedJob[i],
-                        editJobFormUrl: editJobFormUrl,
-                        viewJobUrl: './my-renovations/job-details?jobId='+jobIds[i]+'&fromCalendar=true',
+                if (jobStartDates[i] !== "null" || jobDueDates[i] !== "null") {
+                    let editJobFormUrl = '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true&fromWidget=false'
+                    let viewJobUrl = '../my-renovations/job-details?jobId='+jobIds[i]+'&fromCalendar=true&fromWidget=false'
+                    if (homepage) {
+                        editJobFormUrl = './my-renovations/edit-job?recordId='+recordIds[i]+'&jobId='+jobIds[i]+'&fromCalendar=false&fromWidget=true'
+                        viewJobUrl = './my-renovations/job-details?jobId='+jobIds[i]+'&fromCalendar=false&fromWidget=true'
                     }
+                    let job = {
+                        title: jobNames[i],
+                        id: jobIds[i],
+                        extendedProps: {
+                            isQuotedJob: isQuotedJob[i],
+                            editJobFormUrl: editJobFormUrl,
+                            viewJobUrl: viewJobUrl,
+                        }
+                    }
+                    if (jobStartDates[i] !== "null" && jobDueDates[i] !== "null") {
+                        job.start = jobStartDates[i]
+                        job.end = jobDueDates[i]
+                    } else if (jobStartDates[i] === "null" && jobDueDates[i] !== "null") {
+                        job.start = jobDueDates[i]
+                        job.end = null
+                        job.title = jobNames[i] + ' is due'
+                    } else if (jobStartDates[i] !== "null" && jobDueDates[i] === "null") {
+                        job.start = jobStartDates[i]
+                        job.end = null
+                        job.title = jobNames[i] + ' starts'
+                    }
+                    job.classNames = [jobStatuses[i].toLowerCase().replace(" ", ""), "pe-auto"]
+                    if (jobStatuses[i] === "Blocked") {
+                        job.textColor = "black"
+                    }
+                    if (jobWasModified[i] === "true") {
+                        job.borderColor = "black"
+                    }
+                    jobs.push(job)
                 }
-                if (jobStartDates[i] !== "null" && jobDueDates[i] !== "null") {
-                    job.start = jobStartDates[i]
-                    job.end = jobDueDates[i]
-                } else if (jobStartDates[i] === "null" && jobDueDates[i] !== "null") {
-                    job.start = jobDueDates[i]
-                    job.end = null
-                    job.title = jobNames[i] + ' is due'
-                } else if (jobStartDates[i] !== "null" && jobDueDates[i] === "null") {
-                    job.start = jobStartDates[i]
-                    job.end = null
-                    job.title = jobNames[i] + ' starts'
-                }
-                job.classNames = [jobStatuses[i].toLowerCase().replace(" ", ""), "pe-auto"]
-                if (jobStatuses[i] === "Blocked") {
-                    job.textColor = "black"
-                }
-                if (jobWasModified[i] === "true") {
-                    job.borderColor = "black"
-                }
-                jobs.push(job)
             }
             var calendarEl = document.getElementById('calendar');
             var calendar = new FullCalendar.Calendar(calendarEl, {
@@ -213,8 +217,10 @@
                 if (jobWasModified[i] === "true") {
                     if (jobStartDates[i] !== "null") {
                         calendar.gotoDate(jobStartDates[i]);
-                    } else {
+                    } else if (jobDueDates[i] !== "null") {
                         calendar.gotoDate(jobDueDates[i]);
+                    } else {
+                        break;
                     }
                     break;
                 }
@@ -223,8 +229,10 @@
                 if (jobIds[i] === lastViewedJob) {
                     if (jobStartDates[i] !== "null") {
                         calendar.gotoDate(jobStartDates[i]);
-                    } else {
+                    } else if (jobDueDates[i] !== "null") {
                         calendar.gotoDate(jobDueDates[i]);
+                    } else {
+                        break;
                     }
                     break;
                 }

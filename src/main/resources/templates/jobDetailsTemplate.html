@@ -124,7 +124,7 @@
 <div th:replace="~{fragments/header :: header}"></div>
 <div class="container">
     <a class="button btn-primary m-3"
-       th:href="${fromSearch} ? ${session.jobListingPageUrl} : @{/my-renovations/details(recordId=${renovationRecord.getId()})} + (${fromCalendar}? '#nav-calendar' : '#nav-jobs')"
+       th:href="${fromSearch || fromWidget} ? ${session.jobListingPageUrl} : @{/my-renovations/details(recordId=${renovationRecord.getId()})} + (${fromCalendar}? '#nav-calendar' : '#nav-jobs')"
        th:text=" Back ">
     </a>
     <nav>

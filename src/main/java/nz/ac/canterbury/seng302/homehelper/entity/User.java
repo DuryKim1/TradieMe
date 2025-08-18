@@ -63,14 +63,6 @@ public class User {
     @JoinColumn(name = "user_id")
     private List<Quote> quotes;
 
-//    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-//    @JoinTable(
-//            name = "recent_renovations",
-//            joinColumns = @JoinColumn(name = "user_id"),
-//            inverseJoinColumns = @JoinColumn(name = "renovation_record_id")
-//    )
-//    private List<RenovationRecord> recentRenovations;
-
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<RecentRenovation> recentRenovations;
 

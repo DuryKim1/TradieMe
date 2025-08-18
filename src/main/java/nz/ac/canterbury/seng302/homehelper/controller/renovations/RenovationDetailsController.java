@@ -137,8 +137,6 @@ public class RenovationDetailsController {
             model.addAttribute("jobStatuses", jobs.stream().map(Job::getStatus).toList());
             model.addAttribute("jobWasModified", jobService.jobsWereModified(jobs));
 
-//            String email = principal.getName();
-//            User user = userService.getUser(email);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }

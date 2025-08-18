@@ -67,7 +67,7 @@ public class HomePageController {
             model.addAttribute("name", name);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("recommendedJobs", jobService.getJobCards(userService, recommendedPostedJobs));
-            model.addAttribute("recentRenovations", recentRenovations);
+            model.addAttribute("recentRenovations", renovationRecordService.getRenovationRecordCards(userService, recentRenovations));
             if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }

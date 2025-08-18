@@ -13,7 +13,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import javax.swing.*;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -416,10 +415,10 @@ public class UserService {
 
     public List<RenovationRecord> getRecentRenovations(User user) {
         List<RecentRenovation> recentRenovations = user.getRecentRenovations();
-        recentRenovations.sort(Comparator.comparing(RecentRenovation::getTimestamp).reversed());
+        recentRenovations.sort(Comparator.comparing(RecentRenovation::getTimestamp));
         List<RenovationRecord> renovations = new ArrayList<>();
         for (RecentRenovation r : recentRenovations) {
-            RenovationRecord viewedRenovation = renovationRecordService.getRecordById(r.getId());
+            RenovationRecord viewedRenovation = renovationRecordService.getRecordById(r.getRenovationRecord().getId());
             renovations.addFirst(viewedRenovation);
         }
         return renovations;

@@ -1,9 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.persistence.Tuple;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.slf4j.Logger;
@@ -415,5 +413,16 @@ public class RenovationRecordService {
             }
         }
         return cityAndSuburb;
+    }
+
+    public List<RenovationCardInfo> getRenovationRecordCards(UserService userService, List<RenovationRecord> records) {
+        List<RenovationCardInfo> cardInfos = new ArrayList<>();
+        for (RenovationRecord record: records) {
+            User user = userService.getUser(record.getUserEmail());
+            cardInfos.add(
+                    new RenovationCardInfo(record.getName(), record.getDescription(), record.getCity(), user.getFirstName() + " " + user.getLastName(), record.getId() )
+            );
+        }
+        return cardInfos;
     }
 }

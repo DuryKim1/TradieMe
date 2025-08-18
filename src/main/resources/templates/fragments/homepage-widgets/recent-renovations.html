@@ -3,32 +3,23 @@
         <div class="d-flex justify-content-between mb-2">
             <h3>Recently Viewed Renovations</h3>
         </div>
-        <ul class="job-listing-list">
-            <li th:each="renovation : ${recentRenovations}">
-                <a class="job-listing-card d-block" style="color: black; padding-bottom: 16px; text-decoration: none;" th:href="@{/my-renovations/details(recordId=${renovation.getId()})}">
-                    <div class="d-flex flex-wrap">
+        <div class="renovation-listing-list w-100">
+                <div class="renovation-listing-item" th:each="renovation : ${recentRenovations}">
+                    <a class="job-listing-card d-block" style="color: black; padding-bottom: 16px; text-decoration: none;" th:href="@{/my-renovations/details(recordId=${renovation.getRecordId()})}">
                         <div class="d-block">
-                            <p class="job-title cut-text" th:text="${job.getTitle()}"></p>
-                            <p class="job-small-text cut-text" th:text="'Posted by: ' + ${job.getUserFullName()}"></p>
-                            <p class="job-small-text cut-text" th:text="'Starts: ' + ${job.getStartDate()}"></p>
-                            <p class="job-small-text cut-text" th:text="'Ends: ' + ${job.getEndDate()}"></p>
+                            <p class="job-title cut-text w-100" th:text="${renovation.getName()}"></p>
+                            <p class="job-small-text cut-text w-100" th:text="'Created by: ' + ${renovation.getUserFullName()}"></p>
+                            <p class="job-small-text cut-text w-100" th:text="${renovation.getLocation()} != null ? 'City: ' + ${renovation.getLocation()} : 'City: N/A'"></p>
                         </div>
-                    </div>
-                    <div class="d-block">
-                        <hr>
-                        <p class="job-med-text cut-text" th:text="'Location: ' + ${job.getLocation()}"></p>
-                        <hr>
-                        <p class="job-med-text cut-text" th:text="'Expertise: ' + ${job.getJobType()}"></p>
-                        <hr>
-                        <p class="job-med-text cut-text" th:text="'Status: ' + ${job.getJobState()}"></p>
-                        <hr>
-                        <p class="job-med-text cut-text" th:text="'Budget/Salary: ' + ${job.getBudget()}"></p>
-                    </div>
-                </a>
-            </li>
-            <div th:if="${recommendedJobs == null || recommendedJobs.isEmpty()}">
-                <h5>No recommended jobs were found</h5>
+                        <div class="d-block">
+                            <hr>
+                            <p class="job-med-text cut-text" th:text="'Description: ' + ${renovation.getDescription()}"></p>
+                        </div>
+                    </a>
+                </div>
+            <div th:if="${recentRenovations == null || recentRenovations.isEmpty()}">
+                <h5>No recently viewed renovations</h5>
             </div>
-        </ul>
+        </div>
     </div>
 </div>

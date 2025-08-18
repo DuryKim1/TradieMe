@@ -154,10 +154,10 @@ public class QuotesTabFeature {
                         .param("quoteId", quote1.getId().toString())
                         .param("retract", "true")
                         .param("jobId", postedJob1.getId().toString())
-                        .principal(principal)
                         .param("fromSearch", "false")
                         .param("expensesPage", "1")
-                        .param("quotesPage", "1"))
+                        .param("quotesPage", "1")
+                        .principal(principal))
                 .andExpect(status().is3xxRedirection());
 
         Assertions.assertEquals("Accepted", quoteService.findQuoteById(quote1.getId()).getStatus());
@@ -170,10 +170,10 @@ public class QuotesTabFeature {
                         .param("quoteId", quote1.getId().toString())
                         .param("retract", "true")
                         .param("jobId", postedJob1.getId().toString())
-                        .principal(principal)
                         .param("fromSearch", "false")
                         .param("expensesPage", "1")
-                        .param("quotesPage", "1"))
+                        .param("quotesPage", "1")
+                        .principal(principal))
                 .andExpect(status().is3xxRedirection());
     }
 
@@ -186,12 +186,12 @@ public class QuotesTabFeature {
     @Then("I can reject a quote on the tab")
     public void i_can_reject_a_quote_on_the_tab() throws Exception {
         mvcResult = mockMvc.perform((post("/my-renovations/job-details/reject-quote"))
-                    .param("jobId", postedJob2.getId().toString())
-                    .principal(principal)
-                    .param("quoteId", quote1.getId().toString())
-                    .param("fromSearch", "false")
-                    .param("expensesPage", "1")
-                    .param("quotesPage", "1"))
+                        .param("jobId", postedJob2.getId().toString())
+                        .param("quoteId", quote1.getId().toString())
+                        .param("fromSearch", "false")
+                        .param("expensesPage", "1")
+                        .param("quotesPage", "1")
+                        .principal(principal))
                 .andReturn();
         Assertions.assertEquals("Rejected", quoteService.findQuoteById(quote1.getId()).getStatus());
     }
@@ -200,11 +200,11 @@ public class QuotesTabFeature {
     public void i_reject_a_quote_on_the_tab() throws Exception {
         mvcResult = mockMvc.perform((post("/my-renovations/job-details/reject-quote"))
                         .param("jobId", postedJob2.getId().toString())
-                        .principal(principal)
                         .param("quoteId", quote1.getId().toString())
                         .param("fromSearch", "false")
                         .param("expensesPage", "1")
-                        .param("quotesPage", "1"))
+                        .param("quotesPage", "1")
+                        .principal(principal))
                 .andReturn();
         Assertions.assertEquals("Rejected", quoteService.findQuoteById(quote1.getId()).getStatus());
     }

@@ -4,7 +4,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,8 +29,8 @@ public class JobDetailsController {
     private final RenovationRecordService renovationRecordService;
     private final UserService userService;
     private final QuoteService quoteService;
-    private final TaskScheduler taskScheduler;
     private final EmailService emailService;
+    private final TaskScheduler taskScheduler;
 
     @Autowired
     public JobDetailsController(JobService jobService, RenovationRecordService renovationRecordService, UserService userService,
@@ -67,8 +66,6 @@ public class JobDetailsController {
 
         try {
             boolean publicUser = false;
-            logger.info("JobJob is" +jobId);
-            logger.info("JobJob is" + jobService.getJobById(jobId));
             Job job = jobService.getJobById(jobId);
             List<Expense> allExpenses = job.getExpenses();
             double totalCost = allExpenses.stream().mapToDouble(e -> Double.parseDouble(e.getCost()))
@@ -221,22 +218,66 @@ public class JobDetailsController {
     }
 
     /**
-     * Post mapping for rejecting a quote on the job details page
-     * @param quoteId The id of the quote which is getting rejected
-     * @param principal the currently authenticated user
+     * Post mapping for accepting a quote
+     * @param quoteId The id of the quote which is getting accepted
+     * @param retract A boolean for if a quotes job should be retracted or not
      * @param jobId the id of the job to which the quote belongs to
      * @param fromSearch boolean stating if the job details page was accessed from the search page
      * @param expensesPage the current page on the expenses tab
      * @param quotesPage the current page on the quotes tab
+     * @param principal the currently authenticated user
+     * @return Redirects user back to the Job Details page
+     */
+    @PostMapping("/my-renovations/job-details/accept-quote")
+    public String acceptQuoteJobDetails(@RequestParam(name = "quoteId") long quoteId,
+                                        @RequestParam(name = "retract") boolean retract,
+                                        @RequestParam(name = "jobId") long jobId,
+                                        @RequestParam(name = "fromSearch") boolean fromSearch,
+                                        @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
+                                        @RequestParam(name = "quotesPage", required = false) Integer quotesPage,
+                                        Principal principal) {
+        Quote quote = quoteService.findQuoteById(quoteId);
+        Job job = quote.getJob();
+        if (!Objects.equals(principal.getName(), job.getRenovationRecord().getUserEmail())) {
+            return "error";
+        }
+        if (retract) {
+            job.setIsPosted(false);
+            jobService.addJob(job);
+        }
+        quote.setStatus("Accepted");
+        quoteService.addQuote(quote);
+        User user = quote.getUser();
+        String email = user.getEmail();
+        taskScheduler.schedule(
+                () -> emailService.sendQuoteAcceptedEmail(email, job),
+                Instant.now()
+        );
+        return "redirect:/my-renovations/job-details?jobId="
+                +jobId
+                +"&fromSearch=" +fromSearch
+                +"&expensesPage="+expensesPage
+                +"&quotesPage="+quotesPage
+                +"#nav-quotes";
+    }
+
+    /**
+     * Post mapping for rejecting a quote on the job details page
+     * @param quoteId The id of the quote which is getting rejected
+     * @param jobId the id of the job to which the quote belongs to
+     * @param fromSearch boolean stating if the job details page was accessed from the search page
+     * @param expensesPage the current page on the expenses tab
+     * @param quotesPage the current page on the quotes tab
+     * @param principal the currently authenticated user
      * @return Redirects user back to the Job Details page
      */
     @PostMapping("/my-renovations/job-details/reject-quote")
     public String rejectQuoteJobDetails(@RequestParam(name = "quoteId") long quoteId,
-                              Principal principal,
-                              @RequestParam(name = "jobId") long jobId,
-                              @RequestParam(name = "fromSearch") boolean fromSearch,
-                              @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
-                              @RequestParam(name = "quotesPage", required = false) Integer quotesPage) {
+                                        @RequestParam(name = "jobId") long jobId,
+                                        @RequestParam(name = "fromSearch") boolean fromSearch,
+                                        @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
+                                        @RequestParam(name = "quotesPage", required = false) Integer quotesPage,
+                                        Principal principal) {
         Quote quote = quoteService.findQuoteById(quoteId);
         Job job = quote.getJob();
         if (job.getRenovationRecord().getUserEmail().equals(principal.getName())) {

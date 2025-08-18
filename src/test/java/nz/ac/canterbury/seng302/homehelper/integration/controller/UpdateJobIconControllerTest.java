@@ -14,6 +14,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.scheduling.TaskScheduler;
+import org.springframework.scheduling.concurrent.SimpleAsyncTaskScheduler;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -41,7 +42,7 @@ public class UpdateJobIconControllerTest {
     private QuoteService quoteService;
 
     private EmailService emailService;
-    private TaskScheduler taskScheduler;
+    private SimpleAsyncTaskScheduler taskScheduler;
     @Autowired
     private UserService userService;
 

@@ -3,15 +3,13 @@ package nz.ac.canterbury.seng302.homehelper.controller.job;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
-import nz.ac.canterbury.seng302.homehelper.entity.Expense;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Slice;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.net.URI;
 import java.security.Principal;
+import java.time.Instant;
 import java.util.Objects;
 import java.util.List;
 
@@ -32,15 +31,19 @@ public class JobDetailsController {
     private final RenovationRecordService renovationRecordService;
     private final UserService userService;
     private final QuoteService quoteService;
+    private final TaskScheduler taskScheduler;
+    private final EmailService emailService;
 
     @Autowired
     public JobDetailsController(JobService jobService, RenovationRecordService renovationRecordService, UserService userService,
-                                ExpenseService expenseService, QuoteService quoteService) {
+                                ExpenseService expenseService, QuoteService quoteService, EmailService emailService, TaskScheduler taskScheduler) {
         this.jobService = jobService;
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
         this.expenseService = expenseService;
         this.quoteService = quoteService;
+        this.emailService = emailService;
+        this.taskScheduler = taskScheduler;
     }
 
     /**
@@ -53,8 +56,10 @@ public class JobDetailsController {
     @GetMapping("/my-renovations/job-details")
     public String getJobDetailsPage(
             @RequestParam(name = "jobId") long jobId,
-            @RequestParam(name = "expense-page", defaultValue = "1") Integer expensePage,
+            @RequestParam(name = "expensesPage", defaultValue = "1") Integer expensePage,
+            @RequestParam(name = "quotesPage", defaultValue = "1") Integer quotesPage,
             @RequestParam(name = "fromSearch", required = false) boolean fromSearch,
+            @RequestParam(name = "fromCalendar", required = false) boolean fromCalendar,
             HttpSession session,
             HttpServletRequest request,
             Model model,
@@ -63,6 +68,8 @@ public class JobDetailsController {
 
         try {
             boolean publicUser = false;
+            logger.info("JobJob is" +jobId);
+            logger.info("JobJob is" + jobService.getJobById(jobId));
             Job job = jobService.getJobById(jobId);
             List<Expense> allExpenses = job.getExpenses();
             double totalCost = allExpenses.stream().mapToDouble(e -> Double.parseDouble(e.getCost()))
@@ -89,18 +96,29 @@ public class JobDetailsController {
                 model.addAttribute("quoted", false);
             }
             model.addAttribute("job", job);
+            model.addAttribute("jobId", job.getId());
             model.addAttribute("renovationRecord", job.getRenovationRecord());
             model.addAttribute("publicUser", publicUser);
             model.addAttribute("icons", JobService.ICON_LIST);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("totalExpenses", allExpenses.size());
             model.addAttribute("totalCost", totalCost);
-            model.addAttribute("expenses", expenseSlice.getContent());
-            model.addAttribute("pages", pages);
-            model.addAttribute("expensePage", expensePage);
-            model.addAttribute("lastPage", expenseService.getNumPages(allExpenses));
+
+            expensePage = expensePage == null ? 1 : expensePage;
+            model.addAttribute("expensesResults", PaginationUtil.getPageNumbers(expenseService.getExpensesByJobId(job.getId()).size(), 9));
+            model.addAttribute("expensesPage", expensePage);
+            model.addAttribute("lastPageExpenses", PaginationUtil.getLastPageNumber(expenseService.getExpensesByJobId(job.getId()).size(), 9));
+            model.addAttribute("expenses", PaginationUtil.getPage(expenseService.getExpensesByJobId(job.getId()), expensePage, 9));
+
+            quotesPage = quotesPage == null ? 1 : quotesPage;
+            model.addAttribute("quotesResults", PaginationUtil.getPageNumbers(quoteService.getQuotesByJobId(job.getId()).size(), 12));
+            model.addAttribute("quotesPage", quotesPage);
+            model.addAttribute("lastPageQuotes", PaginationUtil.getLastPageNumber(quoteService.getQuotesByJobId(job.getId()).size(), 12));
+            model.addAttribute("receivedQuotes", PaginationUtil.getPage(quoteService.getQuotesByJobId(job.getId()), quotesPage, 12));
+
             model.addAttribute("loggedIn", principal != null);
             model.addAttribute("fromSearch", fromSearch);
+            model.addAttribute("fromCalendar", fromCalendar);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
@@ -127,7 +145,7 @@ public class JobDetailsController {
      */
     @PostMapping("/my-renovations/update-icon")
     public String updateJobIcon(
-            @RequestParam(name = "id") long id,
+            @RequestParam(name = "recordId") long recordId,
             @RequestParam("jobId") Long jobId,
             @RequestParam("selectedIcon") String selectedIcon,
             Principal principal,
@@ -136,7 +154,7 @@ public class JobDetailsController {
         logger.info("POST /my-renovations/update-icon");
 
         try {
-            RenovationRecord record = renovationRecordService.getRecordById(id);
+            RenovationRecord record = renovationRecordService.getRecordById(recordId);
             record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
 
             if (record.getJobs().stream().filter(t -> Objects.equals(t.getId(), jobId)).findFirst().orElse(null) == null) {
@@ -175,14 +193,16 @@ public class JobDetailsController {
     }
 
     /**
-     * Posts the expense page number the user has inputted, validates the number
-     * then redirects to the corresponding job page
+     * Posts the page numbers entered into the pagination input bars for expenses and quotes
+     * and redirects to the pagination page of either expenses or quotes depending on which input
+     * bar was used to change a pagination page
      * @param jobId ID of the job
-     * @param currentPageNumber Current job page the user is on
-     * @param newPageNumber Job page number the user wants to go to
-     * @param principal The currently authenticated user
-     * @param model (map-like) representation of data to be used in thymeleaf display
-     * @return thymeleaf renovationDetailsTemplate
+     * @param fromSearch Boolean variable for if the user found the job through searching
+     * @param expensesPage Current pagination page the expenses tab is on
+     * @param quotesPage Current pagination page the quotes tab is on
+     * @param expensesPageNumber Number entered into the expenses pagination input bar
+     * @param quotesPageNumber Number entered into the quotes pagination input bar
+     * @return redirect to the correct pagination pages for expenses and quotes
      */
     @PostMapping("/my-renovations/job-details")
     public String postExpensePageNumber(
@@ -211,5 +231,42 @@ public class JobDetailsController {
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
+    }
+
+    /**
+     * Post mapping for rejecting a quote on the job details page
+     * @param quoteId The id of the quote which is getting rejected
+     * @param principal the currently authenticated user
+     * @param jobId the id of the job to which the quote belongs to
+     * @param fromSearch boolean stating if the job details page was accessed from the search page
+     * @param expensesPage the current page on the expenses tab
+     * @param quotesPage the current page on the quotes tab
+     * @return Redirects user back to the Job Details page
+     */
+    @PostMapping("/my-renovations/job-details/reject-quote")
+    public String rejectQuoteJobDetails(@RequestParam(name = "quoteId") long quoteId,
+                              Principal principal,
+                              @RequestParam(name = "jobId") long jobId,
+                              @RequestParam(name = "fromSearch") boolean fromSearch,
+                              @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
+                              @RequestParam(name = "quotesPage", required = false) Integer quotesPage) {
+        Quote quote = quoteService.findQuoteById(quoteId);
+        Job job = quote.getJob();
+        if (job.getRenovationRecord().getUserEmail().equals(principal.getName())) {
+            quote.setStatus("Rejected");
+            quoteService.addQuote(quote);
+            User user = quote.getUser();
+            String email = user.getEmail();
+            taskScheduler.schedule(
+                    () -> emailService.sendQuoteRejectedEmail(email, job),
+                    Instant.now()
+            );
+        }
+        return "redirect:/my-renovations/job-details?jobId="
+                +jobId
+                +"&fromSearch=" +fromSearch
+                +"&expensesPage="+expensesPage
+                +"&quotesPage="+quotesPage
+                +"#nav-quotes";
     }
 }

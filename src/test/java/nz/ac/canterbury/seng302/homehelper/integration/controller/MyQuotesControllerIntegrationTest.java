@@ -148,7 +148,7 @@ public class MyQuotesControllerIntegrationTest {
     @Test
     public void getMyQuotesPage_SentAndReceivedQuotesExist_QuotesShownOnPage() throws Exception {
         mockMvc.perform(get("/my-quotes")
-                        .principal(principalJohn))
+                    .principal(principalJohn))
                 .andExpect(status().isOk())
                 .andExpect(view().name("myQuotesTemplate"))
                 .andExpect(model().attributeExists("sentQuotes"))
@@ -227,9 +227,9 @@ public class MyQuotesControllerIntegrationTest {
         when(quoteRepository.findById(1L)).thenReturn(Optional.ofNullable(johnQuote));
 
         mockMvc.perform(post("/accept-quote")
-                        .param("quoteId", "1")
-                        .param("retract", "true")
-                        .principal(principalJohn))
+                .param("quoteId", "1")
+                .param("retract", "true")
+                .principal(principalJohn))
                 .andExpect(status().is3xxRedirection());
 
         ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);

@@ -76,7 +76,7 @@ public class SubmitQuoteFeature {
     private ArgumentCaptor<Quote> quoteCaptor;
     private ResultActions resultActions;
 
-    @Before
+    @Before("@SubmitQuote")
     public void setup() {
         quoteRepository.deleteAll();
         jobRepository.deleteAll();

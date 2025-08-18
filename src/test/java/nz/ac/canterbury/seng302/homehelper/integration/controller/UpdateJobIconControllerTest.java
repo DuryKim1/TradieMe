@@ -12,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -38,6 +39,9 @@ public class UpdateJobIconControllerTest {
     private ExpenseService expenseService;
     private QuoteService quoteService;
 
+    private EmailService emailService;
+    private TaskScheduler taskScheduler;
+
     @PostConstruct
     public void setup() {
         jobRepository = Mockito.mock(JobRepository.class);
@@ -48,7 +52,7 @@ public class UpdateJobIconControllerTest {
         expenseService = new ExpenseService(expenseRepository);
         jobService = new JobService(jobRepository, Mockito.mock(RoomRepository.class), validationService);
         expenseService = Mockito.mock(ExpenseService.class);
-        jobDetailsController = new JobDetailsController(jobService, renovationRecordService, Mockito.mock(UserService.class), expenseService, quoteService);
+        jobDetailsController = new JobDetailsController(jobService, renovationRecordService, Mockito.mock(UserService.class), expenseService, quoteService, emailService, taskScheduler);
         mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
     }
 

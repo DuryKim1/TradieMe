@@ -8,6 +8,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.Collections;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -43,11 +44,21 @@ public class DataLoader implements CommandLineRunner {
             String hashedPassword = passwordEncoder.encode("P4$$word");
             User newUser = new User("John", "Doe", "john@example.com", hashedPassword, null, null);
             newUser.grantAuthority("ROLE_USER");
+            newUser.setStreetAddress("123 ABC Street");
+            newUser.setSuburb("Auckland Central");
+            newUser.setCity("Auckland");
+            newUser.setPostcode("1010");
+            newUser.setCountry("New Zealand");
             userService.addUser(newUser);
         }
         if (userService.getUser("jane@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
             User newUser = new User("Jane", "Doe", "jane@example.com", hashedPassword, null, null);
+            newUser.setStreetAddress("123 ABC Street");
+            newUser.setSuburb("Epsom");
+            newUser.setCity("Auckland");
+            newUser.setPostcode("1010");
+            newUser.setCountry("New Zealand");
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
         }
@@ -178,21 +189,24 @@ public class DataLoader implements CommandLineRunner {
             dueJob.setRenovationRecord(erRenovationRecord);
             jobService.addJob(dueJob);
 
-            SimpleDateFormat originalFormat = new SimpleDateFormat("dd/MM/yyyy");
+            SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
             Calendar calendar = Calendar.getInstance();
-            Date startDate = originalFormat.parse("13/10/2025");
-            Date dueDate = originalFormat.parse("18/10/2025");
+            Date startDate = new Date();
+            calendar.setTime(startDate);
+            calendar.add(Calendar.DATE, 5);
+            Date dueDate = calendar.getTime();
             int dateSeparatedInDays = 0;
             for (int i = 1; i <= 95; i++) {
                 calendar.setTime(startDate);
                 calendar.add(Calendar.DATE, dateSeparatedInDays);
-                String startDateString = originalFormat.format(calendar.getTime());
+                String startDateString = format.format(calendar.getTime());
                 calendar.setTime(dueDate);
                 calendar.add(Calendar.DATE, dateSeparatedInDays);
-                String dueDateString = originalFormat.format(calendar.getTime());
-                Job job = new Job("Example Job "+i, "Example Job "+i,
+                String dueDateString = format.format(calendar.getTime());
+                Job job = new Job("John Example Job "+i, "John Example Job "+i,
                         dueDateString, startDateString);
                 job.setRenovationRecord(persistedRecord);
+                job.setType("Carpentry");
                 job.setIsPosted(true);
                 jobService.addJob(job);
                 dateSeparatedInDays += 4;
@@ -213,23 +227,67 @@ public class DataLoader implements CommandLineRunner {
             }
         }
 
-        User john = userService.getUser("john@example.com");
-        User jane = userService.getUser("jane@example.com");
+            User john = userService.getUser("john@example.com");
+            User jane = userService.getUser("jane@example.com");
+            Quote quote = new Quote("100", "24", "jane@example.com", "123456", "Quote");
+            quote.setJob(jobService.getJobById(2));
+            quote.setUser(jane);
+            quoteService.addQuote(quote);
 
-        Quote quote = new Quote("100", "24", "jane@example.com", "123456", "Quote");
-        quote.setJob(jobService.getJobById(2));
-        quote.setUser(jane);
-        quoteService.addQuote(quote);
+            Job janeJob = new Job("Example Jane Job", "desc", "13/09/2025", "15/09/2025");
+            janeJob.setRenovationRecord(erRenovationRecord);
 
-        Random rand = new Random();
-        for (int i = 1; i <= 100; i++) {
-            try {
-                Quote q = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
-                q.setJob(jobService.getJobById(2));
-                q.setUser(jane);
-                q.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
-                quoteService.addQuote(q);
-            } catch (Exception e) {}
+            Job jobJane = new Job("Example Job Jane", "Example Job Jane",
+                    "13/10/2025", "13/10/2025");
+            jobJane.setType("Carpentry");
+            RenovationRecord recordJane = new RenovationRecord("janeRecord", "desc", List.of(), "jane@example.com");
+            recordJane.setStreetAddress("123 ABC Street");
+            recordJane.setSuburb("Epsom");
+            recordJane.setCity("Auckland");
+            recordJane.setPostcode("1010");
+            recordJane.setCountry("New Zealand");
+            renovationRecordService.addRenovationRecord(recordJane);
+            jobJane.setRenovationRecord(recordJane);
+            jobJane.setIsPosted(true);
+            jobService.addJob(jobJane);
+
+            startDate = new Date();
+            calendar.setTime(startDate);
+            calendar.add(Calendar.DATE, 5);
+            dueDate = calendar.getTime();
+            dateSeparatedInDays = 0;
+            for (int i = 1; i <= 95; i++) {
+                calendar.setTime(startDate);
+                calendar.add(Calendar.DATE, dateSeparatedInDays);
+                String startDateString = format.format(calendar.getTime());
+                calendar.setTime(dueDate);
+                calendar.add(Calendar.DATE, dateSeparatedInDays);
+                String dueDateString = format.format(calendar.getTime());
+                job = new Job("Jane Example Job "+i, "Jane Example Job "+i,
+                        dueDateString, startDateString);
+                job.setRenovationRecord(recordJane);
+                job.setType("Carpentry");
+                job.setIsPosted(true);
+                jobService.addJob(job);
+                dateSeparatedInDays += 4;
+            }
+
+            Random rand = new Random();
+            for (int i = 1; i <= 200; i++) {
+                try {
+                    Quote q1 = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), john.getEmail(), "123456", "Quote");
+                    q1.setJob(jobJane);
+                    q1.setUser(john);
+                    q1.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
+                    quoteService.addQuote(q1);
+
+                    Quote q2 = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
+                    q2.setJob(jobService.getJobById(2));
+                    q2.setUser(jane);
+                    q2.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
+                    quoteService.addQuote(q2);
+                } catch (Exception e) {}
+            }
         }
     }
 }

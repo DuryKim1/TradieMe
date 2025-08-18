@@ -90,9 +90,7 @@
         </h3>
         <div class="list-group" th:each="record : ${results}">
             <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between">
-                <a th:href="@{/my-renovations/details?name={name}&id={id}&search=true-{searchPage}-{search}-{searchTags}
-                   (id=${record.getId()},name=${record.getName()},searchPage=${searchPage},search=${searchString},
-                   searchTags=${searchTags})}"
+                <a th:href="@{/my-renovations/details(recordId=${record.getId()},search=${'true-'+searchPage+'-'+searchString+'-'+searchTags})}"
                    class="list-group-item-action text-decoration-none text-black">
                     <div th:text="${record.getName()}"></div>
                 </a>

@@ -27,6 +27,7 @@ import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.*;
 
+import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -44,6 +45,7 @@ public class SearchPageFeature {
     private static ValidationService validationService = new ValidationService();
     private static ModerationService moderationService = new ModerationService();
     private static JobService jobService;
+    private static QuoteService quoteService;
     private static LocationService locationService;
     private static RenovationRecordRepository renovationRecordRepository;
     private static RoomRepository roomRepository;
@@ -53,24 +55,25 @@ public class SearchPageFeature {
 
     @BeforeAll
     public static void beforeAll() {
-        principal = Mockito.mock(Principal.class);
-        userService = Mockito.mock(UserService.class);
-        locationService = Mockito.mock(LocationService.class);
-        renovationRecordRepository = Mockito.mock(RenovationRecordRepository.class);
-        roomRepository = Mockito.mock(RoomRepository.class);
+        principal = mock(Principal.class);
+        userService = mock(UserService.class);
+        locationService = mock(LocationService.class);
+        renovationRecordRepository = mock(RenovationRecordRepository.class);
+        roomRepository = mock(RoomRepository.class);
         renovationRecordService = new RenovationRecordService(renovationRecordRepository, roomRepository, locationService);
-        tagService = Mockito.mock(TagService.class);
-        locationQueryService = Mockito.mock(LocationQueryService.class);
-        jobService = Mockito.mock(JobService.class);
+        tagService = mock(TagService.class);
+        locationQueryService = mock(LocationQueryService.class);
+        jobService = mock(JobService.class);
+        quoteService = mock(QuoteService.class);
         searchPageController = new SearchPageController(renovationRecordService, userService, tagService);
-        homePageController = new HomePageController(renovationRecordService, userService, jobService);
-        expenseService = Mockito.mock(ExpenseService.class);
+        homePageController = new HomePageController(renovationRecordService, userService, jobService, quoteService);
+        expenseService = mock(ExpenseService.class);
         renovationDetailsController = new RenovationDetailsController(renovationRecordService, userService, jobService, tagService, expenseService);
 
         User user = new User("first", "last", "john@example.com", "P4$$word",
                 null, null);
-        UsernamePasswordAuthenticationToken authenticationToken = Mockito.mock(UsernamePasswordAuthenticationToken.class);
-        SecurityContext context = Mockito.mock(SecurityContext.class);
+        UsernamePasswordAuthenticationToken authenticationToken = mock(UsernamePasswordAuthenticationToken.class);
+        SecurityContext context = mock(SecurityContext.class);
         Mockito.when(context.getAuthentication()).thenReturn(authenticationToken);
         Mockito.when(authenticationToken.getPrincipal()).thenReturn(user);
         SecurityContextHolder.setContext(context);

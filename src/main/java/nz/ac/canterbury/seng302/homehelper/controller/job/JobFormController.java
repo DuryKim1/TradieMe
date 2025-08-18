@@ -111,7 +111,7 @@ public class JobFormController {
             }
 
             job.setRenovationRecord(record);
-            jobService.addJob(job);
+            job = jobService.addJob(job);
 
             return "redirect:/my-renovations/job-details?jobId="+job.getId()
                     +"&search="+search;

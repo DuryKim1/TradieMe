@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Expense;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,8 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -23,6 +26,7 @@ import java.util.stream.Stream;
 public class ExpenseService {
     private final ExpenseRepository expenseRepository;
     private final ValidationService validationService = new ValidationService();
+    private final UserService userService;
 
     private int numberOfExpenses = 9;
 
@@ -36,8 +40,9 @@ public class ExpenseService {
     public static final String EXPENSE_DATE_INVALID_DATE = "Date is not a valid date";
 
     @Autowired
-    public ExpenseService(ExpenseRepository expenseRepository) {
+    public ExpenseService(ExpenseRepository expenseRepository, UserService userService) {
         this.expenseRepository = expenseRepository;
+        this.userService = userService;
     }
 
     public List<Expense> getExpensesByJobId(Long jobId) {
@@ -196,5 +201,15 @@ public class ExpenseService {
      */
     public Boolean pageNumberIsInExpensePageList(List<Integer> pageList, Integer pageNumber) {
         return validationService.pageNumberIsInPageList(pageList, pageNumber);
+    }
+
+    public void transferQuoteToExpense(Quote quote, Job job) {
+        String expenseDescription = "Quote from " + quote.getUser().getFirstName() + " " + quote.getUser().getLastName();
+        LocalDate expenseDate = LocalDate.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        Expense expense = new Expense(quote.getPrice(), expenseDescription, "Quote", expenseDate.format(formatter));
+        expense.setJob(job);
+        validateExpense(expense);
+        expenseRepository.save(expense);
     }
 }

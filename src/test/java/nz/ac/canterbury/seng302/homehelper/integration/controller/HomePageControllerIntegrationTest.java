@@ -164,7 +164,8 @@ public class HomePageControllerIntegrationTest {
 
     @Test
     public void getLoggedInHomePage_UserVisitsAJobPage_RecentJobsContainVisitedJob() throws Exception {
-        user.setRecentJobs(List.of(job3));
+        user.setRecentJobs(List.of(job3.getId()));
+        when(jobRepository.findById(job3.getId())).thenReturn(Optional.ofNullable(job3));
 
         MvcResult mvcResult = mockMvc.perform(get("/home")
                         .param("name", "Jane")

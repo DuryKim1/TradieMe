@@ -1,9 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -22,6 +26,7 @@ import java.util.*;
  */
 @Service
 public class UserService {
+    Logger logger = LoggerFactory.getLogger(UserService.class);
     private static final long TEN_MINUTES = 600000; // in milliseconds
 
     // Error messages for invalid user details
@@ -353,10 +358,11 @@ public class UserService {
      */
     public void addJobToUsersMostRecent(long userId, Job job) {
         User user = userRepository.findById(userId).orElseThrow();
-        List<Job> oldJobs = user.getRecentJobs();
-        oldJobs.remove(job);
-        List<Job> newJobs = new ArrayList<>();
-        newJobs.add(job);
+        List<Long> oldJobs = new ArrayList<>();
+        oldJobs.addAll(user.getRecentJobs());
+        oldJobs.remove(job.getId());
+        List<Long> newJobs = new ArrayList<>();
+        newJobs.add(job.getId());
         for (int i = 0; i < Math.min(oldJobs.size(), 3); i++) {
             newJobs.add(oldJobs.get(i));
         }

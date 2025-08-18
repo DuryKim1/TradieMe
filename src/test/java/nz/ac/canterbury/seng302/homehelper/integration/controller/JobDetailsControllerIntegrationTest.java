@@ -89,8 +89,10 @@ public class JobDetailsControllerIntegrationTest {
 
     @Test
     public void getJobDetailsPage_JobExists_JobDetailsPageReturned() throws Exception {
+        user.setId(123L);
         when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.ofNullable(job));
         when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
+        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
 
         mockMvc.perform(get("/my-renovations/job-details")
                         .param("jobId", job.getId().toString())

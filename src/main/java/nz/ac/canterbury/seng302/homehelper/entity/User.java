@@ -61,14 +61,10 @@ public class User {
     @JoinColumn(name = "user_id")
     private List<Quote> quotes;
 
-    @ManyToMany
-    @JoinTable(
-            name = "user_recent_jobs",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "job_id")
-    )
-    @OrderColumn(name = "job_order")
-    private List<Job> recentJobs = new ArrayList<>();
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "user_recent_jobs", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "job_id")
+    private List<Long> recentJobs = new ArrayList<>();
 
     protected User() {}
 
@@ -103,7 +99,7 @@ public class User {
      * Sets the users most recently visited jobs to a given list of jobs. This should be used when the list needs updating.
      * @param recentJobs the new list of jobs that represent the users recent jobs.
      */
-    public void setRecentJobs(List<Job> recentJobs) {
+    public void setRecentJobs(List<Long> recentJobs) {
         this.recentJobs = recentJobs;
     }
 
@@ -111,7 +107,7 @@ public class User {
      * Gets the users most recently visited jobs from the database. This should have a max of maybe four jobs.
      * @return a list of the users most recently visited jobs (in order)
      */
-    public List<Job> getRecentJobs() {
+    public List<Long> getRecentJobs() {
         return recentJobs;
     }
 

@@ -4,9 +4,12 @@ import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import nz.ac.canterbury.seng302.homehelper.controller.HomePageController;
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobFormController;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.JobCardInfo;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
@@ -15,6 +18,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -34,9 +38,9 @@ public class HomepageFeature {
     @Autowired
     private MockMvc mockMvc;
     @Autowired
-    private JobFormController jobFormController;
+    private HomePageController homePageController;
     @Autowired
-    private RenovationDetailsController renovationDetailsController;
+    private JobDetailsController jobDetailsController;
     @Autowired
     private JobService jobService;
     @Autowired
@@ -49,12 +53,12 @@ public class HomepageFeature {
     private JobRepository jobRepository;
     @Autowired
     private UserRepository userRepository;
-
     @Autowired
     private Principal principal;
+
     private MvcResult mvcResult;
 
-    private Job postedJob;
+    private Job job;
     private RenovationRecord record;
     private User user;
 
@@ -66,30 +70,47 @@ public class HomepageFeature {
 
         when(principal.getName()).thenReturn("jane@doe.nz");
 
-        postedJob = new Job("Job", "Job", "02/02/2026", "01/01/2026");
+        job = new Job("Job", "Job", "02/02/2026", "01/01/2026");
         record = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
-        record.setId(1L);
         user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
-        userService.addUser(user);
-        postedJob.setId(1L);
-        postedJob.setIsPosted(true);
-        postedJob.setExpenses(null);
-        postedJob.setRenovationRecord(record);
+        user.setId(221390L);
+        userRepository.save(user);
+        renovationRecordRepository.save(record);
+//        userService.addUser(user);
+
+        job.setId(1L);
+        job.setIsPosted(true);
+        job.setExpenses(null);
+        job.setRenovationRecord(record);
+        job = jobRepository.save(job);
     }
 
     @Given("I am viewing a jobs details")
-    public void i_am_viewing_a_jobs_details() {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
+    public void i_am_viewing_a_jobs_details() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
+
+        mockMvc.perform(get("/my-renovations/job-details")
+                        .param("jobId", job.getId().toString())
+                        .principal(principal))
+                .andExpect(view().name("jobDetailsTemplate"));
+
+        user = userService.getUser(principal.getName());
+        Assertions.assertEquals(job.getId(), user.getRecentJobs().getFirst());
     }
     @When("I go to the homepage")
-    public void i_go_to_the_homepage() {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
+    public void i_go_to_the_homepage() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(homePageController).build();
+
+        mvcResult = mockMvc.perform(get("/home")
+                        .param("name", "jane")
+                        .principal(principal))
+                .andExpect(view().name("homepage")).andReturn();
     }
     @Then("I can see a list of recently viewed jobs containing the job I viewed last")
     public void i_can_see_a_list_of_recently_viewed_jobs_containing_the_job_i_viewed_last() {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
+        List<JobCardInfo> jobCardInfos = (List<JobCardInfo>) mvcResult.getModelAndView().getModel().get("recentJobs");
+        Assertions.assertNotNull(jobCardInfos);
+        Assertions.assertEquals(1, jobCardInfos.size());
+        Assertions.assertEquals(job.getId(), jobCardInfos.getFirst().getJobId());
     }
 }

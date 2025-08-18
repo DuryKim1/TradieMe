@@ -70,6 +70,8 @@ public class JobDetailsControllerTest {
 
     @Test
     public void getJobDetailsPage_JobExists_JobDetailsTemplateReturned() {
+        testUser.setId(1L);
+        when(userService.getUser(principal.getName())).thenReturn(testUser);
         when(userService.getUser("jane@doe.nz")).thenReturn(testUser);
 
         when(jobService.getJobById(1L)).thenReturn(testJob);
@@ -112,7 +114,7 @@ public class JobDetailsControllerTest {
         Mockito.when(principal.getName()).thenReturn(testUser.getEmail());
 
         HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        String viewName = jobDetailsController.updateJobIcon(testRecord.getId(), 2L, "", principal, model, request);
+        String viewName = jobDetailsController.updateJobIcon(testRecord.getId(), 231322L, "", principal, model, request);
 
         Assertions.assertEquals("error", viewName);
     }

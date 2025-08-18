@@ -133,7 +133,7 @@ public class UserServiceTest {
         Job job = Mockito.mock(Job.class);
         userService.addJobToUsersMostRecent(testUser.getId(), job);
         Assertions.assertEquals(1, testUser.getRecentJobs().size());
-        Assertions.assertEquals(job, testUser.getRecentJobs().getFirst());
+        Assertions.assertEquals(job.getId(), testUser.getRecentJobs().getFirst());
     }
 
     @Test
@@ -146,13 +146,18 @@ public class UserServiceTest {
         Job job2 = Mockito.mock(Job.class);
         Job job3 = Mockito.mock(Job.class);
         Job job4 = Mockito.mock(Job.class);
-        testUser.setRecentJobs(new ArrayList<>(java.util.List.of(job1, job2, job3, job4)));
+        when(newJob.getId()).thenReturn(5L);
+        when(job1.getId()).thenReturn(1L);
+        when(job2.getId()).thenReturn(2L);
+        when(job3.getId()).thenReturn(3L);
+        when(job4.getId()).thenReturn(4L);
+        testUser.setRecentJobs(new ArrayList<>(java.util.List.of(job1.getId(), job2.getId(), job3.getId(), job4.getId())));
         userService.addJobToUsersMostRecent(testUser.getId(), newJob);
         Assertions.assertEquals(4, testUser.getRecentJobs().size());
-        Assertions.assertEquals(newJob, testUser.getRecentJobs().getFirst());
-        Assertions.assertEquals(job1, testUser.getRecentJobs().get(1));
-        Assertions.assertEquals(job2, testUser.getRecentJobs().get(2));
-        Assertions.assertEquals(job3, testUser.getRecentJobs().get(3));
-        Assertions.assertFalse(testUser.getRecentJobs().contains(job4));
+        Assertions.assertEquals(newJob.getId(), testUser.getRecentJobs().getFirst());
+        Assertions.assertEquals(job1.getId(), testUser.getRecentJobs().get(1));
+        Assertions.assertEquals(job2.getId(), testUser.getRecentJobs().get(2));
+        Assertions.assertEquals(job3.getId(), testUser.getRecentJobs().get(3));
+        Assertions.assertFalse(testUser.getRecentJobs().contains(job4.getId()));
     }
 }

@@ -69,7 +69,6 @@ public class QuotesTabFeature {
         quoteRepository.deleteAll();
         jobRepository.deleteAll();
         userRepository.deleteAll();
-        quoteRepository.deleteAll();
         renovationRecordRepository.deleteAll();
 
         when(principal.getName()).thenReturn("jane@doe.nz");
@@ -80,18 +79,18 @@ public class QuotesTabFeature {
         record2 = new RenovationRecord("Record1", "Record1", List.of(), "calan@meechang.nz");
         user1 = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         user2 = new User("Calan", "Meechang", "calan@meechang.nz", "P4$$word", null, null);
-        userService.addUser(user1);
-        userService.addUser(user2);
+        user1 = userRepository.save(user1);
+        user2 = userRepository.save(user2);
         postedJob1.setIsPosted(true);
         postedJob1.setExpenses(null);
         postedJob1.setRenovationRecord(record1);
         postedJob2.setIsPosted(true);
         postedJob2.setExpenses(null);
         postedJob2.setRenovationRecord(record2);
-        renovationRecordService.addRenovationRecord(record1);
-        renovationRecordService.addRenovationRecord(record2);
-        jobService.addJob(postedJob1);
-        jobService.addJob(postedJob2);
+        record1 = renovationRecordRepository.save(record1);
+        record2 = renovationRecordRepository.save(record2);
+        postedJob1 = jobRepository.save(postedJob1);
+        postedJob2 = jobRepository.save(postedJob2);
 
         Random rand = new Random();
         for (int i = 1; i <= 100; i++) {

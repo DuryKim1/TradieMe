@@ -174,7 +174,6 @@ public class MyQuotesController {
         Quote quote = quoteService.findQuoteById(quoteId);
         if (quote.getJob().getRenovationRecord().getUserEmail().equals(principal.getName())) {
             Job job = quote.getJob();
-
             quote.setStatus("Rejected");
             quoteService.addQuote(quote);
             User user = quote.getUser();
@@ -183,6 +182,7 @@ public class MyQuotesController {
                     () -> emailService.sendQuoteRejectedEmail(email, job),
                     Instant.now()
             );
+
         }
         return "redirect:/my-quotes";
     }

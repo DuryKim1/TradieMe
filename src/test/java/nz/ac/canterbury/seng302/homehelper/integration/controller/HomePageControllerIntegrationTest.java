@@ -179,8 +179,8 @@ public class HomePageControllerIntegrationTest {
                 .andReturn();
 
         List<String> jobDueDates = (List<String>) mvcResult.getModelAndView().getModel().get("jobDueDates");
+        assertTrue(jobDueDates.contains("2077-03-29"));
         assertTrue(jobDueDates.contains("2077-02-28"));
-        assertTrue(jobDueDates.contains("2077-02-27"));
     }
 
     @Test
@@ -191,8 +191,8 @@ public class HomePageControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
 
-        System.out.println(mvcResult.getModelAndView().getModel().get("JobStatuses"));
-        List<String> jobStatuses = (List<String>) mvcResult.getModelAndView().getModel().get("JobStatuses");
+        System.out.println(mvcResult.getModelAndView().getModel().get("jobStatuses"));
+        List<String> jobStatuses = (List<String>) mvcResult.getModelAndView().getModel().get("jobStatuses");
         assertTrue(jobStatuses.contains("Not Started"));
         assertTrue(jobStatuses.contains("Completed"));
     }

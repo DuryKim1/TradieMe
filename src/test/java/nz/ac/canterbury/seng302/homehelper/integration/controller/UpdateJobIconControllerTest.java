@@ -12,7 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.scheduling.TaskScheduler;
+import org.springframework.scheduling.concurrent.SimpleAsyncTaskScheduler;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -38,9 +38,8 @@ public class UpdateJobIconControllerTest {
     private LocationService locationService;
     private ExpenseService expenseService;
     private QuoteService quoteService;
-
     private EmailService emailService;
-    private TaskScheduler taskScheduler;
+    private SimpleAsyncTaskScheduler taskScheduler;
 
     @PostConstruct
     public void setup() {

@@ -183,20 +183,17 @@ public class HomePageControllerIntegrationTest {
         assertTrue(jobDueDates.contains("2077-02-27"));
     }
 
-//    @Test
-//    public void getLoggedInHomePage_UserHasRenovationRecordsAndJobs_RecordJobStatusesPassedToCalendarWidget() throws Exception {
-//        MvcResult mvcResult = mockMvc.perform(get("/home")
-//                        .param("name", "Jane")
-//                        .principal(principal))
-//                .andExpect(status().isOk())
-//                .andReturn();
-//
-//        System.out.println(mvcResult.getModelAndView().getModel().get("JobStatuses"));
-//        List<String> jobStatuses = (List<String>) mvcResult.getModelAndView().getModel().get("JobStatuses");
-//        assertTrue(jobStatuses.contains("Not Started"));
-//        assertTrue(jobStatuses.contains("Completed"));
-//    }
+    @Test
+    public void getLoggedInHomePage_UserHasRenovationRecordsAndJobs_RecordJobStatusesPassedToCalendarWidget() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(get("/home")
+                        .param("name", "Jane")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andReturn();
 
-
-
+        System.out.println(mvcResult.getModelAndView().getModel().get("JobStatuses"));
+        List<String> jobStatuses = (List<String>) mvcResult.getModelAndView().getModel().get("JobStatuses");
+        assertTrue(jobStatuses.contains("Not Started"));
+        assertTrue(jobStatuses.contains("Completed"));
+    }
 }

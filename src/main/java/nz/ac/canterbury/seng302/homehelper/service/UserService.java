@@ -387,12 +387,11 @@ public class UserService {
     /**
      * Updates the users recently viewed renovations. Adds the renovation to the start of the list so they are in
      * order of most recent first and removes oldest when the list contains more than 10 items
-     * @param userId the user to update
+     * @param user the user to update
      * @param renovationId the renovation record to add to the recently viewed
      */
     @Transactional
-    public void updateRecentRenovations(Long userId, Long renovationId) {
-        User user = userRepository.findUserById(userId);
+    public void updateRecentRenovations(User user, Long renovationId) {
         List<RecentRenovation> recentRenovations = user.getRecentRenovations();
         recentRenovations.sort(Comparator.comparing(RecentRenovation::getTimestamp).reversed());
         RenovationRecord viewedRenovation = renovationRecordService.getRecordById(renovationId);

@@ -70,8 +70,8 @@ public class RenovationDetailsController {
             }
 
             User user = userService.getUser(principal.getName());
-            userService.updateRecentRenovations(user.getId(), recordId);
-            logger.info(user.getRecentRenovations().stream().map(RecentRenovation::getId).toList().toString());
+            userService.updateRecentRenovations(user, recordId);
+//            logger.info(user.getRecentRenovations().stream().map(RecentRenovation::getId).toList().toString());
 
             Slice<Job> jobSlice = jobService.getJobPages(jobPage, record, filter);
             List<Integer> jobPages = jobService.getPageList(jobPage, record, filter);

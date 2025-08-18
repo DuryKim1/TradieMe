@@ -62,7 +62,7 @@ public class RenovationRecord {
     @Column
     private LocalDateTime createdTimestamp;
 
-    @OneToMany(mappedBy = "renovationRecord")
+    @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER)
     private List<RecentRenovation> recentRenovations;
 
     /**

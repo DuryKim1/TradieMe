@@ -71,7 +71,7 @@ public class User {
 //    )
 //    private List<RenovationRecord> recentRenovations;
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<RecentRenovation> recentRenovations;
 
     protected User() {}

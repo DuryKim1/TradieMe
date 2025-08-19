@@ -10,6 +10,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -49,6 +50,8 @@ public class JobCalendarFeature {
     private JobRepository jobRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private RecentRenovationRepository recentRenovationRepository;
 
     @Autowired
     private Principal principal;
@@ -63,6 +66,7 @@ public class JobCalendarFeature {
         jobRepository.deleteAll();
         userRepository.deleteAll();
         renovationRecordRepository.deleteAll();
+        recentRenovationRepository.deleteAll();
 
         when(principal.getName()).thenReturn("jane@doe.nz");
 

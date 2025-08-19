@@ -62,6 +62,9 @@ public class RenovationRecord {
     @Column
     private LocalDateTime createdTimestamp;
 
+    @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER)
+    private List<RecentRenovation> recentRenovations;
+
     /**
      * JPA required no-args constructor
      */

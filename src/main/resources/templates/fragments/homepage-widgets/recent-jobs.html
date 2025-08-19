@@ -45,7 +45,7 @@
     .scroll-button.right {
       right: 0;
     }
-    .notstarted {
+    .notstartedrecent {
       width: 100px;
       height: 30px;
       display: flex;
@@ -75,7 +75,7 @@
               </div>
               <div class="d-block" style="padding-left:15px">
                 <p class="job-title cut-text" th:text="${job.getTitle()}"></p>
-                <p class="notstarted rounded-5 p-2" style="translate: 0 5px" th:text="${job.getJobState()}" th:classappend='${job.getJobState().replaceAll(" ", "").toLowerCase()}'></p>
+                <p class="notstartedrecent rounded-5 p-2" style="translate: 0 5px" th:text="${job.getJobState()}" th:classappend='${job.getJobState().replaceAll(" ", "").toLowerCase()}'></p>
                 <p class="job-small-text cut-text" th:text="'Owned by: ' + ${job.getUserFullName()}"></p>
                 <p class="job-small-text cut-text" th:text="'Starts: ' + ${job.getStartDate()}"></p>
                 <p class="job-small-text cut-text" th:text="'Ends: ' + ${job.getEndDate()}"></p>

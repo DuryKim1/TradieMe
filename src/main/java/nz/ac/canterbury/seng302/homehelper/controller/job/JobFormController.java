@@ -231,8 +231,11 @@ public class JobFormController {
                 jobService.editJobRooms(record, job, jobRoomNamesList);
             }
 
-            return "redirect:/my-renovations/job-details?jobId="+job.getId()
-                    +"&search="+search;
+            if (fromCalendar) {
+                return "redirect:/my-renovations/details?recordId="+record.getId()+"&search="+search;
+            } else {
+                return "redirect:/my-renovations/job-details?jobId="+job.getId()+"&search="+search;
+            }
         } catch (IllegalArgumentException | ParseException e) {
             model.addAttribute("record", record);
             model.addAttribute("job", job);

@@ -135,7 +135,8 @@ public class JobListingsControllerIntegrationTest {
 
     @Test
     void userInputtedPage_InvalidInput() throws Exception {
-        mockMvc.perform(post("/job-listings").param("job-page", "1")
+        mockMvc.perform(post("/job-listings")
+                        .param("job-page", "1")
                         .param("pageNumber", "a")
                         .principal(principal))
                 .andExpect(status().is4xxClientError());

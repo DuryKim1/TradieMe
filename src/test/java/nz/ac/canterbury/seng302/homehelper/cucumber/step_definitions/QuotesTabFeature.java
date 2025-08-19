@@ -5,16 +5,14 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.Quote;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
@@ -60,6 +58,8 @@ public class QuotesTabFeature {
     private UserRepository userRepository;
     @Autowired
     private EmailService emailService;
+    @Autowired
+    private ExpenseService expenseService;
 
 
     private Job postedJob1;
@@ -186,7 +186,6 @@ public class QuotesTabFeature {
                 .untilAsserted(() ->
                         Mockito.verify(emailService, Mockito.times(1)).sendQuoteAcceptedEmail(any(), any())
                 );
-
     }
 
 
@@ -218,6 +217,32 @@ public class QuotesTabFeature {
 
     @Then("The quote tab sender is sent an email")
     public void the_quote_tab_sender_is_sent_an_email() throws Exception {
-        Mockito.verify(emailService, Mockito.times(1)).sendQuoteRejectedEmail(any(), any());
+        await()
+                .atMost(2, TimeUnit.SECONDS)
+                .untilAsserted(() ->
+                        Mockito.verify(emailService, Mockito.times(1)).sendQuoteRejectedEmail(any(), any())
+                );
+    }
+
+    @When("I accept a quote on the tab and transfer to expense")
+    public void i_accept_a_quote_on_the_tab_and_transfer_to_expense() throws Exception {
+        mockMvc.perform(post("/my-renovations/job-details/accept-quote")
+                        .param("quoteId", quote1.getId().toString())
+                        .param("retract", "true")
+                        .param("transfer", "true")
+                        .param("jobId", postedJob1.getId().toString())
+                        .param("fromSearch", "false")
+                        .param("expensesPage", "1")
+                        .param("quotesPage", "1")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    @Then("A new expense is created for the quote tab")
+    public void a_new_expense_is_created_for_the_quote_tab() throws Exception {
+        Expense expense = expenseService.getExpensesByJobId(postedJob1.getId()).getFirst();
+        Assertions.assertEquals(quote1.getPrice(), expense.getCost());
+        Assertions.assertEquals("Quote", expense.getCategory());
+        Assertions.assertEquals("Quote from Calan Meechang", expense.getDescription());
     }
 }

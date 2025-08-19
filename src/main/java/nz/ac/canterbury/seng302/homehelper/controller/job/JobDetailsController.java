@@ -230,7 +230,8 @@ public class JobDetailsController {
      */
     @PostMapping("/my-renovations/job-details/accept-quote")
     public String acceptQuoteJobDetails(@RequestParam(name = "quoteId") long quoteId,
-                                        @RequestParam(name = "retract") boolean retract,
+                                        @RequestParam(name = "retract", defaultValue = "false") boolean retract,
+                                        @RequestParam(name = "transfer", defaultValue = "false") boolean transfer,
                                         @RequestParam(name = "jobId") long jobId,
                                         @RequestParam(name = "fromSearch") boolean fromSearch,
                                         @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
@@ -253,6 +254,9 @@ public class JobDetailsController {
                 () -> emailService.sendQuoteAcceptedEmail(email, job),
                 Instant.now()
         );
+        if (transfer) {
+            expenseService.transferQuoteToExpense(quote, job);
+        }
         return "redirect:/my-renovations/job-details?jobId="
                 +jobId
                 +"&fromSearch=" +fromSearch

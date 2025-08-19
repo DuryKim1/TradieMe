@@ -256,7 +256,24 @@ img {
     max-height: 75vh;
     overflow-y: auto;
 }
+
+.renovation-listing-list {
+    display: grid;
+    grid-template-columns: 410px 1fr 1fr 1fr;
+    gap: 15px;
+    list-style-type: none;
+    margin: 0;
+    max-width: 90vw;
+    overflow-x: auto;
+    padding-bottom: 10px;
+}
+
 ul.job-listing-list li {
+    margin-bottom: 4px;
+}
+
+.renovation-listing-item {
+    grid-row: 1;
     margin-bottom: 4px;
 }
 

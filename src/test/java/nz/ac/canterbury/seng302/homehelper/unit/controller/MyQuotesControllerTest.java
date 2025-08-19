@@ -75,7 +75,7 @@ public class MyQuotesControllerTest {
         when(quoteService.findQuoteById(1L)).thenReturn(quote);
         when(principal.getName()).thenReturn("jane@doe.nz");
 
-        String viewName = myQuotesController.acceptQuote(1, true, model, principal);
+        String viewName = myQuotesController.acceptQuote(1, true, false, model, principal);
         assertEquals("redirect:/my-quotes", viewName);
     }
 }

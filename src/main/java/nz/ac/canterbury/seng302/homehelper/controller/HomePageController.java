@@ -68,7 +68,7 @@ public class HomePageController {
             if (user != null && user.getVerificationCode() != null) {
                 return "redirect:/registration-code";
             }
-
+            List<RenovationRecord> recentRenovations = userService.getRecentRenovations(user);
             List<Job> recommendedPostedJobs = jobService.getRecommendedPostedJobs(user);
             model.addAttribute("name", name);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
@@ -99,6 +99,7 @@ public class HomePageController {
             model.addAttribute("isQuotedJob", jobs.stream().map(quotedJobs::contains).toList());
             model.addAttribute("publicUser", true);
 
+            model.addAttribute("recentRenovations", renovationRecordService.getRenovationRecordCards(userService, recentRenovations));
             if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }

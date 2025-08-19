@@ -1,10 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RecentRenovation;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,7 +18,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import javax.swing.*;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -47,14 +50,20 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final TaskScheduler taskScheduler;
     private final LocationService locationService;
+    private final RenovationRecordService renovationRecordService;
+    private final RenovationRecordRepository renovationRecordRepository;
+    private final RecentRenovationRepository recentRenovationRepository;
 
     @Autowired
-    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler, LocationService locationService) {
+    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler, LocationService locationService, RenovationRecordService renovationRecordService, RenovationRecordRepository renovationRecordRepository, RecentRenovationRepository recentRenovationRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
         this.validationService = validationService;
         this.taskScheduler = taskScheduler;
         this.locationService = locationService;
+        this.renovationRecordService = renovationRecordService;
+        this.renovationRecordRepository = renovationRecordRepository;
+        this.recentRenovationRepository = recentRenovationRepository;
     }
 
     /**
@@ -397,5 +406,50 @@ public class UserService {
         String country = locationInfo.get(4);
 
         userRepository.updateLocation(userId, streetAddress, suburb, city, postcode, country);
+    }
+
+    /**
+     * Updates the users recently viewed renovations. Adds the renovation to the start of the list so they are in
+     * order of most recent first and removes oldest when the list contains more than 10 items
+     * @param user the user to update
+     * @param viewedRenovation the renovation record to add to the recently viewed
+     */
+    @Transactional
+    public void updateRecentRenovations(User user, RenovationRecord viewedRenovation) {
+        List<RecentRenovation> recentRenovations = user.getRecentRenovations();
+        recentRenovations.sort(Comparator.comparing(RecentRenovation::getTimestamp).reversed());
+        RecentRenovation recentRenovation =  new RecentRenovation(user, viewedRenovation);
+        if (recentRenovations.stream().map(RecentRenovation::getRenovationRecord).toList().contains(viewedRenovation)) {
+            int index = recentRenovations.stream().map(RecentRenovation::getRenovationRecord).toList().indexOf(viewedRenovation);
+            recentRenovationRepository.delete(recentRenovations.get(index));
+            recentRenovations.remove(index);
+            userRepository.save(user);
+            renovationRecordRepository.save(viewedRenovation);
+        }
+        recentRenovations.addFirst(recentRenovation);
+        if (recentRenovations.size() > 10) {
+            recentRenovationRepository.delete(recentRenovations.getLast());
+            recentRenovations.removeLast();
+        }
+        user.setRecentRenovations(recentRenovations);
+        recentRenovationRepository.save(recentRenovation);
+        userRepository.save(user);
+        renovationRecordRepository.save(viewedRenovation);
+    }
+
+    /**
+     * Gets the users list of recently viewed renovations and ensures they are in order of newest first
+     * @param user the user whose recent renovations are being got
+     * @return the list of recently viewed RenovationRecords
+     */
+    public List<RenovationRecord> getRecentRenovations(User user) {
+        List<RecentRenovation> recentRenovations = user.getRecentRenovations();
+        recentRenovations.sort(Comparator.comparing(RecentRenovation::getTimestamp));
+        List<RenovationRecord> renovations = new ArrayList<>();
+        for (RecentRenovation r : recentRenovations) {
+            RenovationRecord viewedRenovation = renovationRecordService.getRecordById(r.getRenovationRecord().getId());
+            renovations.addFirst(viewedRenovation);
+        }
+        return renovations;
     }
 }

@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,11 +27,13 @@ public class PostJobFormController {
 
     private final RenovationRecordService renovationRecordService;
     private final JobService jobService;
+    private final UserService userService;
 
     @Autowired
-    public PostJobFormController(RenovationRecordService renovationRecordService, JobService jobService) {
+    public PostJobFormController(RenovationRecordService renovationRecordService, JobService jobService, UserService userService) {
         this.renovationRecordService = renovationRecordService;
         this.jobService = jobService;
+        this.userService = userService;
     }
 
     /**
@@ -155,6 +158,8 @@ public class PostJobFormController {
             if (isPosted) {
                 jobService.validateJobBeforePosting(job);
             }
+
+            userService.addJobToUsersMostRecent(userService.getUser(principal.getName()).getId(), job);
 
             jobService.editJobPostStatus(job, isPosted);
             return "redirect:" + request.getHeader("Referer");

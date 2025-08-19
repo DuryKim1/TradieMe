@@ -165,7 +165,6 @@ public class JobFormController {
         try {
             RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(recordId, principal.getName());
             Job job = jobService.getAndAuthenticateJob(jobId, record);
-
             model.addAttribute("record", record);
             model.addAttribute("job", job);
             model.addAttribute("jobIcon", job.getIcon());

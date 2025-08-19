@@ -3,8 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.job.PostJobFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,6 +19,7 @@ import org.springframework.ui.Model;
 import java.security.Principal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
@@ -26,6 +29,8 @@ public class PostJobFormControllerTest {
     private RenovationRecordService renovationRecordService;
     @Mock
     private JobService jobService;
+    @Mock
+    private UserService userService;
     @InjectMocks
     private PostJobFormController postJobFormController;
 
@@ -47,6 +52,9 @@ public class PostJobFormControllerTest {
     public void updateJobPostedStatus_JobDetailsValid_RedirectedToPreviousPage() {
         when(jobService.getJobById(Mockito.anyLong())).thenReturn(testJob);
         when(request.getHeader(Mockito.anyString())).thenReturn("test");
+
+        when(userService.getUser(any())).thenReturn(Mockito.mock(User.class));
+
 
         String viewName = postJobFormController.updateJobPostedStatus(testJob.getId(), true, model, principal, request);
         assertEquals("redirect:test", viewName);

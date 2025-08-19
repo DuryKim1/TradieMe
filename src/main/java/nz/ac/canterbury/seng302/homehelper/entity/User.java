@@ -63,8 +63,14 @@ public class User {
     @JoinColumn(name = "user_id")
     private List<Quote> quotes;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "user_recent_jobs", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "job_id")
+    private List<Long> recentJobs = new ArrayList<>();
+
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<RecentRenovation> recentRenovations;
+
 
     protected User() {}
 
@@ -94,6 +100,22 @@ public class User {
         if (userRoles == null) {
             userRoles = new ArrayList<>();}
         userRoles.add(new Authority(authority));
+    }
+
+    /**
+     * Sets the users most recently visited jobs to a given list of jobs. This should be used when the list needs updating.
+     * @param recentJobs the new list of jobs that represent the users recent jobs.
+     */
+    public void setRecentJobs(List<Long> recentJobs) {
+        this.recentJobs = recentJobs;
+    }
+
+    /**
+     * Gets the users most recently visited jobs from the database. This should have a max of maybe four jobs.
+     * @return a list of the users most recently visited jobs (in order)
+     */
+    public List<Long> getRecentJobs() {
+        return recentJobs;
     }
 
     /**

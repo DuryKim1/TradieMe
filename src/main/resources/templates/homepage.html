@@ -38,6 +38,7 @@
           <div class="header-container d-flex justify-content-center">
               <h1 class="display-3">Welcome to Home Helper</h1>
           </div>
+          <div th:replace="~{fragments/homepage-widgets/recent-jobs :: recentjobs}"></div>
           <div th:replace="~{fragments/homepage-widgets/job-recommendations :: jobRecommendations}"></div>
           <div class="rounded flex-grow-1">
               <h3>Job Calendar</h3>

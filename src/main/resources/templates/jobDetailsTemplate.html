@@ -133,8 +133,9 @@
 <div th:replace="~{fragments/header :: header}"></div>
 <div class="container">
     <a class="button btn-primary m-3"
-       th:href="${fromSearch || fromWidget} ? ${session.jobListingPageUrl} : @{/my-renovations/details(recordId=${renovationRecord.getId()})} + (${fromCalendar}? '#nav-calendar' : '#nav-jobs')"
-       th:text=" Back ">
+       href="#"
+       id="back-button"
+       th:text="Back">
     </a>
     <nav>
         <div class="nav nav-tabs" id="nav-tab" role="tablist">
@@ -393,7 +394,32 @@
         document.getElementById("confirmQuoteReject").value = quoteId;
         document.getElementById("cancelQuoteReject").setAttribute("data-bs-target", "#quoteDetails-"+quoteId);
     });
+    document.getElementById('back-button').addEventListener('click', function (e) {
+        e.preventDefault();
 
+        const fromSearch = '[[${fromSearch}]]';
+        const fromCalendar = '[[${fromCalendar}]]';
+        const recordId = '[[${renovationRecord.id}]]';
+
+        if (fromSearch) {
+            const backUrl = localStorage.getItem("jobListingPageUrl");
+            if (backUrl) {
+                localStorage.removeItem("jobListingPageUrl");
+                window.location.href = backUrl;
+            } else {
+                // Fallback if somehow nothing is stored
+                window.location.href = "/search"; // Change to your actual search URL
+            }
+        } else {
+            let baseUrl = `/my-renovations/details/${recordId}`;
+            let hash = fromCalendar ? "#nav-calendar" : "#nav-jobs";
+            window.location.href = baseUrl + hash;
+        }
+    });
+
+    if (!localStorage.getItem("jobListingPageUrl")) {
+        localStorage.setItem("jobListingPageUrl", document.referrer);
+    }
     // Job icon buttons
     document.addEventListener('DOMContentLoaded', function () {
         const hash = window.location.hash;

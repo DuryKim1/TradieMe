@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
@@ -9,6 +10,7 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -22,7 +24,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.scheduling.TaskScheduler;
 
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import static org.mockito.Mockito.times;
@@ -130,6 +134,42 @@ public class UserServiceTest {
         Assertions.assertEquals("City", testUser.getCity());
         Assertions.assertEquals("Postcode", testUser.getPostcode());
         Assertions.assertEquals("Country", testUser.getCountry());
+    }
+
+    @Test
+    public void addJobToUsersMostRecent_NewJobToEmpty_JobIsOnlyRecent() {
+        User testUser = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
+        testUser.setId(1L);
+        when(userRepository.findById(testUser.getId())).thenReturn(Optional.of(testUser));
+        Job job = Mockito.mock(Job.class);
+        userService.addJobToUsersMostRecent(testUser.getId(), job);
+        Assertions.assertEquals(1, testUser.getRecentJobs().size());
+        Assertions.assertEquals(job.getId(), testUser.getRecentJobs().getFirst());
+    }
+
+    @Test
+    public void addJobToUsersMostRecent_NewJobToFull_JobIsAtFrontAndFull() {
+        User testUser = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
+        testUser.setId(1L);
+        when(userRepository.findById(testUser.getId())).thenReturn(Optional.of(testUser));
+        Job newJob = Mockito.mock(Job.class);
+        Job job1 = Mockito.mock(Job.class);
+        Job job2 = Mockito.mock(Job.class);
+        Job job3 = Mockito.mock(Job.class);
+        Job job4 = Mockito.mock(Job.class);
+        when(newJob.getId()).thenReturn(5L);
+        when(job1.getId()).thenReturn(1L);
+        when(job2.getId()).thenReturn(2L);
+        when(job3.getId()).thenReturn(3L);
+        when(job4.getId()).thenReturn(4L);
+        testUser.setRecentJobs(new ArrayList<>(java.util.List.of(job1.getId(), job2.getId(), job3.getId(), job4.getId())));
+        userService.addJobToUsersMostRecent(testUser.getId(), newJob);
+        Assertions.assertEquals(4, testUser.getRecentJobs().size());
+        Assertions.assertEquals(newJob.getId(), testUser.getRecentJobs().getFirst());
+        Assertions.assertEquals(job1.getId(), testUser.getRecentJobs().get(1));
+        Assertions.assertEquals(job2.getId(), testUser.getRecentJobs().get(2));
+        Assertions.assertEquals(job3.getId(), testUser.getRecentJobs().get(3));
+        Assertions.assertFalse(testUser.getRecentJobs().contains(job4.getId()));
     }
 
     @Test

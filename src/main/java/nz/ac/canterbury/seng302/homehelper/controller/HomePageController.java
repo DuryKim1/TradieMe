@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Controller for the home page
@@ -71,7 +72,8 @@ public class HomePageController {
             List<Job> recommendedPostedJobs = jobService.getRecommendedPostedJobs(user);
             model.addAttribute("name", name);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            model.addAttribute("recommendedJobs", jobService.getJobCards(userService, recommendedPostedJobs));
+            model.addAttribute("recommendedJobs", jobService.getJobCardsPosted(userService,  recommendedPostedJobs));
+            model.addAttribute("recentJobs", jobService.getJobCardsAll(userService, user.getRecentJobs().stream().map(jobService::getJobById).collect(Collectors.toList())));
 
             // calendar info
             List<RenovationRecord> renovationRecords = renovationRecordService.getRenovationRecordsByOwner(principal.getName());

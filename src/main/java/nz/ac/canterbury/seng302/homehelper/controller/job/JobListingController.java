@@ -95,10 +95,9 @@ public class JobListingController {
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
-        session.removeAttribute("jobListingPageUrl");
         model.addAttribute("loggedIn", true);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-        model.addAttribute("jobs", jobService.getJobCards(userService, paginatedJobs));
+        model.addAttribute("jobs", jobService.getJobCardsPosted(userService, paginatedJobs));
         model.addAttribute("pages", pages);
         model.addAttribute("jobPage", jobPage);
         model.addAttribute("lastPage", jobService.getNumPages(filteredJobs));

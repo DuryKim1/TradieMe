@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -194,5 +196,50 @@ public class MyQuotesController {
         }
         return "redirect:/my-quotes";
     }
+
+
+    /**
+     * Used to retract quotes I have sent and sends retraction email to job owner
+     * @param quoteId the id of the quote to be deleted
+     * @param status the status of the page
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the currently authenticated user
+     * @return thymeleaf template for my quotes page with retracted quote removed
+     */
+    @PostMapping(value="/my-quotes", params="quoteId")
+    public String postEditMyQuotesPage(
+            @RequestParam(name = "quoteId", required = false) Long quoteId,
+            @RequestParam(name = "status", required = false) String status,
+            Model model,
+            Principal principal) {
+        logger.info("POST /my-quotes");
+
+        if (status != null && !QUOTES_STATES.contains(status.toLowerCase())) {
+            status = null;
+        } else if (status != null) {
+            status = status.toLowerCase();
+        }
+        User user = userService.getUser(principal.getName());
+        String email = user.getEmail();
+        Quote quote = quoteService.getQuote(email, status, quoteId);
+        quoteService.retractQuote(quote);
+        Job job = quote.getJob();
+        model.addAttribute("sentQuotes", quoteService.getSentQuotes(user.getEmail(), status));
+        model.addAttribute("receivedQuotes", quoteService.getReceivedQuotes(user.getEmail(), status));
+        model.addAttribute("status", status == null ? "Filter Status" : status);
+        if (status != null && !status.isBlank()) {
+            taskScheduler.schedule(
+                    () -> emailService.sendQuoteRetractedEmail(job, user),
+                    Instant.now()
+            );
+            return "redirect:/my-quotes?status=" + URLEncoder.encode(status, StandardCharsets.UTF_8);
+        }
+        taskScheduler.schedule(
+                () -> emailService.sendQuoteRetractedEmail(job, user),
+                Instant.now()
+        );
+        return "redirect:/my-quotes";
+    }
+
 
 }

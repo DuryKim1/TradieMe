@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.repository;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -36,4 +37,18 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
     @Query("SELECT q FROM Quote q WHERE q.job.renovationRecord.userEmail = :userEmail AND (:status is NULL OR LOWER(q.status) = :status)")
     List<Quote> findReceivedQuotes(String userEmail, String status);
     void deleteAll();
+
+    @Query("SELECT q FROM Quote q WHERE q.user.email = :userEmail AND (:status is NULL OR LOWER(q.status) = :status) AND q.id = :id")
+    Quote findQuoteById(String userEmail, String status, Long id);
+
+    /**
+     * Manually queries database for quote and deletes it if matches id
+     * @param id id of quote
+     */
+    @Modifying
+    @Query ("DELETE FROM Quote q WHERE q.id = :id")
+    void deleteQuoteById(Long id);
+
+
+
 }

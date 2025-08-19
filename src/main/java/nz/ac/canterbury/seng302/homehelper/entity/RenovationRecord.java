@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,6 +61,9 @@ public class RenovationRecord {
 
     @Column
     private LocalDateTime createdTimestamp;
+
+    @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER)
+    private List<RecentRenovation> recentRenovations;
 
     /**
      * JPA required no-args constructor
@@ -188,8 +190,8 @@ public class RenovationRecord {
         this.isPublic = isPublic;
     }
 
-    public Boolean authenticatePage(String name, long id, String userEmail) {
-        return this.name.equals(name) && this.userEmail.equals(userEmail) && this.id == id;
+    public Boolean authenticatePage(long id, String userEmail) {
+        return this.userEmail.equals(userEmail) && this.id == id;
     }
 
     public List<Tag> getTags() {return tags;}

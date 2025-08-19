@@ -1,19 +1,27 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
+
 @Service
 public class EmailService {
 
     private final JavaMailSender emailSender;
+    private final UserRepository userRepository;
+    private final UserService userService;
 
     @Autowired
-    public EmailService(JavaMailSender emailSender) {
+    public EmailService(JavaMailSender emailSender, UserRepository userRepository, UserService userService) {
         this.emailSender = emailSender;
+        this.userRepository = userRepository;
+        this.userService = userService;
     }
 
     public void sendEmail(
@@ -62,6 +70,38 @@ public class EmailService {
         message.setSubject("Password updated");
         String emailUpdate = "Hey "+user.getFirstName()+"\nYour password has just been updated!\n\nTeam 1000";
         message.setText(emailUpdate);
+        emailSender.send(message);
+    }
+
+    public void sendQuoteReceivedEmail(Job job) {
+        RenovationRecord renovationRecord = job.getRenovationRecord();
+        String email = renovationRecord.getUserEmail();
+        User user = userService.getUser(email);
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("seng301team1000@gmail.com");
+        message.setTo(user.getEmail());
+        message.setSubject("Quote received");
+        message.setText("Hey " +user.getFirstName() + "\nYou have received a quote for your job " + job.getName());
+        emailSender.send(message);
+    }
+
+    public void sendQuoteRejectedEmail(String to, Job job) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("seng301team1000@gmail.com");
+        message.setTo(to);
+        message.setSubject("Quote rejected");
+        String emailMessage = "Your quote on the job " + job.getName() + " has been rejected!\n\nTeam 1000";
+        message.setText(emailMessage);
+        emailSender.send(message);
+    }
+
+    public void sendQuoteAcceptedEmail(String to, Job job) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("seng301team1000@gmail.com");
+        message.setTo(to);
+        message.setSubject("Quote Accepted");
+        String emailMessage = "Your quote on the job " + job.getName() + " has been accepted";
+        message.setText(emailMessage);
         emailSender.send(message);
     }
 

@@ -9,9 +9,12 @@ import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.account.EditProfileController;
 import nz.ac.canterbury.seng302.homehelper.controller.account.RegistrationFormController;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationFormController;
+import nz.ac.canterbury.seng302.homehelper.entity.RecentRenovation;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
@@ -58,6 +61,8 @@ public class LocationSupportFeature {
     private static HttpSession session;
 
     private static ArgumentCaptor<User> userCaptor;
+    private static RecentRenovationRepository recentRenovationRepository;
+    private static RenovationRecordRepository renovationRecordRepository;
 
     @BeforeAll
     public static void beforeAll() {
@@ -66,7 +71,7 @@ public class LocationSupportFeature {
         validationService = new ValidationService();
         taskScheduler = Mockito.mock(TaskScheduler.class);
         locationService = new LocationService(validationService);
-        userService = new UserService(userRepository, validationService, taskScheduler, locationService);
+        userService = new UserService(userRepository, validationService, taskScheduler, locationService, renovationRecordService, renovationRecordRepository,recentRenovationRepository );
         emailService = Mockito.mock(EmailService.class);
         taskScheduler = Mockito.mock(TaskScheduler.class);
         renovationRecordService = Mockito.mock(RenovationRecordService.class);
@@ -135,14 +140,14 @@ public class LocationSupportFeature {
         renovationRecord.setCountry("");
 
         Mockito.when(principal.getName()).thenReturn("john@example.com");
-        Mockito.when(renovationRecordService.getAndAuthenticateRecord(Mockito.anyString(), Mockito.anyLong(), Mockito.anyString()))
+        Mockito.when(renovationRecordService.getAndAuthenticateRecord(Mockito.anyLong(), Mockito.anyString()))
                 .thenReturn(renovationRecord);
 
         RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService, locationService, locationQueryService);
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
         viewName = renovationFormController.getEditRenovationRecordForm(renovationRecord.getId(),
-                renovationRecord.getName(),"false-", principal, model, request, Mockito.mock(HttpSession.class));
+                "false-", principal, model, request, Mockito.mock(HttpSession.class));
         mockMvc = MockMvcBuilders.standaloneSetup(renovationFormController).build();
 
         Assertions.assertEquals("renovationForm", viewName);
@@ -194,8 +199,7 @@ public class LocationSupportFeature {
     public void i_am_asked_to_supply_the_renovation_details_on_the_edit_renovation_record_page() throws Exception {
         mockMvc.perform(get("/my-renovations/edit-renovation")
                         .principal(principal)
-                        .param("id", renovationRecord.getId().toString())
-                        .param("name", renovationRecord.getName())
+                        .param("recordId", renovationRecord.getId().toString())
                         .param("search", "false-"))
                 .andExpect(model().attribute("renoName", renovationRecord.getName()))
                 .andExpect(model().attribute("renoDescription", renovationRecord.getDescription()))
@@ -275,8 +279,7 @@ public class LocationSupportFeature {
     public void i_can_optionally_supply_a_location_for_that_renovation_on_the_edit_renovation_record_page() throws Exception {
         mockMvc.perform(get("/my-renovations/edit-renovation")
                         .principal(principal)
-                        .param("id", renovationRecord.getId().toString())
-                        .param("name", renovationRecord.getName())
+                        .param("recordId", renovationRecord.getId().toString())
                         .param("search", "false-"))
                 .andExpect(model().attribute("streetAddress", ""))
                 .andExpect(model().attribute("suburb", ""))

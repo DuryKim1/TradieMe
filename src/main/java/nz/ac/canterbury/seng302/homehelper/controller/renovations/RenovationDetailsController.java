@@ -14,11 +14,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.net.URI;
 import java.security.Principal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Controller for the renovation record details page
@@ -48,17 +46,15 @@ public class RenovationDetailsController {
      * displays the record's details on the page
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @param principal the currently authenticated user.
-     * @param renoName Name of the renovation record
-     * @param renoId ID of the renovation record
+     * @param recordId ID of the renovation record
      * @param jobPage Current job page the user is on
      * @return thymeleaf renovationDetailsTemplate
      */
     @GetMapping("/my-renovations/details")
     public String getRenovationDetails(
-            @RequestParam(name = "name") String renoName,
-            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "recordId") long recordId,
             @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
-            @RequestParam(name = "expense-page", defaultValue = "1") Integer expensePage,
+            @RequestParam(name = "expensesPage", defaultValue = "1") Integer expensePage,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
             @RequestParam(name = "filter", defaultValue = "false", required = false) String filter,
             Model model,
@@ -67,13 +63,14 @@ public class RenovationDetailsController {
 
         try {
             boolean publicUser = false;
-            RenovationRecord record = renovationRecordService.getRecordById(renoId);
+            RenovationRecord record = renovationRecordService.getRecordById(recordId);
             record = (Objects.equals(record.getUserEmail(), principal.getName()) || record.getIsPublic()) ? record : null;
             if (record != null && record.getIsPublic() && !record.getUserEmail().equals(principal.getName())) {
                 publicUser = true;
             }
 
-
+            User user = userService.getUser(principal.getName());
+            userService.updateRecentRenovations(user, record);
             Slice<Job> jobSlice = jobService.getJobPages(jobPage, record, filter);
             List<Integer> jobPages = jobService.getPageList(jobPage, record, filter);
 
@@ -93,17 +90,17 @@ public class RenovationDetailsController {
                     (!expensePages.isEmpty() && expensePage > expensePages.get(expensePages.size() - 1))) {
                 throw new NullPointerException("Page number is above the range of available pages");
             }
-            logger.info(expenses.toString());
 
-//            back button
+            // back button
             model.addAttribute("publicUser", publicUser);
             model.addAttribute("searched", search.split("-", 4)[0]);
             model.addAttribute("searchPage", search.split("-", 4)[1]);
             model.addAttribute("search", ((Objects.equals(search.split("-", 4)[2], "null"))) ? "" : search.split("-", 4)[2]);
             model.addAttribute("searchTags", search.split("-", 4)[3]);
-//            reno info
-            model.addAttribute("renoName", record.getName());
-            model.addAttribute("renoId", record.getId());
+
+            // reno info
+            model.addAttribute("record", record);
+            model.addAttribute("recordId", record.getId());
             model.addAttribute("renoDescription", record.getDescription());
             model.addAttribute("isPublic", record.getIsPublic());
             model.addAttribute("rooms", record.getRooms());
@@ -112,7 +109,7 @@ public class RenovationDetailsController {
             model.addAttribute("userIsOwner", record.getUserEmail().equals(principal.getName()));
             model.addAttribute("loggedIn", principal != null);
 
-//            job info
+            // job info
             model.addAttribute("jobs", jobSlice.getContent());
             model.addAttribute("jobPages", jobPages);
             model.addAttribute("jobPage", jobPage);
@@ -120,7 +117,8 @@ public class RenovationDetailsController {
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             model.addAttribute("icons", JobService.ICON_LIST);
             model.addAttribute("filter", filter);
-//            expenses info
+
+            // expenses info
             model.addAttribute("totalExpenses", expenses.size());
             model.addAttribute("totalCost", totalCost);
             model.addAttribute("expenses", expenseSlice);
@@ -128,9 +126,16 @@ public class RenovationDetailsController {
             model.addAttribute("expensePage", expensePage);
             model.addAttribute("lastExpensePage", expenseService.getNumPages(expenses));
 
+            // calendar info
+            List<Job> jobs = record.getJobs();
+            model.addAttribute("jobIds", jobs.stream().map(Job::getId).toList());
+            model.addAttribute("jobNames", jobs.stream().map(Job::getName).toList());
+            model.addAttribute("jobStartDates", jobService.convertJobStartDatesForCalendar(jobs));
+            model.addAttribute("jobDueDates", jobService.convertJobDueDatesForCalendar(jobs));
+            model.addAttribute("jobStatuses", jobs.stream().map(Job::getStatus).toList());
+            model.addAttribute("jobWasModified", jobService.jobsWereModified(jobs));
+            model.addAttribute("isQuotedJob", jobs.stream().map(j -> false).toList());
 
-            String email = principal.getName();
-            User user = userService.getUser(email);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
@@ -146,7 +151,7 @@ public class RenovationDetailsController {
 
     @PostMapping("/my-renovations/details/filter-state")
     public String postFilterJobs(
-            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "recordId") long recordId,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
             @RequestParam(name = "job-page", defaultValue = "1") Integer currentPageNumber,
             @RequestParam(name = "filter") String filter,
@@ -154,10 +159,8 @@ public class RenovationDetailsController {
             Principal principal
     ) {
         try {
-            RenovationRecord record = renovationRecordService.getRecordById(renoId);
-            return "redirect:/my-renovations/details?name="
-                    +new URI(null, null, record.getName(), null).toASCIIString()
-                    +"&id="+renoId
+            RenovationRecord record = renovationRecordService.getRecordById(recordId);
+            return "redirect:/my-renovations/details?recordId="+recordId
                     +"&job-page=1"
                     +"&search="+search
                     +"&filter="+filter;
@@ -173,7 +176,7 @@ public class RenovationDetailsController {
     /**
      * Posts the job page number the user has inputted, validates the number
      * then redirects to the corresponding job page
-     * @param renoId ID of the renovation record
+     * @param recordId ID of the renovation record
      * @param currentJobPageNumber Current job page the user is on
      * @param newJobPageNumber Job page number the user wants to go to
      * @param currentExpensePageNumber Current expense page the user is on
@@ -186,10 +189,10 @@ public class RenovationDetailsController {
      */
     @PostMapping("/my-renovations/details")
     public String postJobPageNumber(
-            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "recordId") long recordId,
             @RequestParam(name = "job-page", defaultValue = "1") Integer currentJobPageNumber,
             @RequestParam(name = "jobPageNumber") Integer newJobPageNumber,
-            @RequestParam(name = "expense-page", defaultValue = "1") Integer currentExpensePageNumber,
+            @RequestParam(name = "expensesPage", defaultValue = "1") Integer currentExpensePageNumber,
             @RequestParam(name = "expensePageNumber") Integer newExpensePageNumber,
             @RequestParam(name = "search", defaultValue = "false-0--") String search,
             @RequestParam(name = "filter", defaultValue = "false", required = false) String filter,
@@ -198,7 +201,7 @@ public class RenovationDetailsController {
         logger.info("POST /my-renovations/details");
 
         try {
-            RenovationRecord record = renovationRecordService.getRecordById(renoId);
+            RenovationRecord record = renovationRecordService.getRecordById(recordId);
             List<Integer> pages = jobService.getPageList(currentJobPageNumber, record, filter);
 
             if (jobService.pageNumberIsInJobPageList(pages, newJobPageNumber)) {
@@ -214,11 +217,9 @@ public class RenovationDetailsController {
             }
 
 
-            return "redirect:/my-renovations/details?name="
-                    +new URI(null, null, record.getName(), null).toASCIIString()
-                    +"&id="+record.getId()
+            return "redirect:/my-renovations/details?recordId="+record.getId()
                     +"&job-page="+currentJobPageNumber
-                    +"&expense-page="+currentExpensePageNumber
+                    +"&expensesPage="+currentExpensePageNumber
                     +"&search="+search;
         } catch (Exception e) {
             logger.warn(e.getMessage());
@@ -231,7 +232,7 @@ public class RenovationDetailsController {
     /**
      * Posts the value of the public status checkbox in the renovation details page
      * and sets this value to the public status attribute of the renovation record
-     * @param renoId ID of the renovation record that will have its public status changed
+     * @param recordId ID of the renovation record that will have its public status changed
      * @param isPublic Boolean value that the record's public status will be set to
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @param principal the users authentication
@@ -240,7 +241,7 @@ public class RenovationDetailsController {
      */
     @PostMapping("/my-renovations/details/update-public-status")
     public String updatePublicStatus(
-            @RequestParam(name = "id") long renoId,
+            @RequestParam(name = "recordId") long recordId,
             @RequestParam(name = "public") boolean isPublic,
             Model model,
             Principal principal,
@@ -248,7 +249,7 @@ public class RenovationDetailsController {
         logger.info("POST /my-renovations/details/update-public-status");
 
         try {
-            RenovationRecord record = renovationRecordService.getRecordById(renoId);
+            RenovationRecord record = renovationRecordService.getRecordById(recordId);
             record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
 
             renovationRecordService.editRenovationRecordPublicStatus(record, isPublic);
@@ -265,7 +266,7 @@ public class RenovationDetailsController {
      * This post is used to add a tag to a renovation record.
      * If the tag name is invalid, an error message is displayed when the page is redirected.
      * Otherwise, the tag gets added to the record
-     * @param id the renovation that has the job
+     * @param recordId the renovation that has the job
      * @param tagName the name of the tag
      * @param jobPage the job page the user is currently on
      * @param search search parameters
@@ -276,7 +277,7 @@ public class RenovationDetailsController {
      * @return redirect to details page of renovation record
      */
     @PostMapping("/my-renovations/details/add-tag")
-    public String addTag(@RequestParam(name = "id") long id,
+    public String addTag(@RequestParam(name = "recordId") long recordId,
                          @RequestParam(name = "newTag") String tagName,
                          @RequestParam(name = "job-page", defaultValue = "1") Integer jobPage,
                          @RequestParam(name = "search", required = false) String search,
@@ -287,7 +288,7 @@ public class RenovationDetailsController {
         logger.info("POST /my-renovations/details/add-tag");
 
         try {
-            RenovationRecord record = renovationRecordService.getRecordById(id);
+            RenovationRecord record = renovationRecordService.getRecordById(recordId);
             if (!record.getUserEmail().equals(principal.getName())) {
                 return "redirect:" + request.getHeader("Referer");
             }
@@ -312,9 +313,7 @@ public class RenovationDetailsController {
                 }
             }
 
-            return "redirect:/my-renovations/details?name="
-                    +new URI(null, null, record.getName(), null).toASCIIString()
-                    +"&id="+record.getId()
+            return "redirect:/my-renovations/details?recordId="+record.getId()
                     +"&job-page="+jobPage
                     +"&search="+search;
         } catch (Exception e) {
@@ -328,19 +327,19 @@ public class RenovationDetailsController {
     /**
      * Used to remove tags from renovation records. this only actually removes the tag if you are the owner.
      * regardless of the owner you are redirected back to the page you came from.
-     * @param id of the record to be updated.
+     * @param recordId of the record to be updated.
      * @param tagName name of tag to be removed.
      * @param principal user details of logged-in user.
      * @param request HttpServletRequest of session.
      * @return the redirect back to the users last page.
      */
     @PostMapping("/my-renovations/details/remove-tag")
-    public String removeTag(@RequestParam(name = "id") long id,
+    public String removeTag(@RequestParam(name = "recordId") long recordId,
                          @RequestParam(name = "tagNameRemove") String tagName,
                          Principal principal,
                          HttpServletRequest request) {
         logger.info("POST /my-renovations/details/remove-tag");
-        RenovationRecord record = renovationRecordService.getRecordById(id);
+        RenovationRecord record = renovationRecordService.getRecordById(recordId);
         if (record.getUserEmail().equals(principal.getName())) {
             Tag tag = tagService.getTagByName(tagName.toLowerCase());
             if (tag != null) {

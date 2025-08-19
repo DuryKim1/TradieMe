@@ -1,17 +1,17 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Expense;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ExpenseService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @ExtendWith(MockitoExtension.class)
@@ -87,5 +87,21 @@ public class ExpenseServiceTest {
             job.addExpense(expense);
         }
         Assertions.assertEquals(List.of(1), expenseService.getPageList(1, job.getExpenses()));
+    }
+
+    @Test
+    public void transferQuoteToExpense_ExpenseCreated() {
+        Quote quote = new Quote("50", "400", "email@email.com", "021010101010", "description" );
+        User testUser = new User("Alexander", "Cheals", "123@123.123", "password", null, null);
+        quote.setUser(testUser);
+        Job job = new Job("Job", "cool", "19/07/2025", "20/07/2025");
+        expenseService.transferQuoteToExpense(quote, job);
+
+        ArgumentCaptor<Expense> expenseArgumentCaptor = ArgumentCaptor.forClass(Expense.class);
+        Mockito.verify(expenseRepository, Mockito.times(1)).save(expenseArgumentCaptor.capture());
+        Expense expense = expenseArgumentCaptor.getValue();
+        Assertions.assertEquals(quote.getPrice(), expense.getCost());
+        Assertions.assertEquals("Quote", expense.getCategory());
+        Assertions.assertEquals("Quote from Alexander Cheals", expense.getDescription());
     }
 }

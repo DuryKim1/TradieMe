@@ -6,6 +6,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.LinkedList;
 import java.util.List;
 
 @Entity
@@ -57,6 +59,13 @@ public class User {
     @JoinColumn(name = "user_id")
     private List<Authority> userRoles;
 
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "user_id")
+    private List<Quote> quotes;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    private List<RecentRenovation> recentRenovations;
+
     protected User() {}
 
     /**
@@ -74,6 +83,7 @@ public class User {
         this.password = password;
         this.profilePictureFilename = profilePictureFilename;
         this.verificationCode = verificationCode;
+        this.recentRenovations = new LinkedList<>();
     }
 
     /**
@@ -286,5 +296,20 @@ public class User {
      * Set the user id for testing purposes only
      * @param id A long
      */
-    public void setId(Long id) {this.id = id;};
+    public void setId(Long id) {this.id = id;}
+
+    /**
+     * Gets the users recently viewed renovations
+     * @return the users recently viewed renovations as a Deque
+     */
+    public List<RecentRenovation> getRecentRenovations() {
+        return recentRenovations;
+    }
+
+    /**
+     * Sets the users recently viewed renovations
+     */
+    public void setRecentRenovations(List<RecentRenovation> recentRenovations) {
+        this.recentRenovations = recentRenovations;
+    }
 }

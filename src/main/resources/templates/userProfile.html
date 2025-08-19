@@ -15,8 +15,8 @@
         <img class="border border-2 border-dark" style="max-width: 20%;" th:src="@{${profileImage ?: 'images/DefaultProfileImage.png'}}"
              alt="Profile Image" height="auto">
         <ul class="list-group list-group-flush">
-            <li class="list-group-item" th:text="'Name: ' + ${firstName} + ' ' + ${lastName}"></li>
-            <li class="list-group-item" th:text="'Email: '+${email} "></li>
+            <li class="list-group-item" id="nameId" th:text="'Name: ' + ${firstName} + ' ' + ${lastName}"></li>
+            <li class="list-group-item" id="emailId" th:text="'Email: '+${email} "></li>
             <li th:if="${streetAddress != null}" class="list-group-item"
                 th:text="'Address: ' + ${streetAddress} + ${suburb != null ? ', ' + suburb : ''} +
                    ${city != null ? ', ' + city : ''} + ${postcode != null ? ', '+ postcode : ''} +

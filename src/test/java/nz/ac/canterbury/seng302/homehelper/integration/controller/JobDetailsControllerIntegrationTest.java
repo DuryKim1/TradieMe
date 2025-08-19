@@ -1,17 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
-import nz.ac.canterbury.seng302.homehelper.entity.Expense;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.ExpenseService;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,6 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
@@ -33,6 +26,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -59,11 +53,18 @@ public class JobDetailsControllerIntegrationTest {
     private UserRepository userRepository;
     @MockBean
     private Principal principal;
+    @MockBean
+    private QuoteService quoteService;
+    @MockBean
+    private QuoteRepository quoteRepository;
+    @MockBean
+    private ExpenseRepository expenseRepository;
 
     private MockMvc mockMvc;
     private RenovationRecord renovationRecord;
     private User user;
     private Job job;
+    private Quote johnQuote;
 
     @BeforeEach
     public void setup() {
@@ -75,6 +76,7 @@ public class JobDetailsControllerIntegrationTest {
         job = new Job("Job", "Job", null, null);
         job.setId(1L);
         job.setRenovationRecord(renovationRecord);
+        job.setIsPosted(true);
         renovationRecord.setJobs(List.of(job));
 
         for (int i = 1; i <= 150; i++) {
@@ -82,8 +84,16 @@ public class JobDetailsControllerIntegrationTest {
             job.addExpense(expense);
         }
 
+        User janeUser = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        johnQuote = new Quote("50", "12" , user.getEmail(), "123456", "Quote");
+        johnQuote.setJob(job);
+        johnQuote.setUser(janeUser);
+        johnQuote.setStatus("Pending");
+
+
         when(renovationRecordRepository.findRenovationRecordsByEmail(Mockito.anyString())).thenReturn(List.of(renovationRecord));
         when(jobRepository.findById(job.getId())).thenReturn(Optional.of(job));
+        when(quoteService.checkIfAlreadyQuoted(any(), any())).thenReturn(false);
     }
 
     @Test
@@ -122,7 +132,7 @@ public class JobDetailsControllerIntegrationTest {
 
         mockMvc.perform(get("/my-renovations/job-details")
                         .param("jobId", "1")
-                        .param("expense-page", "25")
+                        .param("expensesPage", "25")
                         .principal(principal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("error"))
@@ -131,17 +141,30 @@ public class JobDetailsControllerIntegrationTest {
     }
 
     @Test
-    public void userInputtedPage_ValidInput_RedirectsToPaginatedPage() throws Exception {
+    public void userInputtedPageForExpensesTab_ValidInput_RedirectsToPaginatedExpensesPage() throws Exception {
         mockMvc.perform(post("/my-renovations/job-details")
                         .param("jobId", "1")
-                        .param("expense-page", "1")
-                        .param("pageNumber", "3")
+                        .param("expensesPage", "1")
+                        .param("quotesPage", "1")
+                        .param("expensesPageNumber", "3")
                         .param("fromSearch", String.valueOf(false))
                         .principal(principal))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=1&expense-page=3&fromSearch=false"));
+                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=1&fromSearch=false&expensesPage=3&quotesPage=1"));
     }
 
+    @Test
+    public void userInputtedPageForQuotesTab_ValidInput_RedirectsToPaginatedQuotesPage() throws Exception {
+        mockMvc.perform(post("/my-renovations/job-details")
+                        .param("jobId", "1")
+                        .param("expensesPage", "1")
+                        .param("quotesPage", "1")
+                        .param("quotesPageNumber", "3")
+                        .param("fromSearch", String.valueOf(false))
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=1&fromSearch=false&expensesPage=1&quotesPage=3"));
+    }
 
     static Stream<Arguments> jobStatuses() {
         return Stream.of(
@@ -166,5 +189,99 @@ public class JobDetailsControllerIntegrationTest {
         Mockito.verify(jobRepository).save(jobCaptor.capture());
         job = jobCaptor.getValue();
         Assertions.assertEquals(jobStatus, job.getStatus());
+    }
+
+    @Test
+    public void acceptQuote_WithRetract_RedirectedToMyQuotesPage() throws Exception {
+        when(quoteService.findQuoteById(1L)).thenReturn((johnQuote));
+
+        mockMvc.perform(post("/my-renovations/job-details/accept-quote")
+                        .param("quoteId", "1")
+                        .param("retract", "true")
+                        .param("jobId", "1")
+                        .param("quotesPage", "1")
+                        .param("expensesPage", "1")
+                        .param("fromSearch", "false")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
+        Mockito.verify(quoteService).addQuote(quoteCaptor.capture());
+        Quote capturedQuote = quoteCaptor.getValue();
+        Assertions.assertEquals("Accepted", capturedQuote.getStatus());
+        Assertions.assertFalse(capturedQuote.getJob().getIsPosted());
+    }
+
+    @Test
+    public void acceptQuote_WithoutRetract_RedirectedToMyQuotesPage() throws Exception {
+        when(quoteService.findQuoteById(1L)).thenReturn((johnQuote));
+
+        mockMvc.perform(post("/my-renovations/job-details/accept-quote")
+                        .param("quoteId", "1")
+                        .param("retract", "false")
+                        .param("jobId", "1")
+                        .param("quotesPage", "1")
+                        .param("expensesPage", "1")
+                        .param("fromSearch", "false")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
+        Mockito.verify(quoteService).addQuote(quoteCaptor.capture());
+        Quote capturedQuote = quoteCaptor.getValue();
+        Assertions.assertEquals("Accepted", capturedQuote.getStatus());
+        Assertions.assertTrue(capturedQuote.getJob().getIsPosted());
+    }
+
+    @Test
+    public void rejectQuotesTest() throws Exception {
+
+        User johnUser = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        Quote johnQuote = new Quote("50", "12" , user.getEmail(), "123456", "Quote");
+        johnQuote.setJob(job);
+        johnQuote.setUser(johnUser);
+        johnQuote.setStatus("Pending");
+
+
+        when(quoteService.findQuoteById(1L)).thenReturn((johnQuote));
+
+        MvcResult mvcResult = mockMvc.perform(post("/my-renovations/job-details/reject-quote")
+                        .param("quoteId", "1")
+                        .param("jobId", "1")
+                        .param("quotesPage", "1")
+                        .param("expensesPage", "1")
+                        .param("fromSearch", "false")
+                        .principal(principal))
+                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=1&fromSearch=false&expensesPage=1&quotesPage=1#nav-quotes"))
+                .andReturn();
+
+        ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
+        Mockito.verify(quoteService).addQuote(quoteCaptor.capture());
+
+        Quote quote = quoteCaptor.getValue();
+        Assertions.assertEquals("rejected", quote.getStatus().toLowerCase());
+    }
+
+    @Test
+    public void acceptQuote_WithoutRetractWithExpenseTransfer_RedirectedToMyQuotesPageExpenseCreated() throws Exception {
+        when(quoteService.findQuoteById(1L)).thenReturn((johnQuote));
+
+        mockMvc.perform(post("/my-renovations/job-details/accept-quote")
+                        .param("quoteId", "1")
+                        .param("retract", "false")
+                        .param("transfer", "true")
+                        .param("jobId", "1")
+                        .param("quotesPage", "1")
+                        .param("expensesPage", "1")
+                        .param("fromSearch", "false")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Expense> expenseArgumentCaptor = ArgumentCaptor.forClass(Expense.class);
+        Mockito.verify(expenseRepository, Mockito.times(1)).save(expenseArgumentCaptor.capture());
+        Expense expense = expenseArgumentCaptor.getValue();
+        Assertions.assertEquals(johnQuote.getPrice(), expense.getCost());
+        Assertions.assertEquals("Quote", expense.getCategory());
+        Assertions.assertEquals("Quote from Jane Doe", expense.getDescription());
     }
 }

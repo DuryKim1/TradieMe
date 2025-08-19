@@ -6,6 +6,8 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.SearchPageController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.mockito.Mockito;
@@ -20,6 +22,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -31,6 +34,8 @@ public class SearchingRenovationRecordsFeature {
     private static MockMvc mockMvc;
     private static RenovationRecordService renovationRecordService;
     private static Principal principal;
+    private static RecentRenovationRepository recentRenovationRepository;
+    private static RenovationRecordRepository renovationRecordRepository;
 
     public List<RenovationRecord> makeRenovationRecordList(int value) {
         List<RenovationRecord> renovationRecords = new ArrayList<>();
@@ -44,12 +49,14 @@ public class SearchingRenovationRecordsFeature {
 
     @BeforeAll
     public static void beforeAll() {
+        recentRenovationRepository = Mockito.mock(RecentRenovationRepository.class);
+        renovationRecordRepository = Mockito.mock(RenovationRecordRepository.class);
         renovationRecordService = Mockito.mock(RenovationRecordService.class);
         UserRepository userRepository = Mockito.mock(UserRepository.class);
         ValidationService validationService = new ValidationService();
         TaskScheduler taskScheduler = Mockito.mock(TaskScheduler.class);
         LocationService locationService = new LocationService(validationService);
-        UserService userService = new UserService(userRepository, validationService, taskScheduler, locationService);
+        UserService userService = new UserService(userRepository, validationService, taskScheduler, locationService, renovationRecordService, renovationRecordRepository,recentRenovationRepository );
         TagService tagService = Mockito.mock(TagService.class);
         SearchPageController searchPageController = new SearchPageController(renovationRecordService, userService, tagService);
 
@@ -65,7 +72,7 @@ public class SearchingRenovationRecordsFeature {
         mockMvc.perform(get("/search")
                         .principal(principal))
                 .andExpect(status().isOk())
-                .andExpect(model().attributeDoesNotExist("searchString"));
+                .andExpect(model().attribute("searchString", ""));
     }
 
     @When("I enter a search string {string} and search for it")
@@ -120,5 +127,4 @@ public class SearchingRenovationRecordsFeature {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("pages", paginationNumbers));
     }
-
 }

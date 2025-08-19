@@ -6,10 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.ModerationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
@@ -56,6 +53,8 @@ public class RenovationDetailsControllerIntegrationTest {
     private RenovationRecordRepository renovationRecordRepository;
     @MockBean
     private JobRepository jobRepository;
+    @MockBean
+    private RecentRenovationRepository recentRenovationRepository;
 
     @MockBean
     private UserRepository userRepository;

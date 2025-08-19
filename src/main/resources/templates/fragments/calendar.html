@@ -14,7 +14,13 @@
             const holdDelay = 500;
             const doubleClickDelay = 250;
             let longPressTimer;
+            let homepage = false;
             let recordId = `[[${recordId}]]`;
+            let recordIds = `[[${recordIds}]]`;
+            recordIds = recordIds.slice(1, -1).split(", ");
+            if (recordId === "") {
+                homepage = true;
+            }
             let jobIds = `[[${jobIds}]]`;
             jobIds = jobIds.slice(1, -1).split(", ");
             let jobNames = `[[${jobNames}]]`;
@@ -27,38 +33,49 @@
             jobStatuses = jobStatuses.slice(1, -1).split(", ");
             let jobWasModified = `[[${jobWasModified}]]`;
             jobWasModified = jobWasModified.slice(1, -1).split(", ");
+            let isQuotedJob = `[[${isQuotedJob}]]`;
+            isQuotedJob = isQuotedJob.slice(1, -1).split(", ");
             let lastViewedJob = localStorage.getItem("lastViewedJobFromCalendar");
             localStorage.removeItem("lastViewedJobFromCalendar");
             let jobs = [];
             for (let i = 0; i < jobNames.length; i++) {
-                let job = {
-                    title: jobNames[i],
-                    id: jobIds[i],
-                    extendedProps: {
-                        editJobFormUrl: '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true',
-                        viewJobUrl: '../my-renovations/job-details?jobId='+jobIds[i]+'&fromCalendar=true'
+                if (jobStartDates[i] !== "null" || jobDueDates[i] !== "null") {
+                    let editJobFormUrl = '../my-renovations/edit-job?recordId='+recordId+'&jobId='+jobIds[i]+'&fromCalendar=true&fromWidget=false'
+                    let viewJobUrl = '../my-renovations/job-details?jobId='+jobIds[i]+'&fromCalendar=true&fromWidget=false'
+                    if (homepage) {
+                        editJobFormUrl = './my-renovations/edit-job?recordId='+recordIds[i]+'&jobId='+jobIds[i]+'&fromCalendar=false&fromWidget=true'
+                        viewJobUrl = './my-renovations/job-details?jobId='+jobIds[i]+'&fromCalendar=false&fromWidget=true'
                     }
+                    let job = {
+                        title: jobNames[i],
+                        id: jobIds[i],
+                        extendedProps: {
+                            isQuotedJob: isQuotedJob[i],
+                            editJobFormUrl: editJobFormUrl,
+                            viewJobUrl: viewJobUrl,
+                        }
+                    }
+                    if (jobStartDates[i] !== "null" && jobDueDates[i] !== "null") {
+                        job.start = jobStartDates[i]
+                        job.end = jobDueDates[i]
+                    } else if (jobStartDates[i] === "null" && jobDueDates[i] !== "null") {
+                        job.start = jobDueDates[i]
+                        job.end = null
+                        job.title = jobNames[i] + ' is due'
+                    } else if (jobStartDates[i] !== "null" && jobDueDates[i] === "null") {
+                        job.start = jobStartDates[i]
+                        job.end = null
+                        job.title = jobNames[i] + ' starts'
+                    }
+                    job.classNames = [jobStatuses[i].toLowerCase().replace(" ", ""), "pe-auto"]
+                    if (jobStatuses[i] === "Blocked") {
+                        job.textColor = "black"
+                    }
+                    if (jobWasModified[i] === "true") {
+                        job.borderColor = "black"
+                    }
+                    jobs.push(job)
                 }
-                if (jobStartDates[i] !== "null" && jobDueDates[i] !== "null") {
-                    job.start = jobStartDates[i]
-                    job.end = jobDueDates[i]
-                } else if (jobStartDates[i] === "null" && jobDueDates[i] !== "null") {
-                    job.start = jobDueDates[i]
-                    job.end = null
-                    job.title = jobNames[i] + ' is due'
-                } else if (jobStartDates[i] !== "null" && jobDueDates[i] === "null") {
-                    job.start = jobStartDates[i]
-                    job.end = null
-                    job.title = jobNames[i] + ' starts'
-                }
-                job.classNames = [jobStatuses[i].toLowerCase().replace(" ", ""), "pe-auto"]
-                if (jobStatuses[i] === "Blocked") {
-                    job.textColor = "black"
-                }
-                if (jobWasModified[i] === "true") {
-                    job.borderColor = "black"
-                }
-                jobs.push(job)
             }
             var calendarEl = document.getElementById('calendar');
             var calendar = new FullCalendar.Calendar(calendarEl, {
@@ -83,11 +100,11 @@
                 headerToolbar: getHeaderToolbar(),
                 fixedWeekCount: false,
                 events: jobs,
-
                 eventClick: function(info) {
                     if (isMobileView()) {
                         if (!info.jsLongPressFired) {
-                            console.log("Mobile tap on event:", info.event.title);
+                            localStorage.setItem("currentDate", calendar.getDate().toISOString())
+                            localStorage.setItem('activeTab', "#nav-details")
                             window.location = info.event.extendedProps.viewJobUrl;
                         }
                     } else {
@@ -95,7 +112,8 @@
                         if (!info._clickTimeout) info._clickTimeout = null;
                         clearTimeout(info._clickTimeout);
                         info._clickTimeout = setTimeout(() => {
-                            console.log("Desktop single click on event:", info.event.title);
+                            localStorage.setItem("currentDate", calendar.getDate().toISOString())
+                            localStorage.setItem('activeTab', "#nav-details")
                             window.location = info.event.extendedProps.viewJobUrl;
                         }, doubleClickDelay);
                     }
@@ -104,69 +122,70 @@
                     const el = info.el;
                     el.setAttribute('tabindex', '0');
                     el.style.borderWidth = '3px';
-                    // Desktop double click
-                    el.addEventListener('dblclick', function(e) {
-                        e.stopPropagation(); // prevent bubbling
-                        if (info._clickTimeout) {
-                            clearTimeout(info._clickTimeout);
-                            info._clickTimeout = null;
+                    if (info.event.extendedProps.isQuotedJob === "false") {
+                        // Desktop double click
+                        el.addEventListener('dblclick', function(e) {
+                            e.stopPropagation(); // prevent bubbling
+                            if (info._clickTimeout) {
+                                clearTimeout(info._clickTimeout);
+                                info._clickTimeout = null;
+                            }
+                            localStorage.setItem("currentDate", calendar.getDate().toISOString())
+                            window.location = info.event.extendedProps.editJobFormUrl;
+                        });
+
+                        // Mobile long press
+                        if (isMobileView()) {
+                            el.addEventListener('touchstart', function(e) {
+                                info.jsLongPressFired = false;
+                                longPressTimer = setTimeout(() => {
+                                    info.jsLongPressFired = true;
+                                    console.log("Mobile long press on event:", info.event.title);
+                                    localStorage.setItem("currentDate", calendar.getDate().toISOString())
+                                    window.location = info.event.extendedProps.editJobFormUrl;
+                                }, holdDelay);
+                            }, { passive: true });
+
+                            el.addEventListener('touchend', function(e) {
+                                clearTimeout(longPressTimer);
+                            });
+                            el.addEventListener('touchcancel', function(e) {
+                                clearTimeout(longPressTimer);
+                            });
                         }
-                        console.log("Desktop double click on event:", info.event.title);
-                        window.location = info.event.extendedProps.editJobFormUrl;
-                    });
-
-                    // Mobile long press
-                    if (isMobileView()) {
-                        el.addEventListener('touchstart', function(e) {
-                            info.jsLongPressFired = false;
-                            longPressTimer = setTimeout(() => {
-                                info.jsLongPressFired = true;
-                                console.log("Mobile long press on event:", info.event.title);
-                                window.location = info.event.extendedProps.editJobFormUrl;
-                            }, holdDelay);
-                        }, { passive: true });
-
-                        el.addEventListener('touchend', function(e) {
-                            clearTimeout(longPressTimer);
-                        });
-                        el.addEventListener('touchcancel', function(e) {
-                            clearTimeout(longPressTimer);
-                        });
                     }
                 },
-
                 dayCellDidMount: function(info) {
-                    const el = info.el;
+                    if (!homepage) {
+                        const el = info.el;
+                        // Desktop double-click on day
+                        el.addEventListener('dblclick', function (e) {
+                            // Ignore if clicked on an event inside the day
+                            if (e.target.closest('.fc-event')) return;
 
-                    // Desktop double click on day
-                    el.addEventListener('dblclick', function(e) {
-                        // Ignore if clicked on an event inside the day
-                        if (e.target.closest('.fc-event')) return;
-
-                        console.log("Desktop double click on day:", info.dateStr);
-                        onDayDoubleClick(info);
-                    });
-
-                    // Mobile long press on day
-                    if (isMobileView()) {
-                        el.addEventListener('touchstart', function(e) {
-                            if (e.target.closest('.fc-event')) return; // ignore touches on events
-
-                            longPressTimer = setTimeout(() => {
-                                console.log("Mobile long press on day:", info.dateStr);
-                                onDayDoubleClick(info);
-                            }, holdDelay);
-                        }, { passive: true });
-
-                        el.addEventListener('touchend', function(e) {
-                            clearTimeout(longPressTimer);
+                            console.log("Desktop double click on day:", info.dateStr);
+                            onDayDoubleClick(info);
                         });
-                        el.addEventListener('touchcancel', function(e) {
-                            clearTimeout(longPressTimer);
-                        });
+
+                        // Mobile long press on day
+                        if (isMobileView()) {
+                            el.addEventListener('touchstart', function (e) {
+                                if (e.target.closest('.fc-event')) return; // ignore touches on events
+
+                                longPressTimer = setTimeout(() => {
+                                    onDayDoubleClick(info);
+                                }, holdDelay);
+                            }, {passive: true});
+
+                            el.addEventListener('touchend', function (e) {
+                                clearTimeout(longPressTimer);
+                            });
+                            el.addEventListener('touchcancel', function (e) {
+                                clearTimeout(longPressTimer);
+                            });
+                        }
                     }
                 },
-
                 // JavaScript code for changing calendar views for different screen sizes was provided by ChatGPT
                 windowResize: function () {
                     const newView = getResponsiveView();
@@ -191,29 +210,18 @@
                     updateMonthButtons()
                 }
             });
-            for (let i = 0; i < jobWasModified.length; i++) {
-                if (jobWasModified[i] === "true") {
-                    if (jobStartDates[i] !== "null") {
-                        calendar.gotoDate(jobStartDates[i]);
-                    } else {
-                        calendar.gotoDate(jobDueDates[i]);
-                    }
-                    break;
-                }
+            if (localStorage.getItem("currentDate")) {
+                let currentDate = new Date(localStorage.getItem("currentDate"))
+                calendar.gotoDate(currentDate)
             }
-            for (let i = 0; i < jobIds.length; i++) {
-                if (jobIds[i] === lastViewedJob) {
-                    if (jobStartDates[i] !== "null") {
-                        calendar.gotoDate(jobStartDates[i]);
-                    } else {
-                        calendar.gotoDate(jobDueDates[i]);
-                    }
-                    break;
-                }
-            }
-            document.querySelector('#nav-calendar-tab').addEventListener('shown.bs.tab', function () {
+            let calendarTab = document.querySelector('#nav-calendar-tab')
+            if (calendarTab != null) {
+                calendarTab.addEventListener('shown.bs.tab', function () {
+                    calendar.render();
+                });
+            } else {
                 calendar.render();
-            });
+            }
             // JavaScript code for changing the month names on the calendar pagination buttons was provided by ChatGPT
             function updateMonthButtons() {
                 let currentDate = calendar.getDate();
@@ -249,7 +257,6 @@
             function isMobileView() {
                 return window.innerWidth < 768 || window.innerHeight < 768;
             }
-
             function onDayDoubleClick(info) {
                 window.location = '../my-renovations/create-job?recordId='+recordId+'&fromCalendar=true'
             }

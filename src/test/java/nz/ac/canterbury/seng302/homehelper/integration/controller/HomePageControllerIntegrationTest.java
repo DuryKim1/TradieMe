@@ -105,8 +105,8 @@ public class HomePageControllerIntegrationTest {
         List<JobCardInfo> expectedJobCards = jobService.getJobCards(userService, expectedJobs);
 
         MvcResult mvcResult = mockMvc.perform(get("/home")
-                        .param("name", "Jane")
-                        .principal(principal))
+                    .param("name", "Jane")
+                    .principal(principal))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -149,8 +149,8 @@ public class HomePageControllerIntegrationTest {
     @Test
     public void getLoggedInHomePage_UserHasRenovationRecordsAndJobs_RecordJobNamesPassedToCalendarWidget() throws Exception {
         MvcResult mvcResult = mockMvc.perform(get("/home")
-                        .param("name", "Jane")
-                        .principal(principal))
+                    .param("name", "Jane")
+                    .principal(principal))
                 .andExpect(status().isOk())
                 .andReturn();
 

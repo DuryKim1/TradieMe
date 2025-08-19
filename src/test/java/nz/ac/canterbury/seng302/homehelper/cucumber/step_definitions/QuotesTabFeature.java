@@ -24,11 +24,14 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.security.Principal;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.TimeUnit;
 
+import static org.awaitility.Awaitility.await;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -58,6 +61,7 @@ public class QuotesTabFeature {
     @Autowired
     private EmailService emailService;
 
+
     private Job postedJob1;
     private Job postedJob2;
     private RenovationRecord record1;
@@ -68,9 +72,8 @@ public class QuotesTabFeature {
     private Quote quote1;
 
     @Before("@JobDetailsTab")
-    public void beforeAll() {
-
-
+    public void beforeEach() {
+        Mockito.reset(emailService);
         quoteRepository.deleteAll();
         jobRepository.deleteAll();
         userRepository.deleteAll();
@@ -115,7 +118,6 @@ public class QuotesTabFeature {
         }
         jobRepository.flush();
         quoteRepository.flush();
-
     }
 
     @Given("I am on the details page of a job I've posted")
@@ -148,15 +150,55 @@ public class QuotesTabFeature {
         Assertions.assertNotNull(quotes);
     }
 
+    @Then("I can accept a quote on the tab")
+    public void i_can_accept_a_quote_on_the_tab() throws Exception {
+        mockMvc.perform(post("/my-renovations/job-details/accept-quote")
+                        .param("quoteId", quote1.getId().toString())
+                        .param("retract", "true")
+                        .param("jobId", postedJob1.getId().toString())
+                        .param("fromSearch", "false")
+                        .param("expensesPage", "1")
+                        .param("quotesPage", "1")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection());
+
+        Assertions.assertEquals("Accepted", quoteService.findQuoteById(quote1.getId()).getStatus());
+        Assertions.assertFalse(jobService.getJobById(postedJob1.getId()).getIsPosted());
+    }
+
+    @When("I accept a quote on the tab")
+    public void i_accept_a_quote_on_the_tab() throws Exception {
+        mockMvc.perform(post("/my-renovations/job-details/accept-quote")
+                        .param("quoteId", quote1.getId().toString())
+                        .param("retract", "true")
+                        .param("jobId", postedJob1.getId().toString())
+                        .param("fromSearch", "false")
+                        .param("expensesPage", "1")
+                        .param("quotesPage", "1")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    @Then("The quote tab sender is sent an accepted email")
+    public void the_quote_tab_sender_is_sent_an_accepted_email() throws Exception {
+        await()
+                .atMost(2, TimeUnit.SECONDS)
+                .untilAsserted(() ->
+                        Mockito.verify(emailService, Mockito.times(1)).sendQuoteAcceptedEmail(any(), any())
+                );
+
+    }
+
+
     @Then("I can reject a quote on the tab")
     public void i_can_reject_a_quote_on_the_tab() throws Exception {
         mvcResult = mockMvc.perform((post("/my-renovations/job-details/reject-quote"))
-                    .param("jobId", postedJob2.getId().toString())
-                    .principal(principal)
-                    .param("quoteId", quote1.getId().toString())
-                    .param("fromSearch", "false")
-                    .param("expensesPage", "1")
-                    .param("quotesPage", "1"))
+                        .param("jobId", postedJob2.getId().toString())
+                        .param("quoteId", quote1.getId().toString())
+                        .param("fromSearch", "false")
+                        .param("expensesPage", "1")
+                        .param("quotesPage", "1")
+                        .principal(principal))
                 .andReturn();
         Assertions.assertEquals("Rejected", quoteService.findQuoteById(quote1.getId()).getStatus());
     }
@@ -165,11 +207,11 @@ public class QuotesTabFeature {
     public void i_reject_a_quote_on_the_tab() throws Exception {
         mvcResult = mockMvc.perform((post("/my-renovations/job-details/reject-quote"))
                         .param("jobId", postedJob2.getId().toString())
-                        .principal(principal)
                         .param("quoteId", quote1.getId().toString())
                         .param("fromSearch", "false")
                         .param("expensesPage", "1")
-                        .param("quotesPage", "1"))
+                        .param("quotesPage", "1")
+                        .principal(principal))
                 .andReturn();
         Assertions.assertEquals("Rejected", quoteService.findQuoteById(quote1.getId()).getStatus());
     }

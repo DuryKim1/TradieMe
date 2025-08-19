@@ -99,9 +99,6 @@
               </div>
               <div class="d-block">
                 <div class="rounded-3 px-3 py-1" th:classappend='${quote.getStatus().toLowerCase()}' th:text="${quote.getStatus()}"></div>
-                  <button th:if="${quote.getStatus().equals('Pending')}" class="btn btn-success mt-2 " style="width:100%"
-                          data-bs-toggle="modal" data-bs-target="#confirmAccept" th:data-quote-id="${quote.getId()}">
-                      Accept Quote</button>
               </div>
             </div>
           </div>
@@ -235,10 +232,6 @@
       retractJobModal.show();
     }, { once: true });
   });
-
-  document.getElementById()
-
-
 </script>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>

@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Controller for the renovation record details page
@@ -68,7 +69,8 @@ public class RenovationDetailsController {
                 publicUser = true;
             }
 
-
+            User user = userService.getUser(principal.getName());
+            userService.updateRecentRenovations(user, record);
             Slice<Job> jobSlice = jobService.getJobPages(jobPage, record, filter);
             List<Integer> jobPages = jobService.getPageList(jobPage, record, filter);
 
@@ -134,8 +136,6 @@ public class RenovationDetailsController {
             model.addAttribute("jobWasModified", jobService.jobsWereModified(jobs));
             model.addAttribute("isQuotedJob", jobs.stream().map(j -> false).toList());
 
-            String email = principal.getName();
-            User user = userService.getUser(email);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }

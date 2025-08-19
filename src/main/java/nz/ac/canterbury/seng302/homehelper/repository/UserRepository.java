@@ -56,4 +56,10 @@ public interface UserRepository extends CrudRepository<User, Long> {
                         @Param("newCity") String newCity,
                         @Param("newPostcode") String newPostcode,
                         @Param("newCountry") String newCountry);
+
+
+//    @Query(value = "SELECT renovation_record_id FROM recent_renovation " +
+//            "WHERE user_id = :userId " +
+//            "ORDER BY timestamp DESC", nativeQuery = true)
+//    List<Long> getRecentRenovationRecords(@Param("userId") Long userId);
 }

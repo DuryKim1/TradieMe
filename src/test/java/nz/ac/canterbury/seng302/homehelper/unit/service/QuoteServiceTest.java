@@ -17,7 +17,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.times;
 
 @ExtendWith(MockitoExtension.class)
 public class QuoteServiceTest {
@@ -80,4 +82,13 @@ public class QuoteServiceTest {
         String testAllErrorMessages = QUOTE_PRICE_TOO_LONG;
         Assertions.assertEquals(List.of(QUOTE_PRICE_TOO_LONG, "", "", "", ""), quoteService.getErrorMessages(testAllErrorMessages));
     }
+
+    @Test
+    public void retractQuote_ShouldRemoveQuoteByIdWithCorrectId() {
+        Quote quote = new Quote();
+        quote.setId(1L);
+        quoteService.retractQuote(quote);
+        verify(quoteRepository).deleteQuoteById(1L);
+    }
 }
+

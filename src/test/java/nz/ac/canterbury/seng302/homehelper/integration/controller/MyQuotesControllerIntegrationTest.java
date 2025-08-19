@@ -39,6 +39,7 @@ import java.util.Optional;
 import java.util.Random;
 
 import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -270,4 +271,52 @@ public class MyQuotesControllerIntegrationTest {
         Assertions.assertEquals("Quote", expense.getCategory());
         Assertions.assertEquals("Quote from jane Doe", expense.getDescription());
     }
+
+//    @Test
+//    public void postMyQuotesPage_StatusRemainsAfterQuoteRemoval() throws Exception {
+//        List<Quote> quotesList = new ArrayList<>(quotes);
+//        Quote quote = quotes.get(3);
+//        String status = "pending";
+//        when(principalJohn.getName()).thenReturn(user.getEmail());
+//        when(userService.getUser(user.getEmail())).thenReturn(user);
+//        when(quoteService.getAllQuotes()).thenReturn(quotesList);
+//        when(quoteService.getQuote(user.getEmail(), status, quote.getId())).thenReturn(quote);
+//        doAnswer(invocation -> {
+//            Quote q = invocation.getArgument(0);
+//            quotesList.remove(q);
+//            return null;
+//        }).when(quoteService).retractQuote(any(Quote.class));
+//        mockMvc.perform(post("/my-quotes")
+//                        .param("quoteId", String.valueOf(quote.getId()))
+//                        .param("status", status)
+//                        .principal(principalJohn))
+//                .andExpect(status().is3xxRedirection())
+//                .andExpect(view().name("redirect:/my-quotes?status=" + status));
+//
+//    }
+//
+//    @Test
+//    public void postMyQuotesPage_RetractedQuotesGetRemoved() throws Exception {
+//        List<Quote> quotesList = new ArrayList<>(quotes);
+//        Quote quote = quotes.get(1);
+//        String status = "accepted";
+//        when(principalJohn.getName()).thenReturn(user.getEmail());
+//        when(userService.getUser(user.getEmail())).thenReturn(user);
+//        when(quoteService.getAllQuotes()).thenReturn(quotesList);
+//        when(quoteService.getQuote(user.getEmail(), status, quote.getId())).thenReturn(quote);
+//        doAnswer(invocation -> {
+//            Quote q = invocation.getArgument(0);
+//            quotesList.remove(q);
+//            return null;
+//        }).when(quoteService).retractQuote(any(Quote.class));
+//        mockMvc.perform(post("/my-quotes")
+//                        .param("quoteId", String.valueOf(quote.getId()))
+//                        .param("status", status)
+//                        .principal(principalJohn))
+//                .andExpect(status().is3xxRedirection());
+//
+//        Assertions.assertFalse(quotesList.contains(quote));
+//    }
+
+
 }

@@ -69,7 +69,7 @@
                         style="display: block; width: 75%; margin: 4px auto" th:text="${mode == 'edit' ? 'Submit' : 'Create'}"></button>
                 <a th:if="${fromJob} == true" th:href="@{/my-renovations/job-details(jobId=${job.getId()})}"
                    style="display: block; width: 75%; margin: 4px auto" class="btn btn-secondary">Cancel</a>
-                <a th:if="${fromJob} == false" th:href="@{/my-renovations/details(recordId=${record.getId()})} + ${fromCalendar ? '#nav-calendar' : '#nav-jobs'}"
+                <a th:if="${fromJob} == false" th:href="${fromWidget} ? @{/home} : @{/my-renovations/details(recordId=${record.getId()})} + ${fromCalendar ? '#nav-calendar' : '#nav-jobs'}"
                    style="display: block; width: 75%; margin: 4px auto" class="btn btn-secondary">Cancel</a>
 
             </div>

@@ -34,15 +34,16 @@
           <a th:if="${loggedIn == false}" th:href="@{registration-form}" class="btn btn-secondary mb-2">Register</a>
         </div>
       </div>
-
-
       <div th:if="${loggedIn == true}">
-        <div class="header-container d-flex justify-content-center">
-          <h1 class="display-3">Welcome to Home Helper</h1>
-        </div>
-        <div th:replace="~{fragments/homepage-widgets/job-recommendations :: jobRecommendations}"></div>
+          <div class="header-container d-flex justify-content-center">
+              <h1 class="display-3">Welcome to Home Helper</h1>
+          </div>
+          <div th:replace="~{fragments/homepage-widgets/job-recommendations :: jobRecommendations}"></div>
+          <div class="rounded flex-grow-1">
+              <h3>Job Calendar</h3>
+              <div th:replace="~{fragments/calendar :: calendar}"></div>
+          </div>
       </div>
-
     </div>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>

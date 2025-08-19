@@ -50,6 +50,7 @@ public class JobFormController {
             @RequestParam(name = "search", required = false) String search,
             @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
             @RequestParam(name = "fromJob", required = false, defaultValue = "false") boolean fromJob,
+            @RequestParam(name = "fromWidget", required = false, defaultValue = "false") boolean fromWidget,
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations/create-job");
@@ -61,6 +62,7 @@ public class JobFormController {
             model.addAttribute("descriptionLength", "0/512");
             model.addAttribute("search", search);
             model.addAttribute("fromCalendar", fromCalendar);
+            model.addAttribute("fromWidget", fromWidget);
             model.addAttribute("fromJob", fromJob);
             return "jobFormTemplate";
         } catch (NullPointerException e) {
@@ -111,9 +113,9 @@ public class JobFormController {
             }
 
             job.setRenovationRecord(record);
-            jobService.addJob(job);
+            job = jobService.addJob(job);
 
-            return "redirect:/my-renovations/details?recordId="+record.getId()
+            return "redirect:/my-renovations/job-details?jobId="+job.getId()
                     +"&search="+search;
         } catch (IllegalArgumentException e) {
             model.addAttribute("record", record);
@@ -155,6 +157,7 @@ public class JobFormController {
             @RequestParam(name = "search", required = false) String search,
             @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
             @RequestParam(name = "fromJob", required = false, defaultValue = "false") boolean fromJob,
+            @RequestParam(name = "fromWidget", required = false, defaultValue = "false") boolean fromWidget,
             Model model,
             Principal principal) {
         logger.info("GET /my-renovations/edit-job");
@@ -177,6 +180,7 @@ public class JobFormController {
             model.addAttribute("mode", "edit");
             model.addAttribute("search", search);
             model.addAttribute("fromCalendar", fromCalendar);
+            model.addAttribute("fromWidget", fromWidget);
             model.addAttribute("fromJob", fromJob);
 
             return "jobFormTemplate";
@@ -233,7 +237,7 @@ public class JobFormController {
             }
 
             if (fromJob) {
-                return "redirect:/my-renovations/job-details?jobId="+jobId;
+                return "redirect:/my-renovations/job-details?jobId="+jobId+"&search="+search;
             }
             else {
                 return "redirect:/my-renovations/details?recordId="+record.getId()

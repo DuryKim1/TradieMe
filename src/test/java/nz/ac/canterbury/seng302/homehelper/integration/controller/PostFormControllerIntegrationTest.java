@@ -2,10 +2,13 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.job.PostJobFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -40,6 +43,10 @@ public class PostFormControllerIntegrationTest {
     @MockBean
     private JobRepository jobRepository;
     @MockBean
+    private UserRepository userRepository;
+    @MockBean
+    private UserService userService;
+    @MockBean
     private Principal principal;
 
     private MockMvc mockMvc;
@@ -48,6 +55,9 @@ public class PostFormControllerIntegrationTest {
     @BeforeEach
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(postJobFormController).build();
+
+        when(userService.getUser(any())).thenReturn(Mockito.mock(User.class));
+        when(userRepository.findById(any())).thenReturn(Optional.ofNullable(Mockito.mock(User.class)));
 
         job = new Job("Job", "Job", null, null);
         job.setId(1L);
@@ -79,6 +89,8 @@ public class PostFormControllerIntegrationTest {
         job.setStartDate("01/12/3025");
         job.setDueDate("12/12/3025");
         job.setIsPosted(true);
+
+
 
         mockMvc.perform(post("/my-renovations/update-posted-status")
                     .param("jobId", job.getId().toString())

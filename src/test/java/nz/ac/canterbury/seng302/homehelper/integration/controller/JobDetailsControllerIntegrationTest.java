@@ -72,6 +72,9 @@ public class JobDetailsControllerIntegrationTest {
         user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         when(principal.getName()).thenReturn("jane@doe.nz");
 
+        when(userService.getUser(any())).thenReturn(Mockito.mock(User.class));
+        when(userRepository.findById(any())).thenReturn(Optional.ofNullable(Mockito.mock(User.class)));
+
         renovationRecord = new RenovationRecord("Record", "Record", new ArrayList<>(), user.getEmail());
         job = new Job("Job", "Job", null, null);
         job.setId(1L);
@@ -102,6 +105,7 @@ public class JobDetailsControllerIntegrationTest {
         when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.ofNullable(job));
         when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
         when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+
 
         mockMvc.perform(get("/my-renovations/job-details")
                         .param("jobId", job.getId().toString())
@@ -184,7 +188,7 @@ public class JobDetailsControllerIntegrationTest {
 
         mockMvc.perform(post("/my-renovations/update-job-status")
                         .param("jobId", "1")
-                        .param("newJobStatus", jobStatus))
+                        .param("newJobStatus", jobStatus).principal(principal))
                 .andExpect(status().is3xxRedirection());
 
         ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);

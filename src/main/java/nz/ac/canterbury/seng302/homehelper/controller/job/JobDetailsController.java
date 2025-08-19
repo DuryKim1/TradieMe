@@ -171,11 +171,13 @@ public class JobDetailsController {
     @PostMapping("/my-renovations/update-job-status")
     public String updateJobStatus(@RequestParam(name = "jobId") long jobId,
                                   @RequestParam(name = "newJobStatus") String newJobStatus,
+                                  Principal principal,
                                   HttpServletRequest request) {
         logger.info("POST /my-renovations/update-job-state");
 
         Job job = jobService.getJobById(jobId);
         jobService.editJobStatus(job, newJobStatus);
+        userService.addJobToUsersMostRecent(userService.getUser(principal.getName()).getId(), job);
 
         return "redirect:" + request.getHeader("Referer");
     }

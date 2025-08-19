@@ -48,14 +48,14 @@ public class JobFormControllerTest {
 
     @Test
     public void getCreateJobForm_RecordExists_JobFormTemplateReturned() {
-        String viewName = jobFormController.getCreateJobForm(1L, "", false, principal, model);
+        String viewName = jobFormController.getCreateJobForm(1L, "", false, false, principal, model);
         assertEquals("jobFormTemplate", viewName);
     }
 
     @Test
     public void getCreateJobForm_RecordDoesNotExist_JobFormTemplateReturned() {
         when(renovationRecordService.getAndAuthenticateRecord(anyLong(), anyString())).thenReturn(null);
-        String viewName = jobFormController.getCreateJobForm(1L, "", false, principal, model);
+        String viewName = jobFormController.getCreateJobForm(1L, "", false, false, principal, model);
         assertEquals("error", viewName);
     }
 

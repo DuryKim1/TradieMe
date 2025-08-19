@@ -49,6 +49,7 @@ public class JobFormController {
             @RequestParam(name = "recordId") long recordId,
             @RequestParam(name = "search", required = false) String search,
             @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
+            @RequestParam(name = "fromJob", required = false, defaultValue = "false") boolean fromJob,
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations/create-job");
@@ -60,6 +61,7 @@ public class JobFormController {
             model.addAttribute("descriptionLength", "0/512");
             model.addAttribute("search", search);
             model.addAttribute("fromCalendar", fromCalendar);
+            model.addAttribute("fromJob", fromJob);
             return "jobFormTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());

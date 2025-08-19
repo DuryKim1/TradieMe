@@ -2,10 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -60,6 +57,8 @@ public class JobDetailsControllerIntegrationTest {
     private QuoteService quoteService;
     @MockBean
     private QuoteRepository quoteRepository;
+    @MockBean
+    private ExpenseRepository expenseRepository;
 
     private MockMvc mockMvc;
     private RenovationRecord renovationRecord;
@@ -261,5 +260,28 @@ public class JobDetailsControllerIntegrationTest {
 
         Quote quote = quoteCaptor.getValue();
         Assertions.assertEquals("rejected", quote.getStatus().toLowerCase());
+    }
+
+    @Test
+    public void acceptQuote_WithoutRetractWithExpenseTransfer_RedirectedToMyQuotesPageExpenseCreated() throws Exception {
+        when(quoteService.findQuoteById(1L)).thenReturn((johnQuote));
+
+        mockMvc.perform(post("/my-renovations/job-details/accept-quote")
+                        .param("quoteId", "1")
+                        .param("retract", "false")
+                        .param("transfer", "true")
+                        .param("jobId", "1")
+                        .param("quotesPage", "1")
+                        .param("expensesPage", "1")
+                        .param("fromSearch", "false")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Expense> expenseArgumentCaptor = ArgumentCaptor.forClass(Expense.class);
+        Mockito.verify(expenseRepository, Mockito.times(1)).save(expenseArgumentCaptor.capture());
+        Expense expense = expenseArgumentCaptor.getValue();
+        Assertions.assertEquals(johnQuote.getPrice(), expense.getCost());
+        Assertions.assertEquals("Quote", expense.getCategory());
+        Assertions.assertEquals("Quote from Jane Doe", expense.getDescription());
     }
 }

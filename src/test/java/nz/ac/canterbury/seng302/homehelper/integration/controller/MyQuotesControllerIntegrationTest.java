@@ -3,14 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.account.EditProfileController;
 import nz.ac.canterbury.seng302.homehelper.controller.quote.MyQuotesController;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.Quote;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
@@ -75,6 +69,8 @@ public class MyQuotesControllerIntegrationTest {
     private Principal principalJohn;
     @MockBean
     private EmailService emailService;
+    @MockBean
+    private ExpenseRepository expenseRepository;
 
     private MockMvc mockMvc;
 
@@ -137,7 +133,7 @@ public class MyQuotesControllerIntegrationTest {
                 quotes.add(quoteJane);
             } catch (Exception e) {}
         }
-        johnQuote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
+        johnQuote = new Quote("50", "12" , jane.getEmail(), "123456", "Quote");
         johnQuote.setJob(jobJohn);
         johnQuote.setUser(jane);
         johnQuote.setStatus("Pending");
@@ -253,5 +249,25 @@ public class MyQuotesControllerIntegrationTest {
         Mockito.verify(quoteRepository).save(quoteCaptor.capture());
         Quote capturedQuote = quoteCaptor.getValue();
         Assertions.assertTrue(capturedQuote.getJob().getIsPosted());
+    }
+
+    @Test
+    public void acceptQuote_WithoutRetractWithExpenseCreation_RedirectedToMyQuotesPageExpenseSaved() throws Exception {
+        when(principalJohn.getName()).thenReturn("john@doe.nz");
+        when(quoteRepository.findById(1L)).thenReturn(Optional.ofNullable(johnQuote));
+
+        mockMvc.perform(post("/accept-quote")
+                        .param("quoteId", "1")
+                        .param("retract", "false")
+                        .param("transfer", "true")
+                        .principal(principalJohn))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Expense> expenseArgumentCaptor = ArgumentCaptor.forClass(Expense.class);
+        Mockito.verify(expenseRepository, Mockito.times(1)).save(expenseArgumentCaptor.capture());
+        Expense expense = expenseArgumentCaptor.getValue();
+        Assertions.assertEquals(johnQuote.getPrice(), expense.getCost());
+        Assertions.assertEquals("Quote", expense.getCategory());
+        Assertions.assertEquals("Quote from jane Doe", expense.getDescription());
     }
 }

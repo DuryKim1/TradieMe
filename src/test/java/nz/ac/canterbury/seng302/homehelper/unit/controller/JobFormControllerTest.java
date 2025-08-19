@@ -86,14 +86,14 @@ public class JobFormControllerTest {
     @Test
     public void getEditJobForm_RecordExists_JobFormTemplateReturned() {
         when(jobService.getAndAuthenticateJob(anyLong(), any())).thenReturn(job);
-        String viewName = jobFormController.getEditJobForm(1L, 1L, "", false, model, principal);
+        String viewName = jobFormController.getEditJobForm(1L, 1L, "", false, false, model, principal);
         assertEquals("jobFormTemplate", viewName);
     }
 
     @Test
     public void getEditJobForm_RecordDoesNotExist_JobFormTemplateReturned() {
         when(renovationRecordService.getAndAuthenticateRecord(anyLong(), anyString())).thenReturn(null);
-        String viewName = jobFormController.getEditJobForm(1L, 1L, "", false, model, principal);
+        String viewName = jobFormController.getEditJobForm(1L, 1L, "", false, false, model, principal);
         assertEquals("error", viewName);
     }
 
@@ -101,7 +101,7 @@ public class JobFormControllerTest {
     public void postEditJob_JobExists_CorrectRedirectReturned() {
         when(jobService.getAndAuthenticateJob(anyLong(), any())).thenReturn(job);
         String viewName = jobFormController.postEditJob(1L, 1L, "Job", "Job", "Type",
-                "Due date", "Start date", "", "", false, model, principal);
+                "Due date", "Start date", "", "", false, false, model, principal);
         assertEquals("redirect:/my-renovations/details?recordId=1&search=", viewName);
     }
 
@@ -110,7 +110,7 @@ public class JobFormControllerTest {
         when(renovationRecordService.getAndAuthenticateRecord(anyLong(), anyString())).thenReturn(null);
         when(jobService.getAndAuthenticateJob(anyLong(), any())).thenReturn(null);
         String viewName = jobFormController.postEditJob(1L, 1L, "Job", "Job", "Type",
-                "Due date", "Start date", "", "", false, model, principal);
+                "Due date", "Start date", "", "", false, false, model, principal);
         assertEquals("error", viewName);
     }
 
@@ -120,7 +120,7 @@ public class JobFormControllerTest {
         doThrow(IllegalArgumentException.class).when(jobService).editJob(any(), any(), any(), any(), any(), any());
         when(jobService.getErrorMessages(any())).thenReturn(List.of("", "", "", "", ""));
         String viewName = jobFormController.postEditJob(1L, 1L, "Job", "Job", "Type",
-                "Due date", "Start date", "", "", false, model, principal);
+                "Due date", "Start date", "", "", false, false, model, principal);
         assertEquals("jobFormTemplate", viewName);
     }
 }

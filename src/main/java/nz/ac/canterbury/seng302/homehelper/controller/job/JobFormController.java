@@ -152,6 +152,7 @@ public class JobFormController {
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "search", required = false) String search,
             @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
+            @RequestParam(name = "fromJob", required = false, defaultValue = "false") boolean fromJob,
             Model model,
             Principal principal) {
         logger.info("GET /my-renovations/edit-job");
@@ -174,6 +175,7 @@ public class JobFormController {
             model.addAttribute("mode", "edit");
             model.addAttribute("search", search);
             model.addAttribute("fromCalendar", fromCalendar);
+            model.addAttribute("fromJob", fromJob);
 
             return "jobFormTemplate";
         } catch (NullPointerException e) {
@@ -211,6 +213,7 @@ public class JobFormController {
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
             @RequestParam(name = "search", required = false) String search,
             @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
+            @RequestParam(name = "fromJob", required = false, defaultValue = "false") boolean fromJob,
             Model model,
             Principal principal) {
         logger.info("POST /my-renovations/edit-job");
@@ -227,8 +230,13 @@ public class JobFormController {
                 jobService.editJobRooms(record, job, jobRoomNamesList);
             }
 
-            return "redirect:/my-renovations/details?recordId="+record.getId()
-                    +"&search="+search;
+            if (fromJob) {
+                return "redirect:/my-renovations/job-details?jobId="+jobId;
+            }
+            else {
+                return "redirect:/my-renovations/details?recordId="+record.getId()
+                        +"&search="+search;
+            }
         } catch (IllegalArgumentException | ParseException e) {
             model.addAttribute("record", record);
             model.addAttribute("job", job);

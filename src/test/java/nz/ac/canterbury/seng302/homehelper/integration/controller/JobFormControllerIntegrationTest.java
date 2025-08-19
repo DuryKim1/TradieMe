@@ -397,6 +397,7 @@ public class JobFormControllerIntegrationTest {
                         .param("jobStartDate", "")
                         .param("selectedRooms", "")
                         .param("search", "false-")
+                        .param("fromJob", "true")
                         .principal(mockPrincipal))
                 .andExpect(view().name("redirect:/my-renovations/job-details?jobId="+job.getId() + "&search=false-"));
 
@@ -441,6 +442,7 @@ public class JobFormControllerIntegrationTest {
                         .param("jobStartDate", "01/01/3024")
                         .param("selectedRooms", "Kitchen,Laundry")
                         .param("search", "false")
+                        .param("fromJob", "true")
                         .principal(mockPrincipal))
                 .andExpect(view().name("redirect:/my-renovations/job-details?jobId="+job.getId()
                         + "&search=false"));

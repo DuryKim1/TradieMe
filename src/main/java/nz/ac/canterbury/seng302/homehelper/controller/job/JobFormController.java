@@ -220,6 +220,7 @@ public class JobFormController {
             @RequestParam(name = "search", required = false) String search,
             @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
             @RequestParam(name = "fromJob", required = false, defaultValue = "false") boolean fromJob,
+            @RequestParam(name = "fromWidget", required = false, defaultValue = "false") boolean fromWidget,
             Model model,
             Principal principal) {
         logger.info("POST /my-renovations/edit-job");
@@ -238,6 +239,9 @@ public class JobFormController {
 
             if (fromJob) {
                 return "redirect:/my-renovations/job-details?jobId="+jobId+"&search="+search;
+            }
+            else if (fromWidget) {
+                return "redirect:/home";
             }
             else {
                 return "redirect:/my-renovations/details?recordId="+record.getId()

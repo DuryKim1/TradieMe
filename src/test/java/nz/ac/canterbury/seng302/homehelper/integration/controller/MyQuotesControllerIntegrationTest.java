@@ -17,7 +17,10 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
@@ -27,6 +30,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.scheduling.TaskScheduler;
+import org.springframework.scheduling.concurrent.ConcurrentTaskScheduler;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -67,6 +73,9 @@ public class MyQuotesControllerIntegrationTest {
     private UserRepository userRepository;
     @MockBean
     private Principal principalJohn;
+    @MockBean
+    private EmailService emailService;
+
     private MockMvc mockMvc;
 
     private List<Quote> quotes;
@@ -210,5 +219,39 @@ public class MyQuotesControllerIntegrationTest {
 
         Quote quote = quoteCaptor.getValue();
         Assertions.assertEquals("rejected", quote.getStatus().toLowerCase());
+    }
+
+    @Test
+    public void acceptQuote_WithRetract_RedirectedToMyQuotesPage() throws Exception {
+        when(principalJohn.getName()).thenReturn("john@doe.nz");
+        when(quoteRepository.findById(1L)).thenReturn(Optional.ofNullable(johnQuote));
+
+        mockMvc.perform(post("/accept-quote")
+                .param("quoteId", "1")
+                .param("retract", "true")
+                .principal(principalJohn))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
+        Mockito.verify(quoteRepository).save(quoteCaptor.capture());
+        Quote capturedQuote = quoteCaptor.getValue();
+        Assertions.assertFalse(capturedQuote.getJob().getIsPosted());
+    }
+
+    @Test
+    public void acceptQuote_WithoutRetract_RedirectedToMyQuotesPage() throws Exception {
+        when(principalJohn.getName()).thenReturn("john@doe.nz");
+        when(quoteRepository.findById(1L)).thenReturn(Optional.ofNullable(johnQuote));
+
+        mockMvc.perform(post("/accept-quote")
+                        .param("quoteId", "1")
+                        .param("retract", "false")
+                        .principal(principalJohn))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
+        Mockito.verify(quoteRepository).save(quoteCaptor.capture());
+        Quote capturedQuote = quoteCaptor.getValue();
+        Assertions.assertTrue(capturedQuote.getJob().getIsPosted());
     }
 }

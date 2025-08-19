@@ -5,6 +5,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Controller;
@@ -18,12 +21,14 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Controller for My-Quotes page.
  */
 @Controller
 public class MyQuotesController {
+    Logger logger = LoggerFactory.getLogger(MyQuotesController.class);
     private QuoteService quoteService;
     private RenovationRecordService renovationRecordService;
     private JobService jobService;
@@ -97,6 +102,41 @@ public class MyQuotesController {
     }
 
     /**
+     * Post mapping for accepting a quote
+     * @param quoteId The id of the quote which is getting accepted
+     * @param retract A boolean for if a quotes job should be retracted or not
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the currently authenticated user
+     * @return Redirects user back to the my-quotes page
+     */
+    @PostMapping("/accept-quote")
+    public String acceptQuote(@RequestParam(name = "quoteId") long quoteId,
+                              @RequestParam(name = "retract") boolean retract,
+                              Model model, Principal principal) {
+        Quote quote = quoteService.findQuoteById(quoteId);
+        Job job = quote.getJob();
+
+        if (!Objects.equals(principal.getName(), job.getRenovationRecord().getUserEmail())) {
+            return "error";
+        }
+        if (retract) {
+            job.setIsPosted(false);
+            jobService.addJob(job);
+        }
+        quote.setStatus("Accepted");
+        quoteService.addQuote(quote);
+
+        User user = quote.getUser();
+        String email = user.getEmail();
+        taskScheduler.schedule(
+                () -> emailService.sendQuoteAcceptedEmail(email, job),
+                Instant.now()
+        );
+        return "redirect:/my-quotes";
+    }
+
+
+    /**
      * This functions current purpose is for the pagination input field. This simply redirects the user to the page
      * number they have given. Since this page has two paginations there is an if to check which page to send the
      * user to.
@@ -132,12 +172,8 @@ public class MyQuotesController {
     public String rejectQuote(@RequestParam(name = "quoteId") long quoteId,
                               Model model, Principal principal) {
         Quote quote = quoteService.findQuoteById(quoteId);
-        System.out.println(quote.getJob().getName() + "record: " + quote.getJob().getRenovationRecord().getUserEmail());
-        System.out.println(principal.getName());
         if (quote.getJob().getRenovationRecord().getUserEmail().equals(principal.getName())) {
-            System.out.println("Made it");
             Job job = quote.getJob();
-
             quote.setStatus("Rejected");
             quoteService.addQuote(quote);
             User user = quote.getUser();
@@ -147,9 +183,6 @@ public class MyQuotesController {
                     Instant.now()
             );
 
-        }
-        else {
-            System.out.println("Didn't make it");
         }
         return "redirect:/my-quotes";
     }

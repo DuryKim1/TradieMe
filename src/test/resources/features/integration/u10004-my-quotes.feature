@@ -1,3 +1,5 @@
+@MyQuotes
+
 Feature: U10004 - As a tradie, I want to see all of the quotes that I have submitted to jobs posted by renovators so that I can keep track of which ones have been approved by renovators
   Scenario: AC1 - I can see a list of quotes I have sent
     Given I am on the My Quotes Page
@@ -18,6 +20,11 @@ Feature: U10004 - As a tradie, I want to see all of the quotes that I have submi
     |Pending |
     |Accepted|
     |Rejected|
+
+  Scenario: AC6.1 - As a user who has received a quote I can accept a quote and retract the job posting
+    Given I am on the My Quotes Page
+    When Another user creates a quote for a job I own
+    Then I can accept the quote and retract the job posting
 
   Scenario: AC7 - I can reject a quote
     Given I am on the My Quotes Page

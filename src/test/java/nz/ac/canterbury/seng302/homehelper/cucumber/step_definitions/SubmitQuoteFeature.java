@@ -28,7 +28,9 @@ import org.springframework.ui.Model;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -287,7 +289,11 @@ public class SubmitQuoteFeature {
 
     @Then("The system sends an email to the job owner")
     public void the_system_sends_a_email_to_the_job_owner() throws Exception {
-        Mockito.verify(emailService, Mockito.times(1)).sendQuoteReceivedEmail(any());
+        await()
+                .atMost(2, TimeUnit.SECONDS)
+                .untilAsserted(() ->
+                        Mockito.verify(emailService, Mockito.times(1)).sendQuoteReceivedEmail(any())
+                );
     }
 
     @Then("I am shown the already quoted error message")

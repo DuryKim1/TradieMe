@@ -32,6 +32,7 @@ import java.util.Objects;
  */
 @Controller
 public class MyQuotesController {
+    private final ExpenseService expenseService;
     Logger logger = LoggerFactory.getLogger(MyQuotesController.class);
     private QuoteService quoteService;
     private RenovationRecordService renovationRecordService;
@@ -45,13 +46,14 @@ public class MyQuotesController {
 
     @Autowired
     public MyQuotesController(QuoteService quoteService, RenovationRecordService renovationRecordService,
-                              JobService jobService, UserService userService, TaskScheduler taskScheduler, EmailService emailService) {
+                              JobService jobService, UserService userService, TaskScheduler taskScheduler, EmailService emailService, ExpenseService expenseService) {
         this.quoteService = quoteService;
         this.renovationRecordService = renovationRecordService;
         this.jobService = jobService;
         this.userService = userService;
         this.taskScheduler = taskScheduler;
         this.emailService = emailService;
+        this.expenseService = expenseService;
     }
 
     /**
@@ -175,7 +177,8 @@ public class MyQuotesController {
      */
     @PostMapping("/accept-quote")
     public String acceptQuote(@RequestParam(name = "quoteId") long quoteId,
-                              @RequestParam(name = "retract") boolean retract,
+                              @RequestParam(name = "retract", defaultValue = "false") Boolean retract,
+                              @RequestParam(name = "transfer", defaultValue = "false") Boolean transfer,
                               Model model, Principal principal) {
         Quote quote = quoteService.findQuoteById(quoteId);
         Job job = quote.getJob();
@@ -183,6 +186,7 @@ public class MyQuotesController {
         if (!Objects.equals(principal.getName(), job.getRenovationRecord().getUserEmail())) {
             return "error";
         }
+        System.out.println(retract);
         if (retract) {
             job.setIsPosted(false);
             jobService.addJob(job);
@@ -196,6 +200,10 @@ public class MyQuotesController {
                 () -> emailService.sendQuoteAcceptedEmail(email, job),
                 Instant.now()
         );
+        if (transfer) {
+            expenseService.transferQuoteToExpense(quote, job);
+        }
+
         return "redirect:/my-quotes";
     }
 

@@ -140,8 +140,8 @@
                     <h6 th:text="'Phone number: ' + ${quote.getPhoneNumber()}"></h6>
                   </div>
                   <div class="modal-footer">
-                    <button th:if="${quote.getStatus().toLowerCase() != 'accepted' }" type="button" class="detailsModalAccept btn btn-success" data-bs-dismiss="modal" th:data-quote-id="${quote.getId()}">Accept</button>
-                    <button th:if="${quote.getStatus().toLowerCase() != 'rejected' }" type="submit" class="btn btn-danger" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#rejectQuoteModal" th:data-quote-id="${quote.getId()}">Reject</button>
+                      <button th:if="${quote.getStatus().toLowerCase() != 'accepted' }" type="button" class="detailsModalAccept btn btn-success" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#confirmAccept" th:data-quote-id="${quote.getId()}">Accept</button>
+                      <button th:if="${quote.getStatus().toLowerCase() != 'rejected' }" type="submit" class="btn btn-danger" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#rejectQuoteModal" th:data-quote-id="${quote.getId()}">Reject</button>
                   </div>
                 </div>
               </div>
@@ -228,12 +228,11 @@
 </body>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    let confirmAccept = document.getElementById("confirmAccept");
-
-    confirmAccept.addEventListener("show.bs.modal", function (event) {
-      let button = event.relatedTarget;
-      let quoteId = button.getAttribute("data-quote-id");
-      document.getElementById("acceptQuoteButton").setAttribute("data-quote-id", quoteId);
+    document.addEventListener("show.bs.modal", function (event) {
+        let button = event.relatedTarget;
+        let quoteId = button.getAttribute("data-quote-id");
+        document.getElementById("confirmQuoteAccept").value = quoteId;
+        document.getElementById("cancelQuoteAccept").setAttribute("data-bs-target", "#receivedQuoteDetails"+quoteId);
     });
   });
 

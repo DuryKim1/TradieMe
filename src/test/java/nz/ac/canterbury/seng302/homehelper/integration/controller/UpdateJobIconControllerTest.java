@@ -11,7 +11,9 @@ import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.concurrent.SimpleAsyncTaskScheduler;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -38,8 +40,11 @@ public class UpdateJobIconControllerTest {
     private LocationService locationService;
     private ExpenseService expenseService;
     private QuoteService quoteService;
+
     private EmailService emailService;
     private SimpleAsyncTaskScheduler taskScheduler;
+    @Autowired
+    private UserService userService;
 
     @PostConstruct
     public void setup() {
@@ -48,7 +53,7 @@ public class UpdateJobIconControllerTest {
         expenseRepository = Mockito.mock(ExpenseRepository.class);
         renovationRecordService = new RenovationRecordService(renovationRecordRepository, Mockito.mock(RoomRepository.class), locationService);
         validationService = new ValidationService();
-        expenseService = new ExpenseService(expenseRepository);
+        expenseService = new ExpenseService(expenseRepository, userService);
         jobService = new JobService(jobRepository, Mockito.mock(RoomRepository.class), validationService);
         expenseService = Mockito.mock(ExpenseService.class);
         jobDetailsController = new JobDetailsController(jobService, renovationRecordService, Mockito.mock(UserService.class), expenseService, quoteService, emailService, taskScheduler);

@@ -48,22 +48,25 @@ public class JobFormControllerTest {
 
     @Test
     public void getCreateJobForm_RecordExists_JobFormTemplateReturned() {
-        String viewName = jobFormController.getCreateJobForm(1L, "", false, principal, model);
+        String viewName = jobFormController.getCreateJobForm(1L, "", false, false, principal, model);
         assertEquals("jobFormTemplate", viewName);
     }
 
     @Test
     public void getCreateJobForm_RecordDoesNotExist_JobFormTemplateReturned() {
         when(renovationRecordService.getAndAuthenticateRecord(anyLong(), anyString())).thenReturn(null);
-        String viewName = jobFormController.getCreateJobForm(1L, "", false, principal, model);
+        String viewName = jobFormController.getCreateJobForm(1L, "", false, false, principal, model);
         assertEquals("error", viewName);
     }
 
     @Test
     public void postNewJob_RecordExists_CorrectRedirectReturned() {
+        Job job = new Job("Job", "Job", null, null);
+        job.setId(1L);
+        when(jobService.addJob(any())).thenReturn(job);
         String viewName = jobFormController.postNewJob(1L, "Job", "Job", "Type",
                 "Due date", "Start date", "", "", principal, model);
-        assertEquals("redirect:/my-renovations/details?recordId=1&search=", viewName);
+        assertEquals("redirect:/my-renovations/job-details?jobId=1&search=", viewName);
     }
 
     @Test
@@ -86,14 +89,14 @@ public class JobFormControllerTest {
     @Test
     public void getEditJobForm_RecordExists_JobFormTemplateReturned() {
         when(jobService.getAndAuthenticateJob(anyLong(), any())).thenReturn(job);
-        String viewName = jobFormController.getEditJobForm(1L, 1L, "", false, model, principal);
+        String viewName = jobFormController.getEditJobForm(1L, 1L, "", false, false, model, principal);
         assertEquals("jobFormTemplate", viewName);
     }
 
     @Test
     public void getEditJobForm_RecordDoesNotExist_JobFormTemplateReturned() {
         when(renovationRecordService.getAndAuthenticateRecord(anyLong(), anyString())).thenReturn(null);
-        String viewName = jobFormController.getEditJobForm(1L, 1L, "", false, model, principal);
+        String viewName = jobFormController.getEditJobForm(1L, 1L, "", false, false, model, principal);
         assertEquals("error", viewName);
     }
 
@@ -102,7 +105,7 @@ public class JobFormControllerTest {
         when(jobService.getAndAuthenticateJob(anyLong(), any())).thenReturn(job);
         String viewName = jobFormController.postEditJob(1L, 1L, "Job", "Job", "Type",
                 "Due date", "Start date", "", "", false, model, principal);
-        assertEquals("redirect:/my-renovations/details?recordId=1&search=", viewName);
+        assertEquals("redirect:/my-renovations/job-details?jobId=1&search=", viewName);
     }
 
     @Test

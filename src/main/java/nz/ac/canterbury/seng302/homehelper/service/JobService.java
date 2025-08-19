@@ -669,12 +669,38 @@ public class JobService {
     /**
      * Creates a job card which contains info about a job that is to be advertised on
      * the job listings page. This is done for several jobs and the function gathers them in a list.
-     * @param userService is used to get info about the owner of the job
-     * @return a list of job cards
+     * The jobs returned will ONLY be posted jobs.
+     * @param userService the service to get to jobs owners
+     * @param jobs the jobs to be filtered and converted.
+     * @return a list of jobCards to be display
      */
-    public List<JobCardInfo> getJobCards(UserService userService, List<Job> jobs) {
+    public List<JobCardInfo> getJobCardsPosted(UserService userService, List<Job> jobs) {
+        return getJobCards(userService, jobs, true);
+    }
+
+    /**
+     * Creates a job card which contains info about a job that is to be advertised on
+     * the job listings page. This is done for several jobs and the function gathers them in a list.
+     * The jobs returned will be all jobs not just posted jobs.
+     * @param userService the service to get to jobs owners
+     * @param jobs the jobs to be filtered and converted.
+     * @return a list of jobCards to be display
+     */
+    public List<JobCardInfo> getJobCardsAll(UserService userService, List<Job> jobs) {
+        return getJobCards(userService, jobs, false);
+    }
+
+    /**
+     * Creates a job card which contains info about a job that is to be advertised on
+     * the job listings page. This is done for several jobs and the function gathers them in a list.
+     * @param userService the service to get to jobs owners
+     * @param jobs the jobs to be filtered and converted.
+     * @param shouldBePosted if the jobs returned should be posted jobs
+     * @return a list of jobCards to be display
+     */
+    public List<JobCardInfo> getJobCards(UserService userService, List<Job> jobs, boolean shouldBePosted) {
         List<JobCardInfo> jobCards = new ArrayList<>();
-        for (Job job : jobs.stream().filter(job -> job.getIsPosted()).toList()) {
+        for (Job job : jobs.stream().filter(job -> !shouldBePosted || job.getIsPosted()).toList()) {
             User user = userService.getUser(job.getRenovationRecord().getUserEmail());
             jobCards.add(new JobCardInfo(
                     job.getName(),
@@ -691,6 +717,8 @@ public class JobService {
         }
         return jobCards;
     }
+
+
 
     /**
      * Converts all start date formats of jobs into the correct format required for adding jobs to the job calendar

@@ -20,25 +20,19 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.servlet.ModelAndView;
 
 import java.security.Principal;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.mock;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -117,7 +111,7 @@ public class HomePageControllerIntegrationTest {
     @Test
     public void getLoggedInHomePage_UserHasNoLocation_PostedJobsUserDoesNotOwnReturned() throws Exception {
         List<Job> expectedJobs = List.of(job4, job3);
-        List<JobCardInfo> expectedJobCards = jobService.getJobCards(userService, expectedJobs);
+        List<JobCardInfo> expectedJobCards = jobService.getJobCardsPosted(userService, expectedJobs);
 
         MvcResult mvcResult = mockMvc.perform(get("/home")
                     .param("name", "Jane")
@@ -144,7 +138,7 @@ public class HomePageControllerIntegrationTest {
         job4.setRenovationRecord(anotherUserRecord2);
 
         List<Job> expectedJobs = List.of(job3, job1, job2, job4);
-        List<JobCardInfo> expectedJobCards = jobService.getJobCards(userService, expectedJobs);
+        List<JobCardInfo> expectedJobCards = jobService.getJobCardsPosted(userService, expectedJobs);
 
         MvcResult mvcResult = mockMvc.perform(get("/home")
                         .param("name", "Jane")
@@ -155,8 +149,8 @@ public class HomePageControllerIntegrationTest {
         List<JobCardInfo> jobCards = (List<JobCardInfo>) mvcResult.getModelAndView().getModel().get("recommendedJobs");
         Assertions.assertNotNull(jobCards);
         assertTrue(jobCards.containsAll(expectedJobCards));
-        JobCardInfo job1Card = jobService.getJobCards(userService, List.of(job1)).getFirst();
-        JobCardInfo job3Card = jobService.getJobCards(userService, List.of(job3)).getFirst();
+        JobCardInfo job1Card = jobService.getJobCardsPosted(userService, List.of(job1)).getFirst();
+        JobCardInfo job3Card = jobService.getJobCardsPosted(userService, List.of(job3)).getFirst();
         assertTrue(jobCards.getFirst().equals(job3Card) || jobCards.getFirst().equals(job1Card));
         assertTrue(jobCards.get(1).equals(job1Card) || jobCards.get(1).equals(job3Card));
     }

@@ -97,7 +97,7 @@ public class JobListingController {
         }
         model.addAttribute("loggedIn", true);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-        model.addAttribute("jobs", jobService.getJobCards(userService, paginatedJobs));
+        model.addAttribute("jobs", jobService.getJobCardsPosted(userService, paginatedJobs));
         model.addAttribute("pages", pages);
         model.addAttribute("jobPage", jobPage);
         model.addAttribute("lastPage", jobService.getNumPages(filteredJobs));

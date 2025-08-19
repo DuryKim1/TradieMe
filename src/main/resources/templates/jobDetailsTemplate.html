@@ -170,7 +170,7 @@
                     </a>
 
                     <a th:if="${publicUser == false}"
-                       th:href="@{/my-renovations/edit-job(recordId=${renovationRecord.getId()},jobId=${job.getId()})}" class="btn btn-secondary ms-2 mb-2 w-auto">
+                       th:href="@{/my-renovations/edit-job(recordId=${renovationRecord.getId()},jobId=${job.getId()},fromJob=true)}" class="btn btn-secondary ms-2 mb-2 w-auto">
                         <i class="bi bi-x-circle"></i>Edit &#10000
                     </a>
 

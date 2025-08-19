@@ -49,6 +49,7 @@ public class JobFormController {
             @RequestParam(name = "recordId") long recordId,
             @RequestParam(name = "search", required = false) String search,
             @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
+            @RequestParam(name = "fromJob", required = false, defaultValue = "false") boolean fromJob,
             @RequestParam(name = "fromWidget", required = false, defaultValue = "false") boolean fromWidget,
             Principal principal,
             Model model) {
@@ -62,6 +63,7 @@ public class JobFormController {
             model.addAttribute("search", search);
             model.addAttribute("fromCalendar", fromCalendar);
             model.addAttribute("fromWidget", fromWidget);
+            model.addAttribute("fromJob", fromJob);
             return "jobFormTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
@@ -154,6 +156,7 @@ public class JobFormController {
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "search", required = false) String search,
             @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
+            @RequestParam(name = "fromJob", required = false, defaultValue = "false") boolean fromJob,
             @RequestParam(name = "fromWidget", required = false, defaultValue = "false") boolean fromWidget,
             Model model,
             Principal principal) {
@@ -178,6 +181,7 @@ public class JobFormController {
             model.addAttribute("search", search);
             model.addAttribute("fromCalendar", fromCalendar);
             model.addAttribute("fromWidget", fromWidget);
+            model.addAttribute("fromJob", fromJob);
 
             return "jobFormTemplate";
         } catch (NullPointerException e) {
@@ -215,6 +219,8 @@ public class JobFormController {
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
             @RequestParam(name = "search", required = false) String search,
             @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
+            @RequestParam(name = "fromJob", required = false, defaultValue = "false") boolean fromJob,
+            @RequestParam(name = "fromWidget", required = false, defaultValue = "false") boolean fromWidget,
             Model model,
             Principal principal) {
         logger.info("POST /my-renovations/edit-job");
@@ -231,10 +237,15 @@ public class JobFormController {
                 jobService.editJobRooms(record, job, jobRoomNamesList);
             }
 
-            if (fromCalendar) {
-                return "redirect:/my-renovations/details?recordId="+record.getId()+"&search="+search;
-            } else {
-                return "redirect:/my-renovations/job-details?jobId="+job.getId()+"&search="+search;
+            if (fromJob) {
+                return "redirect:/my-renovations/job-details?jobId="+jobId+"&search="+search;
+            }
+            else if (fromWidget) {
+                return "redirect:/home";
+            }
+            else {
+                return "redirect:/my-renovations/details?recordId="+record.getId()
+                        +"&search="+search;
             }
         } catch (IllegalArgumentException | ParseException e) {
             model.addAttribute("record", record);

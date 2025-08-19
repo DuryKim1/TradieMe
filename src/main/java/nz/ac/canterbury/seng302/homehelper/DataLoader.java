@@ -8,13 +8,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import java.util.Collections;
+import java.util.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
-import java.util.Random;
 
 @Component
 @Profile({"!test"})
@@ -48,6 +44,7 @@ public class DataLoader implements CommandLineRunner {
             newUser.setCity("Auckland");
             newUser.setPostcode("1010");
             newUser.setCountry("New Zealand");
+            newUser.setRecentJobs(new ArrayList<>(List.of(1L, 2L, 3L, 4L)));
             userService.addUser(newUser);
         }
         if (userService.getUser("jane@example.com") == null) {
@@ -212,9 +209,8 @@ public class DataLoader implements CommandLineRunner {
                 job.setType("Carpentry");
                 job.setIsPosted(true);
                 job = jobService.addJob(job);
-                userService.addJobToUsersMostRecent(1L, job);
                 dateSeparatedInDays += 4;
-                userService.addJobToUsersMostRecent(1L, job);
+
 
                 Quote q2 = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), "jane@example.com", "123456", "Quote");
                 q2.setJob(job);

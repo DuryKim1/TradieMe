@@ -72,7 +72,7 @@ public class HomePageController {
             List<Job> recommendedPostedJobs = jobService.getRecommendedPostedJobs(user);
             model.addAttribute("name", name);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            model.addAttribute("recommendedJobs", jobService.getJobCards(userService, recommendedPostedJobs));
+            model.addAttribute("recommendedJobs", jobService.getJobCards(userService,  recommendedPostedJobs));
             model.addAttribute("recentJobs", jobService.getJobCards(userService, user.getRecentJobs().stream().map(jobService::getJobById).collect(Collectors.toList())));
 
             // calendar info

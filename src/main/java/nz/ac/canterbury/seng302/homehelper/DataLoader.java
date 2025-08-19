@@ -212,6 +212,7 @@ public class DataLoader implements CommandLineRunner {
                 job.setType("Carpentry");
                 job.setIsPosted(true);
                 job = jobService.addJob(job);
+                userService.addJobToUsersMostRecent(1L, job);
                 dateSeparatedInDays += 4;
                 userService.addJobToUsersMostRecent(1L, job);
 

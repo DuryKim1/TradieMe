@@ -12,7 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.scheduling.TaskScheduler;
+import org.springframework.scheduling.concurrent.SimpleAsyncTaskScheduler;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -38,9 +38,8 @@ public class UpdateJobIconControllerTest {
     private LocationService locationService;
     private ExpenseService expenseService;
     private QuoteService quoteService;
-
     private EmailService emailService;
-    private TaskScheduler taskScheduler;
+    private SimpleAsyncTaskScheduler taskScheduler;
 
     @PostConstruct
     public void setup() {
@@ -79,7 +78,7 @@ public class UpdateJobIconControllerTest {
         when(principal.getName()).thenReturn("jane@example.com");
 
         mockMvc.perform(post("/my-renovations/update-icon")
-                        .param("id", renovationRecord1.getId().toString())
+                        .param("recordId", renovationRecord1.getId().toString())
                         .param("jobId", job.getId().toString())
                         .param("selectedIcon", "")
                         .principal(principal))
@@ -105,10 +104,10 @@ public class UpdateJobIconControllerTest {
         when(principal.getName()).thenReturn("jane@example.com");
 
         mockMvc.perform(post("/my-renovations/update-icon")
-                        .param("id", String.valueOf(renovationRecord1.getId().intValue()))
-                        .param("jobId", String.valueOf(job.getId().intValue()))
-                        .param("selectedIcon", "")
-                        .principal(principal));
+                .param("recordId", String.valueOf(renovationRecord1.getId().intValue()))
+                .param("jobId", String.valueOf(job.getId().intValue()))
+                .param("selectedIcon", "")
+                .principal(principal));
         verify(jobRepository, times(2)).save(any());
     }
 
@@ -131,7 +130,7 @@ public class UpdateJobIconControllerTest {
         when(principal.getName()).thenReturn("jane@example.com");
 
         mockMvc.perform(post("/my-renovations/update-icon")
-                .param("id", String.valueOf(renovationRecord1.getId().intValue()))
+                .param("recordId", String.valueOf(renovationRecord1.getId().intValue()))
                 .param("jobId", String.valueOf(job.getId().intValue()))
                 .param("selectedIcon", "not an icon") // input not an icon
                 .principal(principal));

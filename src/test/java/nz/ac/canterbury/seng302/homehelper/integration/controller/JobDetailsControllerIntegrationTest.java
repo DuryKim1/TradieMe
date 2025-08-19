@@ -65,6 +65,7 @@ public class JobDetailsControllerIntegrationTest {
     private RenovationRecord renovationRecord;
     private User user;
     private Job job;
+    private Quote johnQuote;
 
     @BeforeEach
     public void setup() {
@@ -76,12 +77,20 @@ public class JobDetailsControllerIntegrationTest {
         job = new Job("Job", "Job", null, null);
         job.setId(1L);
         job.setRenovationRecord(renovationRecord);
+        job.setIsPosted(true);
         renovationRecord.setJobs(List.of(job));
 
         for (int i = 1; i <= 150; i++) {
             Expense expense = new Expense("25", "Example expense description " + (i), "Material", "19/07/2025");
             job.addExpense(expense);
         }
+
+        User janeUser = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        johnQuote = new Quote("50", "12" , user.getEmail(), "123456", "Quote");
+        johnQuote.setJob(job);
+        johnQuote.setUser(janeUser);
+        johnQuote.setStatus("Pending");
+
 
         when(renovationRecordRepository.findRenovationRecordsByEmail(Mockito.anyString())).thenReturn(List.of(renovationRecord));
         when(jobRepository.findById(job.getId())).thenReturn(Optional.of(job));
@@ -124,7 +133,7 @@ public class JobDetailsControllerIntegrationTest {
 
         mockMvc.perform(get("/my-renovations/job-details")
                         .param("jobId", "1")
-                        .param("expense-page", "25")
+                        .param("expensesPage", "25")
                         .principal(principal))
                 .andExpect(status().isOk())
                 .andExpect(view().name("error"))
@@ -133,17 +142,30 @@ public class JobDetailsControllerIntegrationTest {
     }
 
     @Test
-    public void userInputtedPage_ValidInput_RedirectsToPaginatedPage() throws Exception {
+    public void userInputtedPageForExpensesTab_ValidInput_RedirectsToPaginatedExpensesPage() throws Exception {
         mockMvc.perform(post("/my-renovations/job-details")
                         .param("jobId", "1")
-                        .param("expense-page", "1")
-                        .param("pageNumber", "3")
+                        .param("expensesPage", "1")
+                        .param("quotesPage", "1")
+                        .param("expensesPageNumber", "3")
                         .param("fromSearch", String.valueOf(false))
                         .principal(principal))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=1&expense-page=3&fromSearch=false"));
+                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=1&fromSearch=false&expensesPage=3&quotesPage=1"));
     }
 
+    @Test
+    public void userInputtedPageForQuotesTab_ValidInput_RedirectsToPaginatedQuotesPage() throws Exception {
+        mockMvc.perform(post("/my-renovations/job-details")
+                        .param("jobId", "1")
+                        .param("expensesPage", "1")
+                        .param("quotesPage", "1")
+                        .param("quotesPageNumber", "3")
+                        .param("fromSearch", String.valueOf(false))
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=1&fromSearch=false&expensesPage=1&quotesPage=3"));
+    }
 
     static Stream<Arguments> jobStatuses() {
         return Stream.of(
@@ -168,6 +190,48 @@ public class JobDetailsControllerIntegrationTest {
         Mockito.verify(jobRepository).save(jobCaptor.capture());
         job = jobCaptor.getValue();
         Assertions.assertEquals(jobStatus, job.getStatus());
+    }
+
+    @Test
+    public void acceptQuote_WithRetract_RedirectedToMyQuotesPage() throws Exception {
+        when(quoteService.findQuoteById(1L)).thenReturn((johnQuote));
+
+        mockMvc.perform(post("/my-renovations/job-details/accept-quote")
+                        .param("quoteId", "1")
+                        .param("retract", "true")
+                        .param("jobId", "1")
+                        .param("quotesPage", "1")
+                        .param("expensesPage", "1")
+                        .param("fromSearch", "false")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
+        Mockito.verify(quoteService).addQuote(quoteCaptor.capture());
+        Quote capturedQuote = quoteCaptor.getValue();
+        Assertions.assertEquals("Accepted", capturedQuote.getStatus());
+        Assertions.assertFalse(capturedQuote.getJob().getIsPosted());
+    }
+
+    @Test
+    public void acceptQuote_WithoutRetract_RedirectedToMyQuotesPage() throws Exception {
+        when(quoteService.findQuoteById(1L)).thenReturn((johnQuote));
+
+        mockMvc.perform(post("/my-renovations/job-details/accept-quote")
+                        .param("quoteId", "1")
+                        .param("retract", "false")
+                        .param("jobId", "1")
+                        .param("quotesPage", "1")
+                        .param("expensesPage", "1")
+                        .param("fromSearch", "false")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
+        Mockito.verify(quoteService).addQuote(quoteCaptor.capture());
+        Quote capturedQuote = quoteCaptor.getValue();
+        Assertions.assertEquals("Accepted", capturedQuote.getStatus());
+        Assertions.assertTrue(capturedQuote.getJob().getIsPosted());
     }
 
     @Test
@@ -199,3 +263,4 @@ public class JobDetailsControllerIntegrationTest {
         Assertions.assertEquals("rejected", quote.getStatus().toLowerCase());
     }
 }
+

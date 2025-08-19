@@ -130,7 +130,7 @@ public class JobServiceTest {
                 Arguments.of(JobService.JOB_DUE_DATE_INVALID_FORMAT + JobService.JOB_DUE_DATE_NOT_IN_FUTURE,
                         JobService.JOB_DUE_DATE_NOT_IN_FUTURE),
                 Arguments.of(JobService.JOB_DUE_DATE_INVALID_FORMAT + JobService.JOB_DUE_DATE_NOT_IN_FUTURE
-                        + JobService.JOB_DUE_DATE_INVALID_DATE,
+                                + JobService.JOB_DUE_DATE_INVALID_DATE,
                         JobService.JOB_DUE_DATE_INVALID_DATE),
                 Arguments.of(JobService.JOB_DUE_DATE_INVALID_FORMAT + JobService.JOB_DUE_DATE_NOT_IN_FUTURE
                                 + JobService.JOB_DUE_DATE_INVALID_DATE + JobService.JOB_DUE_DATE_BEFORE_START,
@@ -138,7 +138,7 @@ public class JobServiceTest {
                 Arguments.of(JobService.JOB_DUE_DATE_INVALID_FORMAT + JobService.JOB_DUE_DATE_NOT_IN_FUTURE
                                 + JobService.JOB_DUE_DATE_INVALID_DATE + JobService.JOB_DUE_DATE_BEFORE_START + JobService.JOB_DUE_DATE_EMPTY,
                         JobService.JOB_DUE_DATE_EMPTY)
-                );
+        );
     }
     @ParameterizedTest
     @MethodSource("jobDueDateErrorMessages")
@@ -658,7 +658,8 @@ public class JobServiceTest {
         when(jobRepository.findPostedJobs()).thenReturn(postedJobs);
         List<Job> recommendedJobs = jobService.getRecommendedPostedJobs(user);
         assertTrue(recommendedJobs.containsAll(expectedJobs));
-        assertEquals(recommendedJobs.getFirst(), job3);
-        assertEquals(recommendedJobs.get(1), job1);
+        assertTrue(recommendedJobs.getFirst().equals(job3) || recommendedJobs.getFirst().equals(job1));
+        assertTrue(recommendedJobs.get(1).equals(job1) || recommendedJobs.get(1).equals(job3));
     }
 }
+

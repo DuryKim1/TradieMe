@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import nz.ac.canterbury.seng302.homehelper.controller.HomePageController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -24,6 +25,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -59,6 +61,8 @@ public class HomePageControllerIntegrationTest {
     private Job job3;
     private Job job4;
     private List<Job> postedJobs;
+    @Autowired
+    private QuoteRepository quoteRepository;
 
     @BeforeEach
     public void setup() {
@@ -79,9 +83,11 @@ public class HomePageControllerIntegrationTest {
         job1 = new Job("job1", "job1", "28/03/2077", "28/02/2077");
         job1.setIsPosted(true);
         job1.setRenovationRecord(userRecord);
-        job2 = new Job("job2", "job2", null, "28/02/2077");
+        job1.setStatus("Not Started");
+        job2 = new Job("job2", "job2", "27/02/2077", "27/02/2077");
         job2.setIsPosted(true);
         job2.setRenovationRecord(userRecord);
+        job2.setStatus("Completed");
         job3 = new Job("job3", "job3", "28/03/2077", null);
         job3.setIsPosted(true);
         job3.setRenovationRecord(anotherUserRecord);
@@ -89,6 +95,7 @@ public class HomePageControllerIntegrationTest {
         job4.setIsPosted(true);
         job4.setRenovationRecord(anotherUserRecord);
         postedJobs = List.of(job1, job2, job3, job4);
+        userRecord.setJobs(List.of(job1, job2));
         when(jobRepository.findPostedJobs()).thenReturn(postedJobs);
     }
 
@@ -98,8 +105,8 @@ public class HomePageControllerIntegrationTest {
         List<JobCardInfo> expectedJobCards = jobService.getJobCards(userService, expectedJobs);
 
         MvcResult mvcResult = mockMvc.perform(get("/home")
-                    .param("name", "Jane")
-                    .principal(principal))
+                        .param("name", "Jane")
+                        .principal(principal))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -133,7 +140,62 @@ public class HomePageControllerIntegrationTest {
         List<JobCardInfo> jobCards = (List<JobCardInfo>) mvcResult.getModelAndView().getModel().get("recommendedJobs");
         Assertions.assertNotNull(jobCards);
         assertTrue(jobCards.containsAll(expectedJobCards));
-        assertEquals(jobCards.getFirst(), jobService.getJobCards(userService, List.of(job3)).getFirst());
-        assertEquals(jobCards.get(1), jobService.getJobCards(userService, List.of(job1)).getFirst());
+        JobCardInfo job1Card = jobService.getJobCards(userService, List.of(job1)).getFirst();
+        JobCardInfo job3Card = jobService.getJobCards(userService, List.of(job3)).getFirst();
+        assertTrue(jobCards.getFirst().equals(job3Card) || jobCards.getFirst().equals(job1Card));
+        assertTrue(jobCards.get(1).equals(job1Card) || jobCards.get(1).equals(job3Card));
+    }
+
+    @Test
+    public void getLoggedInHomePage_UserHasRenovationRecordsAndJobs_RecordJobNamesPassedToCalendarWidget() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(get("/home")
+                        .param("name", "Jane")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        List<String> jobNames = (List<String>) mvcResult.getModelAndView().getModel().get("jobNames");
+        assertTrue(jobNames.contains("job1"));
+        assertTrue(jobNames.contains("job2"));
+    }
+
+    @Test
+    public void getLoggedInHomePage_UserHasRenovationRecordsAndJobs_RecordJobStartDatesPassedToCalendarWidget() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(get("/home")
+                        .param("name", "Jane")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        List<String> jobStartDates = (List<String>) mvcResult.getModelAndView().getModel().get("jobStartDates");
+        assertTrue(jobStartDates.contains("2077-02-28"));
+        assertTrue(jobStartDates.contains("2077-02-27"));
+    }
+
+    @Test
+    public void getLoggedInHomePage_UserHasRenovationRecordsAndJobs_RecordJobDueDatesPassedToCalendarWidget() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(get("/home")
+                        .param("name", "Jane")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        List<String> jobDueDates = (List<String>) mvcResult.getModelAndView().getModel().get("jobDueDates");
+        assertTrue(jobDueDates.contains("2077-03-29"));
+        assertTrue(jobDueDates.contains("2077-02-28"));
+    }
+
+    @Test
+    public void getLoggedInHomePage_UserHasRenovationRecordsAndJobs_RecordJobStatusesPassedToCalendarWidget() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(get("/home")
+                        .param("name", "Jane")
+                        .principal(principal))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        System.out.println(mvcResult.getModelAndView().getModel().get("jobStatuses"));
+        List<String> jobStatuses = (List<String>) mvcResult.getModelAndView().getModel().get("jobStatuses");
+        assertTrue(jobStatuses.contains("Not Started"));
+        assertTrue(jobStatuses.contains("Completed"));
     }
 }

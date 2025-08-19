@@ -105,14 +105,17 @@ public class JobService {
         List<Job> postedJobs = new ArrayList<>(jobRepository.findPostedJobs().stream().filter(
                 job -> !job.getRenovationRecord().getUserEmail().equals(user.getEmail())).toList());
 
-        List<Job> nearbyJobs = postedJobs.stream().filter(
-                j -> j.getRenovationRecord().getCity() != null &&
-                        Objects.equals(j.getRenovationRecord().getCity().toUpperCase(), user.getCity().toUpperCase())).toList();
         Collections.shuffle(postedJobs);
 
-        for (Job job : nearbyJobs) {
-            postedJobs.remove(job);
-            postedJobs.addFirst(job);
+        if (!(user.getCity() == null || user.getCity().isEmpty())) {
+            List<Job> nearbyJobs = postedJobs.stream().filter(
+                    j -> j.getRenovationRecord().getCity() != null &&
+                            Objects.equals(j.getRenovationRecord().getCity().toUpperCase(), user.getCity().toUpperCase())).toList();
+
+            for (Job job : nearbyJobs) {
+                postedJobs.remove(job);
+                postedJobs.addFirst(job);
+            }
         }
 
         int maxRecommendedJobs = 6;
@@ -127,14 +130,14 @@ public class JobService {
      * Sets empty job due date to null before storing job
      * @param job job being stored
      */
-    public void addJob(Job job) throws IllegalArgumentException {
+    public Job addJob(Job job) throws IllegalArgumentException {
         if (validationService.stringEmpty(job.getDueDate())) {
             job.setDueDate(null);
         }
         if (validationService.stringEmpty(job.getStartDate())) {
             job.setStartDate(null);
         }
-        jobRepository.save(job);
+        return jobRepository.save(job);
     }
 
     /**

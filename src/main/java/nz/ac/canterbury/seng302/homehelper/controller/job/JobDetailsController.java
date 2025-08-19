@@ -58,6 +58,7 @@ public class JobDetailsController {
             @RequestParam(name = "quotesPage", defaultValue = "1") Integer quotesPage,
             @RequestParam(name = "fromSearch", required = false) boolean fromSearch,
             @RequestParam(name = "fromCalendar", required = false) boolean fromCalendar,
+            @RequestParam(name = "fromWidget", required = false) boolean fromWidget,
             HttpSession session,
             HttpServletRequest request,
             Model model,
@@ -107,6 +108,7 @@ public class JobDetailsController {
             model.addAttribute("loggedIn", principal != null);
             model.addAttribute("fromSearch", fromSearch);
             model.addAttribute("fromCalendar", fromCalendar);
+            model.addAttribute("fromWidget", fromWidget);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }

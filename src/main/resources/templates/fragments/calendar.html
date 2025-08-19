@@ -100,10 +100,10 @@
                 headerToolbar: getHeaderToolbar(),
                 fixedWeekCount: false,
                 events: jobs,
-
                 eventClick: function(info) {
                     if (isMobileView()) {
                         if (!info.jsLongPressFired) {
+                            localStorage.setItem("currentDate", calendar.getDate().toISOString())
                             localStorage.setItem('activeTab', "#nav-details")
                             window.location = info.event.extendedProps.viewJobUrl;
                         }
@@ -112,6 +112,7 @@
                         if (!info._clickTimeout) info._clickTimeout = null;
                         clearTimeout(info._clickTimeout);
                         info._clickTimeout = setTimeout(() => {
+                            localStorage.setItem("currentDate", calendar.getDate().toISOString())
                             localStorage.setItem('activeTab', "#nav-details")
                             window.location = info.event.extendedProps.viewJobUrl;
                         }, doubleClickDelay);
@@ -129,6 +130,7 @@
                                 clearTimeout(info._clickTimeout);
                                 info._clickTimeout = null;
                             }
+                            localStorage.setItem("currentDate", calendar.getDate().toISOString())
                             window.location = info.event.extendedProps.editJobFormUrl;
                         });
 
@@ -139,6 +141,7 @@
                                 longPressTimer = setTimeout(() => {
                                     info.jsLongPressFired = true;
                                     console.log("Mobile long press on event:", info.event.title);
+                                    localStorage.setItem("currentDate", calendar.getDate().toISOString())
                                     window.location = info.event.extendedProps.editJobFormUrl;
                                 }, holdDelay);
                             }, { passive: true });
@@ -152,13 +155,10 @@
                         }
                     }
                 },
-
-
                 dayCellDidMount: function(info) {
                     if (!homepage) {
                         const el = info.el;
-
-                        // Desktop double click on day
+                        // Desktop double-click on day
                         el.addEventListener('dblclick', function (e) {
                             // Ignore if clicked on an event inside the day
                             if (e.target.closest('.fc-event')) return;
@@ -186,7 +186,6 @@
                         }
                     }
                 },
-
                 // JavaScript code for changing calendar views for different screen sizes was provided by ChatGPT
                 windowResize: function () {
                     const newView = getResponsiveView();
@@ -211,29 +210,9 @@
                     updateMonthButtons()
                 }
             });
-            for (let i = 0; i < jobWasModified.length; i++) {
-                if (jobWasModified[i] === "true") {
-                    if (jobStartDates[i] !== "null") {
-                        calendar.gotoDate(jobStartDates[i]);
-                    } else if (jobDueDates[i] !== "null") {
-                        calendar.gotoDate(jobDueDates[i]);
-                    } else {
-                        break;
-                    }
-                    break;
-                }
-            }
-            for (let i = 0; i < jobIds.length; i++) {
-                if (jobIds[i] === lastViewedJob) {
-                    if (jobStartDates[i] !== "null") {
-                        calendar.gotoDate(jobStartDates[i]);
-                    } else if (jobDueDates[i] !== "null") {
-                        calendar.gotoDate(jobDueDates[i]);
-                    } else {
-                        break;
-                    }
-                    break;
-                }
+            if (localStorage.getItem("currentDate")) {
+                let currentDate = new Date(localStorage.getItem("currentDate"))
+                calendar.gotoDate(currentDate)
             }
             let calendarTab = document.querySelector('#nav-calendar-tab')
             if (calendarTab != null) {
@@ -243,7 +222,6 @@
             } else {
                 calendar.render();
             }
-
             // JavaScript code for changing the month names on the calendar pagination buttons was provided by ChatGPT
             function updateMonthButtons() {
                 let currentDate = calendar.getDate();

@@ -49,6 +49,7 @@ public class JobFormController {
             @RequestParam(name = "recordId") long recordId,
             @RequestParam(name = "search", required = false) String search,
             @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
+            @RequestParam(name = "fromWidget", required = false, defaultValue = "false") boolean fromWidget,
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations/create-job");
@@ -60,6 +61,7 @@ public class JobFormController {
             model.addAttribute("descriptionLength", "0/512");
             model.addAttribute("search", search);
             model.addAttribute("fromCalendar", fromCalendar);
+            model.addAttribute("fromWidget", fromWidget);
             return "jobFormTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
@@ -109,9 +111,9 @@ public class JobFormController {
             }
 
             job.setRenovationRecord(record);
-            jobService.addJob(job);
+            job = jobService.addJob(job);
 
-            return "redirect:/my-renovations/details?recordId="+record.getId()
+            return "redirect:/my-renovations/job-details?jobId="+job.getId()
                     +"&search="+search;
         } catch (IllegalArgumentException e) {
             model.addAttribute("record", record);
@@ -152,6 +154,7 @@ public class JobFormController {
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "search", required = false) String search,
             @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
+            @RequestParam(name = "fromWidget", required = false, defaultValue = "false") boolean fromWidget,
             Model model,
             Principal principal) {
         logger.info("GET /my-renovations/edit-job");
@@ -174,6 +177,7 @@ public class JobFormController {
             model.addAttribute("mode", "edit");
             model.addAttribute("search", search);
             model.addAttribute("fromCalendar", fromCalendar);
+            model.addAttribute("fromWidget", fromWidget);
 
             return "jobFormTemplate";
         } catch (NullPointerException e) {
@@ -227,8 +231,11 @@ public class JobFormController {
                 jobService.editJobRooms(record, job, jobRoomNamesList);
             }
 
-            return "redirect:/my-renovations/details?recordId="+record.getId()
-                    +"&search="+search;
+            if (fromCalendar) {
+                return "redirect:/my-renovations/details?recordId="+record.getId()+"&search="+search;
+            } else {
+                return "redirect:/my-renovations/job-details?jobId="+job.getId()+"&search="+search;
+            }
         } catch (IllegalArgumentException | ParseException e) {
             model.addAttribute("record", record);
             model.addAttribute("job", job);

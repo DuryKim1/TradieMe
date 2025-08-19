@@ -134,6 +134,7 @@ public class RenovationDetailsController {
             model.addAttribute("jobDueDates", jobService.convertJobDueDatesForCalendar(jobs));
             model.addAttribute("jobStatuses", jobs.stream().map(Job::getStatus).toList());
             model.addAttribute("jobWasModified", jobService.jobsWereModified(jobs));
+            model.addAttribute("isQuotedJob", jobs.stream().map(j -> false).toList());
 
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());

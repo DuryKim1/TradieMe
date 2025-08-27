@@ -49,20 +49,29 @@ public class JobFormControllerIntegrationTest {
     private RenovationRecordRepository renovationRecordRepository;
     @MockBean
     private RoomRepository roomRepository;
+    @MockBean
+    private Principal mockPrincipal;
+
+    private RenovationRecord record;
+    private Job job;
+
     @PostConstruct
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(jobFormController).build();
+        when(mockPrincipal.getName()).thenReturn("jane@doe.nz");
+
+        record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
+        record.setId(1L);
+        job = new Job("Job", "Job", null, null);
+        job.setId(1L);
+        job.setRenovationRecord(record);
+        record.setJobs(List.of(job));
+        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
+        when(jobRepository.findById(job.getId())).thenReturn(Optional.of(job));
     }
 
     @Test
     void testGetJobForm() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-
         mockMvc.perform(get("/my-renovations/create-job")
                         .param("recordId", Long.toString(record.getId()))
                         .param("search", "false")
@@ -76,13 +85,6 @@ public class JobFormControllerIntegrationTest {
 
     @Test
     void testGetJobForm_RecordNotFound() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-
         mockMvc.perform(get("/my-renovations/create-job")
                         .param("recordId", Long.toString(2L))
                         .param("search", "false")
@@ -93,13 +95,6 @@ public class JobFormControllerIntegrationTest {
 
     @Test
     void testPostJobForm_RecordNotFound() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-
         mockMvc.perform(post("/my-renovations/create-job")
                         .param("recordId", Long.toString(2L))
                         .param("newJobName", "Job 1")
@@ -116,15 +111,6 @@ public class JobFormControllerIntegrationTest {
 
     @Test
     void testPostJobForm_validInputWithoutRooms_callsJobRepository() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation",
-                new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        Job job = new Job("Job", "Job", null, null);
-        job.setId(1L);
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
         when(jobRepository.save(any())).thenReturn(job);
 
         mockMvc.perform(post("/my-renovations/create-job")
@@ -151,21 +137,12 @@ public class JobFormControllerIntegrationTest {
 
     @Test
     void testPostJobForm_validInputWithRooms_callsJobRepository() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
         List<Room> testRooms = new ArrayList<>(List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Laundry")));
         for (Room room : testRooms) {
             room.setRenovationRecord(record);
             roomRepository.save(room);
         }
-        Job job = new Job("Job", "Job", null, null);
-        job.setId(1L);
         record.setRooms(testRooms);
-        renovationRecordRepository.save(record);
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
         when(jobRepository.save(any())).thenReturn(job);
 
         mockMvc.perform(post("/my-renovations/create-job")
@@ -208,14 +185,6 @@ public class JobFormControllerIntegrationTest {
     @MethodSource("invalidNames")
     void testPostJobForm_invalidInputName_invalidNameMessage(String invalidName, String expectedErrorMessage)
             throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation",
-                new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-
         mockMvc.perform(post("/my-renovations/create-job")
                         .param("recordId", Long.toString(record.getId()))
                         .param("newJobName", invalidName)
@@ -239,13 +208,6 @@ public class JobFormControllerIntegrationTest {
     @MethodSource("invalidDescriptions")
     void testPostJobForm_invalidInputDescriptionBlank_invalidDescriptionMessage(
             String invalidDescription, String expectedErrorMessage) throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-
         mockMvc.perform(post("/my-renovations/create-job")
                         .param("recordId", Long.toString(record.getId()))
                         .param("newJobName", "Job")
@@ -275,13 +237,6 @@ public class JobFormControllerIntegrationTest {
     @MethodSource("invalidDueDates")
     void testPostJobForm_invalidInputDueDate_invalidDueDateMessage(String invalidDueDate, String expectedErrorMessage)
             throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-
         mockMvc.perform(post("/my-renovations/create-job")
                         .param("recordId", Long.toString(record.getId()))
                         .param("newJobName", "Job")
@@ -296,18 +251,6 @@ public class JobFormControllerIntegrationTest {
 
     @Test
     void testGetEditJobForm_JobFound() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        Job job = new Job("Job", "Job", null, null);
-        job.setId(1L);
-        job.setRenovationRecord(record);
-        record.setJobs(List.of(job));
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
-
         mockMvc.perform(get("/my-renovations/edit-job")
                         .param("recordId", Long.toString(record.getId()))
                         .param("jobId", Long.toString(job.getId()))
@@ -328,17 +271,6 @@ public class JobFormControllerIntegrationTest {
 
     @Test
     void testGetEditJobForm_JobNotFound() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation",
-                new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        Job job = new Job("Job", "Job", null, null);
-        job.setId(1L);
-        job.setRenovationRecord(record);
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-
         mockMvc.perform(get("/my-renovations/edit-job")
                         .param("recordId", Long.toString(record.getId()))
                         .param("jobId", Long.toString(2L))
@@ -349,16 +281,6 @@ public class JobFormControllerIntegrationTest {
 
     @Test
     void testPostEditJobForm_JobNotFound() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        Job job = new Job("Job", "Job", null, null);
-        job.setId(1L);
-        job.setRenovationRecord(record);
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-
         mockMvc.perform(post("/my-renovations/edit-job")
                         .param("recordId", Long.toString(record.getId()))
                         .param("jobId", Long.toString(2L))
@@ -374,19 +296,6 @@ public class JobFormControllerIntegrationTest {
 
     @Test
     void testPostEditJobForm_validInputWithoutRooms_callsJobRepository() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation",
-                new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        Job job = new Job("Job Name", "Job Description", null, null);
-        job.setId(1L);
-        job.setRenovationRecord(record);
-        record.setJobs(List.of(job));
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
-
         mockMvc.perform(post("/my-renovations/edit-job")
                         .param("recordId", Long.toString(record.getId()))
                         .param("jobId", Long.toString(job.getId()))
@@ -411,26 +320,12 @@ public class JobFormControllerIntegrationTest {
 
     @Test
     void testPostEditJobForm_validInputWithRooms_callsJobRepository() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation",
-                new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
         List<Room> testRooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Laundry"));
         record.setRooms(testRooms);
-
         for (Room room : testRooms) {
             room.setRenovationRecord(record);
             roomRepository.save(room);
         }
-
-        Job job = new Job("Job Name", "Job Description", null, null);
-        job.setId(1L);
-        job.setRenovationRecord(record);
-        record.setJobs(List.of(job));
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
 
         mockMvc.perform(post("/my-renovations/edit-job")
                         .param("recordId", Long.toString(record.getId()))
@@ -463,18 +358,6 @@ public class JobFormControllerIntegrationTest {
     @MethodSource("invalidNames")
     void testPostEditJobForm_invalidInputName_invalidNameMessage(String invalidName, String expectedErrorMessage)
             throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        Job job = new Job("Job", "Job", null, null);
-        job.setId(1L);
-        job.setRenovationRecord(record);
-        record.setJobs(List.of(job));
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
-
         mockMvc.perform(post("/my-renovations/edit-job")
                         .param("recordId", Long.toString(record.getId()))
                         .param("jobId", Long.toString(job.getId()))
@@ -494,18 +377,6 @@ public class JobFormControllerIntegrationTest {
     @MethodSource("invalidDescriptions")
     void testPostEditJobForm_invalidInputDescription_invalidDescriptionMessage(
             String invalidDescription, String expectedErrorMessage) throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        Job job = new Job("Job", "Job", null, null);
-        job.setId(1L);
-        job.setRenovationRecord(record);
-        record.setJobs(List.of(job));
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
-
         mockMvc.perform(post("/my-renovations/edit-job")
                         .param("recordId", Long.toString(record.getId()))
                         .param("jobId", Long.toString(job.getId()))
@@ -525,18 +396,6 @@ public class JobFormControllerIntegrationTest {
     @MethodSource("invalidDueDates")
     void testPostEditJobForm_invalidInputDueDates_invalidDescriptionMessage(
             String invalidDueDate, String expectedErrorMessage) throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        Job job = new Job("Job", "Job", null, null);
-        job.setId(1L);
-        job.setRenovationRecord(record);
-        record.setJobs(List.of(job));
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
-
         mockMvc.perform(post("/my-renovations/edit-job")
                         .param("recordId", Long.toString(record.getId()))
                         .param("jobId", Long.toString(job.getId()))
@@ -554,13 +413,6 @@ public class JobFormControllerIntegrationTest {
 
     @Test
     void testGetPostJobForm_validInput_EmojiDescription() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("john@example.com");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", new ArrayList<>(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-
         mockMvc.perform(post("/my-renovations/create-job")
                         .param("recordId", Long.toString(record.getId()))
                         .param("newJobName", "Job")
@@ -575,18 +427,6 @@ public class JobFormControllerIntegrationTest {
 
     @Test
     public void testGetEditJobForm_AccessedFromCalendar_FromCalendarTrue() throws Exception {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
-        when(mockPrincipal.getName()).thenReturn("jane@doe.nz");
-
-        RenovationRecord record = new RenovationRecord("Renovation", "Renovation", List.of(), String.valueOf(mockPrincipal.getName()));
-        record.setId(1L);
-        Job job = new Job("Job", "Job", null, null);
-        job.setId(1L);
-        job.setRenovationRecord(record);
-        record.setJobs(List.of(job));
-        when(renovationRecordRepository.findById(record.getId())).thenReturn(Optional.of(record));
-        when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.of(job));
-
         mockMvc.perform(get("/my-renovations/edit-job")
                         .param("recordId", Long.toString(record.getId()))
                         .param("jobId", Long.toString(job.getId()))
@@ -596,5 +436,119 @@ public class JobFormControllerIntegrationTest {
                 .andExpect(view().name("jobFormTemplate"))
                 .andExpect(model().attribute("mode", "edit"))
                 .andExpect(model().attribute("fromCalendar", true));
+    }
+
+    @Test
+    public void testPostJobForm_AccessedFromCalendarAndInvalidInputs_FromCalendarTrue() throws Exception {
+        mockMvc.perform(post("/my-renovations/create-job")
+                        .param("recordId", Long.toString(record.getId()))
+                        .param("newJobName", "")
+                        .param("jobDescription", "")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "")
+                        .param("jobStartDate", "")
+                        .param("search", "false")
+                        .param("fromCalendar", "true")
+                        .principal(mockPrincipal))
+                .andExpect(view().name("jobFormTemplate"))
+                .andExpect(model().attribute("fromCalendar", true))
+                .andExpect(model().attribute("fromJob", false))
+                .andExpect(model().attribute("fromWidget", false));
+    }
+
+    @Test
+    public void testPostJobForm_AccessedFromJobDetailsPageAndInvalidInputs_FromJobTrue() throws Exception {
+        mockMvc.perform(post("/my-renovations/create-job")
+                        .param("recordId", Long.toString(record.getId()))
+                        .param("newJobName", "")
+                        .param("jobDescription", "")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "")
+                        .param("jobStartDate", "")
+                        .param("search", "false")
+                        .param("fromJob", "true")
+                        .principal(mockPrincipal))
+                .andExpect(view().name("jobFormTemplate"))
+                .andExpect(model().attribute("fromJob", true))
+                .andExpect(model().attribute("fromCalendar", false))
+                .andExpect(model().attribute("fromWidget", false));
+    }
+
+    @Test
+    public void testPostJobForm_AccessedFromHomePageWidgetAndInvalidInputs_FromWidgetTrue() throws Exception {
+        mockMvc.perform(post("/my-renovations/create-job")
+                        .param("recordId", Long.toString(record.getId()))
+                        .param("newJobName", "")
+                        .param("jobDescription", "")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "")
+                        .param("jobStartDate", "")
+                        .param("search", "false")
+                        .param("fromWidget", "true")
+                        .principal(mockPrincipal))
+                .andExpect(view().name("jobFormTemplate"))
+                .andExpect(model().attribute("fromWidget", true))
+                .andExpect(model().attribute("fromJob", false))
+                .andExpect(model().attribute("fromCalendar", false));
+    }
+
+    @Test
+    public void testPostEditJob_AccessedFromCalendarAndInvalidInputs_FromCalendarTrue() throws Exception {
+        mockMvc.perform(post("/my-renovations/edit-job")
+                        .param("recordId", Long.toString(record.getId()))
+                        .param("jobId", Long.toString(job.getId()))
+                        .param("newJobName", "")
+                        .param("jobDescription", "")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "")
+                        .param("jobStartDate", "")
+                        .param("selectedRooms", "")
+                        .param("search", "false")
+                        .param("fromCalendar", "true")
+                        .principal(mockPrincipal))
+                .andExpect(view().name("jobFormTemplate"))
+                .andExpect(model().attribute("fromCalendar", true))
+                .andExpect(model().attribute("fromJob", false))
+                .andExpect(model().attribute("fromWidget", false));
+    }
+
+    @Test
+    public void testPostEditJob_AccessedFromJobDetailsPageAndInvalidInputs_FromJobTrue() throws Exception {
+        mockMvc.perform(post("/my-renovations/edit-job")
+                        .param("recordId", Long.toString(record.getId()))
+                        .param("jobId", Long.toString(job.getId()))
+                        .param("newJobName", "")
+                        .param("jobDescription", "")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "")
+                        .param("jobStartDate", "")
+                        .param("selectedRooms", "")
+                        .param("search", "false")
+                        .param("fromJob", "true")
+                        .principal(mockPrincipal))
+                .andExpect(view().name("jobFormTemplate"))
+                .andExpect(model().attribute("fromJob", true))
+                .andExpect(model().attribute("fromCalendar", false))
+                .andExpect(model().attribute("fromWidget", false));
+    }
+
+    @Test
+    public void testPostEditJob_AccessedFromHomePageWidgetAndInvalidInputs_FromWidgetTrue() throws Exception {
+        mockMvc.perform(post("/my-renovations/edit-job")
+                        .param("recordId", Long.toString(record.getId()))
+                        .param("jobId", Long.toString(job.getId()))
+                        .param("newJobName", "")
+                        .param("jobDescription", "")
+                        .param("jobType", "No Type")
+                        .param("jobDueDate", "")
+                        .param("jobStartDate", "")
+                        .param("selectedRooms", "")
+                        .param("search", "false")
+                        .param("fromWidget", "true")
+                        .principal(mockPrincipal))
+                .andExpect(view().name("jobFormTemplate"))
+                .andExpect(model().attribute("fromWidget", true))
+                .andExpect(model().attribute("fromJob", false))
+                .andExpect(model().attribute("fromCalendar", false));
     }
 }

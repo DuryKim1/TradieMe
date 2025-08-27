@@ -9,6 +9,7 @@ public class RecentRenovation {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
+    @Column(name = "recent_renovation_id")
     private Long id;
 
     @ManyToOne

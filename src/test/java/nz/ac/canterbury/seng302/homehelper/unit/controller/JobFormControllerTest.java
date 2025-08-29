@@ -65,7 +65,8 @@ public class JobFormControllerTest {
         job.setId(1L);
         when(jobService.addJob(any())).thenReturn(job);
         String viewName = jobFormController.postNewJob(1L, "Job", "Job", "Type",
-                "Due date", "Start date", "", "", principal, model);
+                "Due date", "Start date", "", "", false, false,
+                false, principal, model);
         assertEquals("redirect:/my-renovations/job-details?jobId=1&search=", viewName);
     }
 
@@ -73,7 +74,8 @@ public class JobFormControllerTest {
     public void postNewJob_RecordDoesNotExist_ErrorPageReturned() {
         when(renovationRecordService.getAndAuthenticateRecord(anyLong(), anyString())).thenReturn(null);
         String viewName = jobFormController.postNewJob(1L, "Job", "Job", "Type",
-                "Due date", "Start date", "", "", principal, model);
+                "Due date", "Start date", "", "", false, false,
+                false, principal, model);
         assertEquals("error", viewName);
     }
 
@@ -82,7 +84,8 @@ public class JobFormControllerTest {
         doThrow(IllegalArgumentException.class).when(jobService).validateJob(any());
         when(jobService.getErrorMessages(any())).thenReturn(List.of("", "", "", "", ""));
         String viewName = jobFormController.postNewJob(1L, "Job", "Job", "Type",
-                "Due date", "Start date", "", "", principal, model);
+                "Due date", "Start date", "", "", false, false,
+                false, principal, model);
         assertEquals("jobFormTemplate", viewName);
     }
 

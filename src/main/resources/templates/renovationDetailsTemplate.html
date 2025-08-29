@@ -217,6 +217,7 @@
     <div th:replace="~{fragments/header :: header}"></div>
 
     <div class="container">
+        <div th:replace="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
         <a th:if="${searched == 'true'}" class="button btn-primary mt-3" th:href="@{/search(searchString=${search},
            searchTags=${searchTags},results-page=${searchPage})}">
             Back to search results

@@ -140,8 +140,8 @@
     <nav>
         <div class="nav nav-tabs" id="nav-tab" role="tablist">
             <a class="nav-link active" id="nav-details-tab" data-bs-toggle="tab" href="#nav-details" type="button" role="tab" aria-controls="nav-details" aria-selected="true">Details</a>
-            <a class="nav-link" id="nav-expenses-tab" data-bs-toggle="tab" href="#nav-expenses" type="button" role="tab" aria-controls="nav-expenses" aria-selected="false">Expenses</a>
-            <a class="nav-link" id="nav-quotes-tab" data-bs-toggle="tab" href="#nav-quotes" type="button" role="tab" aria-controls="nav-quotes" aria-selected="false">Quotes</a>
+            <a th:if="${publicUser == false}" class="nav-link" id="nav-expenses-tab" data-bs-toggle="tab" href="#nav-expenses" type="button" role="tab" aria-controls="nav-expenses" aria-selected="false">Expenses</a>
+            <a th:if="${publicUser == false}" class="nav-link" id="nav-quotes-tab" data-bs-toggle="tab" href="#nav-quotes" type="button" role="tab" aria-controls="nav-quotes" aria-selected="false">Quotes</a>
         </div>
     </nav>
     <div class="tab-content" id="nav-tabContent">

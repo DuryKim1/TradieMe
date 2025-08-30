@@ -15,15 +15,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.SliceImpl;
 import org.springframework.ui.Model;
 
 import java.security.Principal;
 import java.util.List;
-import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -47,17 +44,12 @@ public class JobDetailsControllerTest {
     private RenovationRecord testRecord;
     private Job testJob;
     private User testUser;
-    private HttpServletRequest servletRequest;
-    private HttpSession session;
-
 
     @BeforeEach
     public void setup() {
         model = mock(Model.class);
         principal = mock(Principal.class);
         when(principal.getName()).thenReturn("jane@doe.nz");
-        session = mock(HttpSession.class);
-        servletRequest = mock(HttpServletRequest.class);
 
         testRecord = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
         testRecord.setId(1L);
@@ -76,14 +68,14 @@ public class JobDetailsControllerTest {
 
         when(jobService.getJobById(1L)).thenReturn(testJob);
 
-        String viewName = jobDetailsController.getJobDetailsPage(testJob.getId(), 1, 1, false, false, false, session, servletRequest, model, principal);
+        String viewName = jobDetailsController.getJobDetailsPage(testJob.getId(), 1, 1, false, false, false, model, principal);
 
         assertEquals("jobDetailsTemplate", viewName);
     }
 
     @Test
     public void getJobDetailsPage_JobDoesNotExist_ErrorTemplateReturned() {
-        String viewName = jobDetailsController.getJobDetailsPage(1000L, 1, 1, false, false, false, session, servletRequest, model, principal);
+        String viewName = jobDetailsController.getJobDetailsPage(1000L, 1, 1, false, false, false, model, principal);
         assertEquals("error", viewName);
     }
 

@@ -452,8 +452,7 @@ public class JobFormControllerIntegrationTest {
                         .principal(mockPrincipal))
                 .andExpect(view().name("jobFormTemplate"))
                 .andExpect(model().attribute("fromCalendar", true))
-                .andExpect(model().attribute("fromJob", false))
-                .andExpect(model().attribute("fromWidget", false));
+                .andExpect(model().attribute("fromJob", false));
     }
 
     @Test
@@ -470,25 +469,6 @@ public class JobFormControllerIntegrationTest {
                         .principal(mockPrincipal))
                 .andExpect(view().name("jobFormTemplate"))
                 .andExpect(model().attribute("fromJob", true))
-                .andExpect(model().attribute("fromCalendar", false))
-                .andExpect(model().attribute("fromWidget", false));
-    }
-
-    @Test
-    public void testPostJobForm_AccessedFromHomePageWidgetAndInvalidInputs_FromWidgetTrue() throws Exception {
-        mockMvc.perform(post("/my-renovations/create-job")
-                        .param("recordId", Long.toString(record.getId()))
-                        .param("newJobName", "")
-                        .param("jobDescription", "")
-                        .param("jobType", "No Type")
-                        .param("jobDueDate", "")
-                        .param("jobStartDate", "")
-                        .param("search", "false")
-                        .param("fromWidget", "true")
-                        .principal(mockPrincipal))
-                .andExpect(view().name("jobFormTemplate"))
-                .andExpect(model().attribute("fromWidget", true))
-                .andExpect(model().attribute("fromJob", false))
                 .andExpect(model().attribute("fromCalendar", false));
     }
 

@@ -67,11 +67,11 @@
             <div class="mt-3">
                 <button id="createJobBtn" type="submit" formnovalidate class="btn btn-primary"
                         style="display: block; width: 75%; margin: 4px auto" th:text="${mode == 'edit' ? 'Submit' : 'Create'}"></button>
-                <a th:if="${fromJob}" th:href="@{/my-renovations/job-details(jobId=${job.getId()})}"
+                <a th:if="${fromJob == true}" th:href="@{/my-renovations/job-details(jobId=${job.getId()})}"
                    style="display: block; width: 75%; margin: 4px auto" class="btn btn-secondary">Cancel</a>
-                <a th:if="${!fromJob && fromWidget}" th:href="@{/home}"
+                <a th:if="${fromJob != true && fromWidget == true}" th:href="@{/home}"
                    style="display: block; width: 75%; margin: 4px auto" class="btn btn-secondary">Cancel</a>
-                <a th:if="${!fromJob && !fromWidget}" th:href="@{/my-renovations/details(recordId=${record.getId()})} + ${fromCalendar ? '#nav-calendar' : '#nav-jobs'}"
+                <a th:if="${fromJob != true && fromWidget != true}" th:href="@{/my-renovations/details(recordId=${record.getId()})} + ${fromCalendar == true ? '#nav-calendar' : '#nav-jobs'}"
                    style="display: block; width: 75%; margin: 4px auto" class="btn btn-secondary">Cancel</a>
             </div>
             <input type="hidden" th:name="search" th:value="${search}">

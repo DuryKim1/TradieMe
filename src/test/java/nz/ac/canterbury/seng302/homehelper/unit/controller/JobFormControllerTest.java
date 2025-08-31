@@ -48,14 +48,14 @@ public class JobFormControllerTest {
 
     @Test
     public void getCreateJobForm_RecordExists_JobFormTemplateReturned() {
-        String viewName = jobFormController.getCreateJobForm(1L, "", false, false, false, principal, model);
+        String viewName = jobFormController.getCreateJobForm(1L, "", false, false, principal, model);
         assertEquals("jobFormTemplate", viewName);
     }
 
     @Test
     public void getCreateJobForm_RecordDoesNotExist_JobFormTemplateReturned() {
         when(renovationRecordService.getAndAuthenticateRecord(anyLong(), anyString())).thenReturn(null);
-        String viewName = jobFormController.getCreateJobForm(1L, "", false, false, false, principal, model);
+        String viewName = jobFormController.getCreateJobForm(1L, "", false, false, principal, model);
         assertEquals("error", viewName);
     }
 
@@ -65,17 +65,25 @@ public class JobFormControllerTest {
         job.setId(1L);
         when(jobService.addJob(any())).thenReturn(job);
         String viewName = jobFormController.postNewJob(1L, "Job", "Job", "Type",
-                "Due date", "Start date", "", "", false, false,
-                false, principal, model);
+                "Due date", "Start date", "", "", false, true, principal, model);
         assertEquals("redirect:/my-renovations/job-details?jobId=1&search=", viewName);
+    }
+
+    @Test
+    public void postNewJob_RecordExistsAndFormAccessedFromCalendar_CorrectRedirectReturned() {
+        Job job = new Job("Job", "Job", null, null);
+        job.setId(1L);
+        when(jobService.addJob(any())).thenReturn(job);
+        String viewName = jobFormController.postNewJob(1L, "Job", "Job", "Type",
+                "Due date", "Start date", "", "", true, false, principal, model);
+        assertEquals("redirect:/my-renovations/details?recordId=1&search=", viewName);
     }
 
     @Test
     public void postNewJob_RecordDoesNotExist_ErrorPageReturned() {
         when(renovationRecordService.getAndAuthenticateRecord(anyLong(), anyString())).thenReturn(null);
         String viewName = jobFormController.postNewJob(1L, "Job", "Job", "Type",
-                "Due date", "Start date", "", "", false, false,
-                false, principal, model);
+                "Due date", "Start date", "", "", false, false, principal, model);
         assertEquals("error", viewName);
     }
 
@@ -84,8 +92,7 @@ public class JobFormControllerTest {
         doThrow(IllegalArgumentException.class).when(jobService).validateJob(any());
         when(jobService.getErrorMessages(any())).thenReturn(List.of("", "", "", "", ""));
         String viewName = jobFormController.postNewJob(1L, "Job", "Job", "Type",
-                "Due date", "Start date", "", "", false, false,
-                false, principal, model);
+                "Due date", "Start date", "", "", false, false, principal, model);
         assertEquals("jobFormTemplate", viewName);
     }
 
@@ -109,6 +116,30 @@ public class JobFormControllerTest {
         String viewName = jobFormController.postEditJob(1L, 1L, "Job", "Job", "Type",
                 "Due date", "Start date", "", "", false, false, false, model, principal);
         assertEquals("redirect:/my-renovations/details?recordId=1&search=", viewName);
+    }
+
+    @Test
+    public void postEditJob_JobExistsAndFormAccessedFromCalendar_CorrectRedirectReturned() {
+        when(jobService.getAndAuthenticateJob(anyLong(), any())).thenReturn(job);
+        String viewName = jobFormController.postEditJob(1L, 1L, "Job", "Job", "Type",
+                "Due date", "Start date", "", "", true, false, false, model, principal);
+        assertEquals("redirect:/my-renovations/details?recordId=1&search=", viewName);
+    }
+
+    @Test
+    public void postEditJob_JobExistsAndFormAccessedFromJobDetailsPage_CorrectRedirectReturned() {
+        when(jobService.getAndAuthenticateJob(anyLong(), any())).thenReturn(job);
+        String viewName = jobFormController.postEditJob(1L, 1L, "Job", "Job", "Type",
+                "Due date", "Start date", "", "", false, true, false, model, principal);
+        assertEquals("redirect:/my-renovations/job-details?jobId=1&search=", viewName);
+    }
+
+    @Test
+    public void postEditJob_JobExistsAndFormAccessedFromHomePageWidget_CorrectRedirectReturned() {
+        when(jobService.getAndAuthenticateJob(anyLong(), any())).thenReturn(job);
+        String viewName = jobFormController.postEditJob(1L, 1L, "Job", "Job", "Type",
+                "Due date", "Start date", "", "", false, false, true, model, principal);
+        assertEquals("redirect:/home", viewName);
     }
 
     @Test

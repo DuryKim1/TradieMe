@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.PaginationUtil;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.util.List;
 
 /**
  * Controller for My Renovations page
@@ -39,10 +42,24 @@ public class MyRenovationsController {
      */
     @GetMapping("/my-renovations")
     public String showRenovationRecords(
+            @RequestParam(name = "renovationsPage", defaultValue = "1") Integer renovationsPage,
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations");
-        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+
+        List<RenovationRecord> allRenovationRecords = renovationRecordService.getRenovationRecordsByOwner(principal.getName());
+        int renovationsPerPage = 8;
+        int lastPageNumber = PaginationUtil.getLastPageNumber(allRenovationRecords.size(), renovationsPerPage);
+        if (renovationsPage == null || renovationsPage < 1 || renovationsPage > lastPageNumber) {
+            return "redirect:/my-renovation?renovationsPage=1";
+        }
+        model.addAttribute("renovationsResults",
+                PaginationUtil.getPageNumbers(allRenovationRecords.size(), renovationsPerPage));
+        model.addAttribute("renovationsPage", renovationsPage);
+        model.addAttribute("lastPageRenovations",lastPageNumber);
+        model.addAttribute("renovationRecords",
+                PaginationUtil.getPage(allRenovationRecords, renovationsPage, renovationsPerPage));
+
         String email = principal.getName();
         User user = userService.getUser(email);
         if (user.getProfilePicture() != null) {
@@ -53,14 +70,34 @@ public class MyRenovationsController {
     }
 
     /**
+     * Posts the page number entered into the pagination input bar for My Renovations page and redirects to the pagination page
+     * @param renovationsPage Current pagination page the My Renovations page is on
+     * @param renovationsPageNumber Number entered into the My Renovations pagination input bar
+     * @return redirect to the correct pagination page for My Renovations
+     */
+    @PostMapping("/my-renovations")
+    public String postRenovationsPageNumber(
+            @RequestParam(name = "renovationsPage", defaultValue = "1") Integer renovationsPage,
+            @RequestParam(name = "renovationsPageNumber", required = false) Integer renovationsPageNumber) {
+        logger.info("POST /my-renovations");
+        if (renovationsPageNumber != null) {
+            return "redirect:/my-renovations?renovationsPage=" + renovationsPageNumber;
+        } else {
+            return "redirect:/my-renovations?renovationsPage=" + renovationsPage;
+        }
+    }
+
+    /**
      * Posts the record ID of a record chosen for deletion and deletes the record
      * @param recordId ID of record wanting to be deleted
      * @return thymeleaf myRenovationsTemplate
      */
-    @PostMapping("/my-renovations")
-    public String deleteRenovationRecord(@RequestParam(name = "recordId") Long recordId) {
-        logger.info("POST /my-renovations");
+    @PostMapping("/delete-renovation")
+    public String deleteRenovationRecord(
+            @RequestParam(name = "recordId") Long recordId,
+            @RequestParam(name = "renovationsPage", defaultValue = "1") Integer renovationsPage) {
+        logger.info("POST /delete-renovation");
         renovationRecordService.deleteRenovationRecord(recordId);
-        return "redirect:./my-renovations";
+        return "redirect:./my-renovations?renovationsPage=" + renovationsPage;
     }
 }

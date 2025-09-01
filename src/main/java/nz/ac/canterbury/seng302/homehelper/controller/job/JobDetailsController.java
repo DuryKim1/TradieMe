@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller.job;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
@@ -59,8 +58,6 @@ public class JobDetailsController {
             @RequestParam(name = "fromSearch", required = false) boolean fromSearch,
             @RequestParam(name = "fromCalendar", required = false) boolean fromCalendar,
             @RequestParam(name = "fromWidget", required = false) boolean fromWidget,
-            HttpSession session,
-            HttpServletRequest request,
             Model model,
             Principal principal) {
         logger.info("GET /my-renovations/job-details");
@@ -169,10 +166,11 @@ public class JobDetailsController {
      * @return the redirect back to the users last page
      */
     @PostMapping("/my-renovations/update-job-status")
-    public String updateJobStatus(@RequestParam(name = "jobId") long jobId,
-                                  @RequestParam(name = "newJobStatus") String newJobStatus,
-                                  Principal principal,
-                                  HttpServletRequest request) {
+    public String updateJobStatus(
+            @RequestParam(name = "jobId") long jobId,
+            @RequestParam(name = "newJobStatus") String newJobStatus,
+            Principal principal,
+            HttpServletRequest request) {
         logger.info("POST /my-renovations/update-job-state");
 
         Job job = jobService.getJobById(jobId);
@@ -231,14 +229,15 @@ public class JobDetailsController {
      * @return Redirects user back to the Job Details page
      */
     @PostMapping("/my-renovations/job-details/accept-quote")
-    public String acceptQuoteJobDetails(@RequestParam(name = "quoteId") long quoteId,
-                                        @RequestParam(name = "retract", defaultValue = "false") boolean retract,
-                                        @RequestParam(name = "transfer", defaultValue = "false") boolean transfer,
-                                        @RequestParam(name = "jobId") long jobId,
-                                        @RequestParam(name = "fromSearch") boolean fromSearch,
-                                        @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
-                                        @RequestParam(name = "quotesPage", required = false) Integer quotesPage,
-                                        Principal principal) {
+    public String acceptQuoteJobDetails(
+            @RequestParam(name = "quoteId") long quoteId,
+            @RequestParam(name = "retract", defaultValue = "false") boolean retract,
+            @RequestParam(name = "transfer", defaultValue = "false") boolean transfer,
+            @RequestParam(name = "jobId") long jobId,
+            @RequestParam(name = "fromSearch") boolean fromSearch,
+            @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
+            @RequestParam(name = "quotesPage", required = false) Integer quotesPage,
+            Principal principal) {
         Quote quote = quoteService.findQuoteById(quoteId);
         Job job = quote.getJob();
         if (!Objects.equals(principal.getName(), job.getRenovationRecord().getUserEmail())) {
@@ -278,12 +277,13 @@ public class JobDetailsController {
      * @return Redirects user back to the Job Details page
      */
     @PostMapping("/my-renovations/job-details/reject-quote")
-    public String rejectQuoteJobDetails(@RequestParam(name = "quoteId") long quoteId,
-                                        @RequestParam(name = "jobId") long jobId,
-                                        @RequestParam(name = "fromSearch") boolean fromSearch,
-                                        @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
-                                        @RequestParam(name = "quotesPage", required = false) Integer quotesPage,
-                                        Principal principal) {
+    public String rejectQuoteJobDetails(
+            @RequestParam(name = "quoteId") long quoteId,
+            @RequestParam(name = "jobId") long jobId,
+            @RequestParam(name = "fromSearch") boolean fromSearch,
+            @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
+            @RequestParam(name = "quotesPage", required = false) Integer quotesPage,
+            Principal principal) {
         Quote quote = quoteService.findQuoteById(quoteId);
         Job job = quote.getJob();
         if (job.getRenovationRecord().getUserEmail().equals(principal.getName())) {

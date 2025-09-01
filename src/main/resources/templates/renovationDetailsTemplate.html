@@ -221,43 +221,41 @@
            searchTags=${searchTags},results-page=${searchPage})}">
             Back to search results
         </a>
-        <div class="mt-xxl-3">
-            <div class="header-container d-flex flex-column flex-md-row">
-                <h1 class="text-break" th:text="${record.getName()}"></h1>
-
-                <div class="d-flex justify-content-center" th:if="${publicUser == false}">
-                    <div class="fs-5 form-check">
-                        <form th:action="@{/my-renovations/details/update-public-status(recordId=${recordId}, public=${!isPublic})}" method="post">
-                            <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-                                <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" th:checked="${!isPublic}" onchange="this.form.submit()">
-                                <label class="btn btn-outline-primary" for="btnradio1">Private</label>
-
-                                <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off" th:checked="${isPublic}" onchange="this.form.submit()">
-                                <label class="btn btn-outline-primary" for="btnradio2">Public</label>
-                            </div>
-                        </form>
-                    </div>
-
-                    <a th:href="@{/my-renovations/edit-renovation(recordId=${recordId},search=${searched} + '-'
-                       + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-secondary ms-4 w-auto">
-                        <i class="bi bi-x-circle"></i>Edit &#10000
-                    </a>
-                </div>
+        <nav class="mt-3">
+            <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                <a class="nav-link active" id="nav-details-tab" data-bs-toggle="tab" href="#nav-details" type="button" role="tab" aria-controls="nav-details" aria-selected="true">Details</a>
+                <a class="nav-link" id="nav-jobs-tab" data-bs-toggle="tab" href="#nav-jobs" type="button" role="tab" aria-controls="nav-jobs" aria-selected="false">Jobs</a>
+                <a th:if="${publicUser == false}" class="nav-link" id="nav-expenses-tab" data-bs-toggle="tab" href="#nav-expenses" type="button" role="tab" aria-controls="nav-expenses" aria-selected="false">Expenses</a>
+                <a th:if="${publicUser == false}" class="nav-link" id="nav-calendar-tab" data-bs-toggle="tab" href="#nav-calendar" type="button" role="tab" aria-controls="nav-calendar" aria-selected="false">Calendar</a>
             </div>
-        </div>
-        <div class="container mb-4 text-break" th:text="${renoDescription}"></div>
+        </nav>
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="nav-details" role="tabpanel" aria-labelledby="nav-details-tab">
+                <div class="mt-xxl-3">
+                    <div class="header-container d-flex flex-column flex-md-row">
+                        <h1 class="text-break" th:text="${record.getName()}"></h1>
 
-    <nav>
-        <div class="nav nav-tabs" id="nav-tab" role="tablist">
-            <a class="nav-link active" id="nav-details-tab" data-bs-toggle="tab" href="#nav-details" type="button" role="tab" aria-controls="nav-details" aria-selected="true">Details</a>
-            <a class="nav-link" id="nav-jobs-tab" data-bs-toggle="tab" href="#nav-jobs" type="button" role="tab" aria-controls="nav-jobs" aria-selected="false">Jobs</a>
-            <a class="nav-link" id="nav-expenses-tab" data-bs-toggle="tab" href="#nav-expenses" type="button" role="tab" aria-controls="nav-expenses" aria-selected="false">Expenses</a>
-            <a class="nav-link" id="nav-calendar-tab" th:if="${publicUser == false}" data-bs-toggle="tab" href="#nav-calendar" type="button" role="tab" aria-controls="nav-calendar" aria-selected="false">Calendar</a>
-        </div>
-    </nav>
-    <div class="tab-content" id="nav-tabContent">
-        <div class="tab-pane fade show active" id="nav-details" role="tabpanel" aria-labelledby="nav-details-tab">
+                        <div class="d-flex justify-content-center" th:if="${publicUser == false}">
+                            <div class="fs-5 form-check">
+                                <form th:action="@{/my-renovations/details/update-public-status(recordId=${recordId}, public=${!isPublic})}" method="post">
+                                    <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                                        <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" th:checked="${!isPublic}" onchange="this.form.submit()">
+                                        <label class="btn btn-outline-primary" for="btnradio1">Private</label>
 
+                                        <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off" th:checked="${isPublic}" onchange="this.form.submit()">
+                                        <label class="btn btn-outline-primary" for="btnradio2">Public</label>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <a th:href="@{/my-renovations/edit-renovation(recordId=${recordId},search=${searched} + '-'
+                       + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-secondary ms-4 w-auto">
+                                <i class="bi bi-x-circle"></i>Edit &#10000
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="container mb-4 text-break" th:text="${renoDescription}"></div>
                 <div class="header-container d-flex flex-content mb-3 mt-3">
                     <h3 class="me-4">Tags</h3>
                     <div th:if="${publicUser == false}">
@@ -343,7 +341,7 @@
                         </form>
                         <form th:action="@{/my-renovations/details/filter-state(recordId=${recordId},job-page=${jobPage}, expensesPage=${expensePage}, search=${searched} + '-' + ${searchPage}
                 + '-' + ${search} + '-' + ${searchTags}, filter = ${'Blocked'})} + '#nav-jobs'" method="post">
-                            <button class="dropdown-item"  >Blocked</button>
+                            <button class="dropdown-item">Blocked</button>
                         </form>
                     </div>
                 </div>
@@ -569,7 +567,7 @@
             <div th:replace="~{fragments/calendar :: calendar}"></div>
         </div>
     </div>
-</div>
+    </div>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>
     window.onload = function() {

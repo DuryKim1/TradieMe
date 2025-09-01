@@ -48,7 +48,7 @@ public class MyRenovationsController {
         logger.info("GET /my-renovations");
 
         List<RenovationRecord> allRenovationRecords = renovationRecordService.getRenovationRecordsByOwner(principal.getName());
-        int renovationsPerPage = 8;
+        int renovationsPerPage = 18;
         int lastPageNumber = PaginationUtil.getLastPageNumber(allRenovationRecords.size(), renovationsPerPage);
         if (renovationsPage == null || renovationsPage < 1 || renovationsPage > lastPageNumber) {
             return "redirect:/my-renovation?renovationsPage=1";

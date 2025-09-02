@@ -16,10 +16,12 @@
                     <!-- First & Prev -->
                     <ul class="pagination mb-1 d-flex justify-content-center">
                         <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
-                            <a class="page-link" th:href="${baseUrl + '&'+pageVariableName+'=1'}">First</a>
+                            <a class="page-link"
+                               th:href="${baseUrl} + ${baseUrl.contains('?') ? '&' : '?'} + ${pageVariableName+'=1'}">First</a>
                         </li>
                         <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
-                            <a class="page-link" th:href="${baseUrl + '&'+pageVariableName+'=' + (currentPage - 1)}">Prev</a>
+                            <a class="page-link"
+                               th:href="${baseUrl} + ${baseUrl.contains('?') ? '&' : '?'} + ${pageVariableName+'='+(currentPage - 1)}">Prev</a>
                         </li>
                     </ul>
 
@@ -31,17 +33,19 @@
                             th:classappend="${page == currentPage} ? ' active'">
                             <a class="page-link"
                                th:text="${page}"
-                               th:href="${baseUrl + '&'+pageVariableName+'=' + page}"></a>
+                               th:href="${baseUrl} + ${baseUrl.contains('?') ? '&' : '?'} + ${pageVariableName+'='+page}"></a>
                         </li>
                     </ul>
 
                     <!-- Next & Last -->
                     <ul class="pagination d-flex justify-content-center">
                         <li class="page-item" th:classappend="${currentPage == finalPage} ? 'disabled'">
-                            <a class="page-link" th:href="${baseUrl + '&'+pageVariableName+'=' + (currentPage + 1)}">Next</a>
+                            <a class="page-link"
+                               th:href="${baseUrl} + ${baseUrl.contains('?') ? '&' : '?'} + ${pageVariableName+'='+(currentPage + 1)}">Next</a>
                         </li>
                         <li class="page-item" th:classappend="${currentPage == finalPage} ? 'disabled'">
-                            <a class="page-link" th:href="${baseUrl + '&'+pageVariableName+'=' + finalPage}">Last</a>
+                            <a class="page-link"
+                               th:href="${baseUrl} + ${baseUrl.contains('?') ? '&' : '?'} + ${pageVariableName+'='+finalPage}">Last</a>
                         </li>
                     </ul>
                 </div>
@@ -54,6 +58,7 @@
                         <input type="text"
                                class="form-control w-25"
                                placeholder="Enter page number"
+                               autocomplete="off"
                                th:name="${pageNumberName}"
                                th:id="${thisPageFieldName}">
                         <button th:id="${goButtonName}" class="btn btn-primary" type="submit">Go</button>

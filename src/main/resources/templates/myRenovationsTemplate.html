@@ -6,15 +6,26 @@
   <title>My Renovations</title>
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
   <link th:href="@{/css/styles.css}" rel="stylesheet">
+  <style>
+    .rounded {
+      background-color: #f0f0f0;
+      border-radius: 5px;
+      border: 1px solid #939393;
+      padding: 20px;
+      margin: 20px auto;
+      box-shadow: 6px 6px 6px rgba(0, 0, 0, 0.175);
+      min-height: 85vh;
+    }
+  </style>
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 
-<div class="container">
+<div class="rounded container mt-3">
     <a th:href="@{/my-renovations/create-renovation}" class="btn btn-primary mt-3 mb-3">Create new renovation record</a>
     <div class="row row-cols-1 row-cols-md-3 g-4">
-        <h4 th:if="${renovationRecords.size() == 0}">No renovation records</h4>
-        <div class="col" th:each="record : ${renovationRecords}">
+        <h4 th:if="${paginatedRenovationRecords.size() == 0}">No renovation records</h4>
+        <div class="col" th:each="record : ${paginatedRenovationRecords}">
             <div class="card h-100 shadow-sm">
                 <a th:href="@{/my-renovations/details(recordId=${record.getId()})}"
                      tabindex="0"
@@ -31,7 +42,7 @@
             </div>
         </div>
     </div>
-    <div style="position: absolute; bottom: 5%; left: 50%; transform: translate(-50%, 20%);" id="renovationsPagination">
+    <div style="position: relative; left: 50%; transform: translate(-50%, 20%);" id="renovationsPagination">
       <div th:replace="~{fragments/pagination.html :: page-navigation(
         @{/my-renovations},
         ${renovationsResults},

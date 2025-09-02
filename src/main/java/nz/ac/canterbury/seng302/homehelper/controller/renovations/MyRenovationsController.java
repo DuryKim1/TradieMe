@@ -36,6 +36,7 @@ public class MyRenovationsController {
 
     /**
      * Gets all renovation records in database storage to be displayed
+     * @param renovationsPage Current pagination page the user is on
      * @param principal the currently authenticated user.
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf myRenovationsTemplate
@@ -50,15 +51,20 @@ public class MyRenovationsController {
         List<RenovationRecord> allRenovationRecords = renovationRecordService.getRenovationRecordsByOwner(principal.getName());
         int renovationsPerPage = 18;
         int lastPageNumber = PaginationUtil.getLastPageNumber(allRenovationRecords.size(), renovationsPerPage);
-        if (renovationsPage == null || renovationsPage < 1 || renovationsPage > lastPageNumber) {
-            return "redirect:/my-renovation?renovationsPage=1";
+        if (renovationsPage == null || renovationsPage < 1) {
+            renovationsPage = 1;
+        } else if (renovationsPage > lastPageNumber) {
+            renovationsPage = lastPageNumber;
         }
+
         model.addAttribute("renovationsResults",
                 PaginationUtil.getPageNumbers(allRenovationRecords.size(), renovationsPerPage));
         model.addAttribute("renovationsPage", renovationsPage);
         model.addAttribute("lastPageRenovations",lastPageNumber);
-        model.addAttribute("renovationRecords",
+        model.addAttribute("paginatedRenovationRecords",
                 PaginationUtil.getPage(allRenovationRecords, renovationsPage, renovationsPerPage));
+
+        model.addAttribute("renovationRecords", allRenovationRecords);
 
         String email = principal.getName();
         User user = userService.getUser(email);
@@ -90,7 +96,8 @@ public class MyRenovationsController {
     /**
      * Posts the record ID of a record chosen for deletion and deletes the record
      * @param recordId ID of record wanting to be deleted
-     * @return thymeleaf myRenovationsTemplate
+     * @param renovationsPage Current pagination page the user is on
+     * @return redirect to the pagination page the user is currently on
      */
     @PostMapping("/delete-renovation")
     public String deleteRenovationRecord(

@@ -42,11 +42,11 @@ public class RenovationRecord {
 
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "renovation_record_id")
-    private List<Room> rooms;
+    private List<Room> rooms = new ArrayList<>();
 
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "renovation_record_id")
-    private List<Job> jobs;
+    private List<Job> jobs = new ArrayList<>();
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -63,7 +63,7 @@ public class RenovationRecord {
     private LocalDateTime createdTimestamp;
 
     @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER)
-    private List<RecentRenovation> recentRenovations;
+    private List<RecentRenovation> recentRenovations = new ArrayList<>();
 
     /**
      * JPA required no-args constructor
@@ -81,7 +81,6 @@ public class RenovationRecord {
         this.rooms = rooms;
         this.userEmail = userEmail;
         this.createdTimestamp = LocalDateTime.now();
-        this.jobs = new ArrayList<>();
     }
 
     public LocalDateTime getCreatedTimestamp() {

@@ -6,6 +6,7 @@
     <title th:text="${record.getName()}">Renovation Details</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
+    <link th:href="@{/css/body.css}" rel="stylesheet">
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <style>
         /* chatgpt told me how to do this*/
@@ -216,7 +217,7 @@
 <body>
     <div th:replace="~{fragments/header :: header}"></div>
 
-    <div class="container">
+    <div class="container rounded" style="min-height: 75vh">
         <a th:if="${searched == 'true'}" class="button btn-primary mt-3" th:href="@{/search(searchString=${search},
            searchTags=${searchTags},results-page=${searchPage})}">
             Back to search results
@@ -294,7 +295,7 @@
                     </div>
                 </div>
                 <h3>Rooms</h3>
-                <div class="container mb-3">
+                <div class="container mb-3 small-scroll-bar-list rounded" style="background-color: white;">
                     <div th:if="${!rooms.isEmpty()}" class="row-rooms">
                         <div class="card room-card" th:each="room : ${rooms}">
                             <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy">

@@ -11,6 +11,16 @@
     box-shadow: none;
 }
 
+body {
+    background-image: url("../images/background.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    margin: 0;
+    min-height: 100vh;
+}
+
 .avatar {
     border-color: #272727;
     vertical-align: middle;
@@ -248,7 +258,7 @@ img {
 }
 .job-listing-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
     gap: 15px;
     list-style-type: none;
     padding: 0;
@@ -301,4 +311,27 @@ ul.job-listing-list li {
 .suggestions li:hover {
     background-color: lightgray;
     cursor: pointer;
+}
+
+.small-scroll-bar-list {
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+}
+
+.small-scroll-bar-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.small-scroll-bar-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.small-scroll-bar-list::-webkit-scrollbar-thumb {
+    background-color: #999;
+    border-radius: 3px;
+}
+
+.small-scroll-bar-list {
+    scrollbar-width: thin;
+    scrollbar-color: #999 transparent;
 }

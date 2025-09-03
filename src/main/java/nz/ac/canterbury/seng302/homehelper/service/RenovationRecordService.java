@@ -400,16 +400,13 @@ public class RenovationRecordService {
         Map<String, List<String>> cityAndSuburb = new HashMap<>();
         List<Tuple> locations = renovationRecordRepository.findCitySuburbs();
         for (Tuple location: locations) {
-            if (cityAndSuburb.containsKey(location.get(0).toString())) {
+            if (!cityAndSuburb.containsKey(location.get(0).toString())) {
+                cityAndSuburb.put(location.get(0).toString(), new ArrayList<>());
+            }
+            if (location.get(1) != null) {
                 cityAndSuburb.get(location.get(0).toString()).add(location.get(1).toString());
             } else {
-                cityAndSuburb.put(location.get(0).toString(), new ArrayList<String>());
-                if (location.get(1) != null) {
-                    cityAndSuburb.get(location.get(0).toString()).add(location.get(1).toString());
-                } else {
-                    cityAndSuburb.get(location.get(0).toString()).add("");
-                }
-
+                cityAndSuburb.get(location.get(0).toString()).add("");
             }
         }
         return cityAndSuburb;

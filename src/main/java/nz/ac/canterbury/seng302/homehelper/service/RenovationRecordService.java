@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.persistence.Tuple;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.slf4j.Logger;
@@ -23,6 +24,7 @@ public class RenovationRecordService {
     Logger logger = LoggerFactory.getLogger(RenovationRecordService.class);
 
     private final RenovationRecordRepository renovationRecordRepository;
+    private final RecentRenovationRepository recentRenovationRepository;
     private final RoomRepository roomRepository;
     private final LocationService locationService;
     private final ValidationService validationService = new ValidationService();
@@ -38,10 +40,12 @@ public class RenovationRecordService {
     public static final String RENO_ROOM_NAME_INVALID = "Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes";
 
     @Autowired
-    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository, LocationService locationService) {
+    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository,
+                                   LocationService locationService, RecentRenovationRepository recentRenovationRepository) {
         this.renovationRecordRepository = renovationRecordRepository;
         this.roomRepository = roomRepository;
         this.locationService = locationService;
+        this.recentRenovationRepository = recentRenovationRepository;
     }
 
     /**
@@ -272,6 +276,7 @@ public class RenovationRecordService {
      * @param recordId ID of the record wanting to be deleted
      */
     public void deleteRenovationRecord(Long recordId) {
+        recentRenovationRepository.deleteByRecordId(recordId);
         renovationRecordRepository.deleteById(recordId);
     }
 

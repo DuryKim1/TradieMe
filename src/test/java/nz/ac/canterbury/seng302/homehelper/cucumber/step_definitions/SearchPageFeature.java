@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.renovations.SearchPageCont
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
@@ -49,6 +50,7 @@ public class SearchPageFeature {
     private static LocationService locationService;
     private static RenovationRecordRepository renovationRecordRepository;
     private static RoomRepository roomRepository;
+    private static RecentRenovationRepository recentRenovationRepository;
     private static RenovationRecord renovationRecord;
     private static List<RenovationRecord> records;
     private static ExpenseService expenseService;
@@ -60,7 +62,8 @@ public class SearchPageFeature {
         locationService = mock(LocationService.class);
         renovationRecordRepository = mock(RenovationRecordRepository.class);
         roomRepository = mock(RoomRepository.class);
-        renovationRecordService = new RenovationRecordService(renovationRecordRepository, roomRepository, locationService);
+        recentRenovationRepository = mock(RecentRenovationRepository.class);
+        renovationRecordService = new RenovationRecordService(renovationRecordRepository, roomRepository, locationService, recentRenovationRepository);
         tagService = mock(TagService.class);
         locationQueryService = mock(LocationQueryService.class);
         jobService = mock(JobService.class);

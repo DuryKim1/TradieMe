@@ -4,17 +4,15 @@ import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.repository.ExpenseRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.scheduling.TaskScheduler;
-import org.springframework.scheduling.concurrent.SimpleAsyncTaskScheduler;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -27,36 +25,43 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+@ActiveProfiles("test")
 @SpringBootTest
 public class UpdateJobIconControllerTest {
-    private JobDetailsController jobDetailsController;
-    private JobService jobService;
-    private RenovationRecordService renovationRecordService;
-    private ValidationService validationService;
-    private RenovationRecordRepository renovationRecordRepository;
-    private ExpenseRepository expenseRepository;
-    private JobRepository jobRepository;
     private MockMvc mockMvc;
+    @Autowired
+    private JobDetailsController jobDetailsController;
+    @Autowired
+    private JobService jobService;
+    @Autowired
+    private RenovationRecordService renovationRecordService;
+    @Autowired
+    private ValidationService validationService;
+    @Autowired
     private LocationService locationService;
+    @Autowired
     private ExpenseService expenseService;
+    @Autowired
     private QuoteService quoteService;
-
+    @Autowired
     private EmailService emailService;
-    private SimpleAsyncTaskScheduler taskScheduler;
+    @Autowired
+    private TaskScheduler taskScheduler;
     @Autowired
     private UserService userService;
+    @MockBean
+    private RenovationRecordRepository renovationRecordRepository;
+    @MockBean
+    private ExpenseRepository expenseRepository;
+    @MockBean
+    private JobRepository jobRepository;
+    @MockBean
+    private RoomRepository roomRepository;
+    @MockBean
+    private RecentRenovationRepository recentRenovationRepository;
 
     @PostConstruct
     public void setup() {
-        jobRepository = Mockito.mock(JobRepository.class);
-        renovationRecordRepository = Mockito.mock(RenovationRecordRepository.class);
-        expenseRepository = Mockito.mock(ExpenseRepository.class);
-        renovationRecordService = new RenovationRecordService(renovationRecordRepository, Mockito.mock(RoomRepository.class), locationService);
-        validationService = new ValidationService();
-        expenseService = new ExpenseService(expenseRepository, userService);
-        jobService = new JobService(jobRepository, Mockito.mock(RoomRepository.class), validationService);
-        expenseService = Mockito.mock(ExpenseService.class);
-        jobDetailsController = new JobDetailsController(jobService, renovationRecordService, Mockito.mock(UserService.class), expenseService, quoteService, emailService, taskScheduler);
         mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
     }
 

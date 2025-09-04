@@ -17,7 +17,11 @@
 
         function addPageToBreadcrumbs(title, url) {
             let breadcrumbs = loadBreadcrumbs();
-            if (reset_titles.includes(title)) {
+
+            // if the renovation record is accessed via the dropdown in the nav bar, then the breadcrumb should be set to  Home > reno
+            let renovationFromDropdown = url.includes("my-renovations/details") && !(["My Renovations", "Search"].includes(breadcrumbs[breadcrumbs.length - 1].title))
+
+            if (reset_titles.includes(title) || renovationFromDropdown) {
                 let home_crumb = breadcrumbs[0]
                 breadcrumbs = [home_crumb, {title, url}];
                 saveBreadcrumbs(breadcrumbs);

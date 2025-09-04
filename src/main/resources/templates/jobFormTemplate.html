@@ -18,13 +18,13 @@
               method="post" id="jobForm">
             <div class="mb-3">
                 <label for="newJobName" class="form-label">Name</label>
-                <input type="text" class="form-control" id="newJobName"
+                <input type="text" class="form-control" id="newJobName" autocomplete="off"
                        th:name="newJobName" th:value="${newJobName}">
                 <div id="newJobNameErrorMessage" th:text="${newJobNameErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div>
                 <label for="jobDescription" class="form-label">Description</label>
-                <input type="text" class="form-control" id="jobDescription"
+                <input type="text" class="form-control" id="jobDescription" autocomplete="off"
                        th:name="jobDescription" th:value="${jobDescription}">
                 <div id="jobDescriptionErrorMessage" th:text="${jobDescriptionErrorMessage}" class="invalid-feedback"></div>
             </div>
@@ -45,13 +45,13 @@
             </div>
             <div class="mb-3">
                 <label for="jobStartDate" class="form-label">Start Date</label>
-                <input type="text" class="form-control" id="jobStartDate" placeholder="DD/MM/YYYY"
+                <input type="text" class="form-control" id="jobStartDate" placeholder="DD/MM/YYYY" autocomplete="off"
                        th:name="jobStartDate" th:value="${jobStartDate}">
                 <div id="jobStartDateErrorMessage" th:text="${jobStartDateErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
                 <label for="jobDueDate" class="form-label">Due Date</label>
-                <input type="text" class="form-control" id="jobDueDate" placeholder="DD/MM/YYYY"
+                <input type="text" class="form-control" id="jobDueDate" placeholder="DD/MM/YYYY" autocomplete="off"
                        th:name="jobDueDate" th:value="${jobDueDate}">
                 <div id="jobDueDateErrorMessage" th:text="${jobDueDateErrorMessage}" class="invalid-feedback"></div>
             </div>

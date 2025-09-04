@@ -411,7 +411,7 @@
                     window.location.href = "/search"; // Change to your actual search URL
                 }
             } else {
-                let baseUrl = `/my-renovations/details?recordId=${recordId}`;
+                let baseUrl = `../my-renovations/details?recordId=${recordId}`;
                 let hash = fromCalendar === "true" ? "#nav-calendar" : "#nav-jobs";
                 window.location.href = baseUrl + hash;
             }

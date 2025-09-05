@@ -10,13 +10,13 @@ public class LogInFeature {
     public void i_connect_to_the_system_s_main_url() {
         PlaywrightCucumberTest.page.navigate(PlaywrightCucumberTest.baseUrl);
     }
-    @When("I see the home page")
-    public void i_see_the_home_page() {
-        Assertions.assertEquals("Home", PlaywrightCucumberTest.page.locator("title").textContent());
+    @When("I see the login page")
+    public void i_see_the_login_page() {
+        Assertions.assertEquals("Login", PlaywrightCucumberTest.page.locator("title").textContent());
     }
     @Then("it includes a button labelled {string}")
-    public void it_includes_a_button_labelled(String string) {
-        Assertions.assertNotNull(PlaywrightCucumberTest.page.locator("#signInButton"));
+    public void it_includes_a_button_labelled(String buttonName) {
+        Assertions.assertEquals(buttonName, PlaywrightCucumberTest.page.locator("#loginButton").textContent());
     }
 
 
@@ -28,7 +28,7 @@ public class LogInFeature {
     }
     @When("I click the {string} button")
     public void i_click_the_button(String string) {
-        PlaywrightCucumberTest.page.locator("#signInButton").click();
+        PlaywrightCucumberTest.page.locator("#loginButton").click();
     }
 
     @Then("I am taken to the main page")

@@ -161,7 +161,7 @@
       <!-- Jobs column -->
       <div class="rounded flex-grow-1" style="flex-basis: 100%; max-width: 77.5%; max-height: 84vh; min-height: 84vh">
         <h2>Available Jobs</h2>
-        <ul class="job-listing-list">
+        <ul class="job-listing-list small-scroll-bar-list">
           <li th:each="job : ${jobs}">
             <a class="job-listing-card d-block" style="color: black; padding-bottom: 16px; text-decoration: none;" th:href="@{/my-renovations/job-details(jobId=${job.getJobId()},fromSearch=true)}">
               <div class="d-flex flex-wrap">
@@ -259,7 +259,7 @@
       </div>
     </div>
     <h2>Available Jobs</h2>
-    <ul class="job-listing-list">
+    <ul class="job-listing-list small-scroll-bar-list">
       <li th:each="job : ${jobs}">
         <a class="job-listing-card d-block" style="color: black; padding-bottom: 16px; text-decoration: none;" th:href="@{/my-renovations/job-details(jobId=${job.getJobId()},fromSearch=true)}">
           <div class="d-flex">

@@ -1,10 +1,7 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
-<body>
 <div th:fragment="bread-crumb-nav()">
     <nav id="breadcrumb-nav" class="directory"></nav>
     <script>
-        const reset_titles = ["My Renovations", "Search", "Available Jobs", "My Quotes", "Profile"]
+        const reset_titles = ["My Renovations", "Search", "Available Jobs", "My Quotes", "Profile"];
 
         function loadBreadcrumbs() {
             const data = localStorage.getItem("breadcrumbs");
@@ -18,12 +15,12 @@
         function addPageToBreadcrumbs(title, url) {
             let breadcrumbs = loadBreadcrumbs();
 
-            // if the renovation record is accessed via the dropdown in the nav bar, then the breadcrumb should be set to  Home > reno
-            let renovationFromDropdown = url.includes("my-renovations/details") && !(["My Renovations", "Search"].includes(breadcrumbs[breadcrumbs.length - 1].title))
+            let renovationFromDropdown = url.includes("my-renovations/details") &&
+                !(["My Renovations", "Search"].includes(breadcrumbs[breadcrumbs.length - 1]?.title));
 
             if (reset_titles.includes(title) || renovationFromDropdown) {
-                let home_crumb = breadcrumbs[0]
-                breadcrumbs = [home_crumb, {title, url}];
+                let home_crumb = breadcrumbs[0];
+                breadcrumbs = [home_crumb, { title, url }];
                 saveBreadcrumbs(breadcrumbs);
                 return breadcrumbs;
             }
@@ -34,7 +31,7 @@
                 breadcrumbs = breadcrumbs.slice(0, existingIndex + 1);
                 breadcrumbs[existingIndex].url = url;
             } else {
-                breadcrumbs.push({title, url});
+                breadcrumbs.push({ title, url });
             }
 
             saveBreadcrumbs(breadcrumbs);
@@ -44,6 +41,7 @@
         function renderBreadcrumbs() {
             const breadcrumbs = loadBreadcrumbs();
             const nav = document.getElementById("breadcrumb-nav");
+            if (!nav) return;
             nav.innerHTML = "";
 
             breadcrumbs.forEach((b, index) => {
@@ -68,5 +66,3 @@
         });
     </script>
 </div>
-</body>
-</html>

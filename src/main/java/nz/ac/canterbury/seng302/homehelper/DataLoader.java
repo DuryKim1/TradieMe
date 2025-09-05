@@ -219,7 +219,7 @@ public class DataLoader implements CommandLineRunner {
                 quoteService.addQuote(q2);
             }
 
-            for (int i = 1; i <= 100; i++) {
+            for (int i = 1; i <= 200; i++) {
                 List<Room> exampleRooms = List.of(new Room("Example Room 1"), new Room("Example Room 2"), new Room("Example Room 3"));
                 RenovationRecord exampleRenovationRecord = new RenovationRecord("Example Renovation Record "+i, "Example Renovation Record "+i, exampleRooms, "john@example.com" );
                 exampleRenovationRecord.setIsPublic(true);
@@ -283,13 +283,11 @@ public class DataLoader implements CommandLineRunner {
             }
 
             for (int i = 1; i <= 200; i++) {
-                try {
-                    Quote q2 = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), jane.getEmail(), "123456", "Quote");
-                    q2.setJob(jobService.getJobById(2));
-                    q2.setUser(jane);
-                    q2.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
-                    quoteService.addQuote(q2);
-                } catch (Exception e) {}
+                Quote q2 = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), "jane@example.com", "123456", "Quote");
+                q2.setJob(jobService.getJobById(2));
+                q2.setUser(jane);
+                q2.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
+                quoteService.addQuote(q2);
             }
         }
     }

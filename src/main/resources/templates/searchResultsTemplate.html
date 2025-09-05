@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Search</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
+    <link th:href="@{/css/body.css}" rel="stylesheet">
     <style>
         /*
         CSS for putting tags into the search bar was provided by GeeksForGeeks:
@@ -44,8 +45,9 @@
 <body>
     <div th:replace="~{fragments/header :: header}"></div>
 
-    <div class="container">
+    <div class="container rounded" style="min-height: 75vh">
         <div th:replace="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
+
         <!-- Page Content -->
         <div class="d-block" style="padding-top: 2%; padding-bottom: 2%; margin: auto; text-align: center">
             <form th:action="@{/search}" method="post">

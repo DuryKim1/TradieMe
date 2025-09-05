@@ -33,13 +33,13 @@
     '/my-renovations/create-renovation'}}" method="post" class="d-block">
             <div class="mb-3">
                 <label for="renovationTitle" class="form-label">Name*</label>
-                <input type="text" class="form-control" id="renovationTitle"
+                <input type="text" class="form-control" id="renovationTitle" autocomplete="off"
                        th:name="title" th:value="${renoName}" data-cy="title">
                 <div id="renovationTitleErrorMessage" th:text="${renovationTitleErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div>
                 <label for="renovationDescription" class="form-label">Description*</label>
-                <textarea class="form-control" id="renovationDescription"
+                <textarea class="form-control" id="renovationDescription" autocomplete="off"
                           th:name="description"
                           th:text="${renoDescription}"
                           data-cy="description"></textarea>
@@ -65,7 +65,7 @@
                         <label for="suburb" class="form-label">Suburb</label>
                         <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
                     </div>
-                    <input type="text" class="form-control" id="suburb" placeholder="Suburb"
+                    <input type="text" class="form-control" id="suburb" placeholder="Suburb" autocomplete="off"
                            th:name="suburb" th:value="${suburb}">
                     <div id="suburbErrorMessage" th:text="${suburbErrorMessage}" class="invalid-feedback"></div>
                 </div>
@@ -75,7 +75,7 @@
                     <div class="d-flex">
                         <label for="city" class="form-label">City</label>
                     </div>
-                    <input type="text" class="form-control" id="city" placeholder="City"
+                    <input type="text" class="form-control" id="city" placeholder="City" autocomplete="off"
                            th:name="city" th:value="${city}">
                     <div id="cityErrorMessage" th:text="${cityErrorMessage}" class="invalid-feedback"></div>
                 </div>
@@ -83,7 +83,7 @@
                     <div class="d-flex">
                         <label for="postcode" class="form-label">Postcode</label>
                     </div>
-                    <input type="text" class="form-control" id="postcode" placeholder="Postcode"
+                    <input type="text" class="form-control" id="postcode" placeholder="Postcode" autocomplete="off"
                            th:name="postcode" th:value="${postcode}">
                     <div id="postcodeErrorMessage" th:text="${postcodeErrorMessage}" class="invalid-feedback"></div>
                 </div>
@@ -91,7 +91,7 @@
                     <div class="d-flex">
                         <label for="country" class="form-label">Country</label>
                     </div>
-                    <input type="text" class="form-control" id="country" placeholder="Country"
+                    <input type="text" class="form-control" id="country" placeholder="Country" autocomplete="off"
                            th:name="country" th:value="${country}">
                     <div id="countryErrorMessage" th:text="${countryErrorMessage}" class="invalid-feedback"></div>
                 </div>

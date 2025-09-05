@@ -398,9 +398,10 @@
         document.getElementById('back-button').addEventListener('click', function (e) {
             e.preventDefault();
 
-            const fromSearch = '[[${fromSearch}]]';
-            const fromCalendar = '[[${fromCalendar}]]';
-            const recordId = '[[${renovationRecord.id}]]';
+            const fromSearch = `[[${fromSearch}]]`;
+            const fromWidget = `[[${fromWidget}]]`;
+            const fromCalendar = `[[${fromCalendar}]]`;
+            const recordId = `[[${renovationRecord.id}]]`;
 
             if (fromSearch === "true") {
                 const backUrl = localStorage.getItem("jobListingPageUrl");
@@ -409,8 +410,10 @@
                     window.location.href = backUrl;
                 } else {
                     // Fallback if somehow nothing is stored
-                    window.location.href = "/search"; // Change to your actual search URL
+                    window.location.href = "../search"; // Change to your actual search URL
                 }
+            } else if (fromWidget === "true") {
+                window.location.href = "../home";
             } else {
                 let baseUrl = `../my-renovations/details?recordId=${recordId}`;
                 let hash = fromCalendar === "true" ? "#nav-calendar" : "#nav-jobs";

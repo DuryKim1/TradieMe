@@ -322,23 +322,23 @@
                     <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
                         <form th:action="@{/my-renovations/details/filter-state(recordId=${recordId},job-page=${jobPage}, expensesPage=${expensePage}, search=${searched} + '-' + ${searchPage}
                 + '-' + ${search} + '-' + ${searchTags}, filter = ${'false'})} + '#nav-jobs'" method="post">
-                            <button class="dropdown-item"  >No Filter</button>
+                            <button class="dropdown-item">No Filter</button>
                         </form>
                         <form th:action="@{/my-renovations/details/filter-state(recordId=${recordId},job-page=${jobPage}, expensesPage=${expensePage}, search=${searched} + '-' + ${searchPage}
                 + '-' + ${search} + '-' + ${searchTags}, filter = ${'Not Started'})} + '#nav-jobs'" method="post">
-                            <button class="dropdown-item"  >Not Started</button>
+                            <button class="dropdown-item">Not Started</button>
                         </form>
                         <form th:action="@{/my-renovations/details/filter-state(recordId=${recordId},job-page=${jobPage}, expensesPage=${expensePage}, search=${searched} + '-' + ${searchPage}
                 + '-' + ${search} + '-' + ${searchTags}, filter = ${'In Progress'})} + '#nav-jobs'" method="post">
-                            <button class="dropdown-item"  >In Progress</button>
+                            <button class="dropdown-item">In Progress</button>
                         </form>
                         <form th:action="@{/my-renovations/details/filter-state(recordId=${recordId},job-page=${jobPage}, expensesPage=${expensePage}, search=${searched} + '-' + ${searchPage}
                 + '-' + ${search} + '-' + ${searchTags}, filter = ${'Completed'})} + '#nav-jobs'" method="post">
-                            <button class="dropdown-item"  >Completed</button>
+                            <button class="dropdown-item">Completed</button>
                         </form>
                         <form th:action="@{/my-renovations/details/filter-state(recordId=${recordId},job-page=${jobPage}, expensesPage=${expensePage}, search=${searched} + '-' + ${searchPage}
                 + '-' + ${search} + '-' + ${searchTags}, filter = ${'Cancelled'})} + '#nav-jobs'" method="post">
-                            <button class="dropdown-item"  >Cancelled</button>
+                            <button class="dropdown-item">Cancelled</button>
                         </form>
                         <form th:action="@{/my-renovations/details/filter-state(recordId=${recordId},job-page=${jobPage}, expensesPage=${expensePage}, search=${searched} + '-' + ${searchPage}
                 + '-' + ${search} + '-' + ${searchTags}, filter = ${'Blocked'})} + '#nav-jobs'" method="post">
@@ -369,7 +369,7 @@
                     </div>
                 </form>
                 <a th:href="@{/my-renovations/job-details(jobId=${job.getId()})}"
-                   class="mb-2 me-2"
+                   class="bg-white mb-2 me-2"
                    style="all: unset; display: block; width: 100%; text-align: left; border-radius: 12px;
            padding: 1rem; transition: transform 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"
                    onmouseover="this.style.transform='scale(1.01)';"

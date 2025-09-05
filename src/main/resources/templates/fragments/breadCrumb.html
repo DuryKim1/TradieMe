@@ -16,11 +16,23 @@
             let breadcrumbs = loadBreadcrumbs();
 
             let renovationFromDropdown = url.includes("my-renovations/details") &&
-                !(["My Renovations", "Search"].includes(breadcrumbs[breadcrumbs.length - 1]?.title));
+                !(["My Renovations", "Search"].includes(breadcrumbs[breadcrumbs.length - 1].title));
+
+            let additional_crumb = null;
+            for (let i = 0; i < breadcrumbs.length; i++) {
+                let breadcrumb = breadcrumbs[i];
+                if (["My Renovations", "Search"].includes(breadcrumb.title)) {
+                    additional_crumb = breadcrumb
+                }
+            }
 
             if (reset_titles.includes(title) || renovationFromDropdown) {
                 let home_crumb = breadcrumbs[0];
-                breadcrumbs = [home_crumb, { title, url }];
+                if (additional_crumb === null || !renovationFromDropdown) {
+                    breadcrumbs = [home_crumb, { title, url }];
+                } else {
+                    breadcrumbs = [home_crumb, additional_crumb, { title, url }];
+                }
                 saveBreadcrumbs(breadcrumbs);
                 return breadcrumbs;
             }

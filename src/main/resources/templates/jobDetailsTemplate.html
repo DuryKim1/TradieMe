@@ -133,11 +133,17 @@
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 <div class="container rounded" style="min-height: 87vh">
-    <a class="button btn-primary m-3"
-       href="#"
-       id="back-button"
-       th:text="Back">
-    </a>
+
+    <div class="d-flex flex-wrap align-items-start" style="margin-bottom: -10px">
+        <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
+
+        <a class="button btn-primary mt-3 ms-auto"
+           style="margin-top: 0.5rem; translate: 0 -20px"
+           href="#"
+           id="back-button">
+            Go Back
+        </a>
+    </div>
     <nav>
         <div class="nav nav-tabs" id="nav-tab" role="tablist">
             <a class="nav-link active" id="nav-details-tab" data-bs-toggle="tab" href="#nav-details" type="button" role="tab" aria-controls="nav-details" aria-selected="true">Details</a>

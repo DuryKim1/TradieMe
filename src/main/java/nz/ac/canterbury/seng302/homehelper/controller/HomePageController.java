@@ -44,9 +44,13 @@ public class HomePageController {
      * @return redirect to /demo
      */
     @GetMapping("/")
-    public String home() {
+    public String home(Principal principal) {
         logger.info("GET /");
-        return "redirect:./home";
+        if (principal != null) {
+            return "redirect:./home";
+        } else {
+            return "redirect:./login";
+        }
     }
 
     /**
@@ -103,6 +107,8 @@ public class HomePageController {
             if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
+        } else {
+            return "redirect:./login";
         }
         return "homepage";
     }

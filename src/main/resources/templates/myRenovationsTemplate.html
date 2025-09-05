@@ -11,16 +11,38 @@
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 
-<div class="container rounded" style="min-height: 85vh;">
+<div class="rounded container mt-3">
     <a th:href="@{/my-renovations/create-renovation}" class="btn btn-primary mt-3 mb-3">Create new renovation record</a>
-    <div class="list-group" th:each="record : ${renovationRecords}">
-      <div class="list-group-item list-group-item-action mb-3 fs-2 d-flex justify-content-between align-items-center">
-        <a th:href="@{/my-renovations/details(recordId=${record.getId()})}" class="list-group-item-action text-decoration-none text-black">
-          <div th:text="${record.getName()}"></div>
-        </a>
-        <button type="button" class="btn btn-danger fs-6 h-25" data-bs-toggle="modal" data-bs-target="#confirmationPrompt" th:data-record-id="${record.getId()}">
-          Delete
-        </button>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        <h4 th:if="${paginatedRenovationRecords.size() == 0}">No renovation records</h4>
+        <div class="col" th:each="record : ${paginatedRenovationRecords}">
+            <div class="card h-100 shadow-sm">
+                <a th:href="@{/my-renovations/details(recordId=${record.getId()})}"
+                     tabindex="0"
+                     class="card-body d-flex justify-content-between align-items-center text-decoration-none">
+                    <div class="d-block" th:text="${record.getName()}"></div>
+                    <div class="d-block">
+                        <button onclick="event.preventDefault()" type="button" class="btn btn-danger fs-6 h-25"
+                                data-bs-toggle="modal" data-bs-target="#confirmationPrompt"
+                                th:data-record-id="${record.getId()}">
+                            Delete
+                        </button>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+    <div style="position: relative; left: 50%; transform: translate(-50%, 20%);" id="renovationsPagination">
+      <div th:replace="~{fragments/pagination.html :: page-navigation(
+        @{/my-renovations},
+        ${renovationsResults},
+        ${renovationsPage},
+        ${lastPageRenovations},
+        'renovationsPageNumber',
+        'renovationsPage',
+        'renovationsPageField',
+        'renovationsGoButton',
+        'renovationsPageFieldError')}">
       </div>
     </div>
     <!-- HTML modal code provided by Bootstrap website: https://getbootstrap.com/docs/5.3/components/modal/ -->
@@ -32,7 +54,7 @@
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <form th:action="@{/my-renovations}" method="POST">
+            <form th:action="@{/delete-renovation(renovationsPage=${renovationsPage})}" method="POST">
               <input type="hidden" th:name="recordId" id="modalRecordId">
               <button type="submit" class="btn btn-danger" data-bs-dismiss="modal">Delete</button>
             </form>
@@ -44,16 +66,15 @@
   <!--Scripts provided by ChatGPT-->
   <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
   <script>
-  document.addEventListener("DOMContentLoaded", function () {
-    let confirmationPrompt = document.getElementById("confirmationPrompt");
+      document.addEventListener("DOMContentLoaded", function () {
+        let confirmationPrompt = document.getElementById("confirmationPrompt");
 
-    confirmationPrompt.addEventListener("show.bs.modal", function (event) {
-      let button = event.relatedTarget;
-      let recordId = button.getAttribute("data-record-id");
-      document.getElementById("modalRecordId").value = recordId;
-    });
-  });
-
+        confirmationPrompt.addEventListener("show.bs.modal", function (event) {
+            let button = event.relatedTarget;
+            let recordId = button.getAttribute("data-record-id");
+            document.getElementById("modalRecordId").value = recordId;
+        });
+      });
   </script>
 </body>
 </html>

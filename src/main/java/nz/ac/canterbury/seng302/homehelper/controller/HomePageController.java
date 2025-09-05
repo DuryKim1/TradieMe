@@ -89,7 +89,9 @@ public class HomePageController {
             List<Job> quotedJobs = new ArrayList<>();
             for (Quote quote : quotes) {
                 if (quote.getStatus() == "Accepted") {
-                    quotedJobs.add(quote.getJob());
+                    if (quote.getJob() != null) {
+                        quotedJobs.add(quote.getJob());
+                    }
                 }
             }
             jobs.addAll(quotedJobs);

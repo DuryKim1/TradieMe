@@ -338,3 +338,11 @@ ul.job-listing-list li {
 .mb-30px {
     margin-bottom: -30px;
 }
+.inline-icon {
+    width: 1.5em;
+    height: 1.5em;
+    vertical-align: middle;
+    margin-right: 0.25em;
+    translate: 13px -3px;
+    border: 0;
+}

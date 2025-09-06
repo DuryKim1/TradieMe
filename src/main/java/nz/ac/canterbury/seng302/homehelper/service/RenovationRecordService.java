@@ -29,7 +29,7 @@ public class RenovationRecordService {
     private final LocationService locationService;
     private final ValidationService validationService = new ValidationService();
 
-    private final Integer numberOfRecords = 6;
+    private final Integer numberOfRecords = 12;
 
     public static final String RENO_TITLE_EMPTY = "Renovation record name cannot be empty";
     public static final String RENO_TITLE_TOO_LONG = "Renovation record name must be 60 characters or less";
@@ -428,8 +428,7 @@ public class RenovationRecordService {
         for (RenovationRecord record: records) {
             User user = userService.getUser(record.getUserEmail());
             cardInfos.add(
-                    new RenovationCardInfo(record.getName(), record.getDescription(), record.getCity(), user.getFirstName() + " " + user.getLastName(), record.getId() )
-            );
+                    new RenovationCardInfo(record.getName(), record.getDescription(), record.getCity(), user.getFirstName() + " " + user.getLastName(), record.getId(), user != null && user.getProfilePicture() != null ? "/profileImages/" + user.getProfilePicture() : null));
         }
         return cardInfos;
     }

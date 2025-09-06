@@ -29,7 +29,7 @@ public class JobService {
     private final RoomRepository roomRepository;
     private final ValidationService validationService;
 
-    private Integer numberOfJobs = 5;
+    private Integer numberOfJobs = 6;
 
     public static final String JOB_NAME_EMPTY_OR_INVALID = "Job name cannot be empty and must only include " +
             "letters, numbers, spaces, dots, hyphens or apostrophes";

@@ -701,19 +701,21 @@ public class JobService {
     public List<JobCardInfo> getJobCards(UserService userService, List<Job> jobs, boolean shouldBePosted) {
         List<JobCardInfo> jobCards = new ArrayList<>();
         for (Job job : jobs.stream().filter(job -> !shouldBePosted || job.getIsPosted()).toList()) {
-            User user = userService.getUser(job.getRenovationRecord().getUserEmail());
-            jobCards.add(new JobCardInfo(
-                    job.getName(),
-                    user.getFirstName() + " " + user.getLastName(),
-                    job.getStartDate(),
-                    job.getDueDate(),
-                    writeLocationString(job.getRenovationRecord()),
-                    job.getType(),
-                    "Budget not set", // this is because there is no budget yet
-                    job.getStatus(),
-                    job.getIcon(),
-                    job.getId()
-            ));
+            if (job != null) {
+                User user = userService.getUser(job.getRenovationRecord().getUserEmail());
+                jobCards.add(new JobCardInfo(
+                        job.getName(),
+                        user.getFirstName() + " " + user.getLastName(),
+                        job.getStartDate(),
+                        job.getDueDate(),
+                        writeLocationString(job.getRenovationRecord()),
+                        job.getType(),
+                        "Budget not set", // this is because there is no budget yet
+                        job.getStatus(),
+                        job.getIcon(),
+                        job.getId()
+                ));
+            }
         }
         return jobCards;
     }

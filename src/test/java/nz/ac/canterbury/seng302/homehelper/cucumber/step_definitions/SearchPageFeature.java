@@ -117,7 +117,7 @@ public class SearchPageFeature {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.model().attributeExists("loggedIn"))
                 .andExpect(MockMvcResultMatchers.model().attribute("loggedIn", true))
-                .andExpect(MockMvcResultMatchers.view().name("homepage"));
+                .andExpect(MockMvcResultMatchers.view().name("homePageTemplate"));
     }
 
     @When("I press the Browse Renovations button")

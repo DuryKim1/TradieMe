@@ -11,7 +11,7 @@
 <div class="container py-4">
     <div class="rounded card p-4 shadow-sm mx-auto" style="max-width: 500px;">
         <div class="jumbotron text-center">
-            <h3 class="display-3">Add Expense</h3>
+            <h4 class="display-4">Add Expense</h4>
         </div>
         <form th:action="@{/my-renovations/add-expense(recordId=${recordId},jobId=${jobId})}" method="post" id="expenseForm">
             <label for="expenseCost" class="form-label">Cost</label>
@@ -48,8 +48,8 @@
                 <div id="expenseDateErrorMessage" th:text="${expenseDateErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="mt-3">
-                <button id="createExpenseBtn" type="submit" formnovalidate class="btn btn-primary" style="display: block; width: 75%; margin: 4px auto">Create</button>
-                <a th:href="@{/my-renovations/job-details(jobId=${jobId})}" style="display: block; width: 75%; margin: 4px auto" class="btn btn-secondary">Cancel</a>
+                <button id="createExpenseBtn" type="submit" formnovalidate class="btn btn-primary w-100 mt-3">Create</button>
+                <a th:href="@{/my-renovations/job-details(jobId=${jobId})}" class="btn btn-secondary w-100 mt-1">Cancel</a>
             </div>
         </form>
     </div>

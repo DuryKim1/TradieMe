@@ -11,7 +11,7 @@
 <div class="container py-4">
     <div class="rounded card p-4 shadow-sm mx-auto" style="max-width: 500px;">
         <div class="jumbotron text-center">
-            <h3 class="display-3">Submit Quote</h3>
+            <h4 class="display-4">Submit Quote</h4>
         </div>
         <form id="renovationForm" th:action="@{/submit-quote(jobId=${jobId})}" method="post" class="d-block">
             <div class="row">
@@ -61,8 +61,8 @@
             <input type="hidden" id="quoted">
             <div id="quotedErrorMessage" th:text="${quotedErrorMessage}" class="invalid-feedback"></div>
             <div class="mt-3">
-                <button id="createExpenseBtn" type="submit" formnovalidate class="btn btn-primary" style="display: block; width: 75%; margin: 4px auto">Submit</button>
-                <a th:href="@{/my-renovations/job-details(jobId=${jobId})}" style="display: block; width: 75%; margin: 4px auto" class="btn btn-secondary">Cancel</a>
+                <button id="createExpenseBtn" type="submit" formnovalidate class="btn btn-primary w-100 mt-3">Submit</button>
+                <a th:href="@{/my-renovations/job-details(jobId=${jobId},fromSearch=true)}" class="btn btn-secondary w-100 mt-1">Cancel</a>
             </div>
         </form>
     </div>

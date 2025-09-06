@@ -11,6 +11,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
 
@@ -34,12 +35,21 @@ public class UserProfileController {
      * @return the userProfile html.
      */
     @GetMapping(value = "/profile")
-    public String profile(Principal principal, Model model) {
+    public String profile(@RequestParam(name = "userId", required = false) Long userId,
+                          Principal principal, Model model) {
         logger.info("GET /profile");
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String email = authentication.getName();
-        model.addAttribute("email", email);
-        User user = userService.getUser(email);
+        User user;
+        if (userId != null) {
+            user = userService.getUserById(userId);
+            model.addAttribute("usersProfile", false);
+        } else {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String email = authentication.getName();
+            user = userService.getUser(email);
+            model.addAttribute("usersProfile", true);
+        }
+
+        model.addAttribute("email", user.getEmail());
         model.addAttribute("firstName", user.getFirstName());
         model.addAttribute("lastName", user.getLastName());
         model.addAttribute("streetAddress", user.getStreetAddress());

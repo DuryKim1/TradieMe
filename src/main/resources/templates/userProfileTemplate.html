@@ -11,23 +11,24 @@
 <body>
     <div th:replace="~{fragments/header :: header}"></div>
 
-    <div class="container rounded" style="min-height: 75vh">
-        <h1 class="display-3" th:text="${firstName} + '\'s Profile'"></h1>
-        <img class="border border-2 border-dark" style="max-width: 20%;" th:src="@{${profileImage ?: 'images/DefaultProfileImage.png'}}"
-             alt="Profile Image" height="auto">
-        <ul class="list-group list-group-flush">
-            <li class="list-group-item" id="nameId" th:text="'Name: ' + ${firstName} + ' ' + ${lastName}"></li>
-            <li class="list-group-item" id="emailId" th:text="'Email: '+${email} "></li>
-            <li th:if="${streetAddress != null}" class="list-group-item"
-                th:text="'Address: ' + ${streetAddress} + ${suburb != null ? ', ' + suburb : ''} +
-                   ${city != null ? ', ' + city : ''} + ${postcode != null ? ', '+ postcode : ''} +
-                   ${country != null ? ', ' + country : ''}"></li>
-            <li class="list-group-item" th:text="'Account created on: ' + ${creationDate}"></li>
-        </ul>
-        <div class="d-flex justify-content-center">
-            <div class="btn-group-vertical w-100">
-                <a th:href="@{edit-profile}" class="btn btn-secondary mb-2 w-100">Edit &#10000</a>
-                <a th:href="@{home}" class="btn btn-primary mb-2 w-100">Return home</a>
+    <div class="container rounded" style="min-height: 75vh; max-width: 700px">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="display-3" th:text="${firstName} + '\'s Profile'"></h1>
+            <div class="d-flex flex-column">
+                <a th:if="${usersProfile}" th:href="@{edit-profile}" class="btn btn-secondary mb-2">Edit &#10000</a>
+                <a th:href="@{home}" class="btn btn-primary mb-2 ">Return home</a>
+            </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+            <img class="border border-2 avatar img-fluid" style="width: 40%; max-width: 200px; height: auto;" th:src="@{${profileImage ?: 'images/DefaultProfileImage.png'}}"
+                 alt="Profile Image" height="auto">
+            <div class="d-flex flex-column" style="flex-grow:1">
+                <div class="ms-2 mb-2 text-break fw-bold fs-4" id="nameId" th:text="'Name: ' + ${firstName} + ' ' + ${lastName}"></div>
+                <div class="ms-2 mb-2 text-break" id="emailId" th:if="${usersProfile}" th:text="'Email: '+${email} "> </div>
+                    <div th:if="${streetAddress != null && usersProfile}" class="ms-2 mb-2 text-break"
+                        th:text="'Address: ' + ${streetAddress} + ${suburb != null ? ', ' + suburb : ''} +
+                           ${city != null ? ', ' + city : ''} + ${postcode != null ? ', '+ postcode : ''} +
+                           ${country != null ? ', ' + country : ''}"></div>
             </div>
         </div>
     </div>

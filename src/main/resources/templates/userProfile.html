@@ -16,7 +16,7 @@
             <h1 class="display-3" th:text="${firstName} + '\'s Profile'"></h1>
             <div class="d-flex flex-column">
                 <a th:if="${usersProfile}" th:href="@{edit-profile}" class="btn btn-secondary mb-2">Edit &#10000</a>
-                <a th:if="${usersProfile}" th:href="@{home}" class="btn btn-primary mb-2 ">Return home</a>
+                <a th:href="@{home}" class="btn btn-primary mb-2 ">Return home</a>
             </div>
         </div>
         <div class="d-flex justify-content-between align-items-center">

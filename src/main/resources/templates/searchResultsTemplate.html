@@ -46,38 +46,40 @@
 <div th:replace="~{fragments/header :: header}"></div>
 
 <div class="container rounded" style="min-height: 75vh">
-    <div style="margin-bottom: -50px">
-        <div th:replace="~{fragments/breadCrumb :: bread-crumb-nav()}" ></div>
-    </div>
     <!-- Page Content -->
-    <div class="d-block" style="padding-top: 2%; padding-bottom: 2%; margin: auto; text-align: center">
-        <form th:action="@{/search}" method="post">
-            <div class="d-flex justify-content-center align-items-end">
-                <div id="tagsInput" tabindex="0" class="tags-input">
-                    <div onclick="moveCursorToEnd()" class="d-flex flex-wrap gap-2">
-                        <div th:if="${searchTags != null && !searchTags.isEmpty()}">Tags:</div>
-                        <div th:if="${searchTags != null && !searchTags.isEmpty()}" th:each="tag : ${searchTags.split(';')}"
-                             class="badge rounded-pill bg-light text-dark fs-6 border-0">
-                            <span th:text="${tag}"></span>
-                            <button type="button" class="rounded bg-light text-dark fs-6 border-0 remove-tag-btn"
-                                    th:data-tag="${tag}"
-                                    style="cursor: pointer;">
-                                <span>x</span>
-                            </button>
+    <div class="d-flex flex-wrap">
+        <div style="margin-bottom: 0px">
+            <div th:replace="~{fragments/breadCrumb :: bread-crumb-nav()}" ></div>
+        </div>
+        <div class="d-block" style="padding-top: 0%; padding-bottom: 2%; margin: auto; text-align: center; width: 60vw; translate: -3vw">
+            <form th:action="@{/search}" method="post">
+                <div class="d-flex justify-content-center align-items-end">
+                    <div id="tagsInput" tabindex="0" class="tags-input">
+                        <div onclick="moveCursorToEnd()" class="d-flex flex-wrap gap-2">
+                            <div th:if="${searchTags != null && !searchTags.isEmpty()}">Tags:</div>
+                            <div th:if="${searchTags != null && !searchTags.isEmpty()}" th:each="tag : ${searchTags.split(';')}"
+                                 class="badge rounded-pill bg-light text-dark fs-6 border-0">
+                                <span th:text="${tag}"></span>
+                                <button type="button" class="rounded bg-light text-dark fs-6 border-0 remove-tag-btn"
+                                        th:data-tag="${tag}"
+                                        style="cursor: pointer;">
+                                    <span>x</span>
+                                </button>
+                            </div>
+                        </div>
+                        <input type="text" class="form-control search-input" id="searchString"
+                               placeholder="Search..." autocomplete="off" th:name="searchString" th:value="${searchString}"
+                               style="border-radius: 4px" onchange="getSearchString()">
+                        <input hidden th:name="searchTags" th:value="${searchTags}">
+                        <div>
+                            <div id="suggestions" class="z-3 text-break"></div>
                         </div>
                     </div>
-                    <input type="text" class="form-control search-input" id="searchString"
-                           placeholder="Search..." autocomplete="off" th:name="searchString" th:value="${searchString}"
-                           style="border-radius: 4px" onchange="getSearchString()">
-                    <input hidden th:name="searchTags" th:value="${searchTags}">
-                    <div>
-                        <div id="suggestions" class="z-3 text-break"></div>
-                    </div>
+                    <button id="searchBtn" type="submit" class="btn btn-primary" style="height: 41px;">Search</button>
                 </div>
-                <button id="searchBtn" type="submit" class="btn btn-primary" style="height: 41px;">Search</button>
-            </div>
-            <div id="tagErrorMessage" th:text="${tagErrorMessage}" class="text-danger"></div>
-        </form>
+                <div id="tagErrorMessage" th:text="${tagErrorMessage}" class="text-danger"></div>
+            </form>
+        </div>
     </div>
     <form th:action="@{/search-add-tag(searchString=${searchString},searchTags=${searchTags},results-page=${searchPage})}" method="post" id="addTagForm">
         <input id="addTagInput" th:name="newTag" hidden>
@@ -89,7 +91,7 @@
     <h3 th:if="${(searchString != null && !searchString.isEmpty()) && results.size() == 0}" class="text-center">
         No renovations match your search
     </h3>
-    <h3 th:if="${searchString == null || searchString.isEmpty()}" class="text-center" style="margin-top: -20px">
+    <h3 th:if="${searchString == null || searchString.isEmpty()}" class="text-center" style="margin-top: -15px">
         Browse renovations
     </h3>
 

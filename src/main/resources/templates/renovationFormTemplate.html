@@ -109,8 +109,8 @@
             <ul id="displayRoomList" class="list-group"></ul>
             <input type="hidden" th:name="rooms" id="hiddenRoomsList">
             <div class="mt-3 d-block">
-                <button id="createRecordBtn" type="submit" class="btn btn-primary" style="display: block; width: 75%; margin: 4px auto" th:text="${mode == 'edit' ? 'Submit' : 'Create'}"></button>
-                <a th:href="@{${prevPage}}" class="btn btn-secondary" style="display: block; width: 75%; margin: 4px auto;">Cancel</a>
+                <button id="createRecordBtn" type="submit" class="btn btn-primary w-100 mt-3" th:text="${mode == 'edit' ? 'Submit' : 'Create'}"></button>
+                <a th:href="@{${prevPage}}" class="btn btn-secondary w-100 mt-1">Cancel</a>
             </div>
             <input type="hidden" th:name="oldName" th:value="${oldName}">
             <input type="hidden" th:name="id" th:value="${recordId}">

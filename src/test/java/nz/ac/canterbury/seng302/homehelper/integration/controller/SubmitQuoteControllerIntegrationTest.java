@@ -80,7 +80,7 @@ public class SubmitQuoteControllerIntegrationTest {
                 .param("phoneNumber", "123456789")
                 .param("description", "Hi")
                 .principal(principal))
-                .andExpect(view().name("redirect:/my-renovations/job-details?jobId=" + job.getId()));
+                .andExpect(view().name("redirect:/my-renovations/job-details?jobId="+job.getId()+"&fromSearch=true"));
 
         ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
         Mockito.verify(quoteRepository).save(quoteCaptor.capture());

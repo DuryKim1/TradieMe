@@ -91,7 +91,7 @@ public class LocationSupportFeature {
         model = Mockito.mock(Model.class);
         viewName = registrationFormController.registration(model, request, Mockito.mock(HttpSession.class));
         mockMvc = MockMvcBuilders.standaloneSetup(registrationFormController).build();
-        Assertions.assertEquals("registrationForm", viewName);
+        Assertions.assertEquals("registrationFormTemplate", viewName);
     }
 
     // AC2
@@ -125,7 +125,7 @@ public class LocationSupportFeature {
         request = Mockito.mock(HttpServletRequest.class);
         viewName = renovationFormController.getCreateRenovationRecordForm("", model, request, Mockito.mock(HttpSession.class));
         mockMvc = MockMvcBuilders.standaloneSetup(renovationFormController).build();
-        Assertions.assertEquals("renovationForm", viewName);
+        Assertions.assertEquals("renovationFormTemplate", viewName);
     }
 
     // AC4
@@ -150,7 +150,7 @@ public class LocationSupportFeature {
                 "false-", principal, model, request, Mockito.mock(HttpSession.class));
         mockMvc = MockMvcBuilders.standaloneSetup(renovationFormController).build();
 
-        Assertions.assertEquals("renovationForm", viewName);
+        Assertions.assertEquals("renovationFormTemplate", viewName);
     }
 
     // AC11

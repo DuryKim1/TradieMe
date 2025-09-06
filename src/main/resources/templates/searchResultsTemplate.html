@@ -13,6 +13,7 @@
         https://www.geeksforgeeks.org/how-to-create-tags-input-box-in-html-css-and-javascript/
         */
         .tags-input {
+            background-color: white;
             position: relative;
             border: 1px solid #ccc;
             border-radius: 4px;
@@ -60,7 +61,7 @@
                             <div th:if="${searchTags != null && !searchTags.isEmpty()}" th:each="tag : ${searchTags.split(';')}"
                                  class="badge rounded-pill bg-light text-dark fs-6 border-0">
                                 <span th:text="${tag}"></span>
-                                <button type="button" class="rounded bg-light text-dark fs-6 border-0 remove-tag-btn"
+                                <button type="button" class="bg-light text-dark fs-6 border-0 remove-tag-btn"
                                         th:data-tag="${tag}"
                                         style="cursor: pointer;">
                                     <span>x</span>

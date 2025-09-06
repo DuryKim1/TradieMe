@@ -16,7 +16,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * Controller for the renovation record details page
@@ -149,6 +148,16 @@ public class RenovationDetailsController {
         }
     }
 
+    /**
+     * Posts the value of the job state filter that will be applied to the jobs listed in the jobs tab
+     * @param recordId ID of the renovation record
+     * @param search whether the user came to this page from the search page
+     * @param currentPageNumber Current pagination page number on the jobs tab
+     * @param filter job state the list of jobs will be filtered by
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal The currently authenticated user
+     * @return redirect to the jobs tab with the job state filter applied
+     */
     @PostMapping("/my-renovations/details/filter-state")
     public String postFilterJobs(
             @RequestParam(name = "recordId") long recordId,
@@ -156,8 +165,7 @@ public class RenovationDetailsController {
             @RequestParam(name = "job-page", defaultValue = "1") Integer currentPageNumber,
             @RequestParam(name = "filter") String filter,
             Model model,
-            Principal principal
-    ) {
+            Principal principal) {
         try {
             RenovationRecord record = renovationRecordService.getRecordById(recordId);
             return "redirect:/my-renovations/details?recordId="+recordId

@@ -27,8 +27,9 @@
 <div class="container py-4">
     <div class="rounded card p-4 shadow-sm mx-auto" style="max-width: 500px;">
         <div class="jumbotron text-center">
-            <h4 class="display-3">Edit Profile</h4>
-            <img th:src="@{${profileImage ?: 'images/DefaultProfileImage.png'}}" alt="Profile Picture" class="mb-3" width="20%" height="auto">
+            <h4 class="display-4">Edit Profile</h4>
+            <img th:src="@{${profileImage ?: 'images/DefaultProfileImage.png'}}" alt="Profile Picture"
+                 class="border border-2 border-dark mb-3" width="20%" height="auto">
         </div>
         <div class="d-flex flex-column flex-md-row justify-content-center">
             <button type="button" id="modalButton" class="btn btn-secondary m-1" data-bs-toggle="modal" data-bs-target="#uploadImageModal">
@@ -44,20 +45,20 @@
                 <div class="mb-3 col-md-6">
                     <input type="hidden" th:name="userId" th:value="*{userId}" />
                     <label for="firstName" class="form-label">First Name*</label>
-                    <input type="text" class="form-control" id="firstName" placeholder="Peter"
+                    <input type="text" class="form-control" id="firstName"
                            th:name="firstName" th:value="*{firstName}" autofocus>
                     <div id="firstNameErrorMessage" th:text="${firstNameErrorMessage}" class="invalid-feedback"></div>
                 </div>
                 <div class="mb-3 col-md-6">
                     <label for="lastName" class="form-label">Last Name</label>
-                    <input type="text" class="form-control" id="lastName" placeholder="Parker"
+                    <input type="text" class="form-control" id="lastName"
                            th:name="lastName" th:value="*{lastName}">
                     <div id="lastNameErrorMessage" th:text="${lastNameErrorMessage}" class="invalid-feedback"></div>
                 </div>
             </div>
             <div class="mb-3">
                 <label for="email" class="form-label">Email*</label>
-                <input type="text" class="form-control" id="email" placeholder="Email"
+                <input type="text" class="form-control" id="email"
                        th:name="email" th:value="*{email}">
                 <div id="emailErrorMessage" th:text="${emailErrorMessage}" class="invalid-feedback"></div>
             </div>
@@ -66,7 +67,7 @@
                     <div class="d-flex">
                         <label for="streetAddress" class="form-label">Street Address</label>
                     </div>
-                    <input type="text" class="form-control" id="streetAddress" placeholder="Street Address" autocomplete="off"
+                    <input type="text" class="form-control" id="streetAddress" autocomplete="off"
                            th:name="streetAddress" th:value="*{streetAddress}">
                     <div id="suggestions" class="position-absolute"></div>
                     <div id="streetAddressErrorMessage" th:text="${addressErrorMessage}" class="invalid-feedback"></div>
@@ -77,7 +78,7 @@
                         <label for="suburb" class="form-label">Suburb</label>
                         <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
                     </div>
-                    <input type="text" class="form-control" id="suburb" placeholder="Suburb"
+                    <input type="text" class="form-control" id="suburb"
                            th:name="suburb" th:value="${suburb}">
                     <div id="suburbErrorMessage" th:text="${suburbErrorMessage}" class="invalid-feedback"></div>
                     <div id="suburbLengthErrorMessage" th:text="${suburbLengthErrorMessage}" class="invalid-feedback" ></div>
@@ -88,7 +89,7 @@
                     <div class="d-flex">
                         <label for="city" class="form-label">City</label>
                     </div>
-                    <input type="text" class="form-control" id="city" placeholder="City"
+                    <input type="text" class="form-control" id="city"
                            th:name="city" th:value="${city}">
                     <div id="cityErrorMessage" th:text="${cityErrorMessage}" class="invalid-feedback"></div>
                     <div id="cityLengthErrorMessage" th:text="${cityLengthErrorMessage}" class="invalid-feedback" ></div>
@@ -97,7 +98,7 @@
                     <div class="d-flex">
                         <label for="postcode" class="form-label">Postcode</label>
                     </div>
-                    <input type="text" class="form-control" id="postcode" placeholder="Postcode"
+                    <input type="text" class="form-control" id="postcode"
                            th:name="postcode" th:value="${postcode}">
                     <div id="postcodeErrorMessage" th:text="${postcodeErrorMessage}" class="invalid-feedback"></div>
                     <div id="postcodeLengthErrorMessage" th:text="${postcodeLengthErrorMessage}" class="invalid-feedback" ></div>
@@ -106,19 +107,19 @@
                     <div class="d-flex">
                         <label for="country" class="form-label">Country</label>
                     </div>
-                    <input type="text" class="form-control" id="country" placeholder="Country"
+                    <input type="text" class="form-control" id="country"
                            th:name="country" th:value="${country}">
                     <div id="countryErrorMessage" th:text="${countryErrorMessage}" class="invalid-feedback"></div>
                     <div id="countryLengthErrorMessage" th:text="${countryLengthErrorMessage}" class="invalid-feedback" ></div>
                 </div>
             </div>
-            <button type="submit" id="submitId" class="btn btn-primary d-block col-6 mx-auto m-1">Submit</button>
+            <button type="submit" id="submitId" class="btn btn-primary w-100 mt-3">Submit</button>
         </form>
-        <a class="btn btn-secondary col-6 mx-auto m-1" th:href="@{profile}" role="button">Cancel</a>
+        <a class="btn btn-secondary w-100 mt-1" th:href="@{/profile}">Cancel</a>
     </div>
 </div>
-<div class="modal fade" id="uploadImageModal" tabindex="-1" data-bs-keyboard="false">
-    <div class="modal-dialog">
+<div class="modal fade" id="uploadImageModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="uploadImageLabel">Upload Profile Image</h5>
@@ -132,7 +133,9 @@
                            th:name="submittedFile" aria-label="file example" id="profileImage" required>
                     <div id="fileErrorMessage" th:text="${fileErrorMessage}" class="invalid-feedback"></div>
                 </form>
-                <button type="button" class="mt-3 btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>

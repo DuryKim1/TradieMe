@@ -51,8 +51,9 @@ public class SubmitQuoteController {
      * @return Returns submit quote template
      */
     @GetMapping("/submit-quote")
-    public String getSubmitQuoteForm(@RequestParam(name = "jobId") long jobId,
-                                     Model model) {
+    public String getSubmitQuoteForm(
+            @RequestParam(name = "jobId") long jobId,
+            Model model) {
         model.addAttribute("jobId", jobId);
         return "submitQuoteTemplate";
     }
@@ -70,14 +71,15 @@ public class SubmitQuoteController {
      * @return Redirects the user to the job details page of the job they are giving a quote for
      */
     @PostMapping("/submit-quote")
-    public String postSubmitQuoteForm(@RequestParam(name = "jobId") long jobId,
-                                      @RequestParam(name = "price") String price,
-                                      @RequestParam(name = "workTime") String workTime,
-                                      @RequestParam(name = "email") String email,
-                                      @RequestParam(name = "phoneNumber") String phoneNumber,
-                                      @RequestParam(name = "description") String description,
-                                      Model model,
-                                      Principal principal) {
+    public String postSubmitQuoteForm(
+            @RequestParam(name = "jobId") long jobId,
+            @RequestParam(name = "price") String price,
+            @RequestParam(name = "workTime") String workTime,
+            @RequestParam(name = "email") String email,
+            @RequestParam(name = "phoneNumber") String phoneNumber,
+            @RequestParam(name = "description") String description,
+            Model model,
+            Principal principal) {
         logger.info("POST /submit-quote");
 
         Job job = jobService.getJobById(jobId);
@@ -104,7 +106,7 @@ public class SubmitQuoteController {
                     Instant.now()
             );
 
-            return "redirect:/my-renovations/job-details?jobId=" + jobId;
+            return "redirect:/my-renovations/job-details?jobId="+jobId+"&fromSearch=true";
         } catch (IllegalArgumentException e) {
             model.addAttribute("jobId", jobId);
             model.addAttribute("price", price);

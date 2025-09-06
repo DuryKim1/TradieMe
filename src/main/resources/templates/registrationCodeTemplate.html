@@ -4,25 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Verify Registration Code</title>
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
     <link th:href="@{/css/body.css}" rel="stylesheet">
 </head>
 <body>
-<div class="container py-4">
+<div class="container d-flex justify-content-center align-items-center vh-100">
     <div class="rounded card p-4 shadow-sm mx-auto" style="max-width: 500px;">
-        <h4 class="card-title mb-4">Please Verify</h4>
+        <div class="text-center mb-3">
+            <h4 class="display-4">Please Verify</h4>
+        </div>
         <div th:if="${errorMessage}" class="alert alert-danger">
             <span th:text="${errorMessage}"></span>
         </div>
-        <form th:action="@{registration-code}" method="post">
+        <form th:action="@{/registration-code}" method="post">
             <div>
-                <label for="verificationCode">Registration Code:</label>
-                <input type="text" class="form-control" id="verificationCode" placeholder="Code"
+                <label for="verificationCode">Registration Code</label>
+                <input type="text" class="form-control" id="verificationCode"
                        th:name="verificationCode" th:value="*{verificationCode}">
                 <div id="verificationCodeErrorMessage" th:text="${verificationCodeErrorMessage}" class="invalid-feedback"></div>
             </div>
-            <button class="btn btn-primary mt-3" type="submit">Confirm</button>
-            <a class="btn btn-secondary mt-3" th:href="@{/login}" role="button">Cancel</a>
+            <button class="btn btn-primary w-100 mt-3" type="submit">Confirm</button>
+            <a class="btn btn-secondary w-100 mt-1" th:href="@{/login}">Cancel</a>
         </form>
     </div>
 </div>

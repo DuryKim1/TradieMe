@@ -104,7 +104,7 @@ public class HomepageFeature {
         mvcResult = mockMvc.perform(get("/home")
                         .param("name", "jane")
                         .principal(principal))
-                .andExpect(view().name("homepage")).andReturn();
+                .andExpect(view().name("homePageTemplate")).andReturn();
     }
     @Then("I can see a list of recently viewed jobs containing the job I viewed last")
     public void i_can_see_a_list_of_recently_viewed_jobs_containing_the_job_i_viewed_last() {

@@ -156,7 +156,7 @@
             <div class="mt-xxl-3 mb-3">
                 <div class="header-container d-flex flex-column flex-md-row">
                     <form th:action="@{/my-renovations/update-icon(recordId=${renovationRecord.getId()}, jobId=${job.getId()}, selectedIcon=${icon})}" method="post" >
-                        <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
+                        <a class="btn icon-picker-btn no-icon job-icon-btn bg-white" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
                             <img class="job-icon"
                                  th:src="@{'/icons/' + ${job.getIcon() ?: 'plus-solid'} + '.svg'}"
                                  alt="icon"
@@ -323,7 +323,7 @@
                             </div>
                         </div>
 
-                        <div class="modal fade" th:id="'quoteDetails-' + ${quote.id}" tabindex="-1">
+                        <div class="modal fade" th:id="'quoteDetails-' + ${quote.id}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
                             <div class="modal-dialog modal-dialog-centered">
                                 <div class="modal-content">
                                     <div class="modal-header">
@@ -362,14 +362,13 @@
         </div>
     </div>
     <!--Modal for accepting quotes-->
-    <div class="modal fade" id="confirmAccept" data-bs-backdrop="static"  data-bs-keyboard="false" tabindex="-1">
+    <div class="modal fade" id="confirmAccept" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-body">
                     Are you sure you want to accept this quote?
                 </div>
                 <div class="modal-footer">
-
                     <form class="w-100" th:action="@{/my-renovations/job-details/accept-quote}" method="post">
                         <div class = "d-block">
                             <input class="form-check-input" type="checkbox" th:name="retract"  id="retractCheck">
@@ -392,7 +391,6 @@
                             <button type="button" class="btn btn-secondary me-2" id="cancelQuoteAccept" data-bs-target="#receivedQuoteDetails" data-bs-toggle="modal" data-bs-dismiss="modal">Cancel</button>
                             <button type="submit" class="btn btn-success" data-bs-dismis="modal">Accept</button>
                         </div>
-
                     </form>
                 </div>
             </div>
@@ -430,9 +428,10 @@
         document.getElementById('back-button').addEventListener('click', function (e) {
             e.preventDefault();
 
-            const fromSearch = '[[${fromSearch}]]';
-            const fromCalendar = '[[${fromCalendar}]]';
-            const recordId = '[[${renovationRecord.id}]]';
+            const fromSearch = `[[${fromSearch}]]`;
+            const fromWidget = `[[${fromWidget}]]`;
+            const fromCalendar = `[[${fromCalendar}]]`;
+            const recordId = `[[${renovationRecord.id}]]`;
 
             if (fromSearch === "true") {
                 const backUrl = localStorage.getItem("jobListingPageUrl");
@@ -441,8 +440,10 @@
                     window.location.href = backUrl;
                 } else {
                     // Fallback if somehow nothing is stored
-                    window.location.href = "/search"; // Change to your actual search URL
+                    window.location.href = "../search"; // Change to your actual search URL
                 }
+            } else if (fromWidget === "true") {
+                window.location.href = "../home";
             } else {
                 let baseUrl = `../my-renovations/details?recordId=${recordId}`;
                 let hash = fromCalendar === "true" ? "#nav-calendar" : "#nav-jobs";

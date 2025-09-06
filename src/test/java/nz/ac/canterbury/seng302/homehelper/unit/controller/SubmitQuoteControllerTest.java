@@ -46,6 +46,6 @@ public class SubmitQuoteControllerTest {
     public void postSubmitQuoteForm_PageIsRedirected() {
         String viewName = submitQuoteController.postSubmitQuoteForm(1L, "2", "2h", "jane@doe.nz",
                 "1234", "hi", model, principal);
-        assertEquals("redirect:/my-renovations/job-details?jobId=1", viewName);
+        assertEquals("redirect:/my-renovations/job-details?jobId=1&fromSearch=true", viewName);
     }
 }

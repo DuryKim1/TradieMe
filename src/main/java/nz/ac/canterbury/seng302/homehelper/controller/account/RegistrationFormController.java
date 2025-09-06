@@ -73,7 +73,7 @@ public class RegistrationFormController {
         model.addAttribute("city", "");
         model.addAttribute("postcode", "");
         model.addAttribute("country", "");
-        return "registrationForm";
+        return "registrationFormTemplate";
     }
 
     /**
@@ -154,7 +154,7 @@ public class RegistrationFormController {
 
             locationService.setLocationErrorMessages(e.getMessage(), model);
 
-            return "registrationForm";
+            return "registrationFormTemplate";
         }
     }
 }

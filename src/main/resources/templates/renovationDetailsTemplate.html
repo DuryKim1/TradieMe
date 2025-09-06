@@ -350,7 +350,7 @@
             <div th:each="job : ${jobs}" class="d-flex flex-column flex-md-row align-items-start mb-3">
                 <form th:action="@{/my-renovations/update-icon(recordId=${recordId},jobId=${job.id},selectedIcon=${icon})} + '#nav-jobs'" method="post"
                       class="mb-2 me-2">
-                    <a class="btn icon-picker-btn no-icon job-icon-btn" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
+                    <a class="btn icon-picker-btn no-icon job-icon-btn bg-white" th:data-job-id="${job.getId()}" th:classappend="${publicUser} ? disabled ">
                         <img class="job-icon"
                              th:src="@{'/icons/' + ${job.icon ?: 'plus-solid'} + '.svg'}"
                              alt="icon"

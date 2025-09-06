@@ -107,7 +107,7 @@ public class SubmitQuoteFeature {
         mockMvc.perform(get("/job-listings")
                         .param("job-page", "1")
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"));
+                .andExpect(view().name("jobListingTemplate"));
     }
 
     @Given("I have already submitted a quote")

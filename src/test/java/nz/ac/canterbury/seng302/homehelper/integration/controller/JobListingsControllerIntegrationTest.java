@@ -229,7 +229,7 @@ public class JobListingsControllerIntegrationTest {
                         .param("job-page", "1")
                         .param("city-filter", "Christchurch")
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andExpect(model().attribute("cityFilter", "Christchurch"));
     }
 
@@ -248,7 +248,7 @@ public class JobListingsControllerIntegrationTest {
                         .param("job-page", "1")
                         .param("city-filter", invalidCity)
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andExpect(model().attribute("cityFilter", invalidCity))
                 .andExpect(model().attribute("cityErrorMessage", LocationService.CITY_INVALID));
     }
@@ -268,7 +268,7 @@ public class JobListingsControllerIntegrationTest {
                         .param("city-filter", "Christchurch")
                         .param("suburb-filter", invalidSuburb)
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andExpect(model().attribute("suburbFilter", invalidSuburb))
                 .andExpect(model().attribute("suburbErrorMessage", LocationService.SUBURB_INVALID));
     }
@@ -292,7 +292,7 @@ public class JobListingsControllerIntegrationTest {
                         .param("job-page", "1")
                         .param("jobStartDate", invalidStartDate)
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andExpect(model().attribute("jobStartDate", invalidStartDate))
                 .andExpect(model().attribute("jobStartDateErrorMessage", errorMessage));
     }
@@ -316,7 +316,7 @@ public class JobListingsControllerIntegrationTest {
                         .param("job-page", "1")
                         .param("jobDueDate", invalidDueDate)
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andExpect(model().attribute("jobDueDate", invalidDueDate))
                 .andExpect(model().attribute("jobDueDateErrorMessage", errorMessage));
     }
@@ -328,7 +328,7 @@ public class JobListingsControllerIntegrationTest {
                         .param("jobStartDate", "01/01/2026")
                         .param("jobDueDate", "31/12/2025")
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andExpect(model().attribute("jobStartDate", "01/01/2026"))
                 .andExpect(model().attribute("jobDueDate", "31/12/2025"))
                 .andExpect(model().attribute("jobStartDateErrorMessage", JobService.JOB_START_DATE_AFTER_DUE));

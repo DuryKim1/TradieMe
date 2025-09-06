@@ -48,7 +48,7 @@ public class RegistrationCodeController {
         logger.info("GET /registration-code");
         model.addAttribute("verificationCode", verificationCode.trim());
         model.addAttribute("errorMessage", errorMessage);
-        return "registrationCode";
+        return "registrationCodeTemplate";
     }
 
     /**
@@ -80,7 +80,7 @@ public class RegistrationCodeController {
             }
             model.addAttribute("verificationCode", verificationCode.trim());
             model.addAttribute("verificationCodeErrorMessage", errorMessage);
-            return "registrationCode";
+            return "registrationCodeTemplate";
         }
     }
 }

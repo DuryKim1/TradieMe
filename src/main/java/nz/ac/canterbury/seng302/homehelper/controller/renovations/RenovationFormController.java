@@ -68,7 +68,7 @@ public class RenovationFormController {
         model.addAttribute("displayRooms", displayRooms.trim());
         model.addAttribute("descLen", "0/512");
         model.addAttribute("prevPage", request.getHeader("Referer"));
-        return "renovationForm";
+        return "renovationFormTemplate";
     }
 
     /**
@@ -130,7 +130,7 @@ public class RenovationFormController {
 
             setErrorMessages(model, e.getMessage());
 
-            return "renovationForm";
+            return "renovationFormTemplate";
         }
     }
 
@@ -176,7 +176,7 @@ public class RenovationFormController {
             model.addAttribute("descLen",
                     record.getDescription().codePointCount(0, record.getDescription().length())+"/512");
 
-            return "renovationForm";
+            return "renovationFormTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
@@ -255,7 +255,7 @@ public class RenovationFormController {
 
             setErrorMessages(model, e.getMessage());
 
-            return "renovationForm";
+            return "renovationFormTemplate";
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);

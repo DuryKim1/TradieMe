@@ -112,6 +112,6 @@ public class HomePageController {
         } else {
             return "redirect:./login";
         }
-        return "homepage";
+        return "homePageTemplate";
     }
 }

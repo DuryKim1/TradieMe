@@ -58,6 +58,6 @@ public class UserProfileController {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
         model.addAttribute("loggedIn", principal != null);
-        return "userProfile";
+        return "userProfileTemplate";
     }
 }

@@ -10,7 +10,7 @@
 <div class="container py-4">
     <div class="rounded card p-4 shadow-sm mx-auto" style="max-width: 500px;">
         <div class="jumbotron text-center">
-            <h3 class="display-5" th:text="${mode == 'edit' ? 'Edit Job' : 'Add Job'}"></h3>
+            <h4 class="display-4" th:text="${mode == 'edit' ? 'Edit Job' : 'Add Job'}"></h4>
         </div>
         <i th:class="${jobIcon}" style="font-size: 48px; display: block; margin: auto"></i>
         <form th:action="@{${mode == 'edit' ? '/my-renovations/edit-job?recordId='+record.getId()+'&jobId='+job.getId()+'&fromCalendar='+fromCalendar+'&fromJob='+fromJob
@@ -61,7 +61,7 @@
             </div>
             <div th:if="${renoRooms != '[]'}">
                 <div class="text-center">
-                    <h4 class="display-6">Select Rooms</h4>
+                    <h5 class="display-5">Select Rooms</h5>
                 </div>
                 <ul id="displayRoomList" class="list-group"></ul>
                 <input type="hidden" th:name="rooms" id="hiddenRoomsList">

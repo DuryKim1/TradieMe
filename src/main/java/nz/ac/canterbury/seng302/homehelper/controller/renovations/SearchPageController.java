@@ -62,6 +62,9 @@ public class SearchPageController {
         if (clearSearch || searchString == null) {
             searchString = "";
         }
+
+
+
         List<RenovationRecord> results;
         List<String> tagList = (searchTags == null || searchTags.isEmpty()) ? new ArrayList<>() : Arrays.asList(searchTags.split(";"));
 
@@ -78,7 +81,7 @@ public class SearchPageController {
         model.addAttribute("searchTags", searchTags);
         model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags()
                 .stream().map(Tag::getName).toList())+"]");
-        model.addAttribute("results", paginatedResults);
+        model.addAttribute("results", renovationRecordService.getRenovationRecordCards(userService, paginatedResults));
         model.addAttribute("pages", pages);
         model.addAttribute("searchPage", resultsPage);
         model.addAttribute("lastPage", renovationRecordService.getNumPages(results));

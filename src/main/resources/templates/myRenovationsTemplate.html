@@ -12,7 +12,16 @@
 <div th:replace="~{fragments/header :: header}"></div>
 
 <div class="rounded container mt-3">
-    <a th:href="@{/my-renovations/create-renovation}" class="btn btn-primary mt-3 mb-3">Create new renovation record</a>
+    <div class="d-flex flex-wrap align-items-start mb-30px">
+        <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
+        <a
+           class="btn btn-primary mt-3 mb-3 ms-auto"
+           style="margin-top: 0.5rem;"
+           th:href="@{/my-renovations/create-renovation}">
+            + Create new renovation record
+        </a>
+    </div>
+
     <div class="row row-cols-1 row-cols-md-3 g-4">
         <h4 th:if="${paginatedRenovationRecords.size() == 0}">No renovation records</h4>
         <div class="col" th:each="record : ${paginatedRenovationRecords}">

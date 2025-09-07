@@ -133,11 +133,17 @@
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 <div class="container rounded" style="min-height: 87vh">
-    <a class="button btn-primary m-3"
-       href="#"
-       id="back-button"
-       th:text="Back">
-    </a>
+
+    <div class="d-flex flex-wrap align-items-start" style="margin-bottom: -10px">
+        <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
+
+        <a class="button btn-primary mt-3 ms-auto"
+           style="margin-top: 0.5rem; translate: 0 -20px"
+           href="#"
+           id="back-button">
+            Go Back
+        </a>
+    </div>
     <nav>
         <div class="nav nav-tabs" id="nav-tab" role="tablist">
             <a class="nav-link active" id="nav-details-tab" data-bs-toggle="tab" href="#nav-details" type="button" role="tab" aria-controls="nav-details" aria-selected="true">Details</a>
@@ -216,13 +222,39 @@
                     </form>
                 </div>
             </div>
-            <div class="container mb-2 text-break" th:text="${job.getDescription()}"></div>
-            <div class="container mb-2 text-break" th:text="'Status: ' + ${job.getStatus()}"></div>
-            <div class="container mb-2 text-break" th:text="${job.getType() == 'No Type' ? 'No Type' : 'Type: ' + job.getType()}"></div>
-            <div th:if="${job.getStartDate() != null}" class="container mb-2 text-break" th:text="'Start Date: ' + ${job.getStartDate()}"></div>
-            <div th:if="${job.getDueDate() != null}" class="container mb-4 text-break" th:text="'Due Date: ' + ${job.getDueDate()}"></div>
-            <h3>Rooms</h3>
+            <div class="d-flex" th:if="${job.getRenovationRecord().getStreetAddress() != null}">
+                <img th:src="@{'/icons/location-dot-solid-full.svg'}"
+                     class="inline-icon"
+                     alt="icon"/>
+                <h6 class="container mb-2 text-break" th:text="${job.getRenovationRecord().getStreetAddress()} + ${job.getRenovationRecord().getSuburb() != null ? ', ' + job.getRenovationRecord().getSuburb()  : ''} +
+                ${job.getRenovationRecord().getCity()  != null ? ', ' + job.getRenovationRecord().getCity() : ''} + ${job.getRenovationRecord().getPostcode() != null ? ', '+ job.getRenovationRecord().getPostcode() : ''} +
+                ${job.getRenovationRecord().getCountry() != null ? ', ' + job.getRenovationRecord().getCountry() : ''}"></h6>
+            </div>
             <div class="container mb-3">
+                <p class="text-break" th:text="${job.getDescription()}"></p>
+            </div>
+            <div class="container mb-4">
+                <dl class="row mb-0">
+                    <div class="col-md-6">
+                        <dt>Status</dt>
+                        <dd th:text="${job.getStatus()}"></dd>
+                    </div>
+                    <div class="col-md-6" th:if="${job.getType() != 'No Type'}">
+                        <dt>Type</dt>
+                        <dd th:text="${job.getType()}"></dd>
+                    </div>
+                    <div class="col-md-6" th:if="${job.getStartDate() != null}">
+                        <dt>Start Date</dt>
+                        <dd th:text="${job.getStartDate()}"></dd>
+                    </div>
+                    <div class="col-md-6" th:if="${job.getDueDate() != null}">
+                        <dt>Due Date</dt>
+                        <dd th:text="${job.getDueDate()}"></dd>
+                    </div>
+                </dl>
+            </div>
+            <h3>Rooms</h3>
+            <div class="container mb-3 small-scroll-bar-list rounded" style="background-color: white; box-shadow: 0 0 0">
                 <div th:if="${!job.getRooms().isEmpty()}" class="row-rooms">
                     <div class="card-room" th:each="room : ${job.getRooms()}">
                         <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" width="20%" height="auto">

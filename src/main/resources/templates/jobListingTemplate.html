@@ -160,7 +160,7 @@
 
       <!-- Jobs column -->
       <div class="rounded flex-grow-1" style="flex-basis: 100%; max-width: 77.5%; max-height: 84vh; min-height: 84vh">
-        <h2>Available Jobs</h2>
+        <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}" style="margin-bottom: 10px; font-size: 18px"></div>
         <ul class="job-listing-list small-scroll-bar-list">
           <li th:each="job : ${jobs}">
             <a class="job-listing-card d-block" style="color: black; padding-bottom: 16px; text-decoration: none;" th:href="@{/my-renovations/job-details(jobId=${job.getJobId()},fromSearch=true)}">

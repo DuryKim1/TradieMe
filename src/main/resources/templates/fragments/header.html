@@ -10,7 +10,7 @@
                     <li class="nav-item dropdown" th:if="${loggedIn == true}">
                         <a th:href="@{/my-renovations}" class="nav-link dropdown-toggle">My Renovations</a>
                         <div class="dropdown-menu" style="overflow-y: scroll; max-height: 300px">
-                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
+                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">+ Create new renovation record</a>
                             <div class="list-group" th:each="record : ${renovationRecords}">
                                 <a th:href="@{/my-renovations/details(recordId=${record.getId()})}" class="dropdown-item" th:text="${record.getName()}"></a>
                             </div>
@@ -64,7 +64,7 @@
                         </button>
                         <div class="dropdown-menu position-absolute custom-dropdown" id="myRenosDropdown"
                              style="overflow-y: scroll; max-height: 300px">
-                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
+                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">+ Create new renovation record</a>
                             <div class="list-group" th:each="record : ${renovationRecords}">
                                 <a th:href="@{/my-renovations/details(recordId=${record.getId()})}" class="dropdown-item" th:text="${record.getName()}"></a>
                             </div>

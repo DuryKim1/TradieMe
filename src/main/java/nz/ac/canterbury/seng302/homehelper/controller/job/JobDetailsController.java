@@ -13,6 +13,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.time.Instant;
@@ -170,12 +171,16 @@ public class JobDetailsController {
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "newJobStatus") String newJobStatus,
             Principal principal,
-            HttpServletRequest request) {
+            HttpServletRequest request, RedirectAttributes redirectAttributes) {
         logger.info("POST /my-renovations/update-job-state");
 
         Job job = jobService.getJobById(jobId);
         jobService.editJobStatus(job, newJobStatus);
         userService.addJobToUsersMostRecent(userService.getUser(principal.getName()).getId(), job);
+
+        if (newJobStatus.equals("Completed")) {
+            redirectAttributes.addFlashAttribute("showCompletedModal", true);
+        }
 
         return "redirect:" + request.getHeader("Referer");
     }

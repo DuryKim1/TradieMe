@@ -132,6 +132,7 @@
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/rateTradiesModal :: rateTradiesModal}"></div>
 <div class="container rounded" style="min-height: 87vh">
 
     <div class="d-flex flex-wrap align-items-start" style="margin-bottom: -10px">
@@ -575,6 +576,11 @@
                 document.getElementById("cancelQuoteAccept").setAttribute("data-bs-target", "#quoteDetails-"+quoteId);
             });
         });
+    </script>
+    <script th:if="${showCompletedModal}">
+        document.addEventListener("DOMContentLoaded", function () {
+            const rateTradiesModal = new bootstrap.Modal(document.getElementById("rateTradiesModal")).show();
+        })
     </script>
 </body>
 </html>

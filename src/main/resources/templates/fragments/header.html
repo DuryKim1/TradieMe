@@ -32,7 +32,7 @@
                             <img th:src="@{${profileImage ?: '/images/DefaultProfileImage.png'}}" class="avatar" alt="" loading="lazy" style="border: 0px solid #c7c7c7" >
                         </button>
                         <ul class="dropdown-menu" id="myProfileDropdown" aria-labelledby="navbarDropdown">
-                            <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
+                            <li><a class="dropdown-item" th:href="@{/profile(userId=${user.getId()})}">My Profile</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <form th:action="@{/logout}" method="post">

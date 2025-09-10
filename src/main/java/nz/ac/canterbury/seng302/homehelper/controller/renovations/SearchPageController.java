@@ -76,7 +76,6 @@ public class SearchPageController {
         List<Integer> pages = renovationRecordService.getPageList(resultsPage, results);
         List<RenovationRecord> paginatedResults = renovationRecordService.getRenovationRecordPages(resultsPage, results);
 
-        model.addAttribute("loggedIn", principal != null);
         model.addAttribute("searchString", searchString);
         model.addAttribute("searchTags", searchTags);
         model.addAttribute("tagNames", "["+String.join("`", tagService.getAllTags()
@@ -87,12 +86,14 @@ public class SearchPageController {
         model.addAttribute("lastPage", renovationRecordService.getNumPages(results));
         model.addAttribute("onSearchPage", true);
 
+        model.addAttribute("loggedIn", principal != null);
         if (principal != null) {
             User user = userService.getUser(principal.getName());
             if (user != null && user.getVerificationCode() != null) {
                 return "redirect:/registration-code";
             }
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+            model.addAttribute("user", user);
             if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }

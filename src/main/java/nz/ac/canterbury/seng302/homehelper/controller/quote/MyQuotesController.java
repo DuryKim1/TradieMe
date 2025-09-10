@@ -86,7 +86,11 @@ public class MyQuotesController {
         }
         List<Quote> receivedQuotes = quoteService.getQuotesByJobs(jobs);
         model.addAttribute("loggedIn", true);
+        model.addAttribute("user", user);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+        if (user.getProfilePicture() != null) {
+            model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+        }
         model.addAttribute("status", status == null ? "Filter Status" : status);
 
         // pagination received quotes

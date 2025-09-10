@@ -110,7 +110,7 @@ public class UpdatePasswordController {
                     Instant.now()
             );
 
-            return "redirect:./profile";
+            return "redirect:./profile?userId="+currentUser.getId();
         }
     }
 }

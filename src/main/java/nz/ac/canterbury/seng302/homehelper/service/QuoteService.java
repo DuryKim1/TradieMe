@@ -254,4 +254,12 @@ public class QuoteService {
         quoteRepository.deleteQuoteById(quote.getId());
     }
 
+    /**
+     * Gets the accepted quotes for a given job
+     * @param jobId the job to get the quotes for
+     */
+    public List<Quote> getAcceptedQuotes(Long jobId) {
+        return quoteRepository.findAllByJobIdAndStatus(jobId);
+    }
+
 }

@@ -17,8 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.time.Instant;
-import java.util.Objects;
-import java.util.List;
+import java.util.*;
 
 @Controller
 public class JobDetailsController {
@@ -179,7 +178,13 @@ public class JobDetailsController {
         userService.addJobToUsersMostRecent(userService.getUser(principal.getName()).getId(), job);
 
         if (newJobStatus.equals("Completed")) {
+            List<Quote> acceptedQuotes = quoteService.getAcceptedQuotes(job.getId());
+            Set<User> users = new HashSet<>();
+            for (Quote quote : acceptedQuotes) {
+                users.add(quote.getUser());
+            }
             redirectAttributes.addFlashAttribute("showCompletedModal", true);
+            redirectAttributes.addFlashAttribute("tradies", users);
         }
 
         return "redirect:" + request.getHeader("Referer");

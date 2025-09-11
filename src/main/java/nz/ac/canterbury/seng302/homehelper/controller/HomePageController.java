@@ -106,6 +106,7 @@ public class HomePageController {
             model.addAttribute("publicUser", true);
 
             model.addAttribute("recentRenovations", renovationRecordService.getRenovationRecordCards(userService, recentRenovations));
+            model.addAttribute("user", user);
             if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }

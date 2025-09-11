@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.job;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
@@ -50,6 +51,7 @@ public class PostJobFormController {
             Principal principal) {
         logger.info("GET /my-renovations/post-job");
 
+        User user = userService.getUser(principal.getName());
         try {
             Job job = jobService.getJobById(jobId);
 
@@ -72,6 +74,7 @@ public class PostJobFormController {
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -102,6 +105,7 @@ public class PostJobFormController {
             Principal principal) {
         logger.info("POST /my-renovations/post-job");
 
+        User user = userService.getUser(principal.getName());
         Job job = null;
         try {
             job = jobService.getJobById(jobId);
@@ -131,6 +135,7 @@ public class PostJobFormController {
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -152,6 +157,7 @@ public class PostJobFormController {
             HttpServletRequest request) {
         logger.info("POST /my-renovations/update-posted-status");
 
+        User user = userService.getUser(principal.getName());
         try {
             Job job = jobService.getJobById(jobId);
 
@@ -168,6 +174,7 @@ public class PostJobFormController {
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }

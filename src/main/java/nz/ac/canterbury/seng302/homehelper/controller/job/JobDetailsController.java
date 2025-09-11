@@ -62,6 +62,8 @@ public class JobDetailsController {
             Principal principal) {
         logger.info("GET /my-renovations/job-details");
 
+        String userEmail = principal.getName();
+        User user = userService.getUser(userEmail);
         try {
             boolean publicUser = false;
             Job job = jobService.getJobById(jobId);
@@ -71,8 +73,7 @@ public class JobDetailsController {
             if (!job.getRenovationRecord().getUserEmail().equals(principal.getName())) {
                 publicUser = true;
             }
-            String userEmail = principal.getName();
-            User user = userService.getUser(userEmail);
+
             if (quoteService.checkIfAlreadyQuoted(user, jobService.getJobById(jobId))) {
                 model.addAttribute("quoted", true);
             } else {
@@ -104,6 +105,7 @@ public class JobDetailsController {
             model.addAttribute("fromSearch", fromSearch);
             model.addAttribute("fromCalendar", fromCalendar);
             model.addAttribute("fromWidget", fromWidget);
+            model.addAttribute("user", user);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
@@ -111,6 +113,7 @@ public class JobDetailsController {
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -138,6 +141,7 @@ public class JobDetailsController {
             HttpServletRequest request) {
         logger.info("POST /my-renovations/update-icon");
 
+        User user = userService.getUser(principal.getName());
         try {
             RenovationRecord record = renovationRecordService.getRecordById(recordId);
             record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
@@ -153,6 +157,7 @@ public class JobDetailsController {
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }

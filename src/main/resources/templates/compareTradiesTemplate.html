@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
+    <link th:href="@{/css/body.css}" rel="stylesheet">
+    <title>Comparing Tradies</title>
+</head>
+<body>
+<div class="header-container d-flex justify-content-center">
+  <h1 class="display-3" th:text="'For ' + ${job.getName()}"></h1>
+</div>
+<div class="container-fluid text-center">
+  <div class="row">
+    <div class="col">
+      <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1})}"></div>
+    </div>
+    <div class="col">
+      <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2})}"></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

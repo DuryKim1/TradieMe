@@ -1,0 +1,20 @@
+<div th:fragment="tradieCard(tradie, quote)">
+  <div class="container rounded" style="min-height: 85vh; width: 95%">
+    <img class="border border-2 avatar img-fluid" style="width: 40%; max-width: 200px; height: auto;"
+         th:src="@{${null ?: 'images/DefaultProfileImage.png'}}"
+         alt="Profile Image" height="auto">
+    <div style="flex-grow:1">
+      <h1 class="display-3" th:text="${tradie.getFirstName()} + ' ' + ${tradie.getLastName()}"></h1>
+      <h6 class="ms-2 mb-2 text-break" th:text="'$'+${quote.getPrice()}+' for ' + ${quote.getWorkTime()}+'h'"></h6>
+      <h6 class="ms-2 mb-2 text-break" th:text="${quote.getDescription()}"></h6>
+      <div class="ms-2 mb-2 text-break" id="emailId" th:text="'Email: '+${tradie.getEmail()} "></div>
+      <div th:if="${tradie.getStreetAddress() != null}" class="ms-2 mb-2 text-break"
+           th:text="'Address: ' + ${tradie.getStreetAddress()} +
+                           ${tradie.getSuburb() != null ? ', ' + tradie.getSuburb() : ''} +
+                           ${tradie.getCity() != null ? ', ' + tradie.getCity() : ''} +
+                           ${tradie.getPostcode() != null ? ', '+ tradie.getPostcode() : ''} +
+                           ${tradie.getCountry() != null ? ', ' + tradie.getCountry() : ''}"></div>
+      </div>
+    <button class="btn btn-primary btn-lg">This Tradie</button>
+  </div>
+</div>

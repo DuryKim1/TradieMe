@@ -35,6 +35,8 @@ public class DataLoader implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws ParseException {
+        Random rand = new Random();
+
         if (userService.getUser("john@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
             User newUser = new User("John", "Doe", "john@example.com", hashedPassword, null, null);
@@ -58,8 +60,20 @@ public class DataLoader implements CommandLineRunner {
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
         }
+        if (userService.getUser("calan@example.com") == null) {
+            String hashedPassword = passwordEncoder.encode("P4$$word");
+            User newUser = new User("Calan", "Meechang", "calan@example.com", hashedPassword, null, null);
+            newUser.setStreetAddress("123 ABC Street");
+            newUser.setSuburb("Ilam");
+            newUser.setCity("Christchurch");
+            newUser.setPostcode("8041");
+            newUser.setCountry("New Zealand");
+            newUser.grantAuthority("ROLE_USER");
+            userService.addUser(newUser);
+        }
         User john = userService.getUser("john@example.com");
         User jane = userService.getUser("jane@example.com");
+        User calan = userService.getUser("calan@example.com");
 
         if (renovationRecordService.getRenovationRecordsByOwner("john@example.com").isEmpty()) {
             List<Room> rooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Bedroom"));
@@ -194,7 +208,6 @@ public class DataLoader implements CommandLineRunner {
             calendar.add(Calendar.DATE, 5);
             Date dueDate = calendar.getTime();
             int dateSeparatedInDays = 0;
-            Random rand = new Random();
 
             for (int i = 1; i <= 95; i++) {
                 calendar.setTime(startDate);
@@ -289,6 +302,14 @@ public class DataLoader implements CommandLineRunner {
                 q2.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
                 quoteService.addQuote(q2);
             }
+        }
+
+        if (renovationRecordService.getRenovationRecordsByOwner("calan@example.com").isEmpty()) {
+            Quote q1 = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24), "calan@example.com", null, "Quote");
+            q1.setJob(jobService.getJobById(11));
+            q1.setUser(calan);
+            q1.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
+            quoteService.addQuote(q1);
         }
     }
 }

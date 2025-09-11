@@ -37,12 +37,14 @@ public class CompareTradieController {
         List<Quote> quotes = job.getQuotes();
         List<User> quoteSenders = new ArrayList<>();
         for (Quote quote : quotes) {
-            quoteSenders.add(quote.getUser());
+            if (!quoteSenders.contains(quote.getUser())) {
+                quoteSenders.add(quote.getUser());
+            }
         }
 
         User tradie1 = quoteSenders.get(0);
         User tradie2 = quoteSenders.get(1);
-        Quote quote1 = quotes.get(0), quote2 = quotes.get(1);
+        Quote quote1 = null, quote2 = null;
         for (Quote quote : quotes) {
             if (quote.getUser() == tradie1) {
                 quote1 = quote;

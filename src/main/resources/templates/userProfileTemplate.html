@@ -22,20 +22,43 @@
                 <a th:href="@{home}" class="btn btn-primary mb-2 ">Return home</a>
             </div>
         </div>
-        <div class="d-flex justify-content-between align-items-center">
-            <img class="border border-2 avatar img-fluid" style="width: 40%; max-width: 200px; height: auto;"
-                 th:src="@{${profileUserImage ?: 'images/DefaultProfileImage.png'}}"
-                 alt="Profile Image" height="auto">
-            <div class="d-flex flex-column" style="flex-grow:1">
-                <div class="ms-2 mb-2 text-break fw-bold fs-4" id="nameId"
-                     th:text="'Name: ' + ${profileUser.getFirstName()} + ' ' + ${profileUser.getLastName()}"></div>
-                <div class="ms-2 mb-2 text-break" id="emailId" th:text="'Email: '+${profileUser.getEmail()} "></div>
-                    <div th:if="${profileUser.getStreetAddress() != null}" class="ms-2 mb-2 text-break"
-                        th:text="'Address: ' + ${profileUser.getStreetAddress()} +
-                            ${profileUser.getSuburb() != null ? ', ' + profileUser.getSuburb() : ''} +
-                            ${profileUser.getCity() != null ? ', ' + profileUser.getCity() : ''} +
-                            ${profileUser.getPostcode() != null ? ', '+ profileUser.getPostcode() : ''} +
-                            ${profileUser.getCountry() != null ? ', ' + profileUser.getCountry() : ''}"></div>
+
+        <nav class="mt-3">
+            <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                <a class="nav-link active" id="nav-details-tab" data-bs-toggle="tab" href="#nav-details" type="button" role="tab" aria-controls="nav-details" aria-selected="true">Details</a>
+                <a th:if="${ownProfile}" class="nav-link" id="nav-completed-jobs-tab" data-bs-toggle="tab" href="#nav-completed-jobs" type="button" role="tab" aria-controls="nav-completed-jobs" aria-selected="false">Completed Jobs</a>
+            </div>
+        </nav>
+
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="nav-details" role="tabpanel" aria-labelledby="nav-details-tab">
+                <div class="d-flex justify-content-between align-items-center mt-xxl-3">
+                    <img class="border border-2 avatar img-fluid" style="width: 40%; max-width: 200px; height: auto;"
+                         th:src="@{${profileUserImage ?: 'images/DefaultProfileImage.png'}}"
+                         alt="Profile Image" height="auto">
+                    <div class="d-flex flex-column" style="flex-grow:1">
+                        <div class="ms-2 mb-2 text-break fw-bold fs-4" id="nameId"
+                             th:text="'Name: ' + ${profileUser.getFirstName()} + ' ' + ${profileUser.getLastName()}"></div>
+                        <div class="ms-2 mb-2 text-break" id="emailId" th:text="'Email: '+${profileUser.getEmail()} "></div>
+                            <div th:if="${profileUser.getStreetAddress() != null}" class="ms-2 mb-2 text-break"
+                                th:text="'Address: ' + ${profileUser.getStreetAddress()} +
+                                    ${profileUser.getSuburb() != null ? ', ' + profileUser.getSuburb() : ''} +
+                                    ${profileUser.getCity() != null ? ', ' + profileUser.getCity() : ''} +
+                                    ${profileUser.getPostcode() != null ? ', '+ profileUser.getPostcode() : ''} +
+                                    ${profileUser.getCountry() != null ? ', ' + profileUser.getCountry() : ''}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade show active" id="nav-completed-jobs" role="tabpanel" aria-labelledby="nav-completed-jobs">
+                <ul class="job-listing-list small-scroll-bar-list">
+                    <li th:each="job : ${completedJobs}">
+                        <h3>hello</h3>
+                        <p class="job-title cut-text" th:text="${job.getTitle()}"></p>
+                        <hr>
+                        <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy" style="max-width:40%; border: 3px solid #c7c7c7; border-radius: 5px">
+                    </li>
+                </ul>
             </div>
         </div>
     </div>

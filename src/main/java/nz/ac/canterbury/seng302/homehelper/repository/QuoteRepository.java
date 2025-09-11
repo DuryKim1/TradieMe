@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -40,6 +41,15 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
 
     @Query("SELECT q FROM Quote q WHERE q.user.email = :userEmail AND (:status is NULL OR LOWER(q.status) = :status) AND q.id = :id")
     Quote findQuoteById(String userEmail, String status, Long id);
+
+    /**
+     * finds the completed jobs from quote that were accepted and completed
+     * @param id the quotes id
+     * @return a list of jobs that will either have nothing in it or have a job in it if that job was completed and this
+     * quote was accepted
+     */
+    @Query("SELECT q.job FROM Quote q WHERE q.id = :id AND q.job.status = 'Completed'")
+    List<Job> findCompletedJobs(Long id);
 
     /**
      * Manually queries database for quote and deletes it if matches id

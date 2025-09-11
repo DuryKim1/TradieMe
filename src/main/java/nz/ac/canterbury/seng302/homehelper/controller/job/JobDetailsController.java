@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.job;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
@@ -312,5 +314,19 @@ public class JobDetailsController {
                 +"&expensesPage="+expensesPage
                 +"&quotesPage="+quotesPage
                 +"#nav-quotes";
+    }
+
+    @PostMapping("/rate-tradie")
+    public String rateTradie(
+            @RequestParam(name = "ratings") String ratingsJson,
+            Principal principal,
+            HttpServletRequest request, RedirectAttributes redirectAttributes) throws JsonProcessingException {
+        logger.info("POST /rate-tradie");
+        ObjectMapper mapper = new ObjectMapper();
+
+        System.out.println(ratingsJson);
+        List<TradieRating> ratings = Arrays.asList(mapper.readValue(ratingsJson, TradieRating[].class));
+        //Still need to save ratings
+        return "redirect:" + request.getHeader("Referer");
     }
 }

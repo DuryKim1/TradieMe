@@ -2,9 +2,12 @@ package nz.ac.canterbury.seng302.homehelper.controller.quote;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +16,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,23 +25,41 @@ public class CompareTradieController {
     Logger logger = LoggerFactory.getLogger(CompareTradieController.class);
     private final JobService jobService;
     private final QuoteService quoteService;
+    private final RenovationRecordService renovationRecordService;
+    private final UserService userService;
 
     @Autowired
-    public CompareTradieController(JobService jobService, QuoteService quoteService) {
+    public CompareTradieController(
+            JobService jobService,
+            QuoteService quoteService,
+            RenovationRecordService renovationRecordService,
+            UserService userService
+    ) {
         this.jobService = jobService;
         this.quoteService = quoteService;
+        this.renovationRecordService = renovationRecordService;
+        this.userService = userService;
     }
 
-    @GetMapping("/compare-tradies")
+    @GetMapping("/my-renovations/job-details/compare-tradies")
     public String getCompareTradiesPage(
             @RequestParam(name = "jobId") Long jobId,
+            Principal principal,
             Model model
     ) {
+        User user = userService.getUser(principal.getName());
+        model.addAttribute("user", user);
+        model.addAttribute("loggedIn", principal != null);
+        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+        if (user.getProfilePicture() != null) {
+            model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
+        }
+
         Job job = jobService.getJobById(jobId);
         List<Quote> quotes = job.getQuotes();
         List<User> quoteSenders = new ArrayList<>();
         for (Quote quote : quotes) {
-            if (!quoteSenders.contains(quote.getUser())) {
+            if (!quoteSenders.contains(quote.getUser()) && quote.getStatus() == "Pending") {
                 quoteSenders.add(quote.getUser());
             }
         }

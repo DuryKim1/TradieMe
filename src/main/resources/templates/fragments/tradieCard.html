@@ -1,10 +1,9 @@
 <div th:fragment="tradieCard(tradie, quote)">
-  <div class="container rounded" style="min-height: 85vh; width: 95%">
-    <img class="border border-2 avatar img-fluid" style="width: 40%; max-width: 200px; height: auto;"
-         th:src="@{${null ?: 'images/DefaultProfileImage.png'}}"
-         alt="Profile Image" height="auto">
+  <div class="container rounded" style="min-height: 75vh; width: 100%">
+    <img th:src="@{${tradie.getProfilePicture() != null ? '/profileImages/' + tradie.getProfilePicture() : '/images/DefaultProfileImage.png'}}"
+         class="border border-2 avatar-large" alt="" loading="lazy" style="border: 0px solid #c7c7c7;">
     <div style="flex-grow:1">
-      <h1 class="display-3" th:text="${tradie.getFirstName()} + ' ' + ${tradie.getLastName()}"></h1>
+      <h4 class="display-4" th:text="${tradie.getFirstName()} + ' ' + ${tradie.getLastName()}"></h4>
       <h6 class="ms-2 mb-2 text-break" th:text="'$'+${quote.getPrice()}+' for ' + ${quote.getWorkTime()}+'h'"></h6>
       <h6 class="ms-2 mb-2 text-break" th:text="${quote.getDescription()}"></h6>
       <h6 class="ms-2 mb-2 text-break" th:if="${quote.getEmail()}" th:text="'Email: '+${quote.getEmail()}"></h6>
@@ -16,6 +15,32 @@
                            ${tradie.getPostcode() != null ? ', '+ tradie.getPostcode() : ''} +
                            ${tradie.getCountry() != null ? ', ' + tradie.getCountry() : ''}"></h6>
       </div>
+    <div class="d-flex justify-content-center" style="gap: 20px">
+      <div th:insert="~{fragments/tradieCard :: jobComparePortfolioCard('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
+      <div th:insert="~{fragments/tradieCard :: jobComparePortfolioCard('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
+    </div>
     <button class="btn btn-primary btn-lg">This Tradie</button>
+  </div>
+</div>
+
+<!--This is the job card show on the compare page for a job.-->
+<div th:fragment="jobComparePortfolioCard(jobName, jobType, jobIcon, jobImage)">
+
+  <div class="rounded container" style="width: 300px; padding: 0px">
+    <div class="container-overlay">
+      <div class="btn icon-picker-btn no-icon job-icon-btn overlay-element disabled" style="opacity: 100%;">
+        <img class="job-icon"
+             th:src="@{'/icons/' + ${jobIcon ?: 'plus-solid'} + '.svg'}"
+             alt="icon"
+             th:style="${jobIcon != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'"/>
+      </div>
+      <img class="border border-2 background-element" style="width: 99%; height: auto"
+           th:src="@{${null ?: '/images/RenovationRoomDefault.png'}}"
+           alt="Job Image" height="auto" loading="lazy">
+    </div>
+    <hr>
+    <h6 class="ms-2 mb-2 text-break" th:text="${jobName}"></h6>
+    <hr>
+    <h6 class="ms-2 mb-2 text-break" th:text="'Job Type: ' + ${jobType}"></h6>
   </div>
 </div>

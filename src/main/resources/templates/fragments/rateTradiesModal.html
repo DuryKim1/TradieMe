@@ -1,7 +1,7 @@
 <!-- fragments.html -->
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-<div th:fragment="rateTradiesModal(tradies)">
+<div th:fragment="rateTradiesModal(tradies, navJobs)">
 <style>
   .star-rating {
     direction: rtl;
@@ -34,7 +34,7 @@
   <div class="modal fade" data-bs-keyboard="false" data-bs-backdrop="static" tabindex="-1" id="rateTradiesModal">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-          <form id="ratingsForm" th:action="@{/rate-tradie}" method="post">
+          <form id="ratingsForm" th:action="@{/rate-tradie} + ${navJobs ? '#nav-jobs' : ''}" method="post">
         <div class="modal-body text-center">
           Rate the tradies you worked with
           <div class="container">

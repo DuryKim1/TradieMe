@@ -190,8 +190,12 @@ public class JobDetailsController {
             for (Quote quote : acceptedQuotes) {
                 users.add(quote.getUser());
             }
-            redirectAttributes.addFlashAttribute("showCompletedModal", true);
-            redirectAttributes.addFlashAttribute("tradies", users);
+
+            if (!users.isEmpty()) {
+                redirectAttributes.addFlashAttribute("tradies", users);
+                redirectAttributes.addFlashAttribute("showCompletedModal", true);
+            }
+
         }
 
         return "redirect:" + request.getHeader("Referer");

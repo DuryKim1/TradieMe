@@ -132,7 +132,7 @@
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
-<div th:if="${tradies} != null" th:replace="~{fragments/rateTradiesModal :: rateTradiesModal(${tradies})}"></div>
+<div th:if="${tradies != null}" th:replace="~{fragments/rateTradiesModal :: rateTradiesModal(${tradies}, false)}"></div>
 <div class="container rounded" style="min-height: 87vh">
 
     <div class="d-flex flex-wrap align-items-start" style="margin-bottom: -10px">
@@ -579,10 +579,13 @@
             });
         });
     </script>
-    <script th:if="${showCompletedModal}">
-        document.addEventListener("DOMContentLoaded", function () {
-            const rateTradiesModal = new bootstrap.Modal(document.getElementById("rateTradiesModal")).show();
-        })
-    </script>
+<script th:if="${showCompletedModal}">
+    document.addEventListener("DOMContentLoaded", function () {
+        const rateTradiesModal = document.getElementById("rateTradiesModal");
+        if (rateTradiesModal) {
+            new bootstrap.Modal(rateTradiesModal).show();
+        }
+    })
+</script>
 </body>
 </html>

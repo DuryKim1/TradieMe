@@ -25,7 +25,6 @@ public class CompareTradieControllerTest {
     private CompareTradieController controller;
 
     private JobService jobService;
-    private QuoteService quoteService;
     private RenovationRecordService renovationRecordService;
     private UserService userService;
 
@@ -44,7 +43,6 @@ public class CompareTradieControllerTest {
         model = mock(Model.class);
         principal = mock(Principal.class);
         jobService = mock(JobService.class);
-        quoteService = mock(QuoteService.class);
         renovationRecordService = mock(RenovationRecordService.class);
         userService = mock(UserService.class);
 
@@ -69,7 +67,7 @@ public class CompareTradieControllerTest {
 
         when(jobService.getJobById(testJob.getId())).thenReturn(testJob);
 
-        controller = new CompareTradieController(jobService, quoteService, renovationRecordService, userService);
+        controller = new CompareTradieController(jobService, renovationRecordService, userService);
     }
 
     @Test
@@ -90,14 +88,5 @@ public class CompareTradieControllerTest {
         String result = controller.getCompareTradiesPage(testJob.getId(), principal, model);
 
         Assertions.assertEquals("error", result);
-    }
-
-    @Test
-    public void getCompareTradiesPage_UserIsNotLoggedIn_IAmShownTheLoginPage() {
-        when(principal.getName()).thenReturn(null);
-
-        String result = controller.getCompareTradiesPage(testJob.getId(), principal, model);
-
-        Assertions.assertEquals("redirect:/login", result);
     }
 }

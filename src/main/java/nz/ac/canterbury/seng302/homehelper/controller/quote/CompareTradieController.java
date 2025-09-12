@@ -25,19 +25,15 @@ import java.util.Objects;
 public class CompareTradieController {
     Logger logger = LoggerFactory.getLogger(CompareTradieController.class);
     private final JobService jobService;
-    private final QuoteService quoteService;
     private final RenovationRecordService renovationRecordService;
     private final UserService userService;
 
     @Autowired
     public CompareTradieController(
             JobService jobService,
-            QuoteService quoteService,
             RenovationRecordService renovationRecordService,
-            UserService userService
-    ) {
+            UserService userService) {
         this.jobService = jobService;
-        this.quoteService = quoteService;
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
     }
@@ -47,6 +43,8 @@ public class CompareTradieController {
             @RequestParam(name = "jobId") Long jobId,
             Principal principal,
             Model model) {
+        logger.info("GET /my-renovations/job-details/compare-tradies");
+
         List<RenovationRecord> headerRecords;
         Job job;
         User user;
@@ -60,6 +58,7 @@ public class CompareTradieController {
         } catch (NullPointerException e) {
             return "error";
         }
+
         List<Quote> quotes = job.getQuotes();
         List<User> quoteSenders = new ArrayList<>();
         for (Quote quote : quotes) {

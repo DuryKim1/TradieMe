@@ -1,5 +1,5 @@
 <div th:fragment="tradieCard(tradie, quote)">
-  <div class="container rounded" style="min-height: 75vh; width: 100%">
+  <div class="container rounded" style="max-height: 75vh; width: 100%; max-width: 35vw; min-width: 35vw">
     <img th:src="@{${tradie.getProfilePicture() != null ? '/profileImages/' + tradie.getProfilePicture() : '/images/DefaultProfileImage.png'}}"
          class="border border-2 avatar-large" alt="" loading="lazy" style="border: 0px solid #c7c7c7;">
     <div style="flex-grow:1">
@@ -25,8 +25,7 @@
 
 <!--This is the job card show on the compare page for a job.-->
 <div th:fragment="jobComparePortfolioCard(jobName, jobType, jobIcon, jobImage)">
-
-  <div class="rounded container" style="width: 300px; padding: 0px">
+  <div class="rounded container" style="width: 13vw; padding: 0px">
     <div class="container-overlay">
       <div class="btn icon-picker-btn no-icon job-icon-btn overlay-element disabled" style="opacity: 100%;">
         <img class="job-icon"
@@ -34,7 +33,7 @@
              alt="icon"
              th:style="${jobIcon != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'"/>
       </div>
-      <img class="border border-2 background-element" style="width: 99%; height: auto"
+      <img class="border border-2 background-element" style="width: 12.9vw; height: auto; border-radius: 5px;"
            th:src="@{${null ?: '/images/RenovationRoomDefault.png'}}"
            alt="Job Image" height="auto" loading="lazy">
     </div>

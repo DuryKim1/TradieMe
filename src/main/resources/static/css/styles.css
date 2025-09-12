@@ -356,9 +356,8 @@ ul.job-listing-list li {
 }
 
 .container-overlay {
-    position: relative; /* Establish a stacking context for absolute positioning */
-    width: 300px;
-    height: 150px;
+    position: relative;
+    height: 7.31vw
 }
 
 .background-element {

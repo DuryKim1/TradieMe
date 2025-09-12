@@ -292,42 +292,42 @@ public class DataLoader implements CommandLineRunner {
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "calan@example.com", null, "Quote");
+                        "calan@example.com", null, "Quote Description.");
                 quote.setJob(job);
                 quote.setUser(calan);
                 quote.setStatus("Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "luke@example.com", null, "Quote");
+                        "luke@example.com", null, "Quote Description.");
                 quote.setJob(job);
                 quote.setUser(luke);
                 quote.setStatus("Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "fergus@example.com", null, "Quote");
+                        "fergus@example.com", null, "Quote Description.");
                 quote.setJob(job);
                 quote.setUser(fergus);
                 quote.setStatus("Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "dury@example.com", null, "Quote");
+                        "dury@example.com", null, "Quote Description.");
                 quote.setJob(job);
                 quote.setUser(dury);
                 quote.setStatus("Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "alex@example.com", null, "Quote");
+                        "alex@example.com", null, "Quote Description.");
                 quote.setJob(job);
                 quote.setUser(alex);
                 quote.setStatus("Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "morgan@example.com", null, "Quote");
+                        "morgan@example.com", null, "Quote Description.");
                 quote.setJob(job);
                 quote.setUser(morgan);
                 quote.setStatus("Pending");

@@ -10,8 +10,9 @@
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
-<div class="header-container d-flex justify-content-center">
-    <h1 class="display-3" th:text="'For ' + ${job.getName()}"></h1>
+<div class="flex-wrap rounded container d-flex justify-content-center" style="padding: 5px 5px; width: 55vw">
+    <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
+    <h3 class="display-3" th:text="'For: ' + ${job.getName()}"></h3>
 </div>
 <div class="container-fluid text-center">
     <div class="d-flex justify-content-center gap-lg-5">

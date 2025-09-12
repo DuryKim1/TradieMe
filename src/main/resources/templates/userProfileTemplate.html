@@ -36,6 +36,8 @@
                             ${profileUser.getCity() != null ? ', ' + profileUser.getCity() : ''} +
                             ${profileUser.getPostcode() != null ? ', '+ profileUser.getPostcode() : ''} +
                             ${profileUser.getCountry() != null ? ', ' + profileUser.getCountry() : ''}"></div>
+                <div class="ms-2 mb-2 text-break fw-bold fs-4"
+                     th:text="${profileUser.getAverageRating()} + '/5'"></div>
             </div>
         </div>
     </div>

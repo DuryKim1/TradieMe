@@ -59,6 +59,7 @@ public class User {
     @JoinColumn(name = "user_id")
     private List<Authority> userRoles;
 
+    @Column
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")
     private List<Quote> quotes;
@@ -68,9 +69,17 @@ public class User {
     @Column(name = "job_id")
     private List<Long> recentJobs = new ArrayList<>();
 
+    @Column
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<RecentRenovation> recentRenovations;
 
+    @Column
+    @OneToMany(mappedBy = "receivingUser", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<Rating> receivedRatings = new ArrayList<>();
+
+    @Column
+    @OneToMany(mappedBy = "sendingUser", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<Rating> sentRatings = new ArrayList<>();
 
     protected User() {}
 
@@ -333,5 +342,36 @@ public class User {
      */
     public void setRecentRenovations(List<RecentRenovation> recentRenovations) {
         this.recentRenovations = recentRenovations;
+    }
+
+    public List<Rating> getReceivedRatings() {
+        return receivedRatings;
+    }
+
+    public void setReceivedRatings(List<Rating> receivedRatings) {
+        this.receivedRatings = receivedRatings;
+    }
+
+    public List<Rating> getSentRatings() {
+        return sentRatings;
+    }
+
+    public void setSentRatings(List<Rating> sentRatings) {
+        this.sentRatings = sentRatings;
+    }
+
+    public double getAverageRating() {
+        if (receivedRatings.isEmpty()) {
+            return 0;
+        } else {
+            List<Integer> ratingValues = receivedRatings.stream().map(Rating::getRating).toList();
+            int ratingsSum = 0;
+            for (Integer ratingValue : ratingValues) {
+                ratingsSum += ratingValue;
+            }
+            float averageRating =  (float) ratingsSum / ratingValues.size();
+            double scale = Math.pow(10, 2);
+            return Math.round(averageRating * scale) / scale;
+        }
     }
 }

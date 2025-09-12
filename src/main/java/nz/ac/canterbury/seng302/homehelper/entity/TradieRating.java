@@ -5,7 +5,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
  */
 public class TradieRating {
 
-    private  Long tradieId;
+    private Long tradieId;
     private int rating;
 
     public Long getTradieId() { return tradieId; }

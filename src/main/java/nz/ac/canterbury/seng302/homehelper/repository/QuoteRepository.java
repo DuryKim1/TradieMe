@@ -53,6 +53,8 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
     @Query(value = "SELECT * from quote where job_id = :jobId and status = 'Accepted'", nativeQuery = true)
     List<Quote> findAllByJobIdAndStatus(Long jobId);
 
+    @Query(value = "select * from quote where job_id = :jobId and user_id = :tradieId", nativeQuery = true)
+    List<Quote> findAllByJobIdAndUserId(Long jobId, Long tradieId);
 
     Long job(Job job);
 }

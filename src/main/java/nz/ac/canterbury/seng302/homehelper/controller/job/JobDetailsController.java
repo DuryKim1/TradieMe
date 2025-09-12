@@ -24,6 +24,7 @@ import java.util.*;
 @Controller
 public class JobDetailsController {
     private final ExpenseService expenseService;
+    private final ValidationService validationService;
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
     private final JobService jobService;
@@ -35,7 +36,7 @@ public class JobDetailsController {
 
     @Autowired
     public JobDetailsController(JobService jobService, RenovationRecordService renovationRecordService, UserService userService,
-                                ExpenseService expenseService, QuoteService quoteService, EmailService emailService, TaskScheduler taskScheduler) {
+                                ExpenseService expenseService, QuoteService quoteService, EmailService emailService, TaskScheduler taskScheduler, ValidationService validationService) {
         this.jobService = jobService;
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
@@ -43,6 +44,7 @@ public class JobDetailsController {
         this.quoteService = quoteService;
         this.emailService = emailService;
         this.taskScheduler = taskScheduler;
+        this.validationService = validationService;
     }
 
     /**
@@ -188,7 +190,9 @@ public class JobDetailsController {
             List<Quote> acceptedQuotes = quoteService.getAcceptedQuotes(job.getId());
             Set<User> users = new HashSet<>();
             for (Quote quote : acceptedQuotes) {
-                users.add(quote.getUser());
+                if (quote.getRated()) {
+                    users.add(quote.getUser());
+                }
             }
 
             if (!users.isEmpty()) {
@@ -343,6 +347,7 @@ public class JobDetailsController {
         ObjectMapper mapper = new ObjectMapper();
         List<TradieRating> ratings = Arrays.asList(mapper.readValue(ratingsJson, TradieRating[].class));
         //Still need to save ratings
+        ratings = validationService.checkTradieRatings(ratings);
         return "redirect:" + request.getHeader("Referer");
     }
 }

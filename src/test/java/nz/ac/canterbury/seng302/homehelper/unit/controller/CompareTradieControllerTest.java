@@ -36,6 +36,8 @@ public class CompareTradieControllerTest {
     private User testUser;
     private User quote1Sender;
     private User quote2Sender;
+    private Quote quote1;
+    private Quote quote2;
 
     @BeforeEach
     public void setup() {
@@ -59,11 +61,11 @@ public class CompareTradieControllerTest {
 
         quote1Sender = new User("1", "last", "1@doe.nz", "P4$$word", null, null);
         quote2Sender = new User("2", "last", "2@doe.nz", "P4$$word", null, null);
-        Quote q1 = new Quote("", "", quote1Sender.getEmail(), "", "");
-        q1.setUser(quote1Sender);
-        Quote q2 = new Quote("", "", quote2Sender.getEmail(), "", "");
-        q2.setUser(quote2Sender);
-        testJob.setQuotes(List.of(q1, q2));
+        quote1= new Quote("", "", quote1Sender.getEmail(), "", "");
+        quote1.setUser(quote1Sender);
+        quote2 = new Quote("", "", quote2Sender.getEmail(), "", "");
+        quote2.setUser(quote2Sender);
+        testJob.setQuotes(List.of(quote1, quote2));
 
         when(jobService.getJobById(testJob.getId())).thenReturn(testJob);
 

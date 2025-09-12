@@ -46,8 +46,7 @@ public class CompareTradieController {
     public String getCompareTradiesPage(
             @RequestParam(name = "jobId") Long jobId,
             Principal principal,
-            Model model
-    ) {
+            Model model) {
         List<RenovationRecord> headerRecords;
         Job job;
         User user;
@@ -59,7 +58,7 @@ public class CompareTradieController {
                 return "error";
             }
         } catch (NullPointerException e) {
-            return "redirect:/login";
+            return "error";
         }
         List<Quote> quotes = job.getQuotes();
         List<User> quoteSenders = new ArrayList<>();

@@ -323,8 +323,6 @@ public class JobDetailsController {
             HttpServletRequest request, RedirectAttributes redirectAttributes) throws JsonProcessingException {
         logger.info("POST /rate-tradie");
         ObjectMapper mapper = new ObjectMapper();
-
-        System.out.println(ratingsJson);
         List<TradieRating> ratings = Arrays.asList(mapper.readValue(ratingsJson, TradieRating[].class));
         //Still need to save ratings
         return "redirect:" + request.getHeader("Referer");

@@ -289,6 +289,26 @@ public class DataLoader implements CommandLineRunner {
                 q2.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
                 quoteService.addQuote(q2);
             }
+
+            //Add quote from new tradie to check rating multiple tradies
+            if (userService.getUser("tradie@jack.com") == null) {
+                String hashedPassword = passwordEncoder.encode("P4$$word");
+                User newUser = new User("Tradie", "Jack", "tradie@jack.com", hashedPassword, null, null);
+                newUser.setStreetAddress("123 ABC Street");
+                newUser.setSuburb("Epsom");
+                newUser.setCity("Auckland");
+                newUser.setPostcode("1010");
+                newUser.setCountry("New Zealand");
+                newUser.grantAuthority("ROLE_USER");
+                userService.addUser(newUser);
+            }
+            User jack = userService.getUser("tradie@jack.com");
+            Quote jackQuote = new Quote("100", "12", "tradie@jack.com", "654321", "Quote");
+            jackQuote.setJob(jobService.getJobById(2));
+            jackQuote.setUser(jack);
+            jackQuote.setStatus("Accepted");
+            quoteService.addQuote(jackQuote);
+
         }
     }
 }

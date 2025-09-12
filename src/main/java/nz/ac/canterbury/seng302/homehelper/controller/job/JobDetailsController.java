@@ -321,11 +321,20 @@ public class JobDetailsController {
                 +"#nav-quotes";
     }
 
+    /**
+     * Gets the ratings for the tradies from the user
+     * @param ratingsJson The ratings of the tradies from the user in a JSON string in a structure which has the tradie
+     * ID and the rating
+     * @param principal the currently authenticated user
+     * @param request HttpServletRequest of session
+     * @return Returns use to the page that they changed the status if the job from
+     * @throws JsonProcessingException Needed when using the mapper to parse JSON string
+     */
     @PostMapping("/rate-tradie")
     public String rateTradie(
             @RequestParam(name = "ratings") String ratingsJson,
             Principal principal,
-            HttpServletRequest request, RedirectAttributes redirectAttributes) throws JsonProcessingException {
+            HttpServletRequest request) throws JsonProcessingException {
         logger.info("POST /rate-tradie");
         ObjectMapper mapper = new ObjectMapper();
         List<TradieRating> ratings = Arrays.asList(mapper.readValue(ratingsJson, TradieRating[].class));

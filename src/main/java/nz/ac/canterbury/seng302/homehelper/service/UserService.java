@@ -24,8 +24,6 @@ import java.util.*;
 @Service
 public class UserService {
     private final QuoteRepository quoteRepository;
-    private final JobRepository jobRepository;
-    private final JobService jobService;
     Logger logger = LoggerFactory.getLogger(UserService.class);
     private static final long TEN_MINUTES = 600000; // in milliseconds
 
@@ -52,7 +50,7 @@ public class UserService {
     private final RecentRenovationRepository recentRenovationRepository;
 
     @Autowired
-    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler, LocationService locationService, RenovationRecordService renovationRecordService, RenovationRecordRepository renovationRecordRepository, RecentRenovationRepository recentRenovationRepository, QuoteRepository quoteRepository, JobRepository jobRepository, JobService jobService) {
+    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler, LocationService locationService, RenovationRecordService renovationRecordService, RenovationRecordRepository renovationRecordRepository, RecentRenovationRepository recentRenovationRepository, QuoteRepository quoteRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
         this.validationService = validationService;
@@ -62,8 +60,6 @@ public class UserService {
         this.renovationRecordRepository = renovationRecordRepository;
         this.recentRenovationRepository = recentRenovationRepository;
         this.quoteRepository = quoteRepository;
-        this.jobRepository = jobRepository;
-        this.jobService = jobService;
     }
 
     /**

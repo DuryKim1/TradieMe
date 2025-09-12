@@ -334,6 +334,8 @@
                                     <div class="modal-body">
                                         <h6 th:text="'For: ' + ${quote.getJob().getName()}"></h6>
                                         <h6 th:text="'By: ' + ${quote.getUser().getFirstName()} + ' ' + ${quote.getUser().getLastName()}"></h6>
+                                        <a th:text="'Go to ' + ${quote.getUser().getFirstName()} + '\'s Profile'"
+                                           th:href="@{/profile(userId=${quote.getUser().getId()})}">Go to Profile</a>
                                         <h6 th:text="${quote.getDescription()}"></h6>
                                         <h6 th:text="'Email: ' + ${quote.getEmail()}"></h6>
                                     </div>

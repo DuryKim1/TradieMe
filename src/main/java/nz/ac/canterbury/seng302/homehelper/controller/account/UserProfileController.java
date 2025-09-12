@@ -6,8 +6,6 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,36 +36,28 @@ public class UserProfileController {
     public String profile(@RequestParam(name = "userId", required = false) Long userId,
                           Principal principal, Model model) {
         logger.info("GET /profile");
-        User user;
-        if (userId != null) {
-            user = userService.getUserById(userId);
-            model.addAttribute("usersProfile", false);
+
+        String email = principal.getName();
+        User viewingUser = userService.getUser(email);
+        User profileUser = userService.getUserById(userId);
+
+        if (profileUser == viewingUser) {
+            model.addAttribute("ownProfile", true);
         } else {
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            String email = authentication.getName();
-            user = userService.getUser(email);
-            model.addAttribute("usersProfile", true);
+            model.addAttribute("ownProfile", false);
+        }
+        model.addAttribute("profileUser", profileUser);
+        if (profileUser.getProfilePicture() != null) {
+            model.addAttribute("profileUserImage", "/profileImages/" + profileUser.getProfilePicture());
         }
 
-        model.addAttribute("email", user.getEmail());
-        model.addAttribute("firstName", user.getFirstName());
-        model.addAttribute("lastName", user.getLastName());
-        model.addAttribute("streetAddress", user.getStreetAddress());
-        model.addAttribute("suburb", user.getSuburb());
-        model.addAttribute("city", user.getCity());
-        model.addAttribute("postcode", user.getPostcode());
-        model.addAttribute("country", user.getCountry());
-        model.addAttribute("creationDate", user.getCreatedTimestamp());
         model.addAttribute("loggedIn", principal != null);
-        if (principal != null) {
-            model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
+        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(email));
+        model.addAttribute("user", viewingUser);
+        if (viewingUser.getProfilePicture() != null) {
+            model.addAttribute("profileImage", "/profileImages/" + viewingUser.getProfilePicture());
         }
 
-
-        if (user.getProfilePicture() != null) {
-            model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
-        }
-        model.addAttribute("loggedIn", principal != null);
         return "userProfileTemplate";
     }
 }

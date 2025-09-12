@@ -92,6 +92,7 @@ public class JobListingController {
         List<Integer> pages = jobService.getPageListPosted(jobPage, filteredJobs);
         List<Job> paginatedJobs = jobService.getPostedJobPages(jobPage, filteredJobs);
 
+        model.addAttribute("user", user);
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
@@ -108,6 +109,8 @@ public class JobListingController {
         model.addAttribute("cityFilter", cityFilter != null ? cityFilter : "");
         model.addAttribute("suburbFilter", suburbFilter != null ? suburbFilter : "");
         model.addAttribute("citySuburb", citySuburbs);
+
+        model.addAttribute("user", user);
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }

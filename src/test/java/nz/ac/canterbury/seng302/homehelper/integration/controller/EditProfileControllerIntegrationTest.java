@@ -92,7 +92,7 @@ public class EditProfileControllerIntegrationTest {
                         .param("country", "")
                         .principal(authentication))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:./profile"));
+                .andExpect(view().name("redirect:./profile?userId="+testUser.getId()));
 
         verify(userRepository).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), updatedUser.getLastName(), updatedUser.getProfilePicture());
     }
@@ -138,7 +138,7 @@ public class EditProfileControllerIntegrationTest {
                         .param("postcode", "")
                         .param("country", ""))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:./profile"));
+                .andExpect(view().name("redirect:./profile?userId="+testUser.getId()));
 
         verify(userRepository).updateDetails(testUser.getId(), updatedUser.getEmail(), updatedUser.getFirstName(), "", updatedUser.getProfilePicture());
     }

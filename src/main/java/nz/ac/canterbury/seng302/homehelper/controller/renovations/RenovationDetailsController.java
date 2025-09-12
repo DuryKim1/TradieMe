@@ -60,6 +60,7 @@ public class RenovationDetailsController {
             Principal principal) {
         logger.info("GET /my-renovations/details");
 
+        User user = userService.getUser(principal.getName());
         try {
             boolean publicUser = false;
             RenovationRecord record = renovationRecordService.getRecordById(recordId);
@@ -68,7 +69,7 @@ public class RenovationDetailsController {
                 publicUser = true;
             }
 
-            User user = userService.getUser(principal.getName());
+
             userService.updateRecentRenovations(user, record);
             Slice<Job> jobSlice = jobService.getJobPages(jobPage, record, filter);
             List<Integer> jobPages = jobService.getPageList(jobPage, record, filter);
@@ -135,6 +136,7 @@ public class RenovationDetailsController {
             model.addAttribute("jobWasModified", jobService.jobsWereModified(jobs));
             model.addAttribute("isQuotedJob", jobs.stream().map(j -> false).toList());
 
+            model.addAttribute("user", user);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
@@ -143,6 +145,7 @@ public class RenovationDetailsController {
         } catch (IllegalArgumentException | NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -166,6 +169,7 @@ public class RenovationDetailsController {
             @RequestParam(name = "filter") String filter,
             Model model,
             Principal principal) {
+        User user = userService.getUser(principal.getName());
         try {
             RenovationRecord record = renovationRecordService.getRecordById(recordId);
             return "redirect:/my-renovations/details?recordId="+recordId
@@ -175,6 +179,7 @@ public class RenovationDetailsController {
         } catch (Exception e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -208,6 +213,7 @@ public class RenovationDetailsController {
             Principal principal) {
         logger.info("POST /my-renovations/details");
 
+        User user = userService.getUser(principal.getName());
         try {
             RenovationRecord record = renovationRecordService.getRecordById(recordId);
             List<Integer> pages = jobService.getPageList(currentJobPageNumber, record, filter);
@@ -232,6 +238,7 @@ public class RenovationDetailsController {
         } catch (Exception e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -256,6 +263,7 @@ public class RenovationDetailsController {
             HttpServletRequest request) {
         logger.info("POST /my-renovations/details/update-public-status");
 
+        User user = userService.getUser(principal.getName());
         try {
             RenovationRecord record = renovationRecordService.getRecordById(recordId);
             record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
@@ -265,6 +273,7 @@ public class RenovationDetailsController {
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -295,6 +304,7 @@ public class RenovationDetailsController {
                          RedirectAttributes redirectAttributes) {
         logger.info("POST /my-renovations/details/add-tag");
 
+        User user = userService.getUser(principal.getName());
         try {
             RenovationRecord record = renovationRecordService.getRecordById(recordId);
             if (!record.getUserEmail().equals(principal.getName())) {
@@ -327,6 +337,7 @@ public class RenovationDetailsController {
         } catch (Exception e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }

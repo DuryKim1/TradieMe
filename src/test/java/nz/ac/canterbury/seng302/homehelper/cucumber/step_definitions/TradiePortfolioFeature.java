@@ -1,0 +1,129 @@
+package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
+
+import io.cucumber.java.Before;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import nz.ac.canterbury.seng302.homehelper.controller.account.UserProfileController;
+import nz.ac.canterbury.seng302.homehelper.controller.quote.SubmitQuoteController;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.security.Principal;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+@SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
+public class TradiePortfolioFeature {
+    @Autowired
+    private MockMvc mockMvc;
+    @Autowired
+    private UserProfileController userProfileController;
+    @Autowired
+    private SubmitQuoteController submitQuoteController;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private RenovationRecordService renovationRecordService;
+    @Autowired
+    private QuoteService quoteService;
+    @Autowired
+    private JobService jobService;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private RenovationRecordRepository renovationRecordRepository;
+    @Autowired
+    private QuoteRepository quoteRepository;
+    @Autowired
+    private JobRepository jobRepository;
+    @Autowired
+    private Principal principal1;
+    @Autowired
+    private Principal principal2;
+
+    private User user1;
+    private User user2;
+    private Job postedJob;
+    private RenovationRecord record;
+    private MvcResult mvcResult;
+
+    @Before("@TradiePortfolio")
+    public void setup() {
+        userRepository.deleteAll();
+        renovationRecordRepository.deleteAll();
+        quoteRepository.deleteAll();
+        jobRepository.deleteAll();
+
+        user1 = new User("John", "Doe", "john@doe.nz", "P4$$word", null, null);
+        user1.setId(1L);
+        user2 = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        user2.setId(2L);
+        userService.addUser(user1);
+        userService.addUser(user2);
+        when(principal1.getName()).thenReturn("john@doe.nz");
+        when(principal2.getName()).thenReturn("jane@doe.nz");
+
+        record = new RenovationRecord("Record", "Record", List.of(), "john@doe.nz");
+        record.setCity("Auckland");
+        record.setSuburb("Auckland Central");
+        renovationRecordService.addRenovationRecord(record);
+
+        postedJob = new Job("Job", "Job", "02/02/2026", "01/01/2026");
+        postedJob.setId(1L);
+        postedJob.setIsPosted(true);
+        postedJob.setExpenses(null);
+        postedJob.setRenovationRecord(record);
+        jobService.addJob(postedJob);
+    }
+
+    @Given("I have sent a quote to a renovators posted job")
+    public void i_have_sent_a_quote_to_a_renovators_posted_job() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(submitQuoteController).build();
+        mockMvc.perform(post("/submit-quote")
+                .param("jobId", postedJob.getId().toString())
+                .param("price", "")
+                .param("workTime", "10")
+                .param("email", "jane@doe.nz")
+                .param("phoneNumber", "1234")
+                .param("description", "Hi")
+                .principal(principal2));
+    }
+
+    @When("the renovator clicks on the link to my profile")
+    public void the_renovator_clicks_on_the_link_to_my_profile() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(userProfileController).build();
+        mvcResult = mockMvc.perform(get("/profile")
+                    .param("userId", user2.getId().toString())
+                    .principal(principal1))
+                .andExpect(view().name("userProfileTemplate"))
+                .andReturn();
+    }
+
+    @Then("the renovator can see my profile")
+    public void the_renovator_can_see_my_profile() {
+        boolean ownProfile = (boolean) mvcResult.getModelAndView().getModel().get("ownProfile");
+        assertFalse(ownProfile);
+        User user = (User) mvcResult.getModelAndView().getModel().get("profileUser");
+        assertEquals(user2.getId(), user.getId());
+    }
+}

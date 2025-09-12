@@ -74,6 +74,7 @@ public class EditProfileController {
         model.addAttribute("city", user.getCity());
         model.addAttribute("postcode", user.getPostcode());
         model.addAttribute("country", user.getCountry());
+        model.addAttribute("user", user);
         if (user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
@@ -124,7 +125,7 @@ public class EditProfileController {
             }
 
             logger.info("Updated Authentication: " + SecurityContextHolder.getContext().getAuthentication().getPrincipal());
-            return "redirect:./profile";
+            return "redirect:./profile?userId="+user.getId();
         } catch (IllegalArgumentException e) {
             logger.info("Exception caught");
             model.addAttribute("userId", userId);

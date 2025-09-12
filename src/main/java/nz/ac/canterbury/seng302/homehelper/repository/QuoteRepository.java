@@ -48,7 +48,7 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
      * @return a list of jobs that will either have nothing in it or have a job in it if that job was completed and this
      * quote was accepted
      */
-    @Query("SELECT q.job FROM Quote q WHERE q.id = :id AND q.job.status = 'Completed'")
+    @Query("SELECT q.job FROM Quote q WHERE q.id = :id AND q.status = 'Accepted' AND q.job.status = 'Completed'")
     List<Job> findCompletedJobs(Long id);
 
     /**

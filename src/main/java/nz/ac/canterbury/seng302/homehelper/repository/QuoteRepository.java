@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -49,6 +50,9 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
     @Query ("DELETE FROM Quote q WHERE q.id = :id")
     void deleteQuoteById(Long id);
 
+    @Query(value = "SELECT * from quote where job_id = :jobId and status = 'Accepted'", nativeQuery = true)
+    List<Quote> findAllByJobIdAndStatus(Long jobId);
 
 
+    Long job(Job job);
 }

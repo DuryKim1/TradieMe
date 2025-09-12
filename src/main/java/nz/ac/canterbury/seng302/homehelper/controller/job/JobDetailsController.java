@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.job;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
@@ -13,11 +15,11 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.time.Instant;
-import java.util.Objects;
-import java.util.List;
+import java.util.*;
 
 @Controller
 public class JobDetailsController {
@@ -175,12 +177,26 @@ public class JobDetailsController {
             @RequestParam(name = "jobId") long jobId,
             @RequestParam(name = "newJobStatus") String newJobStatus,
             Principal principal,
-            HttpServletRequest request) {
+            HttpServletRequest request, RedirectAttributes redirectAttributes) {
         logger.info("POST /my-renovations/update-job-state");
 
         Job job = jobService.getJobById(jobId);
         jobService.editJobStatus(job, newJobStatus);
         userService.addJobToUsersMostRecent(userService.getUser(principal.getName()).getId(), job);
+
+        if (newJobStatus.equals("Completed")) {
+            List<Quote> acceptedQuotes = quoteService.getAcceptedQuotes(job.getId());
+            Set<User> users = new HashSet<>();
+            for (Quote quote : acceptedQuotes) {
+                users.add(quote.getUser());
+            }
+
+            if (!users.isEmpty()) {
+                redirectAttributes.addFlashAttribute("tradies", users);
+                redirectAttributes.addFlashAttribute("showCompletedModal", true);
+            }
+
+        }
 
         return "redirect:" + request.getHeader("Referer");
     }
@@ -307,5 +323,26 @@ public class JobDetailsController {
                 +"&expensesPage="+expensesPage
                 +"&quotesPage="+quotesPage
                 +"#nav-quotes";
+    }
+
+    /**
+     * Gets the ratings for the tradies from the user
+     * @param ratingsJson The ratings of the tradies from the user in a JSON string in a structure which has the tradie
+     * ID and the rating
+     * @param principal the currently authenticated user
+     * @param request HttpServletRequest of session
+     * @return Returns use to the page that they changed the status if the job from
+     * @throws JsonProcessingException Needed when using the mapper to parse JSON string
+     */
+    @PostMapping("/rate-tradie")
+    public String rateTradie(
+            @RequestParam(name = "ratings") String ratingsJson,
+            Principal principal,
+            HttpServletRequest request) throws JsonProcessingException {
+        logger.info("POST /rate-tradie");
+        ObjectMapper mapper = new ObjectMapper();
+        List<TradieRating> ratings = Arrays.asList(mapper.readValue(ratingsJson, TradieRating[].class));
+        //Still need to save ratings
+        return "redirect:" + request.getHeader("Referer");
     }
 }

@@ -1,12 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.Before;
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.account.UserProfileController;
 import nz.ac.canterbury.seng302.homehelper.controller.quote.SubmitQuoteController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
@@ -17,6 +19,7 @@ import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -65,6 +68,7 @@ public class TradiePortfolioFeature {
     private User user2;
     private Job postedJob;
     private RenovationRecord record;
+    private Quote quote;
     private MvcResult mvcResult;
 
     @Before("@TradiePortfolio")
@@ -94,6 +98,10 @@ public class TradiePortfolioFeature {
         postedJob.setExpenses(null);
         postedJob.setRenovationRecord(record);
         jobService.addJob(postedJob);
+
+        quote = new Quote();
+        quote.setUser(user1);
+        quote.setJob(postedJob);
     }
 
     @Given("I have sent a quote to a renovators posted job")
@@ -126,4 +134,20 @@ public class TradiePortfolioFeature {
         User user = (User) mvcResult.getModelAndView().getModel().get("profileUser");
         assertEquals(user2.getId(), user.getId());
     }
+
+    @When("the renovator accepts my quote")
+    public void the_renovator_accepts_my_job() throws Exception {
+        quote.setStatus("Accepted");
+    }
+
+    @And("the renovator sets the job to completed")
+    public void the_renovator_sets_the_job_to_completed() throws Exception {
+        postedJob.setStatus("Completed");
+    }
+
+    @Then("the completed job is added to my profile")
+    public void the_completed_job_is_added_to_my_profile() throws Exception {
+        Assertions.assertEquals(userService.getCompletedJobsUserHasWorkedOn(user1.getId()), List.of(postedJob));
+    }
+
 }

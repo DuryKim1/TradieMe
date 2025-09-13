@@ -148,6 +148,10 @@ public class Job {
 
     public void removeExpense(Expense expense) {this.expenses.remove(expense);}
 
+    public List<Quote> getQuotes() {return quotes;}
+
+    public void setQuotes(List<Quote> quotes) {this.quotes = quotes;}
+
     public LocalDateTime getLastUpdated() {return lastUpdated;}
 
     public void setLastUpdated(LocalDateTime lastUpdated) {this.lastUpdated = lastUpdated;}

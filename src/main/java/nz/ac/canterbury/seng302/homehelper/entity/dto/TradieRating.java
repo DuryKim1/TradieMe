@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.entity;
+package nz.ac.canterbury.seng302.homehelper.entity.dto;
 
 /**
  * DTO class for tradie ratings

@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.repository.RatingRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.TradieRating;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,8 +70,6 @@ public class JobDetailsController {
 
         String userEmail = principal.getName();
         User user = userService.getUser(userEmail);
-        System.out.println(user.getReceivedRatings());
-        System.out.println(user.getSentRatings());
         try {
             boolean publicUser = false;
             Job job = jobService.getJobById(jobId);
@@ -349,8 +347,6 @@ public class JobDetailsController {
 
         ObjectMapper mapper = new ObjectMapper();
         List<TradieRating> tradieRatings = Arrays.asList(mapper.readValue(ratingsJson, TradieRating[].class));
-        System.out.println(ratingsJson);
-        System.out.println(tradieRatings);
         for (TradieRating tradieRating : tradieRatings) {
             User tradie = userService.getUserById(tradieRating.getTradieId());
             User sendingUser = userService.getUser(principal.getName());

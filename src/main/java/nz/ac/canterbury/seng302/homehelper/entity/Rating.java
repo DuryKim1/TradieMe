@@ -2,6 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+/**
+ * Entity class reflecting a rating for a tradie user
+ */
 @Entity
 public class Rating {
     @Id

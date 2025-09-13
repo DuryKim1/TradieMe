@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -13,7 +15,7 @@ import java.nio.file.StandardCopyOption;
 
 @Service
 public class ImageService {
-
+    Logger logger = LoggerFactory.getLogger(RenovationRecordService.class);
     UserService userService;
     ValidationService validationService;
 
@@ -53,7 +55,7 @@ public class ImageService {
 
         Path filePath = uploadPath.resolve(uniqueFileName);
         Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-        System.out.println("Saving image at: " + filePath.toAbsolutePath());
+        logger.info("Saving image at: {}", filePath.toAbsolutePath());
         userService.updateDetails(user.getId(), user.getEmail(), user.getFirstName(), user.getLastName(), uniqueFileName);
     }
 }

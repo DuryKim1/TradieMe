@@ -144,7 +144,6 @@ public class JobListingController {
                 jobDueDate
         );
 
-        System.out.println(newPageNumber);
         try {
             List<Job> filteredJobs = jobService.getFilteredJobs(filter);
             List<Integer> pages = jobService.getPageListPosted(currentPageNumber, filteredJobs);

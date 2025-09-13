@@ -357,7 +357,6 @@ public class JobDetailsControllerIntegrationTest {
         for (int i = 0; i < ratings.size(); i++) {
             assertEquals(ratingValue, ratings.get(i).getRating());
             assertEquals(user1, ratings.get(i).getSendingUser());
-            System.out.println(users.get(i).getFirstName());
             assertEquals(users.get(i), ratings.get(i).getReceivingUser());
         }
     }

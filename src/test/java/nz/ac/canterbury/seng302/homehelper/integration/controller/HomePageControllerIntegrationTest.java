@@ -203,7 +203,6 @@ public class HomePageControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
 
-        System.out.println(mvcResult.getModelAndView().getModel().get("jobStatuses"));
         List<String> jobStatuses = (List<String>) mvcResult.getModelAndView().getModel().get("jobStatuses");
         assertTrue(jobStatuses.contains("Not Started"));
         assertTrue(jobStatuses.contains("Completed"));

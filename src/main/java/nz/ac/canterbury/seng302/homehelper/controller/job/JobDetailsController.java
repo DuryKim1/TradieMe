@@ -85,7 +85,7 @@ public class JobDetailsController {
             } else {
                 model.addAttribute("quoted", false);
             }
-            userService.addJobToUsersMostRecent(user.getId(), job);
+            userService.addJobToUsersMostRecent(user, job);
             model.addAttribute("job", job);
             model.addAttribute("jobId", job.getId());
             model.addAttribute("renovationRecord", job.getRenovationRecord());
@@ -186,7 +186,7 @@ public class JobDetailsController {
 
         Job job = jobService.getJobById(jobId);
         jobService.editJobStatus(job, newJobStatus);
-        userService.addJobToUsersMostRecent(userService.getUser(principal.getName()).getId(), job);
+        userService.addJobToUsersMostRecent(userService.getUser(principal.getName()), job);
 
         if (newJobStatus.equals("Completed")) {
             List<Quote> acceptedQuotes = quoteService.getAcceptedQuotes(job.getId());

@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.renovations;
 
 import jakarta.servlet.http.HttpSession;
-import nz.ac.canterbury.seng302.homehelper.entity.LocationQuery;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.LocationQuery;
 import nz.ac.canterbury.seng302.homehelper.service.LocationQueryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;

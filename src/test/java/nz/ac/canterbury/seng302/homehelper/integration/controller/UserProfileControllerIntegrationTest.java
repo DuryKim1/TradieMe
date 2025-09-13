@@ -1,11 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.account.UserProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,7 +38,7 @@ public class UserProfileControllerIntegrationTest {
     private User user1;
     private User user2;
 
-    @PostConstruct
+    @BeforeEach
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(userProfileController).build();
         user1 = new User("John", "Doe", "john@doe.nz", "P4$$word", null, null);

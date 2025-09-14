@@ -24,6 +24,7 @@
 </div>
 <script>
     // setup constants for the swiping functionality
+    const cardsFlyTo = -1500;
     const csrfToken = `[[${_csrf.token}]]`;
     const csrfHeader = `[[${_csrf.headerName}]]`;
     const pagePosOffsetRatio = 0.15;
@@ -91,23 +92,27 @@
     document.addEventListener('mouseup', () => {
         if (isDraggingLeft) {
             if (getRotationAngle(leftCard) < 360 - angleRejectionThreshold) {
-                rejectQuote('left', `[[${quote1.getId()}]]`)
+                rejectQuote("left", `[[${quote1.getId()}]]`);
+                leftCard.style.left = `${cardsFlyTo}px`;
+            } else {
+                leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+                leftCard.style.transform = `rotate(0deg)`;
             }
             isDraggingLeft = false;
             leftCard.style.transition = 'left 0.3s ease, transform 0.3s ease';
             leftCard.style.cursor = 'grab';
-            leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
-            leftCard.style.transform = `rotate(0deg)`;
         }
         if (isDraggingRight) {
             if (getRotationAngle(rightCard) > angleRejectionThreshold) {
-                rejectQuote('right', `[[${quote2.getId()}]]`)
+                rejectQuote("right", `[[${quote2.getId()}]]`);
+                rightCard.style.right = `${cardsFlyTo}px`;
+            } else {
+                rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+                rightCard.style.transform = `rotate(0deg)`;
             }
             isDraggingRight = false;
             rightCard.style.transition = 'right 0.3s ease, transform 0.3s ease';
             rightCard.style.cursor = 'grab';
-            rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
-            rightCard.style.transform = `rotate(0deg)`;
         }
         document.body.style.userSelect = '';
     });

@@ -135,7 +135,7 @@ public class CompareTradieController {
                 String warning = "Job: "+job.getId()+" does not belong to the user: "+user.getEmail();
                 logger.warn(warning);
                 return ResponseEntity.badRequest().body("Error: Invalid data in patch request: "+ warning);
-            } else if (!side.equals("right")) {
+            } else if (!side.equals("right") && !isLeft) {
                 throw new Exception("Side is not valid (not 'left' or 'right')");
             }
 

@@ -9,7 +9,8 @@
     <title th:text="${profileUser.getFirstName()} + '\'s Profile'"></title>
     <style>
         .star-rating {
-            display: inline-block;
+            display: flex;
+            align-items: flex-end;
         }
 
         .star-rating label {
@@ -53,6 +54,7 @@
                     <label th:style="${profileUser.getAverageRating() >= 3} ? 'color: #ffc107;'">★</label>
                     <label th:style="${profileUser.getAverageRating() >= 4} ? 'color: #ffc107;'">★</label>
                     <label th:style="${profileUser.getAverageRating() >= 5} ? 'color: #ffc107;'">★</label>
+                    <div th:text="${#numbers.formatDecimal(profileUser.getAverageRating(), 1, 1)}"></div>
                 </div>
             </div>
         </div>

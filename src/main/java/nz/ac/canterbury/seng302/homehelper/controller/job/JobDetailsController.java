@@ -346,12 +346,11 @@ public class JobDetailsController {
             Principal principal,
             HttpServletRequest request) throws JsonProcessingException {
         logger.info("POST /rate-tradie");
-        System.out.println(jobId);
         ObjectMapper mapper = new ObjectMapper();
         List<TradieRating> ratings = Arrays.asList(mapper.readValue(ratingsJson, TradieRating[].class));
         //Still need to save ratings
-        ratings = validationService.checkTradieRatings(ratings);
-        for (TradieRating tradieRating : ratings) {
+        List<TradieRating> validRatings = validationService.checkTradieRatings(ratings);
+        for (TradieRating tradieRating : validRatings) {
             quoteService.setQuoteAsRated(jobId, tradieRating.getTradieId());
         }
         return "redirect:" + request.getHeader("Referer");

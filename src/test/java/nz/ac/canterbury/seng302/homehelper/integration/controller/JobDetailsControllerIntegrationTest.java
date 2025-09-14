@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.*;
@@ -12,6 +13,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -21,12 +24,11 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Stream;
 
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -35,6 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @ActiveProfiles("test")
 public class JobDetailsControllerIntegrationTest {
+    private static final Logger log = LoggerFactory.getLogger(JobDetailsControllerIntegrationTest.class);
     @Autowired
     private JobDetailsController jobDetailsController;
     @Autowired
@@ -72,8 +75,8 @@ public class JobDetailsControllerIntegrationTest {
         user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         when(principal.getName()).thenReturn("jane@doe.nz");
 
-        when(userService.getUser(any())).thenReturn(Mockito.mock(User.class));
-        when(userRepository.findById(any())).thenReturn(Optional.ofNullable(Mockito.mock(User.class)));
+        when(userService.getUser(any())).thenReturn(mock(User.class));
+        when(userRepository.findById(any())).thenReturn(Optional.ofNullable(mock(User.class)));
 
         renovationRecord = new RenovationRecord("Record", "Record", new ArrayList<>(), user.getEmail());
         job = new Job("Job", "Job", null, null);
@@ -94,7 +97,7 @@ public class JobDetailsControllerIntegrationTest {
         johnQuote.setStatus("Pending");
 
 
-        when(renovationRecordRepository.findRenovationRecordsByEmail(Mockito.anyString())).thenReturn(List.of(renovationRecord));
+        when(renovationRecordRepository.findRenovationRecordsByEmail(anyString())).thenReturn(List.of(renovationRecord));
         when(jobRepository.findById(job.getId())).thenReturn(Optional.of(job));
         when(quoteService.checkIfAlreadyQuoted(any(), any())).thenReturn(false);
     }
@@ -103,7 +106,7 @@ public class JobDetailsControllerIntegrationTest {
     public void getJobDetailsPage_JobExists_JobDetailsPageReturned() throws Exception {
         user.setId(123L);
         when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.ofNullable(job));
-        when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
+        when(userRepository.findByEmailContainingIgnoreCase(anyString())).thenReturn(user);
         when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
 
 
@@ -290,4 +293,45 @@ public class JobDetailsControllerIntegrationTest {
         Assertions.assertEquals("Quote", expense.getCategory());
         Assertions.assertEquals("Quote from Jane Doe", expense.getDescription());
     }
+
+//    @Test
+//    public void rateTradie() throws Exception {
+//
+//        List<TradieRating> mockedRatings = new ArrayList<>();
+//        TradieRating tradieRating1 = new TradieRating();
+//        tradieRating1.setRating(0);
+//        tradieRating1.setTradieId(1L);
+//        mockedRatings.add(tradieRating1);
+//        TradieRating tradieRating2 = new TradieRating();
+//        tradieRating2.setRating(4);
+//        tradieRating2.setTradieId(1L);
+//        mockedRatings.add(tradieRating2);
+//        TradieRating tradieRating3 = new TradieRating();
+//        tradieRating3.setRating(-1);
+//        tradieRating3.setTradieId(1L);
+//        mockedRatings.add(tradieRating3);
+//        TradieRating tradieRating4 = new TradieRating();
+//        tradieRating4.setRating(6);
+//        tradieRating4.setTradieId(1L);
+//        mockedRatings.add(tradieRating4);
+//
+//        ObjectMapper mapper = mock(ObjectMapper.class);
+//        String ratingsJson = "json";
+//
+//        when(mapper.readValue(anyString(), eq(TradieRating[].class)))
+//                .thenReturn(mockedRatings.toArray(new TradieRating[0]));
+//
+//        mockMvc.perform(post("/my-renovations/job-details/rate-tradie")
+//                .param("ratings", ratingsJson)
+//                .param("jobId", "1")
+//                .principal(principal)
+//                .header("Referer", "http://localhost/somePage"))
+//        .andExpect(status().is3xxRedirection());
+//
+//        ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
+//        Mockito.verify(quoteRepository).save(quoteCaptor.capture());
+//
+//        Quote quote = quoteCaptor.getValue();
+//        Assertions.assertTrue(quote.getRated());
+//    }
 }

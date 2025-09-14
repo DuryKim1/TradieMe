@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
+import nz.ac.canterbury.seng302.homehelper.entity.TradieRating;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
@@ -14,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -90,5 +92,21 @@ public class QuoteServiceTest {
         quoteService.retractQuote(quote);
         verify(quoteRepository).deleteQuoteById(1L);
     }
+
+    @Test
+    public void setQuoteAsRated() {
+        Quote quote = new Quote("10", "12", "email@example.com", "1234567890", "Quote");
+        User user = new User("Jane", "Doe", "jane@example.com", "Pass", null, null);
+        user.setId(1L);
+        quote.setUser(user);
+
+        when(quoteService.getAcceptedQuotes(1L)).thenReturn(List.of(quote));
+        when(quoteRepository.save(quote)).thenReturn(quote);
+
+        quoteService.setQuoteAsRated(1L, 1L);
+        Assertions.assertTrue(quote.getRated());
+    }
+
+
 }
 

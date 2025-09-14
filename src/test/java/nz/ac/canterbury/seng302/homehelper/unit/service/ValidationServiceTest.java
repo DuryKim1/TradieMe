@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.TradieRating;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
@@ -12,10 +13,7 @@ import org.springframework.mock.web.MockMultipartFile;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Stream;
 
 public class ValidationServiceTest {
@@ -735,6 +733,34 @@ public class ValidationServiceTest {
     @MethodSource("invalidPositiveNumberStrings")
     void checkInvalidPositiveNumberString_invalidPositiveNumber_ReturnsFalse(String positiveNumberString) {
         Assertions.assertFalse(validationService.checkPositiveNumber(positiveNumberString));
+    }
+
+    @Test
+    public void submitRatings_ShouldNotReturnZeroRatings() {
+        User user = new User("Jane", "Doe", "jane@example.com", "Pass", null, null);
+        user.setId(1L);
+        List<TradieRating> tradieRatings = new ArrayList<>();
+        TradieRating tradieRating1 = new TradieRating();
+        tradieRating1.setRating(0);
+        tradieRating1.setTradieId(1L);
+        tradieRatings.add(tradieRating1);
+        TradieRating tradieRating2 = new TradieRating();
+        tradieRating2.setRating(4);
+        tradieRating2.setTradieId(1L);
+        tradieRatings.add(tradieRating2);
+        TradieRating tradieRating3 = new TradieRating();
+        tradieRating3.setRating(-1);
+        tradieRating3.setTradieId(1L);
+        tradieRatings.add(tradieRating3);
+        TradieRating tradieRating4 = new TradieRating();
+        tradieRating4.setRating(6);
+        tradieRating4.setTradieId(1L);
+        tradieRatings.add(tradieRating4);
+
+
+        List<TradieRating> expectedTradieRatings = List.of(tradieRating2);
+        List<TradieRating> resultTradieRatings = validationService.checkTradieRatings(tradieRatings);
+        Assertions.assertEquals(expectedTradieRatings, resultTradieRatings);
     }
 
 }

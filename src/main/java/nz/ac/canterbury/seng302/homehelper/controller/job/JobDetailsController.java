@@ -190,7 +190,7 @@ public class JobDetailsController {
             List<Quote> acceptedQuotes = quoteService.getAcceptedQuotes(job.getId());
             Set<User> users = new HashSet<>();
             for (Quote quote : acceptedQuotes) {
-                if (quote.getRated()) {
+                if (!quote.getRated()) {
                     users.add(quote.getUser());
                 }
             }
@@ -198,6 +198,7 @@ public class JobDetailsController {
             if (!users.isEmpty()) {
                 redirectAttributes.addFlashAttribute("tradies", users);
                 redirectAttributes.addFlashAttribute("showCompletedModal", true);
+                redirectAttributes.addFlashAttribute("completedJobId", jobId);
             }
 
         }
@@ -341,13 +342,18 @@ public class JobDetailsController {
     @PostMapping("/rate-tradie")
     public String rateTradie(
             @RequestParam(name = "ratings") String ratingsJson,
+            @RequestParam(name = "jobId") Long jobId,
             Principal principal,
             HttpServletRequest request) throws JsonProcessingException {
         logger.info("POST /rate-tradie");
+        System.out.println(jobId);
         ObjectMapper mapper = new ObjectMapper();
         List<TradieRating> ratings = Arrays.asList(mapper.readValue(ratingsJson, TradieRating[].class));
         //Still need to save ratings
         ratings = validationService.checkTradieRatings(ratings);
+        for (TradieRating tradieRating : ratings) {
+            quoteService.setQuoteAsRated(jobId, tradieRating.getTradieId());
+        }
         return "redirect:" + request.getHeader("Referer");
     }
 }

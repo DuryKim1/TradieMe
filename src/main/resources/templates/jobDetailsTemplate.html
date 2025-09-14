@@ -132,7 +132,7 @@
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
-<div th:if="${tradies != null}" th:replace="~{fragments/rateTradiesModal :: rateTradiesModal(${tradies}, false)}"></div>
+<div th:if="${tradies != null}" th:replace="~{fragments/rateTradiesModal :: rateTradiesModal(${tradies}, false, ${jobId})}"></div>
 <div class="container rounded" style="min-height: 87vh">
 
     <div class="d-flex flex-wrap align-items-start" style="margin-bottom: -10px">

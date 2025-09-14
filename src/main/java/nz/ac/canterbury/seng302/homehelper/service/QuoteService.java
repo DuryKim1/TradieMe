@@ -262,4 +262,14 @@ public class QuoteService {
         return quoteRepository.findAllByJobIdAndStatus(jobId);
     }
 
+    public void setQuoteAsRated(Long jobId, Long tradieId) {
+        List<Quote> acceptedQuotes = getAcceptedQuotes(jobId);
+        for (Quote quote : acceptedQuotes) {
+            if (quote.getUser().getId().equals(tradieId)) {
+                quote.setRated(true);
+                quoteRepository.save(quote);
+            }
+        }
+    }
+
 }

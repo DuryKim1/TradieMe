@@ -6,10 +6,10 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.account.UserProfileController;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
+import nz.ac.canterbury.seng302.homehelper.entity.Rating;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RatingRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RatingService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +18,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
-import java.util.Optional;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
@@ -63,13 +63,26 @@ public class TradieRatingFeature {
         userService.addUser(receivingUser);
     }
 
-    @Given("I submit a rating of {int} to a tradie that has no ratings")
-    public void i_submit_a_rating_of_to_a_tradie_that_has_no_ratings(Integer rating) throws Exception {
+    @Given("A tradie has no ratings")
+    public void a_tradie_has_no_ratings() {
+        assertEquals(0, receivingUser.getReceivedRatings().size());
+    }
+
+    @Given("A tradie has a rating of {int}")
+    public void a_tradie_has_a_rating_of(Integer ratingValue) {
+        Rating rating = new Rating(ratingValue, receivingUser, null);
+        ratingService.addRating(rating);
+        receivingUser.setReceivedRatings(List.of(rating));
+        assertEquals(1, receivingUser.getReceivedRatings().size());
+    }
+
+    @Given("I submit a rating of {int} to a tradie")
+    public void i_submit_a_rating_of_to_a_tradie(Integer rating) throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
         String ratingJson = "[{\"tradieId\": \""+receivingUser.getId()+"\", \"rating\": \""+rating+"\"}]";
         mockMvc.perform(post("/rate-tradie")
-                    .param("ratings", ratingJson)
-                    .principal(principal))
+                        .param("ratings", ratingJson)
+                        .principal(principal))
                 .andExpect(status().is3xxRedirection());
     }
 
@@ -84,9 +97,9 @@ public class TradieRatingFeature {
                 .andReturn();
     }
 
-    @Then("The average rating on their profile page is {int}")
-    public void the_average_rating_on_their_profile_page_is(Integer rating) {
+    @Then("The average rating on their profile page is {double}")
+    public void the_average_rating_on_their_profile_page_is(double rating) {
         User tradie = (User) mvcResult.getModelAndView().getModel().get("profileUser");
-        assertEquals((double) rating, tradie.getAverageRating());
+        assertEquals(rating, tradie.getAverageRating());
     }
 }

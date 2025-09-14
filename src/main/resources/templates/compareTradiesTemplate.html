@@ -8,7 +8,7 @@
     <link th:href="@{/css/body.css}" rel="stylesheet">
     <title>Comparing Tradies</title>
 </head>
-<body>
+<body style="overflow-x: hidden;">
 <div th:replace="~{fragments/header :: header}"></div>
 <div class="flex-wrap rounded container d-flex justify-content-center" style="padding: 5px 5px; width: 55vw">
     <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
@@ -16,9 +16,93 @@
 </div>
 <div class="container-fluid text-center">
     <div class="d-flex justify-content-center gap-lg-5">
-        <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1})}"></div>
-        <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2})}"></div>
+        <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1}, true)}"></div>
+        <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2}, false)}"></div>
     </div>
 </div>
+<script>
+    // setup constants for the swiping functionality
+    const pagePosOffsetRatio = 0.15;
+    const rightCardShift = 0.38;
+    const angleScalar = 3;
+    const leftCard = document.getElementById("leftTradieCard");
+    const rightCard = document.getElementById("rightTradieCard");
+    // setup variables for the swiping functionality
+    let isDraggingLeft = false;
+    let isDraggingRight = false;
+    let offsetLeftX, offsetRightX;
+    let xMaxRatio = leftCard.getBoundingClientRect().left / window.innerWidth;
+    let xMax = window.innerWidth * xMaxRatio;
+    // !!! Sets the positions of the cards. This will be important if you try to change spacings.
+    leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+    rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+    // animations of cards
+    leftCard.style.transition = 'left 0.3s ease, transform 0.3s ease';
+    rightCard.style.transition = 'right 0.3s ease, transform 0.3s ease';
+    // !!! Sets the positions of the cards. This will be important if you try to change spacings.
+    window.addEventListener('resize', () => {
+        xMax = window.innerWidth * xMaxRatio;
+        leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+        rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+    });
+
+    // LEFT CARD
+    leftCard.addEventListener('mousedown', (e) => {
+        isDraggingLeft = true;
+        offsetLeftX = e.clientX - leftCard.getBoundingClientRect().left;
+        leftCard.style.transition = 'none'; // Disable transition during drag
+        leftCard.style.cursor = 'grabbing';
+    });
+    document.addEventListener('mousemove', (e) => {
+        if (!isDraggingLeft) return;
+        document.body.style.userSelect = 'none';
+        const newX = e.clientX - xMax - offsetLeftX;
+        const maxLeft = xMax - pagePosOffsetRatio * window.innerWidth;
+        const diffRatio = (newX - maxLeft)/ maxLeft;
+        let rotationAngle = -angleScalar * (diffRatio > 0 ? diffRatio : 0);
+        leftCard.style.left = newX < maxLeft ? `${newX}px` : `${maxLeft}px`;
+        leftCard.style.transform = `rotate(${rotationAngle}deg)`;
+    });
+
+    // RIGHT CARD
+    rightCard.addEventListener('mousedown', (e) => {
+        isDraggingRight = true;
+        offsetRightX = e.clientX - rightCard.getBoundingClientRect().left;
+        rightCard.style.transition = 'none'; // Disable transition during drag
+        rightCard.style.cursor = 'grabbing';
+    });
+    document.addEventListener('mousemove', (e) => {
+        if (!isDraggingRight) return;
+        document.body.style.userSelect = 'none';
+        const newRight = e.clientX - offsetRightX - xMax - rightCardShift * window.innerWidth;
+        const maxRight = xMax - pagePosOffsetRatio * window.innerWidth;
+        const diffRatio = (newRight - maxRight)/ maxRight;
+        let rotationAngle = -angleScalar * (diffRatio < 0 ? diffRatio : 0);
+        rightCard.style.right = -newRight < maxRight ? `${-newRight}px` : `${maxRight}px`;
+        rightCard.style.transform = `rotate(${rotationAngle}deg)`;
+    });
+
+    // MOUSE RELEASE RESET CARD POSITIONS
+    document.addEventListener('mouseup', () => {
+
+
+
+        if (isDraggingLeft) {
+            isDraggingLeft = false;
+            leftCard.style.transition = 'left 0.3s ease, transform 0.3s ease';
+            leftCard.style.cursor = 'grab';
+            leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+            leftCard.style.transform = `rotate(0deg)`;
+        }
+        if (isDraggingRight) {
+            isDraggingRight = false;
+            rightCard.style.transition = 'right 0.3s ease, transform 0.3s ease';
+            rightCard.style.cursor = 'grab';
+            rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+            rightCard.style.transform = `rotate(0deg)`;
+        }
+        document.body.style.userSelect = '';
+    });
+</script>
 </body>
 </html>

@@ -133,7 +133,7 @@ public class TradiePortfolioFeature {
     }
 
     @Given("I have a quote posted to a job")
-    public void i_have_a_quote_posted_to_a_job() throws Exception {
+    public void i_have_a_quote_posted_to_a_job() {
         quote = new Quote("12", "10", "jane@doe.nz", "1234", "Hi");
         quote.setUser(tradieUser);
         quote.setJob(postedJob);
@@ -142,13 +142,13 @@ public class TradiePortfolioFeature {
     }
 
     @When("the renovator accepts my quote")
-    public void the_renovator_accepts_my_job() throws Exception {
+    public void the_renovator_accepts_my_job() {
         quote.setStatus("Accepted");
         quoteService.addQuote(quote);
     }
 
     @When("the renovator sets the job to completed")
-    public void the_renovator_sets_the_job_to_completed() throws Exception {
+    public void the_renovator_sets_the_job_to_completed() {
         postedJob.setStatus("Completed");
         updatedJob = jobService.addJob(postedJob);
         quote.setJob(updatedJob);
@@ -156,10 +156,10 @@ public class TradiePortfolioFeature {
     }
 
     @Then("the completed job is added to my profile")
-    public void the_completed_job_is_added_to_my_profile() throws Exception {
-        System.out.println(userService.getCompletedJobsUserHasWorkedOn(tradieUser.getId()));
-        System.out.println(updatedJob);
-        Assertions.assertTrue(userService.getCompletedJobsUserHasWorkedOn(tradieUser.getId()).contains(updatedJob));
+    public void the_completed_job_is_added_to_my_profile() {
+        List<Job> completedJobs = userService.getCompletedJobsUserHasWorkedOn(tradieUser.getId());
+        boolean found = completedJobs.stream().anyMatch(j -> j.getId().equals(updatedJob.getId()));
+        Assertions.assertTrue(found);
     }
 
 }

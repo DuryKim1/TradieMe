@@ -9,8 +9,10 @@ import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -26,6 +28,8 @@ public class QuoteService {
 
     private final QuoteRepository quoteRepository;
     private final ValidationService validationService;
+    private final TaskScheduler taskScheduler;
+    private final EmailService emailService;
 
     public static final String QUOTE_PRICE_EMPTY = "Quote price cannot be empty";
     public static final String QUOTE_PRICE_INVALID = "Quote price must only include positive numbers, including decimal point numbers";
@@ -41,9 +45,16 @@ public class QuoteService {
 
 
     @Autowired
-    public QuoteService(QuoteRepository quoteRepository, ValidationService validationService) {
+    public QuoteService(
+            QuoteRepository quoteRepository,
+            ValidationService validationService,
+            TaskScheduler taskScheduler,
+            EmailService emailService
+    ) {
         this.quoteRepository = quoteRepository;
         this.validationService = validationService;
+        this.taskScheduler = taskScheduler;
+        this.emailService = emailService;
     }
 
     /**
@@ -260,6 +271,23 @@ public class QuoteService {
      */
     public List<Quote> getAcceptedQuotes(Long jobId) {
         return quoteRepository.findAllByJobIdAndStatus(jobId);
+    }
+
+    /**
+     * Rejects a quote and emails the sender to inform them of their tragic loss.
+     * @param quote the quote being rejected.
+     */
+    public Quote rejectQuote(Quote quote) {
+        Job job = quote.getJob();
+        quote.setStatus("Rejected");
+        this.addQuote(quote);
+        User user = quote.getUser();
+        String email = user.getEmail();
+        taskScheduler.schedule(
+                () -> emailService.sendQuoteRejectedEmail(email, job),
+                Instant.now()
+        );
+        return quote;
     }
 
 }

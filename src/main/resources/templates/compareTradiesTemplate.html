@@ -7,6 +7,8 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet">
     <link th:href="@{/css/body.css}" rel="stylesheet">
     <title>Comparing Tradies</title>
+    <meta name="_csrf" content="${_csrf.token}" />
+    <meta name="_csrf_header" content="${_csrf.headerName}" />
 </head>
 <body style="overflow-x: hidden;">
 <div th:replace="~{fragments/header :: header}"></div>
@@ -22,9 +24,12 @@
 </div>
 <script>
     // setup constants for the swiping functionality
+    const csrfToken = `[[${_csrf.token}]]`;
+    const csrfHeader = `[[${_csrf.headerName}]]`;
     const pagePosOffsetRatio = 0.15;
     const rightCardShift = 0.38;
     const angleScalar = 3;
+    const angleRejectionThreshold = 20; // degrees
     const leftCard = document.getElementById("leftTradieCard");
     const rightCard = document.getElementById("rightTradieCard");
     // setup variables for the swiping functionality
@@ -84,10 +89,10 @@
 
     // MOUSE RELEASE RESET CARD POSITIONS
     document.addEventListener('mouseup', () => {
-
-
-
         if (isDraggingLeft) {
+            if (getRotationAngle(leftCard) < 360 - angleRejectionThreshold) {
+                rejectQuote('left', `[[${quote1.getId()}]]`)
+            }
             isDraggingLeft = false;
             leftCard.style.transition = 'left 0.3s ease, transform 0.3s ease';
             leftCard.style.cursor = 'grab';
@@ -95,6 +100,9 @@
             leftCard.style.transform = `rotate(0deg)`;
         }
         if (isDraggingRight) {
+            if (getRotationAngle(rightCard) > angleRejectionThreshold) {
+                rejectQuote('right', `[[${quote2.getId()}]]`)
+            }
             isDraggingRight = false;
             rightCard.style.transition = 'right 0.3s ease, transform 0.3s ease';
             rightCard.style.cursor = 'grab';
@@ -103,6 +111,44 @@
         }
         document.body.style.userSelect = '';
     });
+
+    // Chatgpt helped write this. A function that gets the rotated angle of a card.
+    // this is important because we will use the angle as a threshold for quote rejection.
+    function getRotationAngle(card) {
+        const style = window.getComputedStyle(card);
+        const transform = style.transform;
+        if (transform === 'none') return 0;
+        const values = transform.match(/matrix\(([^)]+)\)/);
+        if (!values) return 0;
+        const parts = values[1].split(', ');
+        const a = parseFloat(parts[0]);
+        const b = parseFloat(parts[1]);
+        const angle = Math.round(Math.atan2(b, a) * (180 / Math.PI));
+        return angle < 0 ? angle + 360 : angle;
+    }
+
+    // Chatgpt helped me write this. It tells the controller that a quote needs to be rejected.
+    function rejectQuote(side, rejectedQuoteId) {
+        fetch(`/my-renovations/job-details/compare-tradies/reject?side=${encodeURIComponent(side)}&rejectedQuoteId=${rejectedQuoteId}`, {
+            method: "PATCH",
+            headers: {
+                'Content-Type': 'application/json'
+                , [csrfHeader]: csrfToken
+            }
+        })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => { throw new Error(text); });
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("Quote rejected:", data);
+            })
+            .catch(error => {
+                console.error("Error rejecting quote:", error.message);
+            });
+    }
 </script>
 </body>
 </html>

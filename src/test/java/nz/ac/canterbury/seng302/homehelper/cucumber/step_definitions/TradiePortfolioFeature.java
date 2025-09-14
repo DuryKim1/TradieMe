@@ -70,6 +70,7 @@ public class TradiePortfolioFeature {
     private RenovationRecord record;
     private Quote quote;
     private MvcResult mvcResult;
+    private Job updatedJob;
 
     @Before("@TradiePortfolio")
     public void setup() {
@@ -98,10 +99,6 @@ public class TradiePortfolioFeature {
         postedJob.setExpenses(null);
         postedJob.setRenovationRecord(record);
         jobService.addJob(postedJob);
-
-        quote = new Quote();
-        quote.setUser(tradieUser);
-        quote.setJob(postedJob);
     }
 
     @Given("I have sent a quote to a renovators posted job")
@@ -135,19 +132,34 @@ public class TradiePortfolioFeature {
         assertEquals(tradieUser.getId(), user.getId());
     }
 
+    @Given("I have a quote posted to a job")
+    public void i_have_a_quote_posted_to_a_job() throws Exception {
+        quote = new Quote("12", "10", "jane@doe.nz", "1234", "Hi");
+        quote.setUser(tradieUser);
+        quote.setJob(postedJob);
+        quoteService.addQuote(quote);
+
+    }
+
     @When("the renovator accepts my quote")
     public void the_renovator_accepts_my_job() throws Exception {
         quote.setStatus("Accepted");
+        quoteService.addQuote(quote);
     }
 
     @When("the renovator sets the job to completed")
     public void the_renovator_sets_the_job_to_completed() throws Exception {
         postedJob.setStatus("Completed");
+        updatedJob = jobService.addJob(postedJob);
+        quote.setJob(updatedJob);
+        quoteService.addQuote(quote);
     }
 
     @Then("the completed job is added to my profile")
     public void the_completed_job_is_added_to_my_profile() throws Exception {
-        Assertions.assertTrue(userService.getCompletedJobsUserHasWorkedOn(tradieUser.getId()).contains(postedJob));
+        System.out.println(userService.getCompletedJobsUserHasWorkedOn(tradieUser.getId()));
+        System.out.println(updatedJob);
+        Assertions.assertTrue(userService.getCompletedJobsUserHasWorkedOn(tradieUser.getId()).contains(updatedJob));
     }
 
 }

@@ -91,7 +91,8 @@
     // MOUSE RELEASE RESET CARD POSITIONS
     document.addEventListener('mouseup', () => {
         if (isDraggingLeft) {
-            if (getRotationAngle(leftCard) < 360 - angleRejectionThreshold) {
+            let angle = getRotationAngle(leftCard);
+            if (angle <= 360 - angleRejectionThreshold && angle !== 0) {
                 rejectQuote("left", `[[${quote1.getId()}]]`);
                 leftCard.style.left = `${cardsFlyTo}px`;
             } else {

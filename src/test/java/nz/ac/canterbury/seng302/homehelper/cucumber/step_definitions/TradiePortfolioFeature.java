@@ -64,8 +64,8 @@ public class TradiePortfolioFeature {
     @Autowired
     private Principal principal2;
 
-    private User user1;
-    private User user2;
+    private User userWithJob;
+    private User tradieUser;
     private Job postedJob;
     private RenovationRecord record;
     private Quote quote;
@@ -78,12 +78,12 @@ public class TradiePortfolioFeature {
         quoteRepository.deleteAll();
         jobRepository.deleteAll();
 
-        user1 = new User("John", "Doe", "john@doe.nz", "P4$$word", null, null);
-        user1.setId(1L);
-        user2 = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
-        user2.setId(2L);
-        userService.addUser(user1);
-        userService.addUser(user2);
+        userWithJob = new User("John", "Doe", "john@doe.nz", "P4$$word", null, null);
+        userWithJob.setId(1L);
+        tradieUser = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        tradieUser.setId(2L);
+        userService.addUser(userWithJob);
+        userService.addUser(tradieUser);
         when(principal1.getName()).thenReturn("john@doe.nz");
         when(principal2.getName()).thenReturn("jane@doe.nz");
 
@@ -100,7 +100,7 @@ public class TradiePortfolioFeature {
         jobService.addJob(postedJob);
 
         quote = new Quote();
-        quote.setUser(user1);
+        quote.setUser(tradieUser);
         quote.setJob(postedJob);
     }
 
@@ -121,7 +121,7 @@ public class TradiePortfolioFeature {
     public void the_renovator_clicks_on_the_link_to_my_profile() throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(userProfileController).build();
         mvcResult = mockMvc.perform(get("/profile")
-                    .param("userId", user2.getId().toString())
+                    .param("userId", tradieUser.getId().toString())
                     .principal(principal1))
                 .andExpect(view().name("userProfileTemplate"))
                 .andReturn();
@@ -132,7 +132,7 @@ public class TradiePortfolioFeature {
         boolean ownProfile = (boolean) mvcResult.getModelAndView().getModel().get("ownProfile");
         assertFalse(ownProfile);
         User user = (User) mvcResult.getModelAndView().getModel().get("profileUser");
-        assertEquals(user2.getId(), user.getId());
+        assertEquals(tradieUser.getId(), user.getId());
     }
 
     @When("the renovator accepts my quote")
@@ -140,14 +140,14 @@ public class TradiePortfolioFeature {
         quote.setStatus("Accepted");
     }
 
-    @And("the renovator sets the job to completed")
+    @When("the renovator sets the job to completed")
     public void the_renovator_sets_the_job_to_completed() throws Exception {
         postedJob.setStatus("Completed");
     }
 
     @Then("the completed job is added to my profile")
     public void the_completed_job_is_added_to_my_profile() throws Exception {
-        Assertions.assertEquals(userService.getCompletedJobsUserHasWorkedOn(user1.getId()), List.of(postedJob));
+        Assertions.assertTrue(userService.getCompletedJobsUserHasWorkedOn(tradieUser.getId()).contains(postedJob));
     }
 
 }

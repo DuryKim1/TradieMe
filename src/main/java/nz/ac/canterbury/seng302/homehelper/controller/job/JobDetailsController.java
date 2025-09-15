@@ -353,7 +353,7 @@ public class JobDetailsController {
         ObjectMapper mapper = new ObjectMapper();
         List<TradieRating> tradieRatings = Arrays.asList(mapper.readValue(ratingsJson, TradieRating[].class));
         //Still need to save ratings
-        tradieRatings = validationService.checkTradieRatings(ratings);
+        tradieRatings = validationService.checkTradieRatings(tradieRatings);
         for (TradieRating tradieRating : tradieRatings) {
             quoteService.setQuoteAsRated(jobId, tradieRating.getTradieId());
             User tradie = userService.getUserById(tradieRating.getTradieId());

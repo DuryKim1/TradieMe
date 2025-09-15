@@ -294,44 +294,4 @@ public class JobDetailsControllerIntegrationTest {
         Assertions.assertEquals("Quote from Jane Doe", expense.getDescription());
     }
 
-//    @Test
-//    public void rateTradie() throws Exception {
-//
-//        List<TradieRating> mockedRatings = new ArrayList<>();
-//        TradieRating tradieRating1 = new TradieRating();
-//        tradieRating1.setRating(0);
-//        tradieRating1.setTradieId(1L);
-//        mockedRatings.add(tradieRating1);
-//        TradieRating tradieRating2 = new TradieRating();
-//        tradieRating2.setRating(4);
-//        tradieRating2.setTradieId(1L);
-//        mockedRatings.add(tradieRating2);
-//        TradieRating tradieRating3 = new TradieRating();
-//        tradieRating3.setRating(-1);
-//        tradieRating3.setTradieId(1L);
-//        mockedRatings.add(tradieRating3);
-//        TradieRating tradieRating4 = new TradieRating();
-//        tradieRating4.setRating(6);
-//        tradieRating4.setTradieId(1L);
-//        mockedRatings.add(tradieRating4);
-//
-//        ObjectMapper mapper = mock(ObjectMapper.class);
-//        String ratingsJson = "json";
-//
-//        when(mapper.readValue(anyString(), eq(TradieRating[].class)))
-//                .thenReturn(mockedRatings.toArray(new TradieRating[0]));
-//
-//        mockMvc.perform(post("/my-renovations/job-details/rate-tradie")
-//                .param("ratings", ratingsJson)
-//                .param("jobId", "1")
-//                .principal(principal)
-//                .header("Referer", "http://localhost/somePage"))
-//        .andExpect(status().is3xxRedirection());
-//
-//        ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
-//        Mockito.verify(quoteRepository).save(quoteCaptor.capture());
-//
-//        Quote quote = quoteCaptor.getValue();
-//        Assertions.assertTrue(quote.getRated());
-//    }
 }

@@ -2,13 +2,13 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.persistence.Tuple;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.RenovationCardInfo;
 import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 
 import java.util.*;

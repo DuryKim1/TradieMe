@@ -165,7 +165,7 @@ public class PostJobFormController {
                 jobService.validateJobBeforePosting(job);
             }
 
-            userService.addJobToUsersMostRecent(userService.getUser(principal.getName()).getId(), job);
+            userService.addJobToUsersMostRecent(userService.getUser(principal.getName()), job);
 
             jobService.editJobPostStatus(job, isPosted);
             return "redirect:" + request.getHeader("Referer");

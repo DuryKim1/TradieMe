@@ -373,7 +373,6 @@ public class ValidationService {
             if (country == null) errorList.add("COUNTRY_EMPTY");
         }
 
-        System.out.println("Errors found: " + errorList);
         return errorList;
     }
 

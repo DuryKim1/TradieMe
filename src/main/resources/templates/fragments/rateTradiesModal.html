@@ -21,7 +21,6 @@
     transition: all 0.2s ease;
   }
 
-
   .star-rating label:hover,
   .star-rating label:hover~label,
   .star-rating input:checked~label {
@@ -65,6 +64,35 @@
           <button type="submit" class="btn btn-primary">Submit</button>
         </div>
               <input type="hidden" th:name="jobId" th:value="${jobId}">
+            <div class="modal-body text-center">
+              Rate the tradies you worked with
+              <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-12 mb-1" th:each = "tradie, i : ${tradies}">
+                      <div class="rating-card p-4">
+                        <h5 th:text = "${tradie.getFirstName() + ' ' + tradie.getLastName()}" class="mb-2"></h5>
+                        <div class="star-rating animated-stars d-flex justify-content-center">
+                            <input type="radio" th:id="'star5-' + ${i.index}" th:name="'rating-' + ${tradie.id}" value="5">
+                            <label th:for="'star5-' + ${i.index}">★</label>
+                            <input type="radio" th:id="'star4-' + ${i.index}" th:name="'rating-' + ${tradie.id}" value="4">
+                            <label th:for="'star4-' + ${i.index}">★</label>
+                            <input type="radio" th:id="'star3-' + ${i.index}" th:name="'rating-' + ${tradie.id}" value="3">
+                            <label th:for="'star3-' + ${i.index}">★</label>
+                            <input type="radio" th:id="'star2-' + ${i.index}" th:name="'rating-' + ${tradie.id}" value="2">
+                            <label th:for="'star2-' + ${i.index}">★</label>
+                            <input type="radio" th:id="'star1-' + ${i.index}" th:name="'rating-' + ${tradie.id}" value="1">
+                            <label th:for="'star1-' + ${i.index}">★</label>
+                            <input type="hidden" th:name="ratings" id="ratings">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" id="cancelRateTradies" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
           </form>
       </div>
     </div>

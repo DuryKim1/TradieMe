@@ -1,0 +1,92 @@
+package nz.ac.canterbury.seng302.homehelper.unit.controller;
+
+import nz.ac.canterbury.seng302.homehelper.controller.quote.CompareTradieController;
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Quote;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.service.*;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.ui.Model;
+
+import java.security.Principal;
+import java.util.List;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+public class CompareTradieControllerTest {
+
+    private CompareTradieController controller;
+
+    private JobService jobService;
+    private RenovationRecordService renovationRecordService;
+    private UserService userService;
+
+    private Model model;
+    private Principal principal;
+    private RenovationRecord testRecord;
+    private Job testJob;
+    private User testUser;
+    private User quote1Sender;
+    private User quote2Sender;
+    private Quote quote1;
+    private Quote quote2;
+
+    @BeforeEach
+    public void setup() {
+        model = mock(Model.class);
+        principal = mock(Principal.class);
+        jobService = mock(JobService.class);
+        renovationRecordService = mock(RenovationRecordService.class);
+        userService = mock(UserService.class);
+
+        when(principal.getName()).thenReturn("jane@doe.nz");
+
+        testRecord = new RenovationRecord("Record", "Record", List.of(), "jane@doe.nz");
+        testRecord.setId(1L);
+        testJob = new Job("Job", "Job", null, null);
+        testJob.setId(1L);
+        testJob.setRenovationRecord(testRecord);
+        testJob.setIsPosted(true);
+        testRecord.setJobs(List.of(testJob));
+        testUser = new User("J", "D", "jane@doe.nz", "P4$$word", null, null);
+
+        quote1Sender = new User("1", "last", "1@doe.nz", "P4$$word", null, null);
+        quote2Sender = new User("2", "last", "2@doe.nz", "P4$$word", null, null);
+        quote1= new Quote("", "", quote1Sender.getEmail(), "", "");
+        quote1.setUser(quote1Sender);
+        quote2 = new Quote("", "", quote2Sender.getEmail(), "", "");
+        quote2.setUser(quote2Sender);
+        testJob.setQuotes(List.of(quote1, quote2));
+
+        when(jobService.getJobById(testJob.getId())).thenReturn(testJob);
+
+        controller = new CompareTradieController(jobService, renovationRecordService, userService);
+    }
+
+    @Test
+    public void getCompareTradiesPage_UserIsOwner_IAmShownTheComparePage() {
+        when(principal.getName()).thenReturn("jane@doe.nz");
+        when(userService.getUser(testUser.getEmail())).thenReturn(testUser);
+
+        String result = controller.getCompareTradiesPage(testJob.getId(), principal, model);
+
+        Assertions.assertEquals("compareTradiesTemplate", result);
+    }
+
+    @Test
+    public void getCompareTradiesPage_UserIsNotOwner_IAmShownTheNotFoundPage() {
+        when(principal.getName()).thenReturn("1@doe.nz");
+        when(userService.getUser(quote1Sender.getEmail())).thenReturn(quote1Sender);
+
+        String result = controller.getCompareTradiesPage(testJob.getId(), principal, model);
+
+        Assertions.assertEquals("error", result);
+    }
+}

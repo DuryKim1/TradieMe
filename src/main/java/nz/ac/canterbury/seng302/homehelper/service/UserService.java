@@ -362,11 +362,10 @@ public class UserService {
 
     /**
      * Updates a users list of most recently visited jobs, a new job is added to the front of the list.
-     * @param userId the id of the user to be updated.
+     * @param user the user to be updated.
      * @param job the job being added to the users list.
      */
-    public void addJobToUsersMostRecent(long userId, Job job) {
-        User user = userRepository.findById(userId).orElseThrow();
+    public void addJobToUsersMostRecent(User user, Job job) {
         List<Long> oldJobs = new ArrayList<>();
         oldJobs.addAll(user.getRecentJobs());
         oldJobs.remove(job.getId());

@@ -116,6 +116,7 @@ public class JobDetailsControllerIntegrationTest {
         when(renovationRecordRepository.findRenovationRecordsByEmail(Mockito.anyString())).thenReturn(List.of(renovationRecord));
         when(jobRepository.findById(job.getId())).thenReturn(Optional.of(job));
         when(quoteService.checkIfAlreadyQuoted(any(), any())).thenReturn(false);
+        Mockito.doNothing().when(quoteService).setQuoteAsRated(any(), any());
     }
 
     @Test
@@ -317,6 +318,7 @@ public class JobDetailsControllerIntegrationTest {
         String ratingJson = "[{\"tradieId\": \""+user2.getId()+"\", \"rating\": \""+ratingValue+"\"}]";
         mockMvc.perform(post("/rate-tradie")
                     .param("ratings", ratingJson)
+                    .param("jobId", "1")
                     .principal(principal))
                 .andExpect(status().is3xxRedirection());
 
@@ -355,6 +357,7 @@ public class JobDetailsControllerIntegrationTest {
 
         mockMvc.perform(post("/rate-tradie")
                         .param("ratings", ratingJson)
+                        .param("jobId", "1")
                         .principal(principal))
                 .andExpect(status().is3xxRedirection());
 

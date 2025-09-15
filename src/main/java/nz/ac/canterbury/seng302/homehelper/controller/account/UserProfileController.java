@@ -60,4 +60,16 @@ public class UserProfileController {
 
         return "userProfileTemplate";
     }
+
+    /**
+     *
+     * @param model the representation of data (shows a random location on map currently
+     * @return the map html
+     */
+    @GetMapping("/map")
+    public String showMap(@RequestParam(name = "userId", required = false) Long userId, Model model) {
+        model.addAttribute("userId", userId);
+        model.addAttribute("routeAJson", "[{\"lat\":-43.48,\"lng\":172.54}]");
+        return "map"; // Thymeleaf template
+    }
 }

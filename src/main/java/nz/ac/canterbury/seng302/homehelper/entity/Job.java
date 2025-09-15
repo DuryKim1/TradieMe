@@ -61,6 +61,9 @@ public class Job {
     @Column
     private LocalDateTime lastUpdated = LocalDateTime.now();
 
+    @ManyToMany(mappedBy = "portfolioJobs", fetch = FetchType.EAGER)
+    private List<User> portfolioUsers = new ArrayList<>();
+
     /**
      * JPA required no-args constructor
      */
@@ -155,4 +158,20 @@ public class Job {
     public LocalDateTime getLastUpdated() {return lastUpdated;}
 
     public void setLastUpdated(LocalDateTime lastUpdated) {this.lastUpdated = lastUpdated;}
+
+    public List<User> getPortfolioUsers() {
+        return portfolioUsers;
+    }
+
+    public void setPortfolioUsers(List<User> portfolioUsers) {
+        this.portfolioUsers = portfolioUsers;
+    }
+
+    public void addPortfolioUser(User user) {
+        this.portfolioUsers.add(user);
+    }
+
+    public void removePortfolioUser(User user) {
+        this.portfolioUsers.remove(user);
+    }
 }

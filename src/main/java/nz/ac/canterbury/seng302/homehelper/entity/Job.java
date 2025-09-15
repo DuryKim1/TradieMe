@@ -32,7 +32,7 @@ public class Job {
     private String startDate;
 
     @ManyToMany(mappedBy = "jobs", fetch = FetchType.EAGER)
-    private List<Room> rooms;
+    private List<Room> rooms = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "renovation_record_id")
@@ -52,11 +52,11 @@ public class Job {
 
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "job_id")
-    private List<Expense> expenses;
+    private List<Expense> expenses = new ArrayList<>();
 
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "job_id")
-    private List<Quote> quotes;
+    private List<Quote> quotes = new ArrayList<>();
 
     @Column
     private LocalDateTime lastUpdated = LocalDateTime.now();
@@ -81,8 +81,6 @@ public class Job {
         this.description = description;
         this.dueDate = dueDate;
         this.startDate = startDate;
-        this.rooms = new ArrayList<>();
-        this.expenses = new ArrayList<>();
     }
 
     public Long getId() {return id;}

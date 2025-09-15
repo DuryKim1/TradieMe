@@ -1,0 +1,51 @@
+<div th:fragment="mobileTradieCard(tradie, quote)">
+  <style>
+    .star-rating {
+      display: inline-block;
+    }
+
+    .star-rating label {
+      color: #bababa;
+      font-size: 35px;
+      transition: all 0.2s ease;
+    }
+  </style>
+  <div class="container rounded" style="height: auto; width: 100%; max-width: 35vw; min-width: 35vw">
+    <img th:src="@{${tradie.getProfilePicture() != null ? '/profileImages/' + tradie.getProfilePicture() : '/images/DefaultProfileImage.png'}}"
+         class="border border-2 avatar-large" alt="" loading="lazy" style="border: 0px solid #c7c7c7;">
+    <div style="flex-grow:1">
+      <h4 class="display-4" th:text="${tradie.getFirstName()} + ' ' + ${tradie.getLastName()}"></h4>
+      <div class="star-rating">
+        <label th:style="${tradie.getAverageRating() >= 1} ? 'color: #ffc107;'">★</label>
+        <label th:style="${tradie.getAverageRating() >= 2} ? 'color: #ffc107;'">★</label>
+        <label th:style="${tradie.getAverageRating() >= 3} ? 'color: #ffc107;'">★</label>
+        <label th:style="${tradie.getAverageRating() >= 4} ? 'color: #ffc107;'">★</label>
+        <label th:style="${tradie.getAverageRating() >= 5} ? 'color: #ffc107;'">★</label>
+      </div>
+      <h6 class="ms-2 mb-2 text-break" th:text="'$'+${quote.getPrice()}+' for ' + ${quote.getWorkTime()}+'h'"></h6>
+      <h6 class="ms-2 mb-2 text-break" th:text="${quote.getDescription()}"></h6>
+    </div>
+    <button class="btn btn-primary btn-lg">This Tradie</button>
+  </div>
+</div>
+
+<!--This is the job card show on the compare page for a job.-->
+<div th:fragment="jobComparePortfolioCard(jobName, jobType, jobIcon, jobImage)">
+  <div class="rounded container" style="width: 13vw; padding: 0px">
+    <div class="container-overlay">
+      <div class="btn icon-picker-btn no-icon job-icon-btn overlay-element disabled" style="opacity: 100%;">
+        <img class="job-icon"
+             th:src="@{'/icons/' + ${jobIcon ?: 'plus-solid'} + '.svg'}"
+             alt="icon"
+             th:style="${jobIcon != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'"/>
+      </div>
+      <img class="border border-2 background-element" style="width: 12.9vw; height: auto; border-radius: 5px;"
+           th:src="@{${null ?: '/images/RenovationRoomDefault.png'}}"
+           alt="Job Image" height="auto" loading="lazy">
+    </div>
+    <hr>
+    <h6 class="ms-2 mb-2 text-break" th:text="${jobName}"></h6>
+    <hr>
+    <h6 class="ms-2 mb-2 text-break" th:text="'Job Type: ' + ${jobType}"></h6>
+  </div>
+</div>

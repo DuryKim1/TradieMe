@@ -10,6 +10,9 @@ import java.util.Deque;
 import java.util.LinkedList;
 import java.util.List;
 
+/**
+ * Entity class reflecting a user
+ */
 @Entity
 @Table(name = "tab_user")
 public class User {
@@ -57,20 +60,29 @@ public class User {
     @Column
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")
-    private List<Authority> userRoles;
+    private List<Authority> userRoles = new ArrayList<>();
 
+    @Column
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")
-    private List<Quote> quotes;
+    private List<Quote> quotes = new ArrayList<>();
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "user_recent_jobs", joinColumns = @JoinColumn(name = "user_id"))
     @Column(name = "job_id")
     private List<Long> recentJobs = new ArrayList<>();
 
+    @Column
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-    private List<RecentRenovation> recentRenovations;
+    private List<RecentRenovation> recentRenovations = new LinkedList<>();
 
+    @Column
+    @OneToMany(mappedBy = "receivingUser", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<Rating> receivedRatings = new ArrayList<>();
+
+    @Column
+    @OneToMany(mappedBy = "sendingUser", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<Rating> sentRatings = new ArrayList<>();
 
     protected User() {}
 
@@ -89,7 +101,6 @@ public class User {
         this.password = password;
         this.profilePictureFilename = profilePictureFilename;
         this.verificationCode = verificationCode;
-        this.recentRenovations = new LinkedList<>();
     }
 
     /**
@@ -97,8 +108,6 @@ public class User {
      * @param authority the role of user e.g "ROLE_USER" or "ROLE_ADMIN"
      */
     public void grantAuthority(String authority) {
-        if (userRoles == null) {
-            userRoles = new ArrayList<>();}
         userRoles.add(new Authority(authority));
     }
 
@@ -333,5 +342,39 @@ public class User {
      */
     public void setRecentRenovations(List<RecentRenovation> recentRenovations) {
         this.recentRenovations = recentRenovations;
+    }
+
+    public List<Rating> getReceivedRatings() {
+        return receivedRatings;
+    }
+
+    public void setReceivedRatings(List<Rating> receivedRatings) {
+        this.receivedRatings = receivedRatings;
+    }
+
+    public List<Rating> getSentRatings() {
+        return sentRatings;
+    }
+
+    public void setSentRatings(List<Rating> sentRatings) {
+        this.sentRatings = sentRatings;
+    }
+
+    /**
+     * Calculates the average rating for a user out of all ratings that user has received
+     * @return Average of all received ratings, or zero if there are no received ratings
+     */
+    public double getAverageRating() {
+        if (receivedRatings.isEmpty()) {
+            return 0;
+        } else {
+            int ratingsSum = 0;
+            for (Rating rating : receivedRatings) {
+                ratingsSum += rating.getRating();
+            }
+            float averageRating = (float) ratingsSum / receivedRatings.size();
+            double scale = Math.pow(10, 2);
+            return Math.round(averageRating * scale) / scale;
+        }
     }
 }

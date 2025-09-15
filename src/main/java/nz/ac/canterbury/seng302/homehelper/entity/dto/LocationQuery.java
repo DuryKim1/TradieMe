@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.entity;
+package nz.ac.canterbury.seng302.homehelper.entity.dto;
 
 import java.util.List;
 

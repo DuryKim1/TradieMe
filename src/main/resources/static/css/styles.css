@@ -20,7 +20,6 @@ body {
     margin: 0;
     min-height: 100vh;
 }
-
 .avatar {
     border-color: #272727;
     vertical-align: middle;
@@ -28,6 +27,15 @@ body {
     height: 50px;
     border-radius: 50%;
 }
+
+.avatar-large {
+    border-color: #272727;
+    vertical-align: middle;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+}
+
 .page-link {
     font-size: 80%;
 }
@@ -353,4 +361,26 @@ ul.job-listing-list li {
     border: 1px solid #939393;
     background: #ffffff;
     box-shadow: 4px 4px 4px rgba(199, 199, 199, 0.11);
+}
+
+
+.container-overlay {
+    position: relative;
+    height: 7.31vw
+}
+
+.background-element {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.overlay-element {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    z-index: 2;
 }

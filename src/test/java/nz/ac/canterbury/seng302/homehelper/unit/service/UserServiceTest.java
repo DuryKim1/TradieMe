@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Rating;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
@@ -26,9 +27,9 @@ import org.springframework.scheduling.TaskScheduler;
 import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
@@ -49,19 +50,26 @@ public class UserServiceTest {
     @InjectMocks
     public UserService userService;
 
+    public User testUser;
+
+    @BeforeEach
+    public void setup() {
+        testUser = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
+        testUser.setId(1L);
+    }
+
     @Test
     public void addUser() {
-        User testUser = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
         userService.addUser(testUser);
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         Mockito.verify(userRepository, times(1)).save(userCaptor.capture());
 
         User user = userCaptor.getValue();
         Assertions.assertNotNull(user);
-        Assertions.assertEquals("John", user.getFirstName());
-        Assertions.assertEquals("Doe", user.getLastName());
-        Assertions.assertEquals("john@example.com", user.getEmail());
-        Assertions.assertEquals("P4$$word", user.getPassword());
+        assertEquals("John", user.getFirstName());
+        assertEquals("Doe", user.getLastName());
+        assertEquals("john@example.com", user.getEmail());
+        assertEquals("P4$$word", user.getPassword());
     }
 
     static Stream<Arguments> expectedErrorMessages() {
@@ -101,11 +109,11 @@ public class UserServiceTest {
 
         List<String> errorMessages = userService.getErrorMessages(allErrorMessages);
 
-        Assertions.assertEquals(firstNameErrorMessage, errorMessages.get(0));
-        Assertions.assertEquals(lastNameErrorMessage, errorMessages.get(1));
-        Assertions.assertEquals(emailErrorMessage, errorMessages.get(2));
-        Assertions.assertEquals(passwordErrorMessage, errorMessages.get(3));
-        Assertions.assertEquals(secondPasswordErrorMessage, errorMessages.get(4));
+        assertEquals(firstNameErrorMessage, errorMessages.get(0));
+        assertEquals(lastNameErrorMessage, errorMessages.get(1));
+        assertEquals(emailErrorMessage, errorMessages.get(2));
+        assertEquals(passwordErrorMessage, errorMessages.get(3));
+        assertEquals(secondPasswordErrorMessage, errorMessages.get(4));
     }
 
     @Test
@@ -113,7 +121,7 @@ public class UserServiceTest {
         when(userRepository.findVerificationCodeByVerificationCode(Mockito.any())).thenReturn(null);
         String code1 = userService.generateValidationCode();
         String code2 = userService.generateValidationCode();
-        Assertions.assertEquals(code1.length(), code2.length());
+        assertEquals(code1.length(), code2.length());
     }
 
     @Test
@@ -126,32 +134,27 @@ public class UserServiceTest {
 
     @Test
     public void setUserLocation_NonEmptyLocationInfo_LocationInformationSaved() {
-        User testUser = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
         List<String> locationInfo = List.of("Street Address", "Suburb", "City", "Postcode", "Country");
         userService.setUserLocation(testUser, locationInfo);
-        Assertions.assertEquals("Street Address", testUser.getStreetAddress());
-        Assertions.assertEquals("Suburb", testUser.getSuburb());
-        Assertions.assertEquals("City", testUser.getCity());
-        Assertions.assertEquals("Postcode", testUser.getPostcode());
-        Assertions.assertEquals("Country", testUser.getCountry());
+        assertEquals("Street Address", testUser.getStreetAddress());
+        assertEquals("Suburb", testUser.getSuburb());
+        assertEquals("City", testUser.getCity());
+        assertEquals("Postcode", testUser.getPostcode());
+        assertEquals("Country", testUser.getCountry());
     }
 
     @Test
     public void addJobToUsersMostRecent_NewJobToEmpty_JobIsOnlyRecent() {
-        User testUser = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
         testUser.setId(1L);
-        when(userRepository.findById(testUser.getId())).thenReturn(Optional.of(testUser));
         Job job = Mockito.mock(Job.class);
-        userService.addJobToUsersMostRecent(testUser.getId(), job);
-        Assertions.assertEquals(1, testUser.getRecentJobs().size());
-        Assertions.assertEquals(job.getId(), testUser.getRecentJobs().getFirst());
+        userService.addJobToUsersMostRecent(testUser, job);
+        assertEquals(1, testUser.getRecentJobs().size());
+        assertEquals(job.getId(), testUser.getRecentJobs().getFirst());
     }
 
     @Test
     public void addJobToUsersMostRecent_NewJobToFull_JobIsAtFrontAndFull() {
-        User testUser = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
         testUser.setId(1L);
-        when(userRepository.findById(testUser.getId())).thenReturn(Optional.of(testUser));
         Job newJob = Mockito.mock(Job.class);
         Job job1 = Mockito.mock(Job.class);
         Job job2 = Mockito.mock(Job.class);
@@ -163,19 +166,17 @@ public class UserServiceTest {
         when(job3.getId()).thenReturn(3L);
         when(job4.getId()).thenReturn(4L);
         testUser.setRecentJobs(new ArrayList<>(java.util.List.of(job1.getId(), job2.getId(), job3.getId(), job4.getId())));
-        userService.addJobToUsersMostRecent(testUser.getId(), newJob);
-        Assertions.assertEquals(4, testUser.getRecentJobs().size());
-        Assertions.assertEquals(newJob.getId(), testUser.getRecentJobs().getFirst());
-        Assertions.assertEquals(job1.getId(), testUser.getRecentJobs().get(1));
-        Assertions.assertEquals(job2.getId(), testUser.getRecentJobs().get(2));
-        Assertions.assertEquals(job3.getId(), testUser.getRecentJobs().get(3));
+        userService.addJobToUsersMostRecent(testUser, newJob);
+        assertEquals(4, testUser.getRecentJobs().size());
+        assertEquals(newJob.getId(), testUser.getRecentJobs().getFirst());
+        assertEquals(job1.getId(), testUser.getRecentJobs().get(1));
+        assertEquals(job2.getId(), testUser.getRecentJobs().get(2));
+        assertEquals(job3.getId(), testUser.getRecentJobs().get(3));
         Assertions.assertFalse(testUser.getRecentJobs().contains(job4.getId()));
     }
 
     @Test
     public void updateUserRecentRenovations_AddToEmptyList_ElementsInOrderNewestFirst() {
-
-        User testUser = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
         RenovationRecord testRenovationRecord1 = new RenovationRecord();
         testRenovationRecord1.setId(1L);
         RenovationRecord testRenovationRecord2 = new RenovationRecord();
@@ -199,13 +200,11 @@ public class UserServiceTest {
         userService.updateRecentRenovations(testUser, testRenovationRecord5);
 
         List<RenovationRecord> expected = Arrays.asList(testRenovationRecord5, testRenovationRecord4, testRenovationRecord3, testRenovationRecord2, testRenovationRecord1);
-        Assertions.assertEquals(expected, userService.getRecentRenovations(testUser));
-
+        assertEquals(expected, userService.getRecentRenovations(testUser));
     }
 
     @Test
     public void updateUserRecentRenovations_AddRepeatElement_RepeatRemovedAndMadeNewest() {
-        User testUser = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
         RenovationRecord testRenovationRecord1 = new RenovationRecord();
         testRenovationRecord1.setId(1L);
         RenovationRecord testRenovationRecord2 = new RenovationRecord();
@@ -230,12 +229,11 @@ public class UserServiceTest {
         userService.updateRecentRenovations(testUser, testRenovationRecord3);
 
         List<RenovationRecord> expected = Arrays.asList(testRenovationRecord3, testRenovationRecord5, testRenovationRecord4, testRenovationRecord2, testRenovationRecord1);
-        Assertions.assertEquals(expected, userService.getRecentRenovations(testUser));
+        assertEquals(expected, userService.getRecentRenovations(testUser));
     }
 
     @Test
     public void updateUserRecentRenovations_AddMoreThan10Elements_OldestDeleted() {
-        User testUser = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
         RenovationRecord testRenovationRecord1 = new RenovationRecord();
         testRenovationRecord1.setId(1L);
         RenovationRecord testRenovationRecord2 = new RenovationRecord();
@@ -284,6 +282,34 @@ public class UserServiceTest {
 
         List<RenovationRecord> expected = Arrays.asList(testRenovationRecord11, testRenovationRecord10, testRenovationRecord9, testRenovationRecord8, testRenovationRecord7,
                 testRenovationRecord6, testRenovationRecord5, testRenovationRecord4, testRenovationRecord3, testRenovationRecord2);
-        Assertions.assertEquals(expected, userService.getRecentRenovations(testUser));
+        assertEquals(expected, userService.getRecentRenovations(testUser));
+    }
+
+    @Test
+    public void userHasNoRatings_CallGetAverageRating_ZeroReturned() {
+        assertEquals(0, testUser.getAverageRating());
+    }
+
+    @Test
+    public void userWithNoRatingsReceivesNewRating_CallGetAverageRating_NewRatingValueReturned() {
+        User sendingUser = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        Rating rating = new Rating(5, testUser, sendingUser);
+        testUser.setReceivedRatings(List.of(rating));
+        assertEquals(5, testUser.getAverageRating());
+    }
+
+    @Test
+    public void userWithMultipleRatings_CallGetAverageRating_AverageRatingValueReturned() {
+        User sendingUser = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        List<Rating> ratings = new ArrayList<>();
+        for (int i = 1; i <= 5; i++) {
+            ratings.add(new Rating(i, testUser, sendingUser));
+        }
+        testUser.setReceivedRatings(ratings);
+        assertEquals(3, testUser.getAverageRating());
+
+        ratings.add(new Rating(5, testUser, sendingUser));
+        testUser.setReceivedRatings(ratings);
+        assertEquals(3.33, testUser.getAverageRating());
     }
 }

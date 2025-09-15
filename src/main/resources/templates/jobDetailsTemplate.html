@@ -132,6 +132,7 @@
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
+<div th:if="${tradies != null}" th:replace="~{fragments/rateTradiesModal :: rateTradiesModal(${tradies}, false)}"></div>
 <div class="container rounded" style="min-height: 87vh">
 
     <div class="d-flex flex-wrap align-items-start" style="margin-bottom: -10px">
@@ -307,6 +308,8 @@
                 </div>
             </div>
             <div class="tab-pane fade" id="nav-quotes" role="tabpanel" aria-labelledby="nav-quotes-tab">
+                <a th:if="${receivedQuotes.?[status == 'Pending'].size() > 1}" class="btn btn-primary mt-3"
+                   th:href="@{/my-renovations/job-details/compare-tradies(jobId=${job.getId()})}">Compare Tradies</a>
                 <div class="row row-cols-1 row-cols-md-3 g-4 mt-2">
                     <h4 th:if="${receivedQuotes.size() == 0}">No received quotes.</h4>
                     <div class="col" th:each="quote : ${receivedQuotes}">
@@ -578,5 +581,13 @@
             });
         });
     </script>
+<script th:if="${showCompletedModal}">
+    document.addEventListener("DOMContentLoaded", function () {
+        const rateTradiesModal = document.getElementById("rateTradiesModal");
+        if (rateTradiesModal) {
+            new bootstrap.Modal(rateTradiesModal).show();
+        }
+    })
+</script>
 </body>
 </html>

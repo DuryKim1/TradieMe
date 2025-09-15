@@ -129,7 +129,7 @@ public class MyQuotesController {
         if (!Objects.equals(principal.getName(), job.getRenovationRecord().getUserEmail())) {
             return "error";
         }
-        System.out.println(retract);
+
         if (retract) {
             job.setIsPosted(false);
             jobService.addJob(job);

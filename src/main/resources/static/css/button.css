@@ -1,0 +1,24 @@
+.btn-primary {
+    border: none !important;
+    background-color: #34495E !important;
+}
+.btn-primary:hover {
+    background-color: #3d566e !important;
+}
+button.btn-primary:active,
+a.btn-primary:active {
+    background-color: #202d3a !important;
+}
+.btn-primary:focus {
+    outline: none !important;
+    background-color: #3d566e !important;
+}
+
+li.active a.page-link {
+    border: none !important;
+    background-color: #34495E !important;
+}
+li:not(.active) a.page-link {
+    border: none !important;
+    color: #34495E !important;
+}

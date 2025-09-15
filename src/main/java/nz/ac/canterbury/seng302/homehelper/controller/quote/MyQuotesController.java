@@ -71,6 +71,7 @@ public class MyQuotesController {
             @RequestParam(name = "receivedPage", required = false) Integer receivedPage,
             Model model,
             Principal principal) {
+        logger.info("GET /my-quotes");
         if (status != null && !QUOTES_STATES.contains(status.toLowerCase())) {
             status = null;
         } else if (status != null) {

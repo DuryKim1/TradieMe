@@ -1,12 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
 import io.cucumber.java.Before;
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.account.UserProfileController;
 import nz.ac.canterbury.seng302.homehelper.controller.quote.SubmitQuoteController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
@@ -17,6 +19,7 @@ import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -61,11 +64,13 @@ public class TradiePortfolioFeature {
     @Autowired
     private Principal principal2;
 
-    private User user1;
-    private User user2;
+    private User userWithJob;
+    private User tradieUser;
     private Job postedJob;
     private RenovationRecord record;
+    private Quote quote;
     private MvcResult mvcResult;
+    private Job updatedJob;
 
     @Before("@TradiePortfolio")
     public void setup() {
@@ -74,12 +79,12 @@ public class TradiePortfolioFeature {
         quoteRepository.deleteAll();
         jobRepository.deleteAll();
 
-        user1 = new User("John", "Doe", "john@doe.nz", "P4$$word", null, null);
-        user1.setId(1L);
-        user2 = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
-        user2.setId(2L);
-        userService.addUser(user1);
-        userService.addUser(user2);
+        userWithJob = new User("John", "Doe", "john@doe.nz", "P4$$word", null, null);
+        userWithJob.setId(1L);
+        tradieUser = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        tradieUser.setId(2L);
+        userService.addUser(userWithJob);
+        userService.addUser(tradieUser);
         when(principal1.getName()).thenReturn("john@doe.nz");
         when(principal2.getName()).thenReturn("jane@doe.nz");
 
@@ -113,7 +118,7 @@ public class TradiePortfolioFeature {
     public void the_renovator_clicks_on_the_link_to_my_profile() throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(userProfileController).build();
         mvcResult = mockMvc.perform(get("/profile")
-                    .param("userId", user2.getId().toString())
+                    .param("userId", tradieUser.getId().toString())
                     .principal(principal1))
                 .andExpect(view().name("userProfileTemplate"))
                 .andReturn();
@@ -124,6 +129,37 @@ public class TradiePortfolioFeature {
         boolean ownProfile = (boolean) mvcResult.getModelAndView().getModel().get("ownProfile");
         assertFalse(ownProfile);
         User user = (User) mvcResult.getModelAndView().getModel().get("profileUser");
-        assertEquals(user2.getId(), user.getId());
+        assertEquals(tradieUser.getId(), user.getId());
     }
+
+    @Given("I have a quote posted to a job")
+    public void i_have_a_quote_posted_to_a_job() {
+        quote = new Quote("12", "10", "jane@doe.nz", "1234", "Hi");
+        quote.setUser(tradieUser);
+        quote.setJob(postedJob);
+        quoteService.addQuote(quote);
+
+    }
+
+    @When("the renovator accepts my quote")
+    public void the_renovator_accepts_my_job() {
+        quote.setStatus("Accepted");
+        quoteService.addQuote(quote);
+    }
+
+    @When("the renovator sets the job to completed")
+    public void the_renovator_sets_the_job_to_completed() {
+        postedJob.setStatus("Completed");
+        updatedJob = jobService.addJob(postedJob);
+        quote.setJob(updatedJob);
+        quoteService.addQuote(quote);
+    }
+
+    @Then("the completed job is added to my profile")
+    public void the_completed_job_is_added_to_my_profile() {
+        List<Job> completedJobs = userService.getCompletedJobsUserHasWorkedOn(tradieUser.getId());
+        boolean found = completedJobs.stream().anyMatch(j -> j.getId().equals(updatedJob.getId()));
+        Assertions.assertTrue(found);
+    }
+
 }

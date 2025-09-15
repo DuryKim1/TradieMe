@@ -6,21 +6,24 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.account.UserProfileController;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
-import nz.ac.canterbury.seng302.homehelper.entity.Rating;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.RatingRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.RatingService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
+import nz.ac.canterbury.seng302.homehelper.service.*;
+import org.mockito.Mockito;
+import org.mockito.Spy;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -43,16 +46,36 @@ public class TradieRatingFeature {
     private RatingRepository ratingRepository;
     @Autowired
     private Principal principal;
+    @Autowired
+    private ValidationService validationService;
+    @Autowired
+    private QuoteService quoteService;
+    @Autowired
+    private QuoteRepository quoteRepository;
+    @Autowired
+    private JobService jobService;
+    @Autowired
+    private JobRepository jobRepository;
+    @Autowired
+    private RenovationRecordService renovationRecordService;
+    @Autowired
+    private RenovationRecordRepository renovationRecordRepository;
 
     private MockMvc mockMvc;
     private MvcResult mvcResult;
     private User sendingUser;
     private User receivingUser;
+    private Quote quote;
+    private RenovationRecord record;
+    private Job job;
 
     @Before("@TradieRatings")
     public void setup() {
         userRepository.deleteAll();
         ratingRepository.deleteAll();
+        quoteRepository.deleteAll();
+        jobRepository.deleteAll();
+        renovationRecordRepository.deleteAll();
 
         when(principal.getName()).thenReturn("jane@doe.nz");
         sendingUser = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
@@ -61,6 +84,16 @@ public class TradieRatingFeature {
         receivingUser.setId(2L);
         userService.addUser(sendingUser);
         userService.addUser(receivingUser);
+        job = new Job("TestJob", "JobDescription", "12/12/3030", "12/12/2030");
+        record = new RenovationRecord("Reno", "reno", Collections.emptyList(), sendingUser.getEmail());
+        job.setRenovationRecord(record);
+        renovationRecordService.addRenovationRecord(record);
+        job.setId(1L);
+        jobService.addJob(job);
+        quote = new Quote("10", "10", receivingUser.getEmail(), "1234567890", "description");
+        quote.setJob(job);
+        quote.setStatus("Accepted");
+        quoteService.addQuote(quote);
     }
 
     @Given("A tradie has no ratings")
@@ -82,6 +115,7 @@ public class TradieRatingFeature {
         String ratingJson = "[{\"tradieId\": \""+receivingUser.getId()+"\", \"rating\": \""+rating+"\"}]";
         mockMvc.perform(post("/rate-tradie")
                         .param("ratings", ratingJson)
+                        .param("jobId", "1")
                         .principal(principal))
                 .andExpect(status().is3xxRedirection());
     }

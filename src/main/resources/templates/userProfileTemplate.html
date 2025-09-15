@@ -69,15 +69,29 @@
 
                     </div>
                 </div>
-            </div>
-
-            <div class="tab-pane fade" id="nav-completed-jobs" role="tabpanel" aria-labelledby="nav-completed-jobs">
+                <div class="mt-4 text-break fw-bold fs-4">Job Portfolio</div>
                 <div class="row mt-xxl-3">
                     <div class="col-md-4 mb-3" th:each="job : ${completedJobs}">
                         <a class="completed-job-card d-block p-3 text-dark text-decoration-none">
                             <p th:text="${job.getName()}"></p>
+                            <p class="text-break mb-2 small text-muted" th:text="${job.getDescription()}"
+                               style="width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></p>
                             <hr>
-                            <img th:src="@{'/images/RenovationRoomDefault.png'}" class="img-fluid" loading="lazy">
+                            <img th:src="@{'/images/RenovationRoomDefault.png'}" class="img-fluid" loading="lazy" alt="">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="nav-completed-jobs" role="tabpanel" aria-labelledby="nav-completed-jobs">
+                <div class="row mt-xxl-3">
+                    <div class="col-md-4 mt-2 mb-3" th:each="job : ${completedJobs}">
+                        <a class="completed-job-card d-block p-3 text-dark text-decoration-none">
+                            <p th:text="${job.getName()}"></p>
+                            <p class="text-break mb-2 small text-muted" th:text="${job.getDescription()}"
+                               style="width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></p>
+                            <hr>
+                            <img th:src="@{'/images/RenovationRoomDefault.png'}" class="img-fluid" loading="lazy" alt="">
                         </a>
                     </div>
                 </div>

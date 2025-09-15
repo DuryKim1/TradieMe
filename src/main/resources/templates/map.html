@@ -11,21 +11,23 @@
 
     <style>
         html, body { height: 100%; margin: 0; padding: 0; }
-        #map { height: 100%; }
-        #controls { height: 10%; padding: 10px; background: #f0f0f0; }
+        #map { height: 100%; width: 100%;}
+        #controls {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            background: rgba(240, 240, 240, 0.9);
+            padding: 8px 12px;
+            border-radius: 6px;
+            z-index: 1000;
+        }
     </style>
 </head>
 <body>
 <div id="controls">
     <div style="text-align: center;">
-        <a th:href="@{userProfileTemplate}" class="btn btn-secondary mb-2">Back &#10000</a>
+        <a th:href="@{profile(userId=${userId})}" class="btn btn-secondary mb-2">Back &#10000</a>
     </div>
-    <label><input type="radio" name="route" value="A"> Route A</label>
-    <label><input type="radio" name="route" value="B"> Route B</label>
-    <label><input type="radio" name="route" value="none" checked> No Route</label>
-    <br><br>
-    <input type="text" id="addressInput" placeholder="Enter address">
-    <button id="addBtn">Add Location</button>
 </div>
 
 <div id="map"></div>
@@ -50,36 +52,6 @@
     }
 
     initMap();
-
-    // Display a route
-    async function displayRoute(routeName) {
-        if (routeLayer) {
-            map.removeControl(routeLayer);
-            routeLayer = null;
-        }
-        if (routeName === 'none') return;
-
-        const response = await fetch(`/api/map/route/${routeName}`);
-        const positions = await response.json();
-        const waypoints = positions.map(p => L.latLng(p.lat, p.lng));
-
-        routeLayer = L.Routing.control({
-            waypoints: waypoints,
-            routeWhileDragging: true
-        }).addTo(map);
-
-        // Fit map to route bounds
-        const bounds = L.latLngBounds(waypoints);
-        map.fitBounds(bounds);
-    }
-
-    // Remove current route
-    function removeRoute() {
-        if (routeLayer) {
-            map.removeControl(routeLayer);
-            routeLayer = null;
-        }
-    }
 
     // Add a marker using backend geolocation
     async function addLocation() {

@@ -36,7 +36,6 @@ public class UserProfileController {
     public String profile(@RequestParam(name = "userId", required = false) Long userId,
                           Principal principal, Model model) {
         logger.info("GET /profile");
-
         String email = principal.getName();
         User viewingUser = userService.getUser(email);
         User profileUser = userService.getUserById(userId);
@@ -63,13 +62,14 @@ public class UserProfileController {
 
     /**
      *
-     * @param model the representation of data (shows a random location on map currently
+     * @param model data used to verify user and send them back to profile when 'back' button pressed
      * @return the map html
      */
     @GetMapping("/map")
     public String showMap(@RequestParam(name = "userId", required = false) Long userId, Model model) {
+        logger.info("GET /map");
+        System.out.println(userId);
         model.addAttribute("userId", userId);
-        model.addAttribute("routeAJson", "[{\"lat\":-43.48,\"lng\":172.54}]");
-        return "map"; // Thymeleaf template
+        return "map";
     }
 }

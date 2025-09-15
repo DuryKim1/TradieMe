@@ -375,3 +375,15 @@ ul.job-listing-list li {
     left: 0px;
     z-index: 2;
 }
+.logo-large {
+    border-color: rgba(39, 39, 39, 0);
+    vertical-align: middle;
+    width: 120px;
+    height: 120px;
+}
+.logo-small {
+    border-color: rgba(39, 39, 39, 0);
+    vertical-align: middle;
+    width: 40px;
+    height: 40px;
+}

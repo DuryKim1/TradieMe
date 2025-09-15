@@ -1,11 +1,13 @@
 <div th:fragment="header" style="padding-bottom: 80px">
     <!--    Desktop Navbar -->
     <nav class="navbar navbar-expand-lg bg-light desktop-navbar" style="display: none; z-index: 5; width: 100%; position: fixed;">
-        <div class="container">
+        <div class="container" style="margin-bottom: -10px;">
             <div class="collapse navbar-collapse">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="navbar-nav">
-                        <a th:href="@{/home}" class="nav-link active">Home</a>
+                        <a th:href="@{/home}" class="nav-link active">
+                            <img th:src="@{'/images/TradieMeLogo.png'}" class="logo-small" alt="" loading="lazy" style="border: 0px solid #c7c7c7; translate: 0 -10px" >
+                        </a>
                     </li>
                     <li class="nav-item dropdown" th:if="${loggedIn == true}">
                         <a th:href="@{/my-renovations}" class="nav-link dropdown-toggle">My Renovations</a>
@@ -48,7 +50,10 @@
 
     <!-- Mobile Navbar -->
     <nav class="navbar navbar-light bg-light mobile-navbar" style="display: none; z-index: 5; width: 100%; position: fixed;">
-        <a class="navbar-brand ps-2" th:href="@{/home}">Home Helper</a>
+        <a class="navbar-brand ps-2" th:href="@{/home}">
+            <img th:src="@{'/images/TradieMeLogo.png'}" class="logo-small" alt="" loading="lazy" style="border: 0px solid #c7c7c7; translate: 0 -5px" >
+            TradieMe
+        </a>
         <button class="navbar-toggler ms-auto" type="button" id="mobileNavbarToggler">
             <span class="navbar-toggler-icon"></span>
         </button>

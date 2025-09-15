@@ -11,8 +11,11 @@
     <body>
         <div class="container d-flex justify-content-center align-items-center vh-100">
             <div class="rounded card p-4 shadow-sm mx-auto" style="width: 500px;">
+                <div class="d-flex justify-content-center">
+                    <img th:src="@{'/images/TradieMeLogo.png'}" class="logo-large" alt="" loading="lazy" style="border: 0px solid #c7c7c7" >
+                </div>
                 <div class="text-center mb-3">
-                    <h4 class="display-4">Login</h4>
+                    <h4 class="display-4">Login To TradieMe</h4>
                 </div>
                 <form th:action="@{/login}" method="post">
                     <div class="mb-3">

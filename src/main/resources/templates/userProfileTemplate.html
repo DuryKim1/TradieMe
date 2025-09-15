@@ -48,14 +48,14 @@
                             ${profileUser.getCity() != null ? ', ' + profileUser.getCity() : ''} +
                             ${profileUser.getPostcode() != null ? ', '+ profileUser.getPostcode() : ''} +
                             ${profileUser.getCountry() != null ? ', ' + profileUser.getCountry() : ''}"></div>
-                <div class="star-rating">
-                    <label th:style="${profileUser.getAverageRating() >= 1} ? 'color: #ffc107;'">★</label>
-                    <label th:style="${profileUser.getAverageRating() >= 2} ? 'color: #ffc107;'">★</label>
-                    <label th:style="${profileUser.getAverageRating() >= 3} ? 'color: #ffc107;'">★</label>
-                    <label th:style="${profileUser.getAverageRating() >= 4} ? 'color: #ffc107;'">★</label>
-                    <label th:style="${profileUser.getAverageRating() >= 5} ? 'color: #ffc107;'">★</label>
-                    <div th:text="${#numbers.formatDecimal(profileUser.getAverageRating(), 1, 1)}"></div>
-                </div>
+                    <div class="star-rating">
+                        <label th:style="${profileUser.getAverageRating() >= 1} ? 'color: #ffc107;'">★</label>
+                        <label th:style="${profileUser.getAverageRating() >= 2} ? 'color: #ffc107;'">★</label>
+                        <label th:style="${profileUser.getAverageRating() >= 3} ? 'color: #ffc107;'">★</label>
+                        <label th:style="${profileUser.getAverageRating() >= 4} ? 'color: #ffc107;'">★</label>
+                        <label th:style="${profileUser.getAverageRating() >= 5} ? 'color: #ffc107;'">★</label>
+                        <div class="fs-4 mb-2" th:text="'(' + ${#numbers.formatDecimal(profileUser.getAverageRating(), 1, 1)} + ')'"></div>
+                    </div>
             </div>
         </div>
     </div>

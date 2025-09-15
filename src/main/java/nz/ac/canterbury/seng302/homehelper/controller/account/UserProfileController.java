@@ -68,7 +68,6 @@ public class UserProfileController {
     @GetMapping("/map")
     public String showMap(@RequestParam(name = "userId", required = false) Long userId, Model model) {
         logger.info("GET /map");
-        System.out.println(userId);
         model.addAttribute("userId", userId);
         return "map";
     }

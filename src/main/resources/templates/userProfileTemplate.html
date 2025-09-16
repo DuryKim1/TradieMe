@@ -81,6 +81,19 @@
                         </a>
                     </div>
                 </div>
+                <div class="mt-3" style="position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 0%);">
+                    <div th:replace="~{fragments/pagination.html :: page-navigation(
+                    @{/profile(userId=${userId})},
+                    ${pages},
+                    ${jobPage},
+                    ${lastPage},
+                    'pageNumber',
+                    'job-page',
+                    'desktopPageField',
+                    'desktopGoButton',
+                    'desktopPageFieldError')}">
+                    </div>
+                </div>
             </div>
 
             <div class="tab-pane fade" id="nav-completed-jobs" role="tabpanel" aria-labelledby="nav-completed-jobs">

@@ -10,6 +10,7 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -45,6 +46,7 @@ public class UserProfileController {
      */
     @GetMapping(value = "/profile")
     public String profile(@RequestParam(name = "userId", required = false) Long userId,
+                          @RequestParam(name = "completedPage", defaultValue = "1") Integer completedPage,
                           Principal principal, Model model) {
         logger.info("GET /profile");
 
@@ -65,11 +67,14 @@ public class UserProfileController {
 //        completed Jobs shenanigans
         List<Job> completedJobs = userService.getCompletedJobsUserHasWorkedOn(userId);
 
+        Slice<Job> completedJobsPage = userService.getCompletedJobSlice(completedPage, completedJobs);
+
 
         model.addAttribute("loggedIn", principal != null);
+        model.addAttribute("userId", userId);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(email));
         model.addAttribute("user", viewingUser);
-        model.addAttribute("completedJobs", completedJobs);
+        model.addAttribute("completedJobs", completedJobsPage);
         if (viewingUser.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + viewingUser.getProfilePicture());
         }

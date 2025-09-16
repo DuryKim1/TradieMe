@@ -10,43 +10,49 @@
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
-<div class="flex-wrap rounded container d-flex justify-content-center" style="padding: 5px 5px; width: 55vw">
-    <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
-    <h3 class="display-3 text-center" th:text="'For: ' + ${job.getName()}"></h3>
-</div>
-<div class="desktop-comparison container-fluid text-center">
-    <div class="d-flex justify-content-center gap-lg-5">
-        <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1})}"></div>
-        <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2})}"></div>
+<div class="desktop-comparison">
+    <div class="flex-wrap rounded container d-flex justify-content-center" style="padding: 5px 5px; width: 55vw">
+        <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
+        <h3 class="display-3 text-center" th:text="'For: ' + ${job.getName()}"></h3>
+    </div>
+    <div class="container-fluid text-center">
+        <div class="d-flex justify-content-center gap-lg-5">
+            <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1})}"></div>
+            <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2})}"></div>
+        </div>
     </div>
 </div>
-<div class="mobile-comparison container-fluid text-center">
-    <div class="justify-content-center gap-lg-5">
-        <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie1}, ${quote1})}"></div>
-        <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie2}, ${quote2})}"></div>
+<div class="mobile-comparison">
+    <div class="flex-wrap rounded container d-flex justify-content-center" style="width: 70%">
+        <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
+        <h3 class="display-3 text-center" th:text="'For: ' + ${job.getName()}"></h3>
+    </div>
+    <div class="text-center">
+        <div class="justify-content-center">
+            <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie1}, ${quote1})}"></div>
+            <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie2}, ${quote2})}"></div>
+        </div>
     </div>
 </div>
 
 </body>
 <script>
-    window.onload = function() {
-        setTimeout(function () {
-            toggleMobileView();
-        }, 1);
-    }
+    window.addEventListener("load", function() {
+        toggleMobileView();
+    });
 
     window.onresize = toggleMobileView;
 
 
     function toggleMobileView() {
-        let desktopNav = document.querySelector('.desktop-comparison');
-        let mobileNav = document.querySelector('.mobile-comparison');
+        let desktopView = document.querySelector('.desktop-comparison');
+        let mobileView = document.querySelector('.mobile-comparison');
         if (window.innerWidth <= 992 || isTouchDevice()) {
-            desktopNav.style.display = "none";
-            mobileNav.style.display = "block";
+            mobileView.style.display = "block";
+            desktopView.style.display = "none";
         } else {
-            desktopNav.style.display = "block";
-            mobileNav.style.display = "none";
+            desktopView.style.display = "block";
+            mobileView.style.display = "none";
         }
     }
 

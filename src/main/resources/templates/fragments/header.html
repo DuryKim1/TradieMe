@@ -84,7 +84,7 @@
                     <a th:href="@{'/my-quotes'}" class="nav-link">My Quotes</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
-                    <a th:href="@{'/profile'}" class="nav-link">My Profile</a>
+                    <a th:href="@{/profile(userId=${user.getId()})}" class="nav-link">My Profile</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
                     <form th:action="@{'/logout'}" method="post">

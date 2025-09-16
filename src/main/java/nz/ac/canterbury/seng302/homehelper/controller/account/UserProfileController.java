@@ -96,7 +96,7 @@ public class UserProfileController {
             @RequestParam(name = "completedPage", required = false) Integer completedPage,
             @RequestParam(name = "newCompletedPage", required = false) Integer newCompletedPage)
     {
-
+        logger.info("POST /profile");
         try {
             List<Job> completedJobs = userService.getCompletedJobsUserHasWorkedOn(userId);
             List<Integer> completedJobsPageNums = jobService.getPageListPosted(completedPage, completedJobs);

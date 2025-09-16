@@ -20,6 +20,9 @@ import java.util.regex.Pattern;
 @Service
 public class ValidationService {
 
+    private static final int MAX_TRADIE_RATING = 5;
+    private static final int MIN_TRADIE_RATING = 1;
+
 
     public ValidationService() {}
 
@@ -547,7 +550,7 @@ public class ValidationService {
     public List<TradieRating> checkTradieRatings(List<TradieRating> tradieRatings) {
         List<TradieRating> validTradieRatings = new ArrayList<>();
         for (TradieRating tradieRating : tradieRatings) {
-            if (tradieRating.getRating() > 0 && tradieRating.getRating() <= 5) {
+            if (tradieRating.getRating() >= MIN_TRADIE_RATING && tradieRating.getRating() <= MAX_TRADIE_RATING) {
                 validTradieRatings.add(tradieRating);
             }
         }

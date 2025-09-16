@@ -1,12 +1,18 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.controller.account.UserProfileController;
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
+import nz.ac.canterbury.seng302.homehelper.controller.quote.MyQuotesController;
 import nz.ac.canterbury.seng302.homehelper.controller.quote.SubmitQuoteController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
@@ -17,6 +23,7 @@ import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -25,11 +32,11 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.security.Principal;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -40,6 +47,10 @@ public class TradiePortfolioFeature {
     private UserProfileController userProfileController;
     @Autowired
     private SubmitQuoteController submitQuoteController;
+    @Autowired
+    private MyQuotesController myQuotesController;
+    @Autowired
+    private JobDetailsController jobDetailsController;
     @Autowired
     private UserService userService;
     @Autowired
@@ -61,25 +72,25 @@ public class TradiePortfolioFeature {
     @Autowired
     private Principal principal2;
 
-    private User user1;
-    private User user2;
+    private User userWithJob;
+    private User tradieUser;
     private Job postedJob;
     private RenovationRecord record;
     private MvcResult mvcResult;
 
     @Before("@TradiePortfolio")
     public void setup() {
-        userRepository.deleteAll();
-        renovationRecordRepository.deleteAll();
         quoteRepository.deleteAll();
         jobRepository.deleteAll();
+        renovationRecordRepository.deleteAll();
+        userRepository.deleteAll();
 
-        user1 = new User("John", "Doe", "john@doe.nz", "P4$$word", null, null);
-        user1.setId(1L);
-        user2 = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
-        user2.setId(2L);
-        userService.addUser(user1);
-        userService.addUser(user2);
+        userWithJob = new User("John", "Doe", "john@doe.nz", "P4$$word", null, null);
+        userWithJob.setId(1L);
+        tradieUser = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        tradieUser.setId(2L);
+        userService.addUser(userWithJob);
+        userService.addUser(tradieUser);
         when(principal1.getName()).thenReturn("john@doe.nz");
         when(principal2.getName()).thenReturn("jane@doe.nz");
 
@@ -100,20 +111,21 @@ public class TradiePortfolioFeature {
     public void i_have_sent_a_quote_to_a_renovators_posted_job() throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(submitQuoteController).build();
         mockMvc.perform(post("/submit-quote")
-                .param("jobId", postedJob.getId().toString())
-                .param("price", "")
-                .param("workTime", "10")
-                .param("email", "jane@doe.nz")
-                .param("phoneNumber", "1234")
-                .param("description", "Hi")
-                .principal(principal2));
+                    .param("jobId", postedJob.getId().toString())
+                    .param("price", "10")
+                    .param("workTime", "10")
+                    .param("email", "jane@doe.nz")
+                    .param("phoneNumber", "123456")
+                    .param("description", "Hi")
+                    .principal(principal2))
+                .andExpect(status().is3xxRedirection());
     }
 
     @When("the renovator clicks on the link to my profile")
     public void the_renovator_clicks_on_the_link_to_my_profile() throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(userProfileController).build();
         mvcResult = mockMvc.perform(get("/profile")
-                    .param("userId", user2.getId().toString())
+                    .param("userId", tradieUser.getId().toString())
                     .principal(principal1))
                 .andExpect(view().name("userProfileTemplate"))
                 .andReturn();
@@ -124,6 +136,35 @@ public class TradiePortfolioFeature {
         boolean ownProfile = (boolean) mvcResult.getModelAndView().getModel().get("ownProfile");
         assertFalse(ownProfile);
         User user = (User) mvcResult.getModelAndView().getModel().get("profileUser");
-        assertEquals(user2.getId(), user.getId());
+        assertEquals(tradieUser.getId(), user.getId());
+    }
+
+    @When("the renovator accepts my quote")
+    public void the_renovator_accepts_my_job() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
+        Quote quote = quoteService.getAllQuotes().getLast();
+        when(principal1.getName()).thenReturn("john@doe.nz");
+        mockMvc.perform(post("/accept-quote")
+                    .param("quoteId", quote.getId().toString())
+                    .principal(principal1))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    @When("the renovator sets the job to completed")
+    public void the_renovator_sets_the_job_to_completed() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
+        mockMvc.perform(post("/my-renovations/update-job-status")
+                    .param("jobId", postedJob.getId().toString())
+                    .param("newJobStatus", "Completed")
+                    .principal(principal1))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    @Then("the completed job is added to my completed jobs tab")
+    public void the_completed_job_is_added_to_my_completed_jobs_tab() {
+        postedJob = jobService.getJobById(postedJob.getId());
+        List<Job> completedJobs = userService.getCompletedJobsUserHasWorkedOn(tradieUser.getId());
+        boolean found = completedJobs.stream().anyMatch(j -> j.getId().equals(postedJob.getId()));
+        assertTrue(found);
     }
 }

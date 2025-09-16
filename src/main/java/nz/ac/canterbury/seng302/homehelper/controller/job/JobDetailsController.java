@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.TradieRating;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,10 +33,12 @@ public class JobDetailsController {
     private final QuoteService quoteService;
     private final EmailService emailService;
     private final TaskScheduler taskScheduler;
+    private final RatingService ratingService;
 
     @Autowired
     public JobDetailsController(JobService jobService, RenovationRecordService renovationRecordService, UserService userService,
-                                ExpenseService expenseService, QuoteService quoteService, EmailService emailService, TaskScheduler taskScheduler) {
+                                ExpenseService expenseService, QuoteService quoteService, EmailService emailService, TaskScheduler taskScheduler,
+                                RatingService ratingService) {
         this.jobService = jobService;
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
@@ -43,6 +46,7 @@ public class JobDetailsController {
         this.quoteService = quoteService;
         this.emailService = emailService;
         this.taskScheduler = taskScheduler;
+        this.ratingService = ratingService;
     }
 
     /**
@@ -81,7 +85,7 @@ public class JobDetailsController {
             } else {
                 model.addAttribute("quoted", false);
             }
-            userService.addJobToUsersMostRecent(user.getId(), job);
+            userService.addJobToUsersMostRecent(user, job);
             model.addAttribute("job", job);
             model.addAttribute("jobId", job.getId());
             model.addAttribute("renovationRecord", job.getRenovationRecord());
@@ -182,7 +186,7 @@ public class JobDetailsController {
 
         Job job = jobService.getJobById(jobId);
         jobService.editJobStatus(job, newJobStatus);
-        userService.addJobToUsersMostRecent(userService.getUser(principal.getName()).getId(), job);
+        userService.addJobToUsersMostRecent(userService.getUser(principal.getName()), job);
 
         if (newJobStatus.equals("Completed")) {
             List<Quote> acceptedQuotes = quoteService.getAcceptedQuotes(job.getId());
@@ -340,9 +344,16 @@ public class JobDetailsController {
             Principal principal,
             HttpServletRequest request) throws JsonProcessingException {
         logger.info("POST /rate-tradie");
+
         ObjectMapper mapper = new ObjectMapper();
-        List<TradieRating> ratings = Arrays.asList(mapper.readValue(ratingsJson, TradieRating[].class));
-        //Still need to save ratings
+        List<TradieRating> tradieRatings = Arrays.asList(mapper.readValue(ratingsJson, TradieRating[].class));
+        for (TradieRating tradieRating : tradieRatings) {
+            User tradie = userService.getUserById(tradieRating.getTradieId());
+            User sendingUser = userService.getUser(principal.getName());
+            Rating rating = new Rating(tradieRating.getRating(), tradie, sendingUser);
+            ratingService.addRating(rating);
+        }
+
         return "redirect:" + request.getHeader("Referer");
     }
 }

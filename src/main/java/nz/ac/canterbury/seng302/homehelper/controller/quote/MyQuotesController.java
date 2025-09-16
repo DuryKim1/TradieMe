@@ -71,6 +71,7 @@ public class MyQuotesController {
             @RequestParam(name = "receivedPage", required = false) Integer receivedPage,
             Model model,
             Principal principal) {
+        logger.info("GET /my-quotes");
         if (status != null && !QUOTES_STATES.contains(status.toLowerCase())) {
             status = null;
         } else if (status != null) {
@@ -128,7 +129,7 @@ public class MyQuotesController {
         if (!Objects.equals(principal.getName(), job.getRenovationRecord().getUserEmail())) {
             return "error";
         }
-        System.out.println(retract);
+
         if (retract) {
             job.setIsPosted(false);
             jobService.addJob(job);

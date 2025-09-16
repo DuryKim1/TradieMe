@@ -1,15 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.RecentRenovation;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +23,7 @@ import java.util.*;
  */
 @Service
 public class UserService {
+    private final QuoteRepository quoteRepository;
     Logger logger = LoggerFactory.getLogger(UserService.class);
     private static final long TEN_MINUTES = 600000; // in milliseconds
 
@@ -55,7 +50,7 @@ public class UserService {
     private final RecentRenovationRepository recentRenovationRepository;
 
     @Autowired
-    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler, LocationService locationService, RenovationRecordService renovationRecordService, RenovationRecordRepository renovationRecordRepository, RecentRenovationRepository recentRenovationRepository) {
+    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler, LocationService locationService, RenovationRecordService renovationRecordService, RenovationRecordRepository renovationRecordRepository, RecentRenovationRepository recentRenovationRepository, QuoteRepository quoteRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
         this.validationService = validationService;
@@ -64,6 +59,7 @@ public class UserService {
         this.renovationRecordService = renovationRecordService;
         this.renovationRecordRepository = renovationRecordRepository;
         this.recentRenovationRepository = recentRenovationRepository;
+        this.quoteRepository = quoteRepository;
     }
 
     /**
@@ -362,11 +358,10 @@ public class UserService {
 
     /**
      * Updates a users list of most recently visited jobs, a new job is added to the front of the list.
-     * @param userId the id of the user to be updated.
+     * @param user the user to be updated.
      * @param job the job being added to the users list.
      */
-    public void addJobToUsersMostRecent(long userId, Job job) {
-        User user = userRepository.findById(userId).orElseThrow();
+    public void addJobToUsersMostRecent(User user, Job job) {
         List<Long> oldJobs = new ArrayList<>();
         oldJobs.addAll(user.getRecentJobs());
         oldJobs.remove(job.getId());
@@ -451,5 +446,39 @@ public class UserService {
             renovations.addFirst(viewedRenovation);
         }
         return renovations;
+    }
+
+    /**
+     * gets the jobs that a user has worked on as a tradie that have been completed
+     * @param userId the users id
+     * @return a list of completed jobs worked on by the user
+     */
+    public List<Job> getCompletedJobsUserHasWorkedOn(Long userId) {
+        List<Quote> quotes = quoteRepository.findAllByUserId(userId);
+
+        List<Job> completedJobs = new ArrayList<>();
+        for (Quote quote : quotes) {
+            List<Job> jobs = quoteRepository.findCompletedJobs(quote.getId());
+            completedJobs.addAll(jobs);
+        }
+        return completedJobs;
+    }
+
+    /**
+     * Gets the jobs that a user has worked on as a tradie that have been completed
+     * and the user has added to their portfolio of jobs on their profile
+     * @param user the user
+     * @return a list of completed jobs worked on by the user that are also in the user's list of portfolio jobs
+     */
+    public List<Job> getPortfolioJobs(User user) {
+        List<Job> completedJobs = getCompletedJobsUserHasWorkedOn(user.getId());
+        List<Job> portfolioJobs = new ArrayList<>();
+        for (Job job : completedJobs) {
+            if (job.getPortfolioUsers().contains(user)) {
+                portfolioJobs.add(job);
+            }
+        }
+
+        return portfolioJobs;
     }
 }

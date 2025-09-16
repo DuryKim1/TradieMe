@@ -1,11 +1,11 @@
-package nz.ac.canterbury.seng302.homehelper.entity;
+package nz.ac.canterbury.seng302.homehelper.entity.dto;
 
 /**
  * DTO class for tradie ratings
  */
 public class TradieRating {
 
-    private  Long tradieId;
+    private Long tradieId;
     private int rating;
 
     public Long getTradieId() { return tradieId; }

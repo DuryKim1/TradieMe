@@ -1,9 +1,27 @@
 <div th:fragment="tradieCard(tradie, quote, isLeft)">
-  <div class="container rounded" style="max-height: 75vh; width: 100%; max-width: 35vw; min-width: 35vw; position: relative;" th:id="${isLeft} ? 'leftTradieCard' : 'rightTradieCard'">
+  <style>
+    .star-rating {
+      display: inline-block;
+    }
+
+    .star-rating label {
+      color: #bababa;
+      font-size: 35px;
+      transition: all 0.2s ease;
+    }
+  </style>
+    <div class="container rounded" style="max-height: 75vh; width: 100%; max-width: 35vw; min-width: 35vw; position: relative;" th:id="${isLeft} ? 'leftTradieCard' : 'rightTradieCard'">
     <img th:src="@{${tradie.getProfilePicture() != null ? '/profileImages/' + tradie.getProfilePicture() : '/images/DefaultProfileImage.png'}}"
          class="border border-2 avatar-large" alt="" loading="lazy" style="border: 0px solid #c7c7c7;">
     <div style="flex-grow:1">
       <h4 class="display-4" th:text="${tradie.getFirstName()} + ' ' + ${tradie.getLastName()}"></h4>
+      <div class="star-rating">
+        <label th:style="${tradie.getAverageRating() >= 1} ? 'color: #ffc107;'">★</label>
+        <label th:style="${tradie.getAverageRating() >= 2} ? 'color: #ffc107;'">★</label>
+        <label th:style="${tradie.getAverageRating() >= 3} ? 'color: #ffc107;'">★</label>
+        <label th:style="${tradie.getAverageRating() >= 4} ? 'color: #ffc107;'">★</label>
+        <label th:style="${tradie.getAverageRating() >= 5} ? 'color: #ffc107;'">★</label>
+      </div>
       <h6 class="ms-2 mb-2 text-break" th:text="'$'+${quote.getPrice()}+' for ' + ${quote.getWorkTime()}+'h'"></h6>
       <h6 class="ms-2 mb-2 text-break" th:text="${quote.getDescription()}"></h6>
       <h6 class="ms-2 mb-2 text-break" th:if="${quote.getEmail()}" th:text="'Email: '+${quote.getEmail()}"></h6>

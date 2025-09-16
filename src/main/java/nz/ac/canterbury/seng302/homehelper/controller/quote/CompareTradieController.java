@@ -58,6 +58,8 @@ public class CompareTradieController {
         try {
             Job job = jobService.getJobById(jobId);
             List<RenovationRecord> headerRecords = renovationRecordService.getRenovationRecordsByOwner(principal.getName());
+            logger.info(job.getRenovationRecord().getUserEmail());
+            logger.info(user.getEmail());
             if (!job.getRenovationRecord().getUserEmail().equals(user.getEmail())) {
                 return getErrorPage(principal, model);
             }

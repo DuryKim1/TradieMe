@@ -38,20 +38,44 @@
 
 <script>
     let map;
-    let routeLayer;
     let markers = [];
 
-    // Initialize map
     function initMap() {
-        map = L.map('map').setView([-44.0, 171.0], 6);
+        var mapOptions = {
+            center: [-44.0, 171.0],
+            zoom: 7
+        }
+        map = new L.map('map', mapOptions);
+        new L.TileLayer('https://tile.csse.canterbury.ac.nz/hot/{z}/{x}/{y}.png', { // UCs tilemap server
+            attribution: '© OpenStreetMap contributors<br>Served by University of Canterbury'
+        }).addTo(map)
 
-        L.tileLayer('https://tile.csse.canterbury.ac.nz/hot/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap contributors<br>Served by University of Canterbury',
-            maxZoom: 19
-        }).addTo(map);
+        map.on("click", (map_event) => {
+            var latlng = map.mouseEventToLatLng(map_event.originalEvent);
+            addMarker(`Lat: ${latlng.lat.toFixed(5)}, Lng: ${latlng.lng.toFixed(5)}`, latlng.lat, latlng.lng);
+            fetch("/addMarker", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({lat: latlng.lat, lng: latlng.lng})
+            });
+        });
     }
 
     initMap();
+
+
+    /**
+     * Adds a marker to the map and stores it in the markers array for later use (e.g. removal)
+     * @param title tooltip to display on hover
+     * @param lat latitude to place marker at
+     * @param lng longitude to place marker at
+     */
+    function addMarker(title, lat, lng) {
+        var m = new L.Marker([lat, lng])
+        m.bindPopup(title).openPopup()
+        m.addTo(map)
+        markers.push(m)
+    }
 
     // Add a marker using backend geolocation
     async function addLocation() {

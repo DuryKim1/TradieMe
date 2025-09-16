@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.MapPosition;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
@@ -9,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
@@ -70,5 +73,13 @@ public class UserProfileController {
         logger.info("GET /map");
         model.addAttribute("userId", userId);
         return "map";
+    }
+
+    @PostMapping("/addMarker")
+    public String addMarker(@RequestBody MapPosition latlng) {
+        logger.info("POST /addMarker");
+        double lat = latlng.lat;
+        double lng = latlng.lng;
+        return String.format("Clicked position: lat=%f, lng=%f", lat, lng);
     }
 }

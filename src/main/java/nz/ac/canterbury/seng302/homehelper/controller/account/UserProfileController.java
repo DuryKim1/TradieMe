@@ -80,6 +80,7 @@ public class UserProfileController {
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(email));
         model.addAttribute("user", viewingUser);
         model.addAttribute("completedJobs", completedJobsPage);
+        model.addAttribute("currentCompletedJobPage", completedPage);
         model.addAttribute("completedJobsPageNums", completedJobsPageNums);
         model.addAttribute("lastPage", jobService.getNumPages(completedJobs));
         if (viewingUser.getProfilePicture() != null) {

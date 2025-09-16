@@ -463,4 +463,22 @@ public class UserService {
         }
         return completedJobs;
     }
+
+    /**
+     * Gets the jobs that a user has worked on as a tradie that have been completed
+     * and the user has added to their portfolio of jobs on their profile
+     * @param user the user
+     * @return a list of completed jobs worked on by the user that are also in the user's list of portfolio jobs
+     */
+    public List<Job> getPortfolioJobs(User user) {
+        List<Job> completedJobs = getCompletedJobsUserHasWorkedOn(user.getId());
+        List<Job> portfolioJobs = new ArrayList<>();
+        for (Job job : completedJobs) {
+            if (job.getPortfolioUsers().contains(user)) {
+                portfolioJobs.add(job);
+            }
+        }
+
+        return portfolioJobs;
+    }
 }

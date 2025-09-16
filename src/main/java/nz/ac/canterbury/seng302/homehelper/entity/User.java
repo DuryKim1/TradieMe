@@ -84,6 +84,14 @@ public class User {
     @OneToMany(mappedBy = "sendingUser", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<Rating> sentRatings = new ArrayList<>();
 
+    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinTable(
+            name = "user_portfolio_jobs",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "job_id")
+    )
+    private List<Job> portfolioJobs = new ArrayList<>();
+
     protected User() {}
 
     /**
@@ -376,5 +384,21 @@ public class User {
             double scale = Math.pow(10, 2);
             return Math.round(averageRating * scale) / scale;
         }
+    }
+
+    public List<Job> getPortfolioJobs() {
+        return portfolioJobs;
+    }
+
+    public void setPortfolioJobs(List<Job> portfolioJobs) {
+        this.portfolioJobs = portfolioJobs;
+    }
+
+    public void addPortfolioJob(Job job) {
+        this.portfolioJobs.add(job);
+    }
+
+    public void removePortfolioJob(Job job) {
+        this.portfolioJobs.remove(job);
     }
 }

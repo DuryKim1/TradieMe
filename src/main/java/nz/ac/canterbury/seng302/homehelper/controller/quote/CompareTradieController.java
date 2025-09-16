@@ -58,9 +58,9 @@ public class CompareTradieController {
         try {
             Job job = jobService.getJobById(jobId);
             List<RenovationRecord> headerRecords = renovationRecordService.getRenovationRecordsByOwner(principal.getName());
-            if (job.getRenovationRecord().getUserEmail() != user.getEmail()) {
-                return getErrorPage(principal, model);
-            }
+//            if (!job.getRenovationRecord().getUserEmail().equals(user.getEmail())) {
+//                return getErrorPage(principal, model);
+//            }
 
             List<Quote> quotes = job.getQuotes();
             List<User> quoteSenders = new ArrayList<>();
@@ -104,6 +104,7 @@ public class CompareTradieController {
      * @return error thymeleaf template
      */
     public String getErrorPage(Principal principal, Model model) {
+        logger.info("GET error");
         User user = userService.getUser(principal.getName());
         model.addAttribute("loggedIn", principal != null);
         model.addAttribute("user", user);

@@ -1,11 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.controller.account.UserProfileController;
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
+import nz.ac.canterbury.seng302.homehelper.controller.quote.MyQuotesController;
 import nz.ac.canterbury.seng302.homehelper.controller.quote.SubmitQuoteController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
@@ -28,11 +32,11 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.security.Principal;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -43,6 +47,10 @@ public class TradiePortfolioFeature {
     private UserProfileController userProfileController;
     @Autowired
     private SubmitQuoteController submitQuoteController;
+    @Autowired
+    private MyQuotesController myQuotesController;
+    @Autowired
+    private JobDetailsController jobDetailsController;
     @Autowired
     private UserService userService;
     @Autowired
@@ -68,16 +76,14 @@ public class TradiePortfolioFeature {
     private User tradieUser;
     private Job postedJob;
     private RenovationRecord record;
-    private Quote quote;
     private MvcResult mvcResult;
-    private Job updatedJob;
 
     @Before("@TradiePortfolio")
     public void setup() {
-        userRepository.deleteAll();
-        renovationRecordRepository.deleteAll();
         quoteRepository.deleteAll();
         jobRepository.deleteAll();
+        renovationRecordRepository.deleteAll();
+        userRepository.deleteAll();
 
         userWithJob = new User("John", "Doe", "john@doe.nz", "P4$$word", null, null);
         userWithJob.setId(1L);
@@ -105,13 +111,14 @@ public class TradiePortfolioFeature {
     public void i_have_sent_a_quote_to_a_renovators_posted_job() throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(submitQuoteController).build();
         mockMvc.perform(post("/submit-quote")
-                .param("jobId", postedJob.getId().toString())
-                .param("price", "")
-                .param("workTime", "10")
-                .param("email", "jane@doe.nz")
-                .param("phoneNumber", "1234")
-                .param("description", "Hi")
-                .principal(principal2));
+                    .param("jobId", postedJob.getId().toString())
+                    .param("price", "10")
+                    .param("workTime", "10")
+                    .param("email", "jane@doe.nz")
+                    .param("phoneNumber", "123456")
+                    .param("description", "Hi")
+                    .principal(principal2))
+                .andExpect(status().is3xxRedirection());
     }
 
     @When("the renovator clicks on the link to my profile")
@@ -132,34 +139,32 @@ public class TradiePortfolioFeature {
         assertEquals(tradieUser.getId(), user.getId());
     }
 
-    @Given("I have a quote posted to a job")
-    public void i_have_a_quote_posted_to_a_job() {
-        quote = new Quote("12", "10", "jane@doe.nz", "1234", "Hi");
-        quote.setUser(tradieUser);
-        quote.setJob(postedJob);
-        quoteService.addQuote(quote);
-
-    }
-
     @When("the renovator accepts my quote")
-    public void the_renovator_accepts_my_job() {
-        quote.setStatus("Accepted");
-        quoteService.addQuote(quote);
+    public void the_renovator_accepts_my_job() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
+        Quote quote = quoteService.getAllQuotes().getLast();
+        when(principal1.getName()).thenReturn("john@doe.nz");
+        mockMvc.perform(post("/accept-quote")
+                    .param("quoteId", quote.getId().toString())
+                    .principal(principal1))
+                .andExpect(status().is3xxRedirection());
     }
 
     @When("the renovator sets the job to completed")
-    public void the_renovator_sets_the_job_to_completed() {
-        postedJob.setStatus("Completed");
-        updatedJob = jobService.addJob(postedJob);
-        quote.setJob(updatedJob);
-        quoteService.addQuote(quote);
+    public void the_renovator_sets_the_job_to_completed() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
+        mockMvc.perform(post("/my-renovations/update-job-status")
+                    .param("jobId", postedJob.getId().toString())
+                    .param("newJobStatus", "Completed")
+                    .principal(principal1))
+                .andExpect(status().is3xxRedirection());
     }
 
-    @Then("the completed job is added to my profile")
-    public void the_completed_job_is_added_to_my_profile() {
+    @Then("the completed job is added to my completed jobs tab")
+    public void the_completed_job_is_added_to_my_completed_jobs_tab() {
+        postedJob = jobService.getJobById(postedJob.getId());
         List<Job> completedJobs = userService.getCompletedJobsUserHasWorkedOn(tradieUser.getId());
-        boolean found = completedJobs.stream().anyMatch(j -> j.getId().equals(updatedJob.getId()));
-        Assertions.assertTrue(found);
+        boolean found = completedJobs.stream().anyMatch(j -> j.getId().equals(postedJob.getId()));
+        assertTrue(found);
     }
-
 }

@@ -28,11 +28,11 @@ import java.util.Objects;
  */
 @Controller
 public class CompareTradieController {
-    private final QuoteService quoteService;
     Logger logger = LoggerFactory.getLogger(CompareTradieController.class);
     private final JobService jobService;
     private final RenovationRecordService renovationRecordService;
     private final UserService userService;
+    private final QuoteService quoteService;
 
     @Autowired
     public CompareTradieController(

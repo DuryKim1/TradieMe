@@ -93,13 +93,16 @@ public class UserProfileController {
     @PostMapping(value = "/profile")
     public String postCompletedJobPageNumber(
             @RequestParam(name = "userId", required = false) Long userId,
-            @RequestParam(name = "completedPage", required = false) Integer completedPage,
+            @RequestParam(name = "completedPage", defaultValue = "1") Integer completedPage,
             @RequestParam(name = "newCompletedPage", required = false) Integer newCompletedPage)
     {
         logger.info("POST /profile");
         try {
+            System.out.println(newCompletedPage);
+            System.out.println(completedPage);
             List<Job> completedJobs = userService.getCompletedJobsUserHasWorkedOn(userId);
             List<Integer> completedJobsPageNums = jobService.getPageListPosted(completedPage, completedJobs);
+
             if (jobService.pageNumberIsInJobPageList(completedJobsPageNums, newCompletedPage)) {
                 completedPage = newCompletedPage;
             }

@@ -462,17 +462,19 @@ public class UserService {
 
         List<Job> completedJobs = new ArrayList<>();
         for (Quote quote : quotes) {
-            List<Job> jobs = quoteRepository.findCompletedJobs(quote.getId()); //Checks if the quote has been accepted and completed.
-            completedJobs.addAll(jobs);
+//            List<Job> jobs = quoteRepository.findCompletedJobs(quote.getId()); //Checks if the quote has been accepted and completed.
+            if (quote.getStatus() == "Accepted" && quote.getJob().getStatus() == "Completed") {
+                completedJobs.add(quote.getJob());
+            }
         }
         return completedJobs;
     }
 
     /**
-     *
-     * @param pageNumber
-     * @param jobs
-     * @return
+     * Gets a slice of jobs to display on the users portfolio
+     * @param pageNumber the current page number
+     * @param jobs the jobs to be displayed as pages
+     * @return the slice of jobs to display
      */
     public Slice<Job> getCompletedJobSlice(int pageNumber, List<Job> jobs) {
         int pageOffset = 1;
@@ -485,10 +487,6 @@ public class UserService {
         Slice<Job> currentJobSlice = new SliceImpl<>(sliceContent, pageable, jobs.size() > end);
 
         return currentJobSlice;
-    }
-
-    public Integer getNumCompletedJobsPages(List<Job> jobs) {
-        return (int)Math.ceil((double) jobs.size() / PAGE_SIZE);
     }
 
 

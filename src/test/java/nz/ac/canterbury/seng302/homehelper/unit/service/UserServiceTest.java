@@ -22,10 +22,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Slice;
 import org.springframework.scheduling.TaskScheduler;
 
 import java.util.Arrays;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -311,5 +313,31 @@ public class UserServiceTest {
         ratings.add(new Rating(5, testUser, sendingUser));
         testUser.setReceivedRatings(ratings);
         assertEquals(3.33, testUser.getAverageRating());
+    }
+
+    @Test
+    public void getCompletedJobPageSlice() {
+        List<Job> jobs = new ArrayList<>();
+        for (int i = 1; i <= 10; i++) {
+            Job job = new Job("job"+i, "job", "12/12/3030", "12/12/2030");
+            jobs.add(job);
+        }
+        List<Job> expectedJobs = jobs.subList(0, 9);
+        Slice<Job> result = userService.getCompletedJobSlice(1, jobs);
+        assertEquals(expectedJobs, result.getContent());
+
+    }
+
+    @Test
+    public void getCompletedJobPageSlice_NotPage1() {
+        List<Job> jobs = new ArrayList<>();
+        for (int i = 1; i <= 10; i++) {
+            Job job = new Job("job"+i, "job", "12/12/3030", "12/12/2030");
+            jobs.add(job);
+        }
+        List<Job> expectedJobs = Collections.singletonList(jobs.getLast());
+        Slice<Job> result = userService.getCompletedJobSlice(2, jobs);
+        assertEquals(expectedJobs, result.getContent());
+
     }
 }

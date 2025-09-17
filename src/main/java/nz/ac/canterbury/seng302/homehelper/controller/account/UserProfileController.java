@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.PaginationUtil;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -52,6 +53,7 @@ public class UserProfileController {
     @GetMapping(value = "/profile")
     public String profile(@RequestParam(name = "userId", required = false) Long userId,
                           @RequestParam(name = "completedPage", defaultValue = "1") Integer completedPage,
+                          @RequestParam(name = "portfolioPage", defaultValue = "1") Integer portfolioPage,
                           Principal principal, Model model) {
         logger.info("GET /profile");
         String email = principal.getName();
@@ -76,16 +78,23 @@ public class UserProfileController {
         Slice<Job> completedJobsPage = userService.getCompletedJobSlice(completedPage, completedJobs);
         List<Integer> completedJobsPageNums = jobService.getPageListPosted(completedPage, completedJobs);
 
+        List<Job> portfolioJobsPage = PaginationUtil.getPage(portfolioJobs, portfolioPage, 9);
+        List<Integer> portfolioJobsPageNums = PaginationUtil.getPageNumbers(portfolioJobs.size(), 9);
+
 
         model.addAttribute("loggedIn", principal != null);
         model.addAttribute("userId", userId);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(email));
         model.addAttribute("user", viewingUser);
         model.addAttribute("portfolioJobs", portfolioJobs);
+        model.addAttribute("portfolioJobsPage", portfolioJobsPage);
         model.addAttribute("completedJobs", completedJobsPage);
         model.addAttribute("currentCompletedJobPage", completedPage);
+        model.addAttribute("currentPortfolioJobPage", portfolioPage);
+        model.addAttribute("portfolioJobsPageNums", portfolioJobsPageNums);
         model.addAttribute("completedJobsPageNums", completedJobsPageNums);
         model.addAttribute("lastPage", jobService.getNumPages(completedJobs));
+        model.addAttribute("lastPortfolioJobsPage", PaginationUtil.getLastPageNumber(portfolioJobs.size(), 9));
         if (viewingUser.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + viewingUser.getProfilePicture());
         }

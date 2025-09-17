@@ -71,7 +71,7 @@
                 </div>
                 <div th:if="${!portfolioJobs.isEmpty()}" class="mt-4 text-break fw-bold fs-4">Job Portfolio</div>
                 <div class="row mt-xxl-3">
-                    <div class="col-md-4 mb-3" th:each="job : ${portfolioJobs}">
+                    <div class="col-md-4 mb-3" th:each="job : ${portfolioJobsPage}">
                         <a class="completed-job-card d-block p-3 text-dark text-decoration-none">
                             <p th:text="${job.getName()}"></p>
                             <p class="text-break mb-2 small text-muted" th:text="${job.getDescription()}"

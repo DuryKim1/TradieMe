@@ -115,12 +115,21 @@ public class TradiePortfolioFeature {
             job.setExpenses(null);
             job.setRenovationRecord(record);
             job.setStatus("Completed");
+//            job.addPortfolioUser(tradieUser);
             jobService.addJob(job);
             Quote quote = new Quote("10", "12", tradieUser.getEmail(), "1234567890", "description");
             quote.setJob(job);
             quote.setUser(tradieUser);
             quote.setStatus("Accepted");
             quoteService.addQuote(quote);
+//            tradieUser.addPortfolioJob(job);
+        }
+//        userRepository.save(tradieUser);
+        for (Job job : userService.getCompletedJobsUserHasWorkedOn(tradieUser.getId())) {
+            job.addPortfolioUser(tradieUser);
+            tradieUser.addPortfolioJob(job);
+//            jobService.addJob(job);
+//            userService.addUser(tradieUser);
         }
     }
 

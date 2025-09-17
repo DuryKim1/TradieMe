@@ -354,6 +354,15 @@ ul.job-listing-list li {
     translate: 13px -3px;
     border: 0;
 }
+.completed-job-card {
+    padding: 10px 5px;
+    max-width: 250px;
+    border-radius: 5px;
+    border: 1px solid #939393;
+    background: #ffffff;
+    box-shadow: 4px 4px 4px rgba(199, 199, 199, 0.11);
+}
+
 
 .container-overlay {
     position: relative;
@@ -374,4 +383,11 @@ ul.job-listing-list li {
     top: 0px;
     left: 0px;
     z-index: 2;
+}
+#leftTradieCard,
+#rightTradieCard {
+    position: absolute;
+    cursor: grab;
+    transition: all 0.3s ease;
+    will-change: left, right, transform;
 }

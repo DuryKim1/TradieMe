@@ -43,6 +43,15 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
     Quote findQuoteById(String userEmail, String status, Long id);
 
     /**
+     * finds the completed jobs from quote that were accepted and completed
+     * @param id the quotes id
+     * @return a list of jobs that will either have nothing in it or have a job in it if that job was completed and this
+     * quote was accepted
+     */
+    @Query("SELECT q.job FROM Quote q WHERE q.id = :id AND q.status = 'Accepted' AND q.job.status = 'Completed'")
+    List<Job> findCompletedJobs(Long id);
+
+    /**
      * Manually queries database for quote and deletes it if matches id
      * @param id id of quote
      */

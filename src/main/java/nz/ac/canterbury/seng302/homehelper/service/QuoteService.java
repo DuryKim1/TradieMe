@@ -274,6 +274,21 @@ public class QuoteService {
     }
 
     /**
+     * Sets the tradies quote for a job as rated so that it cannot be rated again
+     * @param jobId the job to rated for
+     * @param tradieId the tradie being rated
+     */
+    public void setQuoteAsRated(Long jobId, Long tradieId) {
+        List<Quote> acceptedQuotes = getAcceptedQuotes(jobId);
+        for (Quote quote : acceptedQuotes) {
+            if (quote.getUser().getId().equals(tradieId)) {
+                quote.setRated(true);
+                quoteRepository.save(quote);
+            }
+        }
+    }
+
+    /**
      * Rejects a quote and emails the sender to inform them of their tragic loss.
      * @param quote the quote being rejected.
      */

@@ -326,7 +326,6 @@ public class UserServiceTest {
         quote.setStatus("Accepted");
 
         when(quoteRepository.findAllByUserId(testUser.getId())).thenReturn(List.of(quote));
-        when(quoteRepository.findCompletedJobs(quote.getId())).thenReturn(List.of());
         assertEquals(0, userService.getPortfolioJobs(testUser).size());
     }
 
@@ -345,7 +344,6 @@ public class UserServiceTest {
         testUser.addPortfolioJob(job);
 
         when(quoteRepository.findAllByUserId(testUser.getId())).thenReturn(List.of(quote));
-        when(quoteRepository.findCompletedJobs(quote.getId())).thenReturn(List.of(job));
         assertEquals(1, userService.getPortfolioJobs(testUser).size());
     }
 

@@ -7,6 +7,10 @@ import nz.ac.canterbury.seng302.homehelper.repository.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,6 +30,7 @@ public class UserService {
     private final QuoteRepository quoteRepository;
     Logger logger = LoggerFactory.getLogger(UserService.class);
     private static final long TEN_MINUTES = 600000; // in milliseconds
+    private static final Integer PAGE_SIZE = 9;
 
     // Error messages for invalid user details
     public static final String FIRST_NAME_EMPTY = "First name cannot be empty";
@@ -458,11 +463,34 @@ public class UserService {
 
         List<Job> completedJobs = new ArrayList<>();
         for (Quote quote : quotes) {
-            List<Job> jobs = quoteRepository.findCompletedJobs(quote.getId());
-            completedJobs.addAll(jobs);
+//            List<Job> jobs = quoteRepository.findCompletedJobs(quote.getId()); //Checks if the quote has been accepted and completed.
+            if (quote.getStatus() == "Accepted" && quote.getJob().getStatus() == "Completed") {
+                completedJobs.add(quote.getJob());
+            }
         }
         return completedJobs;
     }
+
+    /**
+     * Gets a slice of jobs to display on the users portfolio
+     * @param pageNumber the current page number
+     * @param jobs the jobs to be displayed as pages
+     * @return the slice of jobs to display
+     */
+    public Slice<Job> getCompletedJobSlice(int pageNumber, List<Job> jobs) {
+        int pageOffset = 1;
+        Pageable pageable = PageRequest.of(pageNumber - pageOffset, PAGE_SIZE);
+
+        int startIndex  = (int) pageable.getOffset();
+        int end = Math.min(startIndex + PAGE_SIZE, jobs.size());
+
+        List<Job> sliceContent = jobs.subList(startIndex, end);
+        Slice<Job> currentJobSlice = new SliceImpl<>(sliceContent, pageable, jobs.size() > end);
+
+        return currentJobSlice;
+    }
+
+
 
     /**
      * Gets the jobs that a user has worked on as a tradie that have been completed

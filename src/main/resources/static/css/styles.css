@@ -384,3 +384,10 @@ ul.job-listing-list li {
     left: 0px;
     z-index: 2;
 }
+#leftTradieCard,
+#rightTradieCard {
+    position: absolute;
+    cursor: grab;
+    transition: all 0.3s ease;
+    will-change: left, right, transform;
+}

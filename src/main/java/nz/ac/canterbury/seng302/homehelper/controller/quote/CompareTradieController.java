@@ -5,14 +5,17 @@ import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
@@ -29,15 +32,17 @@ public class CompareTradieController {
     private final JobService jobService;
     private final RenovationRecordService renovationRecordService;
     private final UserService userService;
+    private final QuoteService quoteService;
 
     @Autowired
     public CompareTradieController(
             JobService jobService,
             RenovationRecordService renovationRecordService,
-            UserService userService) {
+            UserService userService, QuoteService quoteService) {
         this.jobService = jobService;
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
+        this.quoteService = quoteService;
     }
 
     /**
@@ -110,5 +115,37 @@ public class CompareTradieController {
         model.addAttribute("user", user);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         return "error";
+    }
+
+    @PatchMapping("/my-renovations/job-details/compare-tradies/reject")
+    public ResponseEntity<?> rejectTradie(
+            Model model,
+            Principal principal,
+            @RequestParam(name = "side") String side,
+            @RequestParam(name = "rejectedQuoteId") Long rejectedQuoteId
+    ) {
+        try {
+            // retrieve data
+            User user = userService.getUser(principal.getName());
+            Quote quote = quoteService.findQuoteById(rejectedQuoteId);
+            Job job = quote.getJob();
+            boolean isLeft = side.equals("left");
+
+            // verify before updating data
+            if (!Objects.equals(job.getRenovationRecord().getUserEmail(), user.getEmail())) {
+                String warning = "Job: "+job.getId()+" does not belong to the user: "+user.getEmail();
+                logger.warn(warning);
+                return ResponseEntity.badRequest().body("Error: Invalid data in patch request: "+ warning);
+            } else if (!side.equals("right") && !isLeft) {
+                throw new Exception("Side is not valid (not 'left' or 'right')");
+            }
+
+            // update data
+            quoteService.rejectQuote(quote);
+            return ResponseEntity.ok(quote.getId());
+
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error: Invalid data in patch request: " + e.getMessage());
+        }
     }
 }

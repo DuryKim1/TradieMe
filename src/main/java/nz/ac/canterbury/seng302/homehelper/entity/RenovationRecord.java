@@ -40,6 +40,12 @@ public class RenovationRecord {
     @Column
     private String country;
 
+    @Column
+    private float latitude;
+
+    @Column
+    private float longitude;
+
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "renovation_record_id")
     private List<Room> rooms = new ArrayList<>();
@@ -196,4 +202,20 @@ public class RenovationRecord {
     public List<Tag> getTags() {return tags;}
 
     public void addTag(Tag tag) {this.tags.add(tag);}
+
+    public float getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(float latitude) {
+        this.latitude = latitude;
+    }
+
+    public float getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(float longitude) {
+        this.longitude = longitude;
+    }
 }

@@ -25,6 +25,7 @@ import java.util.*;
 @Controller
 public class JobDetailsController {
     private final ExpenseService expenseService;
+    private final ValidationService validationService;
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
     private final JobService jobService;
@@ -38,7 +39,7 @@ public class JobDetailsController {
     @Autowired
     public JobDetailsController(JobService jobService, RenovationRecordService renovationRecordService, UserService userService,
                                 ExpenseService expenseService, QuoteService quoteService, EmailService emailService, TaskScheduler taskScheduler,
-                                RatingService ratingService) {
+                                ValidationService validationService, RatingService ratingService) {
         this.jobService = jobService;
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
@@ -46,6 +47,7 @@ public class JobDetailsController {
         this.quoteService = quoteService;
         this.emailService = emailService;
         this.taskScheduler = taskScheduler;
+        this.validationService = validationService;
         this.ratingService = ratingService;
     }
 
@@ -192,12 +194,15 @@ public class JobDetailsController {
             List<Quote> acceptedQuotes = quoteService.getAcceptedQuotes(job.getId());
             Set<User> users = new HashSet<>();
             for (Quote quote : acceptedQuotes) {
-                users.add(quote.getUser());
+                if (!quote.getRated()) {
+                    users.add(quote.getUser());
+                }
             }
 
             if (!users.isEmpty()) {
                 redirectAttributes.addFlashAttribute("tradies", users);
                 redirectAttributes.addFlashAttribute("showCompletedModal", true);
+                redirectAttributes.addFlashAttribute("completedJobId", jobId);
             }
 
         }
@@ -341,19 +346,21 @@ public class JobDetailsController {
     @PostMapping("/rate-tradie")
     public String rateTradie(
             @RequestParam(name = "ratings") String ratingsJson,
+            @RequestParam(name = "jobId") Long jobId,
             Principal principal,
             HttpServletRequest request) throws JsonProcessingException {
         logger.info("POST /rate-tradie");
-
         ObjectMapper mapper = new ObjectMapper();
         List<TradieRating> tradieRatings = Arrays.asList(mapper.readValue(ratingsJson, TradieRating[].class));
+        //Still need to save ratings
+        tradieRatings = validationService.checkTradieRatings(tradieRatings);
         for (TradieRating tradieRating : tradieRatings) {
+            quoteService.setQuoteAsRated(jobId, tradieRating.getTradieId());
             User tradie = userService.getUserById(tradieRating.getTradieId());
             User sendingUser = userService.getUser(principal.getName());
             Rating rating = new Rating(tradieRating.getRating(), tradie, sendingUser);
             ratingService.addRating(rating);
         }
-
         return "redirect:" + request.getHeader("Referer");
     }
 }

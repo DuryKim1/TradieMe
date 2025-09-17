@@ -101,7 +101,7 @@
                     <input type="text" class="form-control" id="postcode"
                            th:name="postcode" th:value="${postcode}">
                     <div id="postcodeErrorMessage" th:text="${postcodeErrorMessage}" class="invalid-feedback"></div>
-                    <div id="postcodeLengthErrorMessage" th:text="${postcodeLengthErrorMessage}" class="invalid-feedback" ></div>
+                    <div id="postcodeLengthErrorMessage" th:text="${postcodeLengthErrorMessage}" class="invalid-feedback"></div>
                 </div>
                 <div class="mb-3 col-md-4">
                     <div class="d-flex">
@@ -110,12 +110,12 @@
                     <input type="text" class="form-control" id="country"
                            th:name="country" th:value="${country}">
                     <div id="countryErrorMessage" th:text="${countryErrorMessage}" class="invalid-feedback"></div>
-                    <div id="countryLengthErrorMessage" th:text="${countryLengthErrorMessage}" class="invalid-feedback" ></div>
+                    <div id="countryLengthErrorMessage" th:text="${countryLengthErrorMessage}" class="invalid-feedback"></div>
                 </div>
             </div>
             <button type="submit" id="submitId" class="btn btn-primary w-100 mt-3">Submit</button>
         </form>
-        <a class="btn btn-secondary w-100 mt-1" th:href="@{/profile}">Cancel</a>
+        <a class="btn btn-secondary w-100 mt-1" th:href="@{/profile(userId=${user.getId()})}">Cancel</a>
     </div>
 </div>
 <div class="modal fade" id="uploadImageModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">

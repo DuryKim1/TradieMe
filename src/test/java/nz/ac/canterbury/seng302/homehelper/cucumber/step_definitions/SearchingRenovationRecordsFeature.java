@@ -6,9 +6,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.SearchPageController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -36,6 +34,7 @@ public class SearchingRenovationRecordsFeature {
     private static Principal principal;
     private static RecentRenovationRepository recentRenovationRepository;
     private static RenovationRecordRepository renovationRecordRepository;
+    private static QuoteRepository quoteRepository;
 
     public List<RenovationRecord> makeRenovationRecordList(int value) {
         List<RenovationRecord> renovationRecords = new ArrayList<>();
@@ -56,7 +55,7 @@ public class SearchingRenovationRecordsFeature {
         ValidationService validationService = new ValidationService();
         TaskScheduler taskScheduler = Mockito.mock(TaskScheduler.class);
         LocationService locationService = new LocationService(validationService);
-        UserService userService = new UserService(userRepository, validationService, taskScheduler, locationService, renovationRecordService, renovationRecordRepository,recentRenovationRepository );
+        UserService userService = new UserService(userRepository, validationService, taskScheduler, locationService, renovationRecordService, renovationRecordRepository, recentRenovationRepository, quoteRepository);
         TagService tagService = Mockito.mock(TagService.class);
         SearchPageController searchPageController = new SearchPageController(renovationRecordService, userService, tagService);
 

@@ -147,6 +147,7 @@ public class JobListingController {
         try {
             List<Job> filteredJobs = jobService.getFilteredJobs(filter);
             List<Integer> pages = jobService.getPageListPosted(currentPageNumber, filteredJobs);
+            System.out.println(pages);
             if (jobService.pageNumberIsInJobPageList(pages, newPageNumber)) {
                 currentPageNumber = newPageNumber;
             }

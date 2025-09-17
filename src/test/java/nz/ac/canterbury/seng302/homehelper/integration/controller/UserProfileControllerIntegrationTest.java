@@ -2,7 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.account.UserProfileController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
@@ -19,13 +21,15 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -43,6 +47,8 @@ public class UserProfileControllerIntegrationTest {
     private JobRepository jobRepository;
     @MockBean
     private Principal principal;
+    @MockBean
+    private QuoteRepository quoteRepository;
 
     private MockMvc mockMvc;
     private User user1;
@@ -61,6 +67,17 @@ public class UserProfileControllerIntegrationTest {
         when(userRepository.findByEmailContainingIgnoreCase("jane@doe.nz")).thenReturn(user2);
         when(userRepository.findUserById(user1.getId())).thenReturn(user1);
         when(userRepository.findUserById(user2.getId())).thenReturn(user2);
+        List<Job> jobs = new ArrayList<>();
+        List<Quote> quotes = new ArrayList<>();
+        for(int i = 0 ; i < 10 ; i++){
+            Job job = new Job("job"+i, "job", "12/12/3030", "12/12/2030");
+            Quote quote = new Quote("10", "12", "example@email.com", "1234567890", "desc");
+            job.setStatus("Completed");
+            quote.setJob(job);
+            quote.setStatus("Accepted");
+            quotes.add(quote);
+        }
+        when(quoteRepository.findAllByUserId(user1.getId())).thenReturn(quotes);
 
         job = new Job(null, null, null, null);
         job.setId(1L);
@@ -130,5 +147,16 @@ public class UserProfileControllerIntegrationTest {
         User capturedUser = userCaptor.getValue();
         assertFalse(capturedJob.getPortfolioUsers().contains(user1));
         assertFalse(capturedUser.getPortfolioJobs().contains(job));
+    }
+
+    @Test
+    public void getProfileCompletedJobs_RedirectToPaginatedPage() throws Exception {
+        mockMvc.perform(post("/profile")
+                .param("userId", user1.getId().toString())
+                .param("completedPage", "1")
+                .param("newCompletedPage", "2")
+                .principal(principal))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/profile?userId=" + user1.getId().toString() + "&completedPage=2"));
     }
 }

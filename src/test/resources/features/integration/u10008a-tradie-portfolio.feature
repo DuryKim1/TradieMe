@@ -11,3 +11,13 @@ Feature: U10008a - As a tradie, I want renovators to go to my profile page
     When the renovator accepts my quote
     And the renovator sets the job to completed
     Then the completed job is added to my profile
+
+  Scenario: AC4 - Completed jobs has pagination
+    Given I have completed jobs
+    When I go on my profile page
+    Then The completed jobs are paginated
+
+  Scenario: AC4.2 - Completed jobs pages have 9 jobs each
+    Given I have completed jobs
+    When I go on my profile page
+    Then I am shown upto 9 completed jobs

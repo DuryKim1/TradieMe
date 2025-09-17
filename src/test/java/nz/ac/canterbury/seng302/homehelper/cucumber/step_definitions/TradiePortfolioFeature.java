@@ -21,6 +21,7 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Slice;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -28,8 +29,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.security.Principal;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -99,6 +99,20 @@ public class TradiePortfolioFeature {
         postedJob.setExpenses(null);
         postedJob.setRenovationRecord(record);
         jobService.addJob(postedJob);
+
+        for (int i = 0 ; i < 11 ; i++) {
+            Job job = new Job("Job" + i,"Job", "02/02/2026", "01/01/2026" );
+            job.setIsPosted(true);
+            job.setExpenses(null);
+            job.setRenovationRecord(record);
+            job.setStatus("Completed");
+            jobService.addJob(job);
+            Quote quote = new Quote("10", "12", tradieUser.getEmail(), "1234567890", "description");
+            quote.setJob(job);
+            quote.setUser(tradieUser);
+            quote.setStatus("Accepted");
+            quoteService.addQuote(quote);
+        }
     }
 
     @Given("I have sent a quote to a renovators posted job")
@@ -159,7 +173,35 @@ public class TradiePortfolioFeature {
     public void the_completed_job_is_added_to_my_profile() {
         List<Job> completedJobs = userService.getCompletedJobsUserHasWorkedOn(tradieUser.getId());
         boolean found = completedJobs.stream().anyMatch(j -> j.getId().equals(updatedJob.getId()));
-        Assertions.assertTrue(found);
+        assertTrue(found);
+    }
+
+    @Given("I have completed jobs")
+    public void i_have_completed_jobs() {
+        List<Job> completedJobs = userService.getCompletedJobsUserHasWorkedOn(tradieUser.getId());
+        assertTrue(completedJobs.size() > 9);
+    }
+
+    @When("I go on my profile page")
+    public void i_go_on_my_profile_page() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(userProfileController).build();
+        mvcResult = mockMvc.perform(get("/profile")
+                        .param("userId", tradieUser.getId().toString())
+                        .principal(principal2))
+                .andExpect(view().name("userProfileTemplate"))
+                .andReturn();
+    }
+
+    @Then("The completed jobs are paginated")
+    public void the_completed_jobs_are_paginated() {
+        List<Integer> pages = (List<Integer>) mvcResult.getModelAndView().getModel().get("completedJobsPageNums");
+        assertTrue(pages.size() > 1);
+    }
+
+    @Then("I am shown upto 9 completed jobs")
+    public void i_am_shown_upto_9_completed_jobs() {
+        Slice<Job> completedJobs = (Slice<Job>) mvcResult.getModelAndView().getModel().get("completedJobs");
+        assertTrue(completedJobs.getContent().size() <= 9);
     }
 
 }

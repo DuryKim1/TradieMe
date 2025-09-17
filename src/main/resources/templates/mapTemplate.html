@@ -36,7 +36,13 @@
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
 
+<script th:inline="javascript">
+    const csrfToken = /*[[${_csrf.token}]]*/ '';
+    const csrfHeader = /*[[${_csrf.headerName}]]*/ '';
+</script>
+
 <script>
+
     let map;
     let markers = [];
 
@@ -55,7 +61,8 @@
             addMarker(`Lat: ${latlng.lat.toFixed(5)}, Lng: ${latlng.lng.toFixed(5)}`, latlng.lat, latlng.lng);
             fetch("/addMarker", {
                 method: "POST",
-                headers: {"Content-Type": "application/json"},
+                headers: {"Content-Type": "application/json",
+                          [csrfHeader]: csrfToken },
                 body: JSON.stringify({lat: latlng.lat, lng: latlng.lng})
             });
         });
@@ -77,21 +84,6 @@
         markers.push(m)
     }
 
-    // Add a marker using backend geolocation
-    async function addLocation() {
-        const address = document.getElementById('addressInput').value;
-        if (!address) return;
-
-        const response = await fetch(`/api/map/geocode?address=${encodeURIComponent(address)}`);
-        const pos = await response.json();
-
-        const marker = L.marker([pos.lat, pos.lng])
-            .addTo(mapTemplate)
-            .bindPopup(address)
-            .openPopup();
-
-        markers.push(marker);
-    }
 
     // Event listeners
     document.querySelectorAll('input[name="route"]').forEach(radio => {

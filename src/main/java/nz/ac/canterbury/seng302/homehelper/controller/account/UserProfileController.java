@@ -15,12 +15,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Slice;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.util.List;
@@ -98,18 +96,25 @@ public class UserProfileController {
     }
 
     /**
-     *
+     * handles GET requests to the map and displays the map page
      * @param model data used to verify user and send them back to profile when 'back' button pressed
      * @return the map html
      */
     @GetMapping("/map")
-    public String showMap(@RequestParam(name = "userId", required = false) Long userId, Model model) {
+    public String showMap(@RequestParam(name = "userId", required = false) Long userId,
+                          Model model) {
         logger.info("GET /map");
         model.addAttribute("userId", userId);
         return "mapTemplate";
     }
 
+    /**
+     * handles POST requests to addMarker to receive the coordinates of a marker on the map
+     * @param latlng latitude longitude DTO object used to find a street address
+     * @return the latitude and longitude
+     */
     @PostMapping("/addMarker")
+    @ResponseBody
     public String addMarker(@RequestBody MapPosition latlng) {
         logger.info("POST /addMarker");
         double lat = latlng.lat;

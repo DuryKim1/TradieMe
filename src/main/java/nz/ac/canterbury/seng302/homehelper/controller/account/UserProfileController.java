@@ -1,13 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.controller.account;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,11 +27,11 @@ public class UserProfileController {
     private final UserRepository userRepository;
     private final QuoteRepository quoteRepository;
     private final JobRepository jobRepository;
-    private final JobService jobService;
     Logger logger = LoggerFactory.getLogger(UserProfileController.class);
 
     private final UserService userService;
     private final RenovationRecordService renovationRecordService;
+    private final JobService jobService;
 
     @Autowired
     public UserProfileController(UserService userService, RenovationRecordService renovationRecordService, UserRepository userRepository, QuoteRepository quoteRepository, JobRepository jobRepository, JobService jobService) {
@@ -70,6 +71,7 @@ public class UserProfileController {
 
 //        completed Jobs shenanigans
         List<Job> completedJobs = userService.getCompletedJobsUserHasWorkedOn(userId);
+        List<Job> portfolioJobs = userService.getPortfolioJobs(profileUser);
 
         Slice<Job> completedJobsPage = userService.getCompletedJobSlice(completedPage, completedJobs);
         List<Integer> completedJobsPageNums = jobService.getPageListPosted(completedPage, completedJobs);
@@ -79,6 +81,7 @@ public class UserProfileController {
         model.addAttribute("userId", userId);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(email));
         model.addAttribute("user", viewingUser);
+        model.addAttribute("portfolioJobs", portfolioJobs);
         model.addAttribute("completedJobs", completedJobsPage);
         model.addAttribute("currentCompletedJobPage", completedPage);
         model.addAttribute("completedJobsPageNums", completedJobsPageNums);
@@ -88,6 +91,36 @@ public class UserProfileController {
         }
 
         return "userProfileTemplate";
+    }
+
+    /**
+     * After checking/unchecking a checkbox on a job on the completed jobs tab, the job will be added to a user's list
+     * of portfolio jobs if it does not already exist in it, or removed from the portfolio jobs list if it already does
+     * @param userId ID of the user
+     * @param jobId ID of the job being added/removed from the user's portfolio jobs list
+     * @param request link requester to find the prev link
+     * @return redirect to the profile page
+     */
+    @PostMapping(value = "/add-to-profile")
+    public String addCompletedJobToProfile(
+            @RequestParam(name = "userId") Long userId,
+            @RequestParam(name = "jobId") Long jobId,
+            HttpServletRequest request) {
+        logger.info("POST /add-to-profile");
+
+        Job job = jobService.getJobById(jobId);
+        User user = userService.getUserById(userId);
+        if (user.getPortfolioJobs().contains(job)) {
+            job.removePortfolioUser(user);
+            user.removePortfolioJob(job);
+        } else {
+            job.addPortfolioUser(user);
+            user.addPortfolioJob(job);
+        }
+        jobService.addJob(job);
+        userService.addUser(user);
+
+        return "redirect:" + request.getHeader("Referer");
     }
 
     @PostMapping(value = "/profile")

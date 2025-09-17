@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.*;
@@ -12,6 +13,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -29,6 +32,8 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -37,6 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @ActiveProfiles("test")
 public class JobDetailsControllerIntegrationTest {
+    private static final Logger log = LoggerFactory.getLogger(JobDetailsControllerIntegrationTest.class);
     @Autowired
     private JobDetailsController jobDetailsController;
     @Autowired
@@ -65,6 +71,7 @@ public class JobDetailsControllerIntegrationTest {
     private RatingRepository ratingRepository;
     @MockBean
     private Principal principal;
+
 
     private MockMvc mockMvc;
     private RenovationRecord renovationRecord;
@@ -109,6 +116,7 @@ public class JobDetailsControllerIntegrationTest {
         when(renovationRecordRepository.findRenovationRecordsByEmail(Mockito.anyString())).thenReturn(List.of(renovationRecord));
         when(jobRepository.findById(job.getId())).thenReturn(Optional.of(job));
         when(quoteService.checkIfAlreadyQuoted(any(), any())).thenReturn(false);
+        Mockito.doNothing().when(quoteService).setQuoteAsRated(any(), any());
     }
 
     @Test
@@ -202,7 +210,7 @@ public class JobDetailsControllerIntegrationTest {
         ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
         Mockito.verify(jobRepository).save(jobCaptor.capture());
         job = jobCaptor.getValue();
-        assertEquals(jobStatus, job.getStatus());
+        Assertions.assertEquals(jobStatus, job.getStatus());
     }
 
     @Test
@@ -310,6 +318,7 @@ public class JobDetailsControllerIntegrationTest {
         String ratingJson = "[{\"tradieId\": \""+user2.getId()+"\", \"rating\": \""+ratingValue+"\"}]";
         mockMvc.perform(post("/rate-tradie")
                     .param("ratings", ratingJson)
+                    .param("jobId", "1")
                     .principal(principal))
                 .andExpect(status().is3xxRedirection());
 
@@ -348,6 +357,7 @@ public class JobDetailsControllerIntegrationTest {
 
         mockMvc.perform(post("/rate-tradie")
                         .param("ratings", ratingJson)
+                        .param("jobId", "1")
                         .principal(principal))
                 .andExpect(status().is3xxRedirection());
 

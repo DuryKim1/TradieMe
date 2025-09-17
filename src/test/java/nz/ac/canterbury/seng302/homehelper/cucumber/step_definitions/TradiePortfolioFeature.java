@@ -1,11 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import jakarta.persistence.EntityManager;
 import nz.ac.canterbury.seng302.homehelper.controller.account.UserProfileController;
+import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
+import nz.ac.canterbury.seng302.homehelper.controller.quote.MyQuotesController;
 import nz.ac.canterbury.seng302.homehelper.controller.quote.SubmitQuoteController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
@@ -33,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -43,6 +48,10 @@ public class TradiePortfolioFeature {
     private UserProfileController userProfileController;
     @Autowired
     private SubmitQuoteController submitQuoteController;
+    @Autowired
+    private MyQuotesController myQuotesController;
+    @Autowired
+    private JobDetailsController jobDetailsController;
     @Autowired
     private UserService userService;
     @Autowired
@@ -119,13 +128,14 @@ public class TradiePortfolioFeature {
     public void i_have_sent_a_quote_to_a_renovators_posted_job() throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(submitQuoteController).build();
         mockMvc.perform(post("/submit-quote")
-                .param("jobId", postedJob.getId().toString())
-                .param("price", "")
-                .param("workTime", "10")
-                .param("email", "jane@doe.nz")
-                .param("phoneNumber", "1234")
-                .param("description", "Hi")
-                .principal(principal2));
+                    .param("jobId", postedJob.getId().toString())
+                    .param("price", "10")
+                    .param("workTime", "10")
+                    .param("email", "jane@doe.nz")
+                    .param("phoneNumber", "123456")
+                    .param("description", "Hi")
+                    .principal(principal2))
+                .andExpect(status().is3xxRedirection());
     }
 
     @When("the renovator clicks on the link to my profile")
@@ -156,23 +166,31 @@ public class TradiePortfolioFeature {
     }
 
     @When("the renovator accepts my quote")
-    public void the_renovator_accepts_my_job() {
-        quote.setStatus("Accepted");
-        quoteService.addQuote(quote);
+    public void the_renovator_accepts_my_job() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(myQuotesController).build();
+        Quote quote = quoteService.getAllQuotes().getLast();
+        when(principal1.getName()).thenReturn("john@doe.nz");
+        mockMvc.perform(post("/accept-quote")
+                    .param("quoteId", quote.getId().toString())
+                    .principal(principal1))
+                .andExpect(status().is3xxRedirection());
     }
 
     @When("the renovator sets the job to completed")
-    public void the_renovator_sets_the_job_to_completed() {
-        postedJob.setStatus("Completed");
-        updatedJob = jobService.addJob(postedJob);
-        quote.setJob(updatedJob);
-        quoteService.addQuote(quote);
+    public void the_renovator_sets_the_job_to_completed() throws Exception {
+        mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
+        mockMvc.perform(post("/my-renovations/update-job-status")
+                    .param("jobId", postedJob.getId().toString())
+                    .param("newJobStatus", "Completed")
+                    .principal(principal1))
+                .andExpect(status().is3xxRedirection());
     }
 
-    @Then("the completed job is added to my profile")
-    public void the_completed_job_is_added_to_my_profile() {
+    @Then("the completed job is added to my completed jobs tab")
+    public void the_completed_job_is_added_to_my_completed_jobs_tab() {
+        postedJob = jobService.getJobById(postedJob.getId());
         List<Job> completedJobs = userService.getCompletedJobsUserHasWorkedOn(tradieUser.getId());
-        boolean found = completedJobs.stream().anyMatch(j -> j.getId().equals(updatedJob.getId()));
+        boolean found = completedJobs.stream().anyMatch(j -> j.getId().equals(postedJob.getId()));
         assertTrue(found);
     }
 
@@ -203,5 +221,4 @@ public class TradiePortfolioFeature {
         Slice<Job> completedJobs = (Slice<Job>) mvcResult.getModelAndView().getModel().get("completedJobs");
         assertTrue(completedJobs.getContent().size() <= 9);
     }
-
 }

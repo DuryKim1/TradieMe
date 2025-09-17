@@ -188,16 +188,7 @@ public class MyQuotesController {
                               Model model, Principal principal) {
         Quote quote = quoteService.findQuoteById(quoteId);
         if (quote.getJob().getRenovationRecord().getUserEmail().equals(principal.getName())) {
-            Job job = quote.getJob();
-            quote.setStatus("Rejected");
-            quoteService.addQuote(quote);
-            User user = quote.getUser();
-            String email = user.getEmail();
-            taskScheduler.schedule(
-                    () -> emailService.sendQuoteRejectedEmail(email, job),
-                    Instant.now()
-            );
-
+            quoteService.rejectQuote(quote);
         }
         return "redirect:/my-quotes";
     }

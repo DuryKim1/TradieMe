@@ -12,16 +12,32 @@
 </head>
 <body style="overflow-x: hidden;">
 <div th:replace="~{fragments/header :: header}"></div>
-<div class="flex-wrap rounded container d-flex justify-content-center" style="padding: 5px 5px; width: 55vw">
-    <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
-    <h3 class="display-3 text-center" th:text="'For: ' + ${job.getName()}"></h3>
-</div>
-<div class="container-fluid text-center">
-    <div class="d-flex justify-content-center gap-lg-5">
-        <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1}, true)}"></div>
-        <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2}, false)}"></div>
+<div class="desktop-comparison">
+    <div class="flex-wrap rounded container d-flex justify-content-center" style="padding: 5px 5px; width: 55vw">
+        <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
+        <h3 class="display-3 text-center" th:text="'For: ' + ${job.getName()}"></h3>
+    </div>
+    <div class="container-fluid text-center">
+        <div class="d-flex justify-content-center gap-lg-5">
+            <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1}, true)}"></div>
+            <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2}, false)}"></div>
+        </div>
     </div>
 </div>
+<div class="mobile-comparison">
+    <div class="flex-wrap rounded container d-flex justify-content-center" style="width: 70%">
+        <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
+        <h3 class="display-3 text-center" th:text="'For: ' + ${job.getName()}"></h3>
+    </div>
+    <div class="text-center">
+        <div class="justify-content-center">
+            <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie1}, ${quote1})}"></div>
+            <div class="mb-5"></div>
+            <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie2}, ${quote2})}"></div>
+        </div>
+    </div>
+</div>
+
 <script>
     // setup constants for the swiping functionality
     const cardsFlyTo = -1500;
@@ -157,4 +173,31 @@
     }
 </script>
 </body>
+<script>
+    window.addEventListener("load", function() {
+        toggleMobileView();
+    });
+
+    window.onresize = toggleMobileView;
+
+
+    function toggleMobileView() {
+        let desktopView = document.querySelector('.desktop-comparison');
+        let mobileView = document.querySelector('.mobile-comparison');
+        if (window.innerWidth <= 992 || isTouchDevice()) {
+            mobileView.style.display = "block";
+            desktopView.style.display = "none";
+        } else {
+            desktopView.style.display = "block";
+            mobileView.style.display = "none";
+        }
+    }
+
+    function isTouchDevice() {
+        return (('ontouchstart' in window) ||
+            (navigator.maxTouchPoints > 0) ||
+            (navigator.msMaxTouchPoints > 0));
+    }
+
+</script>
 </html>

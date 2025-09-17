@@ -1,0 +1,143 @@
+<div th:fragment="mobileTradieCard(tradie, quote)">
+  <style>
+    .star-rating {
+      display: inline-block;
+    }
+
+    .star-rating label {
+      color: #bababa;
+      font-size: 35px;
+      transition: all 0.2s ease;
+    }
+
+    .card-flip {
+      position: relative;
+      width: 100%;
+      min-height: 350px;
+      transition: transform 0.8s;
+      transform-style: preserve-3d;
+    }
+
+    .card-front, .card-back {
+      position: absolute;
+      min-width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      backface-visibility: hidden;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    .card-back > .container,
+    .card-front > .container {
+      height: 100%;
+    }
+
+
+    .card-flip.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .scaling-text {
+      font-size: clamp(0.75rem, 2vw, 1.25rem);
+    }
+
+  </style>
+  <div class="card-container">
+    <div class="card-flip" id="flipCard">
+      <!-- Front Card -->
+      <div class="card-front">
+        <div class="container rounded position-relative" style="width: 80%; min-width: 35vw; padding: 1rem;">
+
+          <!-- Top-left button -->
+          <button type="button" class="btn btn-outline-secondary btn-sm position-absolute top-0 start-0 m-2" onclick="flipCard(this)">Portfolio</button>
+
+          <!-- Profile image -->
+          <img th:src="@{${tradie.getProfilePicture() != null ? '/profileImages/' + tradie.getProfilePicture() : '/images/DefaultProfileImage.png'}}"
+               class="border border-2 avatar-large" alt="" loading="lazy"
+               style="border: 0 solid #c7c7c7;">
+
+          <div style="flex-grow:1; margin-top: 1rem;">
+            <!-- Name -->
+            <h4 class="display-4" th:text="${tradie.getFirstName()} + ' ' + ${tradie.getLastName()}"></h4>
+
+            <!-- Star rating -->
+            <div class="star-rating">
+              <label th:style="${tradie.getAverageRating() >= 1} ? 'color: #ffc107;'">★</label>
+              <label th:style="${tradie.getAverageRating() >= 2} ? 'color: #ffc107;'">★</label>
+              <label th:style="${tradie.getAverageRating() >= 3} ? 'color: #ffc107;'">★</label>
+              <label th:style="${tradie.getAverageRating() >= 4} ? 'color: #ffc107;'">★</label>
+              <label th:style="${tradie.getAverageRating() >= 5} ? 'color: #ffc107;'">★</label>
+            </div>
+
+            <!-- Quote details -->
+            <h6 class="ms-2 mb-2 text-break" th:text="'$'+${quote.getPrice()}+' for ' + ${quote.getWorkTime()}+'h'"></h6>
+            <h6 class="ms-2 mb-2 text-break" th:text="${quote.getDescription()}"></h6>
+          </div>
+
+          <!-- Main action button -->
+          <button class="btn btn-primary btn-lg" >This Tradie</button>
+        </div>
+      </div>
+
+      <!-- Back Card -->
+      <div class="card-back">
+        <div class="container rounded position-relative" style="width: 80%; min-width: 35vw;">
+
+          <!-- Top-left button -->
+          <button type="button" class="btn btn-outline-secondary btn-sm position-absolute top-0 start-0 m-2" onclick="flipCard(this)">Quote</button>
+
+          <div class="mb-5"></div>
+          <div class="row row-cols-2 g-3">
+            <div th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
+            <div th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
+            <div th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
+            <div th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+
+    function flipCard(button) {
+      const card = button.closest('.card-flip');
+      if (card) {
+        card.classList.toggle('flipped');
+      }
+    }
+
+    // This function sets the height of the cards to be the same so cards don't overlap or show when flipped over
+    function adjustCardHeights() {
+      document.querySelectorAll('.card-flip').forEach(card => {
+        const front = card.querySelector('.card-front');
+        const back = card.querySelector('.card-back');
+
+        card.style.height = '';
+        front.style.height = '';
+        back.style.height = '';
+
+        const maxHeight = Math.max(front.scrollHeight, back.scrollHeight);
+
+        card.style.height = maxHeight + 'px';
+        front.style.height = maxHeight + 'px';
+        back.style.height = maxHeight + 'px';
+      });
+    }
+    window.addEventListener('load', adjustCardHeights); // wait for images
+    window.addEventListener('resize', adjustCardHeights);
+  </script>
+</div>
+
+<div th:fragment="jobComparePortfolioCardMobile(jobName, jobType, jobIcon, jobImage)">
+  <div class="rounded" style="padding: 0; margin: 0">
+    <p class="m-0 scaling-text" th:text="${jobName}"></p>
+    <img class="border border-2" style="max-height: 15vh; max-width: 25vh;"
+         th:src="@{${null ?: '/images/RenovationRoomDefault.png'}}"
+         alt="Job Image" loading="lazy">
+  </div>
+</div>

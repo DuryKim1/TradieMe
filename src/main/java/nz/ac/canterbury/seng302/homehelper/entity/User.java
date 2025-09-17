@@ -49,6 +49,12 @@ public class User {
     private String country;
 
     @Column
+    private float latitude;
+
+    @Column
+    private float longitude;
+
+    @Column
     private LocalDate createdTimestamp;
 
     @Column
@@ -400,5 +406,21 @@ public class User {
 
     public void removePortfolioJob(Job job) {
         this.portfolioJobs.remove(job);
+    }
+
+    public float getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(float latitude) {
+        this.latitude = latitude;
+    }
+
+    public float getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(float longitude) {
+        this.longitude = longitude;
     }
 }

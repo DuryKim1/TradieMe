@@ -73,6 +73,8 @@ public class RegistrationFormController {
         model.addAttribute("city", "");
         model.addAttribute("postcode", "");
         model.addAttribute("country", "");
+        model.addAttribute("latitude", "");
+        model.addAttribute("longitude", "");
         return "registrationFormTemplate";
     }
 
@@ -101,6 +103,8 @@ public class RegistrationFormController {
             @RequestParam(name = "city", required = false) String city,
             @RequestParam(name = "postcode", required = false) String postcode,
             @RequestParam(name = "country", required = false) String country,
+            @RequestParam(name = "latitude", required = false) String latitude,
+            @RequestParam(name = "longitude", required = false) String longitude,
             Model model,
             HttpServletRequest request) {
         logger.info("POST /registration-form");
@@ -114,6 +118,10 @@ public class RegistrationFormController {
             String hashedPassword = passwordEncoder.encode(password);
 
             User newUser = new User(firstName, lastName, email, hashedPassword, null, verificationCode);
+            try {
+                newUser.setLatitude(Float.parseFloat(latitude));
+                newUser.setLongitude(Float.parseFloat(longitude));
+            } catch (Exception ignored) {}
             userService.setUserLocation(newUser, locationInfo);
             newUser.grantAuthority("ROLE_USER");
             userService.addUser(newUser);
@@ -144,6 +152,8 @@ public class RegistrationFormController {
             model.addAttribute("city", city.trim());
             model.addAttribute("postcode", postcode.trim());
             model.addAttribute("country", country.trim());
+            model.addAttribute("latitude", latitude.trim());
+            model.addAttribute("longitude", longitude.trim());
 
             List<String> errorMessages = userService.getErrorMessages(e.getMessage());
             model.addAttribute("firstNameErrorMessage", errorMessages.get(0));

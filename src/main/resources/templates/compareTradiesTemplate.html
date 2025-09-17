@@ -135,7 +135,7 @@
 
     // Chatgpt helped me write this. It tells the controller that a quote needs to be rejected.
     function rejectQuote(side, rejectedQuoteId) {
-        fetch(`/my-renovations/job-details/compare-tradies/reject?side=${encodeURIComponent(side)}&rejectedQuoteId=${rejectedQuoteId}`, {
+        fetch(`./compare-tradies/reject?side=${encodeURIComponent(side)}&rejectedQuoteId=${rejectedQuoteId}`, {
             method: "PATCH",
             headers: {
                 'Content-Type': 'application/json'

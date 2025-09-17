@@ -45,13 +45,13 @@
             center: [-44.0, 171.0],
             zoom: 7
         }
-        map = new L.map('map', mapOptions);
+        mapTemplate = new L.map('map', mapOptions);
         new L.TileLayer('https://tile.csse.canterbury.ac.nz/hot/{z}/{x}/{y}.png', { // UCs tilemap server
             attribution: '© OpenStreetMap contributors<br>Served by University of Canterbury'
-        }).addTo(map)
+        }).addTo(mapTemplate)
 
-        map.on("click", (map_event) => {
-            var latlng = map.mouseEventToLatLng(map_event.originalEvent);
+        mapTemplate.on("click", (map_event) => {
+            var latlng = mapTemplate.mouseEventToLatLng(map_event.originalEvent);
             addMarker(`Lat: ${latlng.lat.toFixed(5)}, Lng: ${latlng.lng.toFixed(5)}`, latlng.lat, latlng.lng);
             fetch("/addMarker", {
                 method: "POST",
@@ -73,7 +73,7 @@
     function addMarker(title, lat, lng) {
         var m = new L.Marker([lat, lng])
         m.bindPopup(title).openPopup()
-        m.addTo(map)
+        m.addTo(mapTemplate)
         markers.push(m)
     }
 
@@ -86,7 +86,7 @@
         const pos = await response.json();
 
         const marker = L.marker([pos.lat, pos.lng])
-            .addTo(map)
+            .addTo(mapTemplate)
             .bindPopup(address)
             .openPopup();
 

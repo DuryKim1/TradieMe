@@ -72,7 +72,7 @@ public class UserProfileController {
     public String showMap(@RequestParam(name = "userId", required = false) Long userId, Model model) {
         logger.info("GET /map");
         model.addAttribute("userId", userId);
-        return "map";
+        return "mapTemplate";
     }
 
     @PostMapping("/addMarker")

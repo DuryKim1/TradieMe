@@ -75,19 +75,19 @@
                     <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
-                    <a th:href="@{'/search'}" class="nav-link">Search</a>
+                    <a th:href="@{/search}" class="nav-link">Search</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
-                    <a th:href="@{'/job-listings'}" class="nav-link">Available Jobs</a>
+                    <a th:href="@{/job-listings}" class="nav-link">Available Jobs</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
-                    <a th:href="@{'/my-quotes'}" class="nav-link">My Quotes</a>
+                    <a th:href="@{/my-quotes}" class="nav-link">My Quotes</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
                     <a th:href="@{/profile(userId=${user.getId()})}" class="nav-link">My Profile</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
-                    <form th:action="@{'/logout'}" method="post">
+                    <form th:action="@{/logout}" method="post">
                         <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
                     </form>
                 </li>

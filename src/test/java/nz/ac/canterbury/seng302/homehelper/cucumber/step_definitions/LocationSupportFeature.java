@@ -13,9 +13,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RecentRenovation;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentCaptor;
@@ -63,6 +61,7 @@ public class LocationSupportFeature {
     private static ArgumentCaptor<User> userCaptor;
     private static RecentRenovationRepository recentRenovationRepository;
     private static RenovationRecordRepository renovationRecordRepository;
+    private static QuoteRepository quoteRepository;
 
     @BeforeAll
     public static void beforeAll() {
@@ -71,7 +70,7 @@ public class LocationSupportFeature {
         validationService = new ValidationService();
         taskScheduler = Mockito.mock(TaskScheduler.class);
         locationService = new LocationService(validationService);
-        userService = new UserService(userRepository, validationService, taskScheduler, locationService, renovationRecordService, renovationRecordRepository,recentRenovationRepository );
+        userService = new UserService(userRepository, validationService, taskScheduler, locationService, renovationRecordService, renovationRecordRepository,recentRenovationRepository, quoteRepository );
         emailService = Mockito.mock(EmailService.class);
         taskScheduler = Mockito.mock(TaskScheduler.class);
         renovationRecordService = Mockito.mock(RenovationRecordService.class);

@@ -451,8 +451,12 @@
                 window.location.href = "../home";
             } else {
                 let baseUrl = `../my-renovations/details?recordId=${recordId}`;
-                let hash = fromCalendar === "true" ? "#nav-calendar" : "#nav-jobs";
-                window.location.href = baseUrl + hash;
+                if (fromCalendar === "true") {
+                    localStorage.setItem("activeTab", "#nav-calendar")
+                } else {
+                    localStorage.setItem("activeTab", "#nav-jobs")
+                }
+                window.location.href = baseUrl;
             }
         });
 

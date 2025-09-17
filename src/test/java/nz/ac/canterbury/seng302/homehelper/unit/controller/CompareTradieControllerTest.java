@@ -10,23 +10,27 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Objects;
 
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class CompareTradieControllerTest {
 
     private CompareTradieController controller;
 
-    private JobService jobService;
-    private RenovationRecordService renovationRecordService;
-    private UserService userService;
+
+    @Mock private JobService jobService;
+    @Mock private RenovationRecordService renovationRecordService;
+    @Mock private UserService userService;
+    @Mock private QuoteService quoteService;
 
     private Model model;
     private Principal principal;
@@ -45,6 +49,7 @@ public class CompareTradieControllerTest {
         jobService = mock(JobService.class);
         renovationRecordService = mock(RenovationRecordService.class);
         userService = mock(UserService.class);
+        quoteService = mock(QuoteService.class);
 
         when(principal.getName()).thenReturn("jane@doe.nz");
 
@@ -59,21 +64,22 @@ public class CompareTradieControllerTest {
 
         quote1Sender = new User("1", "last", "1@doe.nz", "P4$$word", null, null);
         quote2Sender = new User("2", "last", "2@doe.nz", "P4$$word", null, null);
-        quote1= new Quote("", "", quote1Sender.getEmail(), "", "");
+        quote1 = new Quote("", "", quote1Sender.getEmail(), "", "");
         quote1.setUser(quote1Sender);
+        quote1.setJob(testJob);
         quote2 = new Quote("", "", quote2Sender.getEmail(), "", "");
         quote2.setUser(quote2Sender);
+        quote2.setJob(testJob);
         testJob.setQuotes(List.of(quote1, quote2));
 
-        when(jobService.getJobById(testJob.getId())).thenReturn(testJob);
-
-        controller = new CompareTradieController(jobService, renovationRecordService, userService);
+        controller = new CompareTradieController(jobService, renovationRecordService, userService, quoteService);
     }
 
     @Test
     public void getCompareTradiesPage_UserIsOwner_IAmShownTheComparePage() {
         when(principal.getName()).thenReturn("jane@doe.nz");
         when(userService.getUser(testUser.getEmail())).thenReturn(testUser);
+        when(jobService.getJobById(testJob.getId())).thenReturn(testJob);
 
         String result = controller.getCompareTradiesPage(testJob.getId(), principal, model);
 
@@ -84,9 +90,49 @@ public class CompareTradieControllerTest {
     public void getCompareTradiesPage_UserIsNotOwner_IAmShownTheNotFoundPage() {
         when(principal.getName()).thenReturn("1@doe.nz");
         when(userService.getUser(quote1Sender.getEmail())).thenReturn(quote1Sender);
+        when(jobService.getJobById(testJob.getId())).thenReturn(testJob);
 
         String result = controller.getCompareTradiesPage(testJob.getId(), principal, model);
 
         Assertions.assertEquals("error", result);
+    }
+
+    @Test
+    public void rejectTradie_QuoteIsForJobOwnedByUser_QuoteIsRejectedAndResponseIsOk() {
+        when(principal.getName()).thenReturn("jane@doe.nz");
+        when(userService.getUser(testUser.getEmail())).thenReturn(testUser);
+        when(quoteService.findQuoteById(quote1.getId())).thenReturn(quote1);
+
+        ResponseEntity<?> response = controller.rejectTradie(model, principal, "left", quote1.getId());
+
+        verify(quoteService, times(1)).rejectQuote(quote1);
+        Assertions.assertEquals(response.getBody(), quote1.getId());
+        Assertions.assertTrue(response.getStatusCode().is2xxSuccessful());
+    }
+
+    @Test
+    public void rejectTradie_QuoteIsForJobNotOwnedByUser_QuoteIsNotRejectedAndResponseIsBad() {
+        when(principal.getName()).thenReturn("2@doe.nz");
+        when(userService.getUser(quote2Sender.getEmail())).thenReturn(quote2Sender);
+        when(quoteService.findQuoteById(quote1.getId())).thenReturn(quote1);
+
+        ResponseEntity<?> response = controller.rejectTradie(model, principal, "left", quote1.getId());
+
+        verify(quoteService, times(0)).rejectQuote(quote1);
+        Assertions.assertTrue(Objects.requireNonNull(response.getBody()).toString().contains("does not belong to the user"));
+        Assertions.assertTrue(response.getStatusCode().is4xxClientError());
+    }
+
+    @Test
+    public void rejectTradie_InvalidSide_QuoteIsNotRejectedAndResponseIsBad() {
+        when(principal.getName()).thenReturn("jane@doe.nz");
+        when(userService.getUser(testUser.getEmail())).thenReturn(testUser);
+        when(quoteService.findQuoteById(quote1.getId())).thenReturn(quote1);
+
+        ResponseEntity<?> response = controller.rejectTradie(model, principal, "not left or right", quote1.getId());
+
+        verify(quoteService, times(0)).rejectQuote(quote1);
+        Assertions.assertTrue(Objects.requireNonNull(response.getBody()).toString().contains("Side is not valid (not 'left' or 'right')"));
+        Assertions.assertTrue(response.getStatusCode().is4xxClientError());
     }
 }

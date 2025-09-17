@@ -106,6 +106,19 @@
                         </a>
                     </div>
                 </div>
+                <div class="mt-3" style="position: relative; bottom: 0; left: 50%; transform: translate(-50%, 0%);">
+                    <div th:replace="~{fragments/pagination.html :: page-navigation(
+                    @{/profile(userId=${userId})},
+                    ${completedJobsPageNums},
+                    ${currentCompletedJobPage},
+                    ${lastPage},
+                    'newCompletedPage',
+                    'completedPage',
+                    'desktopPageField',
+                    'desktopGoButton',
+                    'desktopPageFieldError')}">
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -128,4 +141,22 @@
         });
     </script>
 </body>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const tabLinks = document.querySelectorAll('a[data-bs-toggle="tab"]');
+        tabLinks.forEach(tab => {
+            tab.addEventListener('shown.bs.tab', function (e) {
+                localStorage.setItem('activeTab', e.target.getAttribute('href'));
+            });
+        });
+
+        const activeTab = localStorage.getItem('activeTab');
+        if (activeTab) {
+            const tabTrigger = document.querySelector(`a[href="${activeTab}"]`);
+            if (tabTrigger) {
+                new bootstrap.Tab(tabTrigger).show();
+            }
+        }
+    });
+</script>
 </html>

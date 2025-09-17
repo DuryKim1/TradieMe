@@ -26,3 +26,19 @@ Feature: U10007 - As Sarah, I want to be able to leave a rating so that I can gi
       | 5            | 5            | 5                |
       | 3            | 2            | 2.5              |
       | 3            | 1            | 2                |
+
+  Scenario Outline: AC6 - Submitting a 0 rating does not rate the tradie
+    Given A tradie has no ratings
+    When I submit a rating of <submitRating> to a tradie
+    Then Tradie has <ratingNumber> ratings
+    Examples:
+      | submitRating |  ratingNumber  |
+      | 0            |  0             |
+
+  Scenario Outline: AC4 - I cannot submit multiple ratings for a tradie in one job
+    Given I submit a rating of <submitRating> to a tradie
+    When I set the job status to complete
+    Then The tradie is not shown
+    Examples:
+      | submitRating |
+      | 3            |

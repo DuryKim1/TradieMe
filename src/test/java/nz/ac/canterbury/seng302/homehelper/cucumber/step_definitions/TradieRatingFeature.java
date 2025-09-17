@@ -20,8 +20,9 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.security.Principal;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
@@ -135,5 +136,25 @@ public class TradieRatingFeature {
     public void the_average_rating_on_their_profile_page_is(double rating) {
         User tradie = (User) mvcResult.getModelAndView().getModel().get("profileUser");
         assertEquals(rating, tradie.getAverageRating());
+    }
+
+    @Then("Tradie has {int} ratings")
+    public void tradie_still_has_no_ratings(Integer numberOfRatings) {
+        assertEquals(numberOfRatings, receivingUser.getReceivedRatings().size());
+    }
+
+    @When("I set the job status to complete")
+    public void i_set_the_job_status_to_complete() throws Exception {
+        mvcResult = mockMvc.perform(post("/my-renovations/update-job-status")
+                .param("jobId", job.getId().toString())
+                .param("newJobStatus", "Completed")
+                .principal(principal))
+            .andExpect(status().is3xxRedirection())
+            .andReturn();
+    }
+
+    @Then("The tradie is not shown")
+    public void the_tradie_is_not_shown() {
+        assertNull(mvcResult.getModelAndView().getModel().get("tradies"));
     }
 }

@@ -59,7 +59,7 @@
         mapTemplate.on("click", (map_event) => {
             var latlng = mapTemplate.mouseEventToLatLng(map_event.originalEvent);
             addMarker(`Lat: ${latlng.lat.toFixed(5)}, Lng: ${latlng.lng.toFixed(5)}`, latlng.lat, latlng.lng);
-            fetch("/addMarker", {
+            fetch("./addMarker", {
                 method: "POST",
                 headers: {"Content-Type": "application/json",
                           [csrfHeader]: csrfToken },

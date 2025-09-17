@@ -397,12 +397,12 @@ public class DataLoader implements CommandLineRunner {
                 quote.setUser(john);
                 quote.setStatus("Accepted");
                 quoteService.addQuote(quote);
-                if (i < 92) {
-                    job.addPortfolioUser(john);
-                    john.addPortfolioJob(job);
-                    jobService.addJob(job);
-                    userService.addUser(john);
-                }
+//                if (i < 92) {
+//                    job.addPortfolioUser(john);
+//                    john.addPortfolioJob(job);
+//                    jobService.addJob(job);
+//                    userService.addUser(john);
+//                }
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
                         "calan@example.com", null, "Quote");

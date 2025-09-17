@@ -136,19 +136,19 @@ public class UserProfileController {
     public String postCompletedJobPageNumber(
             @RequestParam(name = "userId", required = false) Long userId,
             @RequestParam(name = "completedPage", defaultValue = "1") Integer completedPage,
-            @RequestParam(name = "newCompletedPage", required = false) Integer newCompletedPage)
+            @RequestParam(name = "newCompletedPage", required = false) Integer newCompletedPage,
+            @RequestParam(name = "portfolioPage", defaultValue = "1") Integer portfolioPage,
+            @RequestParam(name = "newPortfolioPage", required = false) Integer newPortfolioPage)
     {
         logger.info("POST /profile");
         try {
-            System.out.println(newCompletedPage);
-            System.out.println(completedPage);
-            List<Job> completedJobs = userService.getCompletedJobsUserHasWorkedOn(userId);
-            List<Integer> completedJobsPageNums = jobService.getPageListPosted(completedPage, completedJobs);
-
-            if (jobService.pageNumberIsInJobPageList(completedJobsPageNums, newCompletedPage)) {
-                completedPage = newCompletedPage;
+            if (newPortfolioPage == null) {
+                return "redirect:/profile?userId=" + userId + "&completedPage=" + newCompletedPage + "&portfolioPage=" + portfolioPage;
             }
-            return "redirect:/profile?userId=" + userId + "&completedPage=" + completedPage;
+            else {
+                return "redirect:/profile?userId=" + userId + "&completedPage=" + completedPage + "&portfolioPage=" + newPortfolioPage;
+            }
+
         } catch (Exception e) {
             logger.error(e.getMessage());
             return "error";

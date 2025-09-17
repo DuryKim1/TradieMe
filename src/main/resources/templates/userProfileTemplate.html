@@ -81,7 +81,21 @@
                         </a>
                     </div>
                 </div>
+                <div class="mt-3" style="position: relative; bottom: 0; left: 50%; transform: translate(-50%, 0%);">
+                    <div th:replace="~{fragments/pagination.html :: page-navigation(
+                    @{/profile(userId=${userId}, completedPage=${currentCompletedJobPage})},
+                    ${portfolioJobsPageNums},
+                    ${currentPortfolioJobPage},
+                    ${lastPortfolioJobsPage},
+                    'newPortfolioPage',
+                    'portfolioPage',
+                    'desktopPageField',
+                    'desktopGoButton',
+                    'desktopPageFieldError')}">
+                    </div>
+                </div>
             </div>
+
 
             <div class="tab-pane fade" id="nav-completed-jobs" role="tabpanel" aria-labelledby="nav-completed-jobs">
                 <div class="row mt-xxl-3">
@@ -108,7 +122,7 @@
                 </div>
                 <div class="mt-3" style="position: relative; bottom: 0; left: 50%; transform: translate(-50%, 0%);">
                     <div th:replace="~{fragments/pagination.html :: page-navigation(
-                    @{/profile(userId=${userId})},
+                    @{/profile(userId=${userId}, portfolioPage=${currentPortfolioJobPage})},
                     ${completedJobsPageNums},
                     ${currentCompletedJobPage},
                     ${lastPage},

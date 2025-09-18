@@ -95,7 +95,7 @@ public class User {
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "home_page_widget_order", joinColumns = @JoinColumn(name = "user_id"))
     @Column
-    private List<String> homePageWidgetOrder = List.of("Job Recommendations", "Job Calendar", "Recent Jobs", "Recently Viewed Renovations");
+    private List<String> homePageWidgetOrder = new ArrayList<>(List.of("Job Recommendations", "Job Calendar", "Recent Jobs", "Recently Viewed Renovations"));
 
     protected User() {}
 

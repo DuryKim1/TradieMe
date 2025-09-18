@@ -92,6 +92,11 @@ public class User {
     )
     private List<Job> portfolioJobs = new ArrayList<>();
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "home_page_widget_order", joinColumns = @JoinColumn(name = "user_id"))
+    @Column
+    private List<String> homePageWidgetOrder = List.of("Job Recommendations", "Job Calendar", "Recent Jobs", "Recently Viewed Renovations");
+
     protected User() {}
 
     /**
@@ -400,5 +405,13 @@ public class User {
 
     public void removePortfolioJob(Job job) {
         this.portfolioJobs.remove(job);
+    }
+
+    public List<String> getHomePageWidgetOrder() {
+        return homePageWidgetOrder;
+    }
+
+    public void setHomePageWidgetOrder(List<String> homePageWidgetOrder) {
+        this.homePageWidgetOrder = homePageWidgetOrder;
     }
 }

@@ -28,6 +28,8 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
      */
     @Query("SELECT q FROM Quote q WHERE q.user.email = :userEmail AND (:status is NULL OR LOWER(q.status) = :status)")
     List<Quote> findSentQuotes(String userEmail, String status);
+
+
     /**
      * Gets the received quotes of jobs owned by a given user. The quotes are filtered to a
      * status. If the status is null then the filter is ignored.
@@ -39,8 +41,17 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
     List<Quote> findReceivedQuotes(String userEmail, String status);
     void deleteAll();
 
+    /**
+     *
+     * @param userEmail the email of the owner of the jobs for which quotes have been sent to.
+     * @param status the status used to filter the quotes.
+     * @param id the id of the quote
+     * @return a quote which matches given id
+     */
     @Query("SELECT q FROM Quote q WHERE q.user.email = :userEmail AND (:status is NULL OR LOWER(q.status) = :status) AND q.id = :id")
     Quote findQuoteById(String userEmail, String status, Long id);
+
+
 
     /**
      * finds the completed jobs from quote that were accepted and completed

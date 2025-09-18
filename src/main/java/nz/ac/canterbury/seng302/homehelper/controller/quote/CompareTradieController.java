@@ -16,6 +16,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
@@ -147,5 +148,25 @@ public class CompareTradieController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Error: Invalid data in patch request: " + e.getMessage());
         }
+    }
+
+    /**
+     * Prompts user to accept last tradie if all others have been rejected
+     * @param jobId The id of the job
+     * @return to the job details page
+     */
+    @PostMapping("my-renovations/job-details/compare-tradies/accept-last")
+    public String acceptLastTradie(
+            @RequestParam("jobId") Long jobId,
+            Principal principal){
+
+        //this should contain one quote if everything has been rejected already, just easier to retrieve in list form
+        List<Quote> finalQuoteList = quoteService.getQuotesByJobIdFilteredStatus(jobId, "Accepted");
+        Quote finalQuote = finalQuoteList.getFirst();
+        if (finalQuote.getJob().getRenovationRecord().getUserEmail().equals(principal.getName())) {
+            quoteService.acceptQuote(finalQuote);
+        }
+
+        return "redirect:/my-renovations/job-details";
     }
 }

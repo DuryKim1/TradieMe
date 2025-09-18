@@ -84,6 +84,23 @@ public class QuoteService {
     }
 
     /**
+     *
+     * @param jobId the job id used to get quotes
+     * @param status the status used to filter jobs
+     * @return a list of jobs retrieved by jobId and filtered by status
+     */
+    public List<Quote> getQuotesByJobIdFilteredStatus(Long jobId, String status) {
+        List<Quote> quotes = quoteRepository.findAllByJobId(jobId);
+        List<Quote> statusFilteredJobs = new ArrayList<>();
+        for (Quote quote : quotes) {
+            if (quote.getStatus().equals(status)) {
+                statusFilteredJobs.add(quote);
+            }
+        }
+        return statusFilteredJobs;
+    }
+
+    /**
      * Gets the quotes sent by a user, filtered with a given status. If status is null then the
      * filter is ignored.
      * @param userEmail the email of the user that sent the quotes.
@@ -303,6 +320,15 @@ public class QuoteService {
                 Instant.now()
         );
         return quote;
+    }
+
+    /**
+     * Accepts quote and saves in database
+     * @param quote the quote being accepted.
+     */
+    public void acceptQuote(Quote quote) {
+        quote.setStatus("Accepted");
+        this.addQuote(quote);
     }
 
 }

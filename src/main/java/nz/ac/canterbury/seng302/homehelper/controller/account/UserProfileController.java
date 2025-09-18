@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.MapMarker;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -15,6 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Slice;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,6 +24,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Controller
 public class UserProfileController {
@@ -104,21 +108,23 @@ public class UserProfileController {
     public String showMap(@RequestParam(name = "userId", required = false) Long userId,
                           Model model) {
         logger.info("GET /map");
+
         model.addAttribute("userId", userId);
+
         return "mapTemplate";
     }
 
     /**
      * handles POST requests to addMarker to receive the coordinates of a marker on the map
-     * @param latlng latitude longitude DTO object used to find a street address
+     * @param pos latitude longitude DTO object used to find a street address
      * @return the latitude and longitude
      */
     @PostMapping("/addMarker")
     @ResponseBody
-    public String addMarker(@RequestBody MapPosition latlng) {
+    public String addMarker(@RequestBody MapPosition pos) {
         logger.info("POST /addMarker");
-        double lat = latlng.lat;
-        double lng = latlng.lng;
+        double lat = pos.lat;
+        double lng = pos.lng;
         return String.format("Clicked position: lat=%f, lng=%f", lat, lng);
     }
 
@@ -176,4 +182,24 @@ public class UserProfileController {
 
     }
 
+    @GetMapping("/profile/map/jobs")
+    public ResponseEntity<?> getTradiesPortfolioJobMarkers(
+            @RequestParam(name = "userId") Long userId
+    ) {
+        logger.info("GET /profile/map/jobs?userId={}", userId);
+        try {
+            User tradie = userService.getUserById(userId);
+            List<MapMarker> markers = tradie.getPortfolioJobs().stream()
+                    .filter(job -> { try {
+                        float lat = job.getRenovationRecord().getLatitude();
+                        float lng = job.getRenovationRecord().getLongitude();
+                        return lat != 0 && lng != 0;
+                    } catch (NullPointerException e) {return false;}})
+                    .map(job -> new MapMarker(job.getName(), job.getId(), new MapPosition(job.getRenovationRecord().getLatitude(), job.getRenovationRecord().getLongitude())))
+                    .toList();
+            return ResponseEntity.of(Optional.of(markers));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 }

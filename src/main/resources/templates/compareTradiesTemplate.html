@@ -12,6 +12,7 @@
 </head>
 <body style="overflow-x: hidden;">
 <div th:replace="~{fragments/header :: header}"></div>
+<div id="fetchData" th:attr="data-tradie-ids=${tradieIds}, data-quote-ids=${quoteIds}"></div>
 <div class="desktop-comparison">
     <div class="flex-wrap rounded container d-flex justify-content-center" style="padding: 5px 5px; width: 55vw">
         <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
@@ -19,8 +20,12 @@
     </div>
     <div class="container-fluid text-center">
         <div class="d-flex justify-content-center gap-lg-5">
-            <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1}, true)}"></div>
-            <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2}, false)}"></div>
+            <div id="leftTradie">
+                <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1}, true)}"></div>
+            </div>
+            <div id="rightTradie">
+                <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2}, false)}"></div>
+            </div>
         </div>
     </div>
 </div>
@@ -162,14 +167,33 @@
                 if (!response.ok) {
                     return response.text().then(text => { throw new Error(text); });
                 }
+                loadNextTradie(side);
                 return response.json();
             })
             .then(data => {
-                console.log("Quote rejected:", data);
+                console.log("Quote rejected:", data)
             })
             .catch(error => {
                 console.error("Error rejecting quote:", error.message);
             });
+    }
+
+    function loadNextTradie(side) {
+        let tradieIds = JSON.parse(document.getElementById("fetchData").dataset.tradieIds);
+        let quoteIds = JSON.parse(document.getElementById("fetchData").dataset.quoteIds);
+        console.log(tradieIds);
+        console.log(quoteIds);
+        fetch(`/get-next-tradie?tradieIds=${tradieIds}&quoteIds=${quoteIds}&side=${side}`)
+            .then(response => response.text())
+            .then(html => {
+                console.log(html);
+                if (side === "left") {
+                    document.getElementById("leftTradie").innerHTML = html
+                } else {
+                    document.getElementById("rightTradie").innerHTML = html
+                }
+            })
+            .catch(err => console.error("Error loading tradie", err))
     }
 </script>
 </body>

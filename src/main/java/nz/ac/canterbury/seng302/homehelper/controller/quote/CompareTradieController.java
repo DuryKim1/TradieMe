@@ -11,6 +11,7 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.sql.init.AbstractScriptDatabaseInitializer;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -28,6 +29,7 @@ import java.util.Objects;
  */
 @Controller
 public class CompareTradieController {
+    private final AbstractScriptDatabaseInitializer abstractScriptDatabaseInitializer;
     Logger logger = LoggerFactory.getLogger(CompareTradieController.class);
     private final JobService jobService;
     private final RenovationRecordService renovationRecordService;
@@ -38,11 +40,12 @@ public class CompareTradieController {
     public CompareTradieController(
             JobService jobService,
             RenovationRecordService renovationRecordService,
-            UserService userService, QuoteService quoteService) {
+            UserService userService, QuoteService quoteService, AbstractScriptDatabaseInitializer abstractScriptDatabaseInitializer) {
         this.jobService = jobService;
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
         this.quoteService = quoteService;
+        this.abstractScriptDatabaseInitializer = abstractScriptDatabaseInitializer;
     }
 
     /**
@@ -84,6 +87,22 @@ public class CompareTradieController {
                     quote2 = quote;
                 }
             }
+
+            quoteSenders.remove(tradie1);
+            quoteSenders.remove(tradie2);
+            quotes.remove(quote1);
+            quotes.remove(quote2);
+
+            List<Long> tradieIds = new ArrayList<>();
+            for (User tradie : quoteSenders) {
+                tradieIds.add(tradie.getId());
+            }
+
+            List<Long> quoteIds = new ArrayList<>();
+            for (Quote quote : quotes) {
+                quoteIds.add(quote.getId());
+            }
+
             model.addAttribute("user", user);
             model.addAttribute("loggedIn", true);
             model.addAttribute("renovationRecords", headerRecords);
@@ -92,6 +111,8 @@ public class CompareTradieController {
             model.addAttribute("quote1", quote1);
             model.addAttribute("tradie2", tradie2);
             model.addAttribute("quote2", quote2);
+            model.addAttribute("tradieIds", tradieIds);
+            model.addAttribute("quoteIds", quoteIds);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
@@ -147,5 +168,48 @@ public class CompareTradieController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Error: Invalid data in patch request: " + e.getMessage());
         }
+    }
+
+    @GetMapping("/get-next-tradie")
+    public String getNextTradieCard(@RequestParam List<Long> tradieIds,
+                                    @RequestParam List<Long> quoteIds,
+                                    @RequestParam String side, Model model) {
+        List<User> tradies = new ArrayList<>();
+        for (Long tradieId : tradieIds) {
+            User user = userService.getUserById(tradieId);
+            tradies.add(user);
+        }
+
+        List<Quote> quotes = new ArrayList<>();
+        for (Long quoteId : quoteIds) {
+            Quote quote = quoteService.findQuoteById(quoteId);
+            quotes.add(quote);
+        }
+
+        User tradie = tradies.getFirst();
+        Quote quote = null;
+        for (Quote quote1 : quotes) {
+            if (quote1.getUser().equals(tradie)) {
+                quote = quote1;
+            }
+        }
+
+        model.addAttribute("tradie", tradie);
+        model.addAttribute("quote", quote);
+        if (side.equals("left")) {
+            model.addAttribute("isLeft", true);
+        } else {
+            model.addAttribute("isLeft", false);
+        }
+
+        if (quote != null) {
+            if (side.equals("left")) {
+                return "fragments/tradieCard :: tradieCard";
+            } else {
+                return "fragments/tradieCard :: tradieCard";
+            }
+        }
+
+        return null;
     }
 }

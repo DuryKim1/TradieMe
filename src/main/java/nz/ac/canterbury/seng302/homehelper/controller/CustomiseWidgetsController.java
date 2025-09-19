@@ -3,6 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -18,6 +21,7 @@ import java.util.List;
  */
 @Controller
 public class CustomiseWidgetsController {
+    Logger logger = LoggerFactory.getLogger(UserService.class);
     private final UserService userService;
     private final RenovationRecordService renovationRecordService;
 
@@ -40,6 +44,7 @@ public class CustomiseWidgetsController {
     public String customiseWidgets(
             Model model,
             Principal principal) {
+        logger.info("GET /customise-widgets");
         User user = userService.getUser(principal.getName());
         model.addAttribute("loggedIn", principal != null);
         model.addAttribute("user", user);
@@ -55,9 +60,16 @@ public class CustomiseWidgetsController {
      */
     @PostMapping("/customise-widgets")
     public String postWidgetOrder(
-            @RequestParam(name = "widgetOrder") String widgetOrder) {
-        List<String> newWidgets = List.of(widgetOrder.split(","));
-        System.out.println(newWidgets);
+            @RequestParam(name = "widgetOrder") String widgetOrder,
+            Principal principal) {
+        logger.info("POST /customise-widgets");
+        User user = userService.getUser(principal.getName());
+        List<String> newWidgets = new ArrayList<>();
+        if (!widgetOrder.isEmpty()) {
+            newWidgets.addAll(List.of(widgetOrder.split(",")));
+        }
+        user.setHomePageWidgetOrder(newWidgets);
+        userService.addUser(user);
         return "redirect:/home";
     }
 }

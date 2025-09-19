@@ -108,7 +108,7 @@ public class LocationSupportFeature {
         Mockito.when(principal.getName()).thenReturn("john@example.com");
         Mockito.when(userService.getUser(Mockito.anyString())).thenReturn(user);
 
-        EditProfileController editProfileController = new EditProfileController(userService, renovationRecordService, imageService, locationService, locationQueryService);
+        EditProfileController editProfileController = new EditProfileController(userService, renovationRecordService, imageService, locationService, locationQueryService, userRepository);
         model = Mockito.mock(Model.class);
         viewName = editProfileController.editProfile(model, principal, request, Mockito.mock(HttpSession.class));
         mockMvc = MockMvcBuilders.standaloneSetup(editProfileController).build();
@@ -119,7 +119,7 @@ public class LocationSupportFeature {
     // AC3
     @Given("I create a renovation record on the add renovation record page")
     public void i_create_a_renovation_record_on_the_add_renovation_record_page() {
-        RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService, locationService, locationQueryService);
+        RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService, locationService, locationQueryService, renovationRecordRepository);
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
         viewName = renovationFormController.getCreateRenovationRecordForm("", model, request, Mockito.mock(HttpSession.class));
@@ -142,7 +142,7 @@ public class LocationSupportFeature {
         Mockito.when(renovationRecordService.getAndAuthenticateRecord(Mockito.anyLong(), Mockito.anyString()))
                 .thenReturn(renovationRecord);
 
-        RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService, locationService, locationQueryService);
+        RenovationFormController renovationFormController = new RenovationFormController(renovationRecordService, locationService, locationQueryService, renovationRecordRepository);
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
         viewName = renovationFormController.getEditRenovationRecordForm(renovationRecord.getId(),

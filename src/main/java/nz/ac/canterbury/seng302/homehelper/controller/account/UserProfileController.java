@@ -106,10 +106,19 @@ public class UserProfileController {
      */
     @GetMapping("/map")
     public String showMap(@RequestParam(name = "userId", required = false) Long userId,
+                          Principal principal,
                           Model model) {
         logger.info("GET /map");
 
+        User viewingUser = userService.getUser(principal.getName());
+
+        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         model.addAttribute("userId", userId);
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("user", viewingUser);
+        if (viewingUser.getProfilePicture() != null) {
+            model.addAttribute("profileImage", "/profileImages/" + viewingUser.getProfilePicture());
+        }
 
         return "mapTemplate";
     }
@@ -182,22 +191,18 @@ public class UserProfileController {
 
     }
 
+    /**
+     * get mapping that responds with a list of map marker dtos. These have jobs and their locations.
+     * @param userId tradie that has portfolio jobs to show on map.
+     * @return a response entity containing map marker dtos.
+     */
     @GetMapping("/profile/map/jobs")
     public ResponseEntity<?> getTradiesPortfolioJobMarkers(
             @RequestParam(name = "userId") Long userId
     ) {
         logger.info("GET /profile/map/jobs?userId={}", userId);
         try {
-            User tradie = userService.getUserById(userId);
-            List<MapMarker> markers = tradie.getPortfolioJobs().stream()
-                    .filter(job -> { try {
-                        float lat = job.getRenovationRecord().getLatitude();
-                        float lng = job.getRenovationRecord().getLongitude();
-                        return lat != 0 && lng != 0;
-                    } catch (NullPointerException e) {return false;}})
-                    .map(job -> new MapMarker(job.getName(), job.getId(), new MapPosition(job.getRenovationRecord().getLatitude(), job.getRenovationRecord().getLongitude())))
-                    .toList();
-            return ResponseEntity.of(Optional.of(markers));
+            return ResponseEntity.of(Optional.of(userService.getPortfolioMapMarkers(userId)));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

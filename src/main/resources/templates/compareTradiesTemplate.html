@@ -181,17 +181,31 @@
     function loadNextTradie(side) {
         let tradieIds = JSON.parse(document.getElementById("fetchData").dataset.tradieIds);
         let quoteIds = JSON.parse(document.getElementById("fetchData").dataset.quoteIds);
-        console.log(tradieIds);
-        console.log(quoteIds);
         fetch(`/get-next-tradie?tradieIds=${tradieIds}&quoteIds=${quoteIds}&side=${side}`)
             .then(response => response.text())
             .then(html => {
-                console.log(html);
                 if (side === "left") {
                     document.getElementById("leftTradie").innerHTML = html
                 } else {
                     document.getElementById("rightTradie").innerHTML = html
                 }
+                const container = side === "left" ? document.getElementById("leftTradie") : document.getElementById("rightTradie");
+
+                const idData = container.querySelector(".id-data");
+                const tradieId = idData.dataset.tradieId;
+                const quoteId = idData.dataset.quoteId;
+
+                let indexT = tradieIds.indexOf(parseInt(tradieId));
+                if (indexT > -1) {
+                    tradieIds.splice(indexT, 1);
+                }
+
+                let indexQ = quoteIds.indexOf(parseInt(quoteId));
+                if (indexQ > -1) {
+                    quoteIds.splice(indexQ, 1);
+                }
+                document.getElementById("fetchData").dataset.tradieIds = JSON.stringify(tradieIds);
+                document.getElementById("fetchData").dataset.quoteIds = JSON.stringify(quoteIds);
             })
             .catch(err => console.error("Error loading tradie", err))
     }

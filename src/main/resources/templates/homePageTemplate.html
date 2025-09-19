@@ -39,13 +39,23 @@
         <div class="header-container d-flex justify-content-center">
             <h1 class="display-3">Welcome to Home Helper</h1>
         </div>
-        <div th:replace="~{fragments/homepage-widgets/recent-jobs :: recentjobs}"></div>
-        <div th:replace="~{fragments/homepage-widgets/job-recommendations :: jobRecommendations}"></div>
-        <div class="rounded flex-grow-1">
-            <h3>Job Calendar</h3>
-            <div th:replace="~{fragments/calendar :: calendar}"></div>
+        <div th:each="widget : ${homePageWidgetOrder}">
+            <div th:if="${widget.equals('Recent Jobs')}">
+                <div th:replace="~{fragments/homepage-widgets/recent-jobs :: recentjobs}"></div>
+            </div>
+            <div th:if="${widget.equals('Job Recommendations')}">
+                <div th:replace="~{fragments/homepage-widgets/job-recommendations :: jobRecommendations}"></div>
+            </div>
+            <div th:if="${widget.equals('Job Calendar')}">
+                <div class="rounded flex-grow-1" >
+                    <h3>Job Calendar</h3>
+                    <div th:replace="~{fragments/calendar :: calendar}"></div>
+                </div>
+            </div>
+            <div th:if="${widget.equals('Recently Viewed Renovations')}">
+                <div th:replace="~{fragments/homepage-widgets/recent-renovations :: recentRenovations}"></div>
+            </div>
         </div>
-        <div th:replace="~{fragments/homepage-widgets/recent-renovations :: recentRenovations}"></div>
     </div>
 
 </div>

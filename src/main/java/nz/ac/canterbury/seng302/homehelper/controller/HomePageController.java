@@ -94,6 +94,8 @@ public class HomePageController {
                     }
                 }
             }
+
+            List<String> homePageWidgetOrder = user.getHomePageWidgetOrder();
             jobs.addAll(quotedJobs);
             model.addAttribute("recordIds", jobs.stream().map(j -> j.getRenovationRecord().getId()).toList());
             model.addAttribute("jobIds", jobs.stream().map(Job::getId).toList());
@@ -104,6 +106,7 @@ public class HomePageController {
             model.addAttribute("jobWasModified", jobService.jobsWereModified(jobs));
             model.addAttribute("isQuotedJob", jobs.stream().map(quotedJobs::contains).toList());
             model.addAttribute("publicUser", true);
+            model.addAttribute("homePageWidgetOrder", homePageWidgetOrder);
 
             model.addAttribute("recentRenovations", renovationRecordService.getRenovationRecordCards(userService, recentRenovations));
             model.addAttribute("user", user);

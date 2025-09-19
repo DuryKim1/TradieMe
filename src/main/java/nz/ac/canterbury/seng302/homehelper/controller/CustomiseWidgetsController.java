@@ -25,8 +25,8 @@ public class CustomiseWidgetsController {
     private final UserService userService;
     private final RenovationRecordService renovationRecordService;
 
-    private final List<String> allWidgets = List.of("Job Recommendations", "Job Calendar", "Recent Jobs",
-            "Recently Viewed Renovations", "Widget");
+    public static final List<String> ALL_WIDGETS = List.of("Job Recommendations", "Job Calendar", "Recent Jobs",
+            "Recently Viewed Renovations");
 
     @Autowired
     public CustomiseWidgetsController(UserService userService, RenovationRecordService renovationRecordService) {
@@ -49,7 +49,7 @@ public class CustomiseWidgetsController {
         model.addAttribute("loggedIn", principal != null);
         model.addAttribute("user", user);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-        model.addAttribute("allWidgets", allWidgets);
+        model.addAttribute("allWidgets", ALL_WIDGETS);
         return "customiseWidgetsTemplate";
     }
 

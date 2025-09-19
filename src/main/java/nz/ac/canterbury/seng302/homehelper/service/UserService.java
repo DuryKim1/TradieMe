@@ -502,7 +502,7 @@ public class UserService {
         List<Job> completedJobs = getCompletedJobsUserHasWorkedOn(user.getId());
         List<Job> portfolioJobs = new ArrayList<>();
         for (Job job : completedJobs) {
-            if (job.getPortfolioUsers().contains(user)) {
+            if (job.getPortfolioUsers().stream().map(u -> u.getId()).toList().contains(user.getId())) {
                 portfolioJobs.add(job);
             }
         }

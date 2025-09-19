@@ -7,6 +7,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import jakarta.persistence.EntityManager;
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.controller.account.UserProfileController;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
 import nz.ac.canterbury.seng302.homehelper.controller.quote.MyQuotesController;
@@ -81,6 +82,7 @@ public class TradiePortfolioFeature {
     private MvcResult mvcResult;
     private Job updatedJob;
 
+    @Transactional
     @Before("@TradiePortfolio")
     public void setup() {
         userRepository.deleteAll();
@@ -92,8 +94,8 @@ public class TradiePortfolioFeature {
         userWithJob.setId(1L);
         tradieUser = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
         tradieUser.setId(2L);
-        userService.addUser(userWithJob);
-        userService.addUser(tradieUser);
+        userWithJob = userRepository.save(userWithJob);
+        tradieUser = userRepository.save(tradieUser);
         when(principal1.getName()).thenReturn("john@doe.nz");
         when(principal2.getName()).thenReturn("jane@doe.nz");
 
@@ -115,22 +117,22 @@ public class TradiePortfolioFeature {
             job.setExpenses(null);
             job.setRenovationRecord(record);
             job.setStatus("Completed");
-//            job.addPortfolioUser(tradieUser);
-            jobService.addJob(job);
+            job.addPortfolioUser(tradieUser);
+            job = jobRepository.save(job);
             Quote quote = new Quote("10", "12", tradieUser.getEmail(), "1234567890", "description");
             quote.setJob(job);
             quote.setUser(tradieUser);
             quote.setStatus("Accepted");
             quoteService.addQuote(quote);
-//            tradieUser.addPortfolioJob(job);
+            tradieUser.addPortfolioJob(job);
         }
-//        userRepository.save(tradieUser);
         for (Job job : userService.getCompletedJobsUserHasWorkedOn(tradieUser.getId())) {
             job.addPortfolioUser(tradieUser);
             tradieUser.addPortfolioJob(job);
-//            jobService.addJob(job);
-//            userService.addUser(tradieUser);
+            job = jobRepository.save(job);
+            tradieUser = userRepository.save(tradieUser);
         }
+        System.out.println(tradieUser);
     }
 
     @Given("I have sent a quote to a renovators posted job")
@@ -209,6 +211,13 @@ public class TradiePortfolioFeature {
         assertTrue(completedJobs.size() > 9);
     }
 
+    @Given("I have portfolio jobs")
+    public void i_have_portfolio_jobs() throws Exception {
+        List<Job> portfolioJobs = userService.getPortfolioJobs(tradieUser);
+        assertTrue(portfolioJobs.size() > 9);
+    }
+
+
     @When("I go on my profile page")
     public void i_go_on_my_profile_page() throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(userProfileController).build();
@@ -229,5 +238,17 @@ public class TradiePortfolioFeature {
     public void i_am_shown_upto_9_completed_jobs() {
         Slice<Job> completedJobs = (Slice<Job>) mvcResult.getModelAndView().getModel().get("completedJobs");
         assertTrue(completedJobs.getContent().size() <= 9);
+    }
+
+    @Then("The portfolio jobs are paginated")
+    public void the_portfolio_jobs_are_paginated() {
+        List<Integer> pages = (List<Integer>) mvcResult.getModelAndView().getModel().get("portfolioJobsPageNums");
+        assertTrue(pages.size() > 1);
+    }
+
+    @Then("I am shown upto 9 portfolio jobs")
+    public void i_am_shown_upto_9_portfolio_jobs() {
+        List<Job> completedJobs = (List<Job>) mvcResult.getModelAndView().getModel().get("portfolioJobsPage");
+        assertTrue(completedJobs.size() <= 9);
     }
 }

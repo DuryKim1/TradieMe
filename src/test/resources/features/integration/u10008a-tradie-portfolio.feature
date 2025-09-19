@@ -21,3 +21,13 @@ Feature: U10008a - As a tradie, I want renovators to go to my profile page
     Given I have completed jobs
     When I go on my profile page
     Then I am shown upto 9 completed jobs
+
+  Scenario: AC4.3 - Portfolio jobs has pagination
+    Given I have portfolio jobs
+    When I go on my profile page
+    Then The portfolio jobs are paginated
+
+  Scenario: AC4.4 - Portfolio jobs pages have 9 jobs each
+    Given I have portfolio jobs
+    When I go on my profile page
+    Then I am shown upto 9 portfolio jobs

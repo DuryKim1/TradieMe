@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Edit Profile</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
     <link th:href="@{/css/body.css}" rel="stylesheet">
     <style>
         #suggestions {
@@ -29,7 +30,7 @@
         <div class="jumbotron text-center">
             <h4 class="display-4">Edit Profile</h4>
             <img th:src="@{${profileImage ?: 'images/DefaultProfileImage.png'}}" alt="Profile Picture"
-                 class="border border-2 border-dark mb-3" width="20%" height="auto">
+                 class="border border-2 avatar-large">
         </div>
         <div class="d-flex flex-column flex-md-row justify-content-center">
             <button type="button" id="modalButton" class="btn btn-secondary m-1" data-bs-toggle="modal" data-bs-target="#uploadImageModal">

@@ -37,8 +37,8 @@
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" role="switch" checked onchange="setWidgetOrder()">
                             </div>
-                            <div class="widgetName" th:text="${widget}"></div>
-                            <img th:src="@{'/icons/list.svg'}" alt="icon" draggable="false"
+                            <div class="widgetName" draggable="false" th:text="${widget}"></div>
+                            <img th:src="@{'/icons/list.svg'}" alt="Drag and drop icon" draggable="false"
                                  style="width:40px; height:40px; border:none">
                         </div>
                     </div>
@@ -47,8 +47,8 @@
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" role="switch" onchange="setWidgetOrder()">
                             </div>
-                            <div class="widgetName" th:text="${widget}"></div>
-                            <img th:src="@{'/icons/list.svg'}" alt="icon" draggable="false"
+                            <div class="widgetName" draggable="false" th:text="${widget}"></div>
+                            <img th:src="@{'/icons/list.svg'}" alt="Drag and drop icon" draggable="false"
                                  style="width:40px; height:40px; border:none">
                         </div>
                     </div>
@@ -80,10 +80,20 @@
 
         let draggingItem = null;
         list.addEventListener('dragstart', (e) => {
+            console.log(e.target)
+            draggingItem = e.target;
+        });
+        list.addEventListener('touchstart', (e) => {
+            console.log(e.target)
             draggingItem = e.target;
         });
 
         list.addEventListener('dragend', () => {
+            orderInput.textContent = ""
+            setWidgetOrder();
+            draggingItem = null;
+        });
+        list.addEventListener('touchend', () => {
             orderInput.textContent = ""
             setWidgetOrder();
             draggingItem = null;
@@ -98,10 +108,18 @@
                 list.appendChild(draggingItem);
             }
         });
+        list.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const draggingOverItem = getDragAfterElement(list, e.touches[0].clientY);
+            if (draggingOverItem) {
+                list.insertBefore(draggingItem, draggingOverItem);
+            } else {
+                list.appendChild(draggingItem);
+            }
+        });
 
         function getDragAfterElement(container, y) {
-            const draggableElements = [...container.querySelectorAll
-            ('.sortable-item')];
+            const draggableElements = [...container.querySelectorAll('.sortable-item')];
             return draggableElements.reduce((closest, child) => {
                 const box = child.getBoundingClientRect();
                 const offset = y - box.top - box.height / 2;

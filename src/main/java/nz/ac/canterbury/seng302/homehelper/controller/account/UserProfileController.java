@@ -72,17 +72,15 @@ public class UserProfileController {
         if (profileUser.getProfilePicture() != null) {
             model.addAttribute("profileUserImage", "/profileImages/" + profileUser.getProfilePicture());
         }
-
-//        completed Jobs shenanigans
+        
         List<Job> completedJobs = userService.getCompletedJobsUserHasWorkedOn(userId);
         List<Job> portfolioJobs = userService.getPortfolioJobs(profileUser);
 
-        Slice<Job> completedJobsPage = userService.getCompletedJobSlice(completedPage, completedJobs);
-        List<Integer> completedJobsPageNums = jobService.getPageListPosted(completedPage, completedJobs);
+        List<Job> completedJobsPage = PaginationUtil.getPage(completedJobs, completedPage, 9);
+        List<Integer> completedJobsPageNums = PaginationUtil.getPageNumbers(completedJobs.size(), 9);
 
         List<Job> portfolioJobsPage = PaginationUtil.getPage(portfolioJobs, portfolioPage, 9);
         List<Integer> portfolioJobsPageNums = PaginationUtil.getPageNumbers(portfolioJobs.size(), 9);
-
 
         model.addAttribute("loggedIn", principal != null);
         model.addAttribute("userId", userId);

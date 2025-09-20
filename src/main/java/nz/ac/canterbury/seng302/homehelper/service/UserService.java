@@ -27,10 +27,7 @@ import java.util.*;
  */
 @Service
 public class UserService {
-    private final QuoteRepository quoteRepository;
-    Logger logger = LoggerFactory.getLogger(UserService.class);
     private static final long TEN_MINUTES = 600000; // in milliseconds
-    private static final Integer PAGE_SIZE = 9;
 
     // Error messages for invalid user details
     public static final String FIRST_NAME_EMPTY = "First name cannot be empty";
@@ -53,6 +50,7 @@ public class UserService {
     private final RenovationRecordService renovationRecordService;
     private final RenovationRecordRepository renovationRecordRepository;
     private final RecentRenovationRepository recentRenovationRepository;
+    private final QuoteRepository quoteRepository;
 
     @Autowired
     public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler, LocationService locationService, RenovationRecordService renovationRecordService, RenovationRecordRepository renovationRecordRepository, RecentRenovationRepository recentRenovationRepository, QuoteRepository quoteRepository) {
@@ -470,27 +468,6 @@ public class UserService {
         }
         return completedJobs;
     }
-
-    /**
-     * Gets a slice of jobs to display on the users portfolio
-     * @param pageNumber the current page number
-     * @param jobs the jobs to be displayed as pages
-     * @return the slice of jobs to display
-     */
-    public Slice<Job> getCompletedJobSlice(int pageNumber, List<Job> jobs) {
-        int pageOffset = 1;
-        Pageable pageable = PageRequest.of(pageNumber - pageOffset, PAGE_SIZE);
-
-        int startIndex  = (int) pageable.getOffset();
-        int end = Math.min(startIndex + PAGE_SIZE, jobs.size());
-
-        List<Job> sliceContent = jobs.subList(startIndex, end);
-        Slice<Job> currentJobSlice = new SliceImpl<>(sliceContent, pageable, jobs.size() > end);
-
-        return currentJobSlice;
-    }
-
-
 
     /**
      * Gets the jobs that a user has worked on as a tradie that have been completed

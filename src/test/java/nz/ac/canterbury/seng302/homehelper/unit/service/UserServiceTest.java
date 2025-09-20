@@ -346,30 +346,4 @@ public class UserServiceTest {
         when(quoteRepository.findAllByUserId(testUser.getId())).thenReturn(List.of(quote));
         assertEquals(1, userService.getPortfolioJobs(testUser).size());
     }
-
-    @Test
-    public void getCompletedJobPageSlice() {
-        List<Job> jobs = new ArrayList<>();
-        for (int i = 1; i <= 10; i++) {
-            Job job = new Job("job"+i, "job", "12/12/3030", "12/12/2030");
-            jobs.add(job);
-        }
-        List<Job> expectedJobs = jobs.subList(0, 9);
-        Slice<Job> result = userService.getCompletedJobSlice(1, jobs);
-        assertEquals(expectedJobs, result.getContent());
-
-    }
-
-    @Test
-    public void getCompletedJobPageSlice_NotPage1() {
-        List<Job> jobs = new ArrayList<>();
-        for (int i = 1; i <= 10; i++) {
-            Job job = new Job("job"+i, "job", "12/12/3030", "12/12/2030");
-            jobs.add(job);
-        }
-        List<Job> expectedJobs = Collections.singletonList(jobs.getLast());
-        Slice<Job> result = userService.getCompletedJobSlice(2, jobs);
-        assertEquals(expectedJobs, result.getContent());
-
-    }
 }

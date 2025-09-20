@@ -157,6 +157,6 @@ public class UserProfileControllerIntegrationTest {
                 .param("newCompletedPage", "2")
                 .principal(principal))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/profile?userId=" + user1.getId().toString() + "&completedPage=2"));
+                .andExpect(view().name("redirect:/profile?userId=" + user1.getId().toString() + "&completedPage=2&portfolioPage=1"));
     }
 }

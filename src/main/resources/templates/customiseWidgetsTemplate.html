@@ -38,6 +38,8 @@
                                 <input class="form-check-input" type="checkbox" role="switch" checked onchange="setWidgetOrder()">
                             </div>
                             <div class="widgetName" th:text="${widget}"></div>
+                            <img th:src="@{'/icons/list.svg'}" alt="icon" draggable="false"
+                                 style="width:40px; height:40px; border:none">
                         </div>
                     </div>
                     <div th:each="widget : ${allWidgets}" th:if="${!user.getHomePageWidgetOrder().contains(widget)}" class="sortable-item" draggable="true">
@@ -46,6 +48,8 @@
                                 <input class="form-check-input" type="checkbox" role="switch" onchange="setWidgetOrder()">
                             </div>
                             <div class="widgetName" th:text="${widget}"></div>
+                            <img th:src="@{'/icons/list.svg'}" alt="icon" draggable="false"
+                                 style="width:40px; height:40px; border:none">
                         </div>
                     </div>
                 </div>

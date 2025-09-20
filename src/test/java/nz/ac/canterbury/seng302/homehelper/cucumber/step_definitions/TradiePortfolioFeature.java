@@ -236,8 +236,8 @@ public class TradiePortfolioFeature {
 
     @Then("I am shown upto 9 completed jobs")
     public void i_am_shown_upto_9_completed_jobs() {
-        Slice<Job> completedJobs = (Slice<Job>) mvcResult.getModelAndView().getModel().get("completedJobs");
-        assertTrue(completedJobs.getContent().size() <= 9);
+        List<Job> completedJobs = (List<Job>) mvcResult.getModelAndView().getModel().get("completedJobs");
+        assertTrue(completedJobs.size() <= 9);
     }
 
     @Then("The portfolio jobs are paginated")

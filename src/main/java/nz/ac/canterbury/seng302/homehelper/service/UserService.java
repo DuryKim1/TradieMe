@@ -486,4 +486,8 @@ public class UserService {
 
         return portfolioJobs;
     }
+
+    public List<User> getHottestTradies() {
+
+    }
 }

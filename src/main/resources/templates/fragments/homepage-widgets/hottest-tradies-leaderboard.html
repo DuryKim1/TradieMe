@@ -1,0 +1,17 @@
+<div th:fragment="jobRecommendations">
+  <div class="rounded flex-grow-1">
+    <div class="d-flex justify-content-between mb-2">
+      <h3>Hottest Tradies</h3>
+    </div>
+    <ul class="job-listing-list">
+      <li th:each="tradie : ${hottestTradies}">
+
+
+
+      </li>
+      <div th:if="${hottestTradies == null || hottestTradies.isEmpty()}">
+        <h5>No hot Tradies were found</h5>
+      </div>
+    </ul>
+  </div>
+</div>

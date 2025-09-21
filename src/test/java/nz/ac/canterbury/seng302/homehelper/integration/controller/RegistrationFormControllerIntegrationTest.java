@@ -78,7 +78,9 @@ public class RegistrationFormControllerIntegrationTest {
                 .param("suburb", "ABC")
                 .param("city", "ABC")
                 .param("postcode", "123")
-                .param("country", "ABC"));
+                .param("country", "ABC")
+                .param("latitude", String.valueOf(0))
+                .param("longitude", String.valueOf(0)));
 
         ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
         Mockito.verify(userRepository).save(argument.capture());
@@ -115,7 +117,9 @@ public class RegistrationFormControllerIntegrationTest {
                 .param("suburb", "")
                 .param("city", "")
                 .param("postcode", "")
-                .param("country", ""));
+                .param("country", "")
+                .param("latitude", String.valueOf(0))
+                .param("longitude", String.valueOf(0)));
 
         ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
         Mockito.verify(userRepository).save(argument.capture());
@@ -152,7 +156,9 @@ public class RegistrationFormControllerIntegrationTest {
                 .param("suburb", "sub")
                 .param("city", "city")
                 .param("postcode", "post")
-                .param("country", "country"))
+                .param("country", "country")
+                .param("latitude", String.valueOf(0))
+                .param("longitude", String.valueOf(0)))
                 .andExpect(model().attribute("addressErrorMessage", LocationService.STREET_ADDRESS_EMPTY));
 
         ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
@@ -181,7 +187,9 @@ public class RegistrationFormControllerIntegrationTest {
                 .param("suburb", "")
                 .param("city", "postcode")
                 .param("postcode", "postcode")
-                .param("country", "postcode"));
+                .param("country", "postcode")
+                .param("latitude", String.valueOf(0))
+                .param("longitude", String.valueOf(0)));
 
         ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
         Mockito.verify(userRepository).save(argument.capture());
@@ -219,7 +227,9 @@ public class RegistrationFormControllerIntegrationTest {
                 .param("suburb", "")
                 .param("city", "city")
                 .param("postcode", "postcode")
-                .param("country", "country"));
+                .param("country", "country")
+                .param("latitude", String.valueOf(0))
+                .param("longitude", String.valueOf(0)));
 
         ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
         Mockito.verify(userRepository).save(argument.capture());
@@ -257,7 +267,9 @@ public class RegistrationFormControllerIntegrationTest {
                 .param("suburb", "")
                 .param("city", "")
                 .param("postcode", "")
-                .param("country", ""))
+                .param("country", "")
+                .param("latitude", String.valueOf(0))
+                .param("longitude", String.valueOf(0)))
                 .andExpect(model().attribute("addressErrorMessage", LocationService.STREET_ADDRESS_INVALID));
 
         ArgumentCaptor<User> argument = ArgumentCaptor.forClass(User.class);
@@ -287,7 +299,9 @@ public class RegistrationFormControllerIntegrationTest {
                         .param("suburb", "###")
                         .param("city", "###")
                         .param("postcode", "###")
-                        .param("country", "###"))
+                        .param("country", "###")
+                        .param("latitude", String.valueOf(0))
+                        .param("longitude", String.valueOf(0)))
                 .andExpect(model().attribute("addressErrorMessage", LocationService.STREET_ADDRESS_INVALID))
                 .andExpect(model().attribute("suburbErrorMessage", LocationService.SUBURB_INVALID))
                 .andExpect(model().attribute("cityErrorMessage", LocationService.CITY_INVALID))
@@ -321,7 +335,9 @@ public class RegistrationFormControllerIntegrationTest {
                         .param("suburb", "")
                         .param("city", "###")
                         .param("postcode", "")
-                        .param("country", ""))
+                        .param("country", "")
+                        .param("latitude", String.valueOf(0))
+                        .param("longitude", String.valueOf(0)))
                 .andExpect(model().attribute("addressErrorMessage", LocationService.STREET_ADDRESS_EMPTY))
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
                 .andExpect(model().attribute("cityErrorMessage", LocationService.CITY_INVALID))
@@ -355,7 +371,9 @@ public class RegistrationFormControllerIntegrationTest {
                         .param("suburb", "###")
                         .param("city", "city")
                         .param("postcode", "postcode")
-                        .param("country", "country"))
+                        .param("country", "country")
+                        .param("latitude", String.valueOf(0))
+                        .param("longitude", String.valueOf(0)))
                 .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
                 .andExpect(model().attribute("suburbErrorMessage", LocationService.SUBURB_INVALID))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
@@ -389,7 +407,9 @@ public class RegistrationFormControllerIntegrationTest {
                         .param("suburb", "")
                         .param("city", "city")
                         .param("postcode", "###")
-                        .param("country", "Country"))
+                        .param("country", "Country")
+                        .param("latitude", String.valueOf(0))
+                        .param("longitude", String.valueOf(0)))
                 .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))
@@ -423,7 +443,9 @@ public class RegistrationFormControllerIntegrationTest {
                         .param("suburb", "")
                         .param("city", "city")
                         .param("postcode", "city")
-                        .param("country", "###"))
+                        .param("country", "###")
+                        .param("latitude", String.valueOf(0))
+                        .param("longitude", String.valueOf(0)))
                 .andExpect(model().attributeDoesNotExist("addressErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("suburbErrorMessage"))
                 .andExpect(model().attributeDoesNotExist("cityErrorMessage"))

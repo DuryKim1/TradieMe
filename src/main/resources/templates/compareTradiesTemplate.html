@@ -45,99 +45,108 @@
 
 <script>
     // setup constants for the swiping functionality
-    const cardsFlyTo = -1500;
     const csrfToken = `[[${_csrf.token}]]`;
     const csrfHeader = `[[${_csrf.headerName}]]`;
-    const pagePosOffsetRatio = 0.15;
-    const rightCardShift = 0.38;
-    const angleScalar = 3;
-    const angleRejectionThreshold = 20; // degrees
-    const leftCard = document.getElementById("leftTradieCard");
-    const rightCard = document.getElementById("rightTradieCard");
-    // setup variables for the swiping functionality
-    let isDraggingLeft = false;
-    let isDraggingRight = false;
-    let offsetLeftX, offsetRightX;
-    let xMaxRatio = leftCard.getBoundingClientRect().left / window.innerWidth;
-    let xMax = window.innerWidth * xMaxRatio;
-    // !!! Sets the positions of the cards. This will be important if you try to change spacings.
-    leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
-    rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
-    // animations of cards
-    leftCard.style.transition = 'left 0.3s ease, transform 0.3s ease';
-    rightCard.style.transition = 'right 0.3s ease, transform 0.3s ease';
-    // !!! Sets the positions of the cards. This will be important if you try to change spacings.
-    window.addEventListener('resize', () => {
-        xMax = window.innerWidth * xMaxRatio;
+
+    function setUpCards() {
+        // setup constants for the swiping functionality
+        const cardsFlyTo = -1500;
+        const pagePosOffsetRatio = 0.15;
+        const rightCardShift = 0.38;
+        const angleScalar = 3;
+        const angleRejectionThreshold = 20; // degrees
+        const leftCard = document.getElementById("leftTradieCard");
+        const rightCard = document.getElementById("rightTradieCard");
+        const quote1Id = leftCard.parentElement.querySelector(".id-data").dataset.quoteId;
+        const quote2Id = rightCard.parentElement.querySelector(".id-data").dataset.quoteId;
+        console.log(quote1Id);
+        console.log(quote2Id);
+        // setup variables for the swiping functionality
+        let isDraggingLeft = false;
+        let isDraggingRight = false;
+        let offsetLeftX, offsetRightX;
+        let xMaxRatio = leftCard.getBoundingClientRect().left / window.innerWidth;
+        let xMax = window.innerWidth * xMaxRatio;
+        // !!! Sets the positions of the cards. This will be important if you try to change spacings.
         leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
         rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
-    });
+        // animations of cards
+        leftCard.style.transition = 'left 0.3s ease, transform 0.3s ease';
+        rightCard.style.transition = 'right 0.3s ease, transform 0.3s ease';
+        // !!! Sets the positions of the cards. This will be important if you try to change spacings.
+        window.addEventListener('resize', () => {
+            xMax = window.innerWidth * xMaxRatio;
+            leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+            rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+        });
 
-    // LEFT CARD
-    leftCard.addEventListener('mousedown', (e) => {
-        isDraggingLeft = true;
-        offsetLeftX = e.clientX - leftCard.getBoundingClientRect().left;
-        leftCard.style.transition = 'none'; // Disable transition during drag
-        leftCard.style.cursor = 'grabbing';
-    });
-    document.addEventListener('mousemove', (e) => {
-        if (!isDraggingLeft) return;
-        document.body.style.userSelect = 'none';
-        const newX = e.clientX - xMax - offsetLeftX;
-        const maxLeft = xMax - pagePosOffsetRatio * window.innerWidth;
-        const diffRatio = (newX - maxLeft)/ maxLeft;
-        let rotationAngle = -angleScalar * (diffRatio > 0 ? diffRatio : 0);
-        leftCard.style.left = newX < maxLeft ? `${newX}px` : `${maxLeft}px`;
-        leftCard.style.transform = `rotate(${rotationAngle}deg)`;
-    });
+        // LEFT CARD
+        leftCard.addEventListener('mousedown', (e) => {
+            isDraggingLeft = true;
+            offsetLeftX = e.clientX - leftCard.getBoundingClientRect().left;
+            leftCard.style.transition = 'none'; // Disable transition during drag
+            leftCard.style.cursor = 'grabbing';
+        });
+        document.addEventListener('mousemove', (e) => {
+            if (!isDraggingLeft) return;
+            document.body.style.userSelect = 'none';
+            const newX = e.clientX - xMax - offsetLeftX;
+            const maxLeft = xMax - pagePosOffsetRatio * window.innerWidth;
+            const diffRatio = (newX - maxLeft)/ maxLeft;
+            let rotationAngle = -angleScalar * (diffRatio > 0 ? diffRatio : 0);
+            leftCard.style.left = newX < maxLeft ? `${newX}px` : `${maxLeft}px`;
+            leftCard.style.transform = `rotate(${rotationAngle}deg)`;
+        });
 
-    // RIGHT CARD
-    rightCard.addEventListener('mousedown', (e) => {
-        isDraggingRight = true;
-        offsetRightX = e.clientX - rightCard.getBoundingClientRect().left;
-        rightCard.style.transition = 'none'; // Disable transition during drag
-        rightCard.style.cursor = 'grabbing';
-    });
-    document.addEventListener('mousemove', (e) => {
-        if (!isDraggingRight) return;
-        document.body.style.userSelect = 'none';
-        const newRight = e.clientX - offsetRightX - xMax - rightCardShift * window.innerWidth;
-        const maxRight = xMax - pagePosOffsetRatio * window.innerWidth;
-        const diffRatio = (newRight - maxRight)/ maxRight;
-        let rotationAngle = -angleScalar * (diffRatio < 0 ? diffRatio : 0);
-        rightCard.style.right = -newRight < maxRight ? `${-newRight}px` : `${maxRight}px`;
-        rightCard.style.transform = `rotate(${rotationAngle}deg)`;
-    });
+        // RIGHT CARD
+        rightCard.addEventListener('mousedown', (e) => {
+            isDraggingRight = true;
+            offsetRightX = e.clientX - rightCard.getBoundingClientRect().left;
+            rightCard.style.transition = 'none'; // Disable transition during drag
+            rightCard.style.cursor = 'grabbing';
+        });
+        document.addEventListener('mousemove', (e) => {
+            if (!isDraggingRight) return;
+            document.body.style.userSelect = 'none';
+            const newRight = e.clientX - offsetRightX - xMax - rightCardShift * window.innerWidth;
+            const maxRight = xMax - pagePosOffsetRatio * window.innerWidth;
+            const diffRatio = (newRight - maxRight)/ maxRight;
+            let rotationAngle = -angleScalar * (diffRatio < 0 ? diffRatio : 0);
+            rightCard.style.right = -newRight < maxRight ? `${-newRight}px` : `${maxRight}px`;
+            rightCard.style.transform = `rotate(${rotationAngle}deg)`;
+        });
 
-    // MOUSE RELEASE RESET CARD POSITIONS
-    document.addEventListener('mouseup', () => {
-        if (isDraggingLeft) {
-            let angle = getRotationAngle(leftCard);
-            if (angle <= 360 - angleRejectionThreshold && angle !== 0) {
-                rejectQuote("left", `[[${quote1.getId()}]]`);
-                leftCard.style.left = `${cardsFlyTo}px`;
-            } else {
-                leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
-                leftCard.style.transform = `rotate(0deg)`;
+        // MOUSE RELEASE RESET CARD POSITIONS
+        document.addEventListener('mouseup', () => {
+            if (isDraggingLeft) {
+                let angle = getRotationAngle(leftCard);
+                if (angle <= 360 - angleRejectionThreshold && angle !== 0) {
+                    rejectQuote("left", quote1Id);
+                    leftCard.style.left = `${cardsFlyTo}px`;
+                } else {
+                    leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+                    leftCard.style.transform = `rotate(0deg)`;
+                }
+                isDraggingLeft = false;
+                leftCard.style.transition = 'left 0.3s ease, transform 0.3s ease';
+                leftCard.style.cursor = 'grab';
             }
-            isDraggingLeft = false;
-            leftCard.style.transition = 'left 0.3s ease, transform 0.3s ease';
-            leftCard.style.cursor = 'grab';
-        }
-        if (isDraggingRight) {
-            if (getRotationAngle(rightCard) > angleRejectionThreshold) {
-                rejectQuote("right", `[[${quote2.getId()}]]`);
-                rightCard.style.right = `${cardsFlyTo}px`;
-            } else {
-                rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
-                rightCard.style.transform = `rotate(0deg)`;
+            if (isDraggingRight) {
+                if (getRotationAngle(rightCard) > angleRejectionThreshold) {
+                    rejectQuote("right", quote2Id);
+                    rightCard.style.right = `${cardsFlyTo}px`;
+                } else {
+                    rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+                    rightCard.style.transform = `rotate(0deg)`;
+                }
+                isDraggingRight = false;
+                rightCard.style.transition = 'right 0.3s ease, transform 0.3s ease';
+                rightCard.style.cursor = 'grab';
             }
-            isDraggingRight = false;
-            rightCard.style.transition = 'right 0.3s ease, transform 0.3s ease';
-            rightCard.style.cursor = 'grab';
-        }
-        document.body.style.userSelect = '';
-    });
+            document.body.style.userSelect = '';
+        });
+    }
+
 
     // Chatgpt helped write this. A function that gets the rotated angle of a card.
     // this is important because we will use the angle as a threshold for quote rejection.
@@ -181,34 +190,41 @@
     function loadNextTradie(side) {
         let tradieIds = JSON.parse(document.getElementById("fetchData").dataset.tradieIds);
         let quoteIds = JSON.parse(document.getElementById("fetchData").dataset.quoteIds);
-        fetch(`/get-next-tradie?tradieIds=${tradieIds}&quoteIds=${quoteIds}&side=${side}`)
-            .then(response => response.text())
-            .then(html => {
-                if (side === "left") {
-                    document.getElementById("leftTradie").innerHTML = html
-                } else {
-                    document.getElementById("rightTradie").innerHTML = html
-                }
-                const container = side === "left" ? document.getElementById("leftTradie") : document.getElementById("rightTradie");
+        if (tradieIds.length > 0 && quoteIds.length > 0) {
+            fetch(`/get-next-tradie?tradieIds=${tradieIds}&quoteIds=${quoteIds}&side=${side}`)
+                .then(response => response.text())
+                .then(html => {
+                    if (side === "left") {
+                        document.getElementById("leftTradie").innerHTML = html
+                    } else {
+                        document.getElementById("rightTradie").innerHTML = html
+                    }
+                    const container = side === "left" ? document.getElementById("leftTradie") : document.getElementById("rightTradie");
 
-                const idData = container.querySelector(".id-data");
-                const tradieId = idData.dataset.tradieId;
-                const quoteId = idData.dataset.quoteId;
+                    const idData = container.querySelector(".id-data");
+                    const tradieId = idData.dataset.tradieId;
+                    const quoteId = idData.dataset.quoteId;
 
-                let indexT = tradieIds.indexOf(parseInt(tradieId));
-                if (indexT > -1) {
-                    tradieIds.splice(indexT, 1);
-                }
+                    let indexT = tradieIds.indexOf(parseInt(tradieId));
+                    if (indexT > -1) {
+                        tradieIds.splice(indexT, 1);
+                    }
 
-                let indexQ = quoteIds.indexOf(parseInt(quoteId));
-                if (indexQ > -1) {
-                    quoteIds.splice(indexQ, 1);
-                }
-                document.getElementById("fetchData").dataset.tradieIds = JSON.stringify(tradieIds);
-                document.getElementById("fetchData").dataset.quoteIds = JSON.stringify(quoteIds);
-            })
-            .catch(err => console.error("Error loading tradie", err))
+                    let indexQ = quoteIds.indexOf(parseInt(quoteId));
+                    if (indexQ > -1) {
+                        quoteIds.splice(indexQ, 1);
+                    }
+                    document.getElementById("fetchData").dataset.tradieIds = JSON.stringify(tradieIds);
+                    document.getElementById("fetchData").dataset.quoteIds = JSON.stringify(quoteIds);
+                    setUpCards();
+                })
+                .catch(err => console.error("Error loading tradie", err))
+        }
     }
+
+    window.addEventListener("load", function () {
+        setUpCards();
+    });
 </script>
 </body>
 <script>

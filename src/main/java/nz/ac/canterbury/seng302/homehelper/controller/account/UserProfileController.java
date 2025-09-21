@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.dto.MapMarker;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.service.PaginationUtil;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.entity.dto.MapPosition;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
@@ -57,6 +58,7 @@ public class UserProfileController {
     @GetMapping(value = "/profile")
     public String profile(@RequestParam(name = "userId", required = false) Long userId,
                           @RequestParam(name = "completedPage", defaultValue = "1") Integer completedPage,
+                          @RequestParam(name = "portfolioPage", defaultValue = "1") Integer portfolioPage,
                           Principal principal, Model model) {
         logger.info("GET /profile");
 
@@ -74,24 +76,29 @@ public class UserProfileController {
         if (profileUser.getProfilePicture() != null) {
             model.addAttribute("profileUserImage", "/profileImages/" + profileUser.getProfilePicture());
         }
-
-//        completed Jobs shenanigans
+        
         List<Job> completedJobs = userService.getCompletedJobsUserHasWorkedOn(userId);
         List<Job> portfolioJobs = userService.getPortfolioJobs(profileUser);
 
-        Slice<Job> completedJobsPage = userService.getCompletedJobSlice(completedPage, completedJobs);
-        List<Integer> completedJobsPageNums = jobService.getPageListPosted(completedPage, completedJobs);
+        List<Job> completedJobsPage = PaginationUtil.getPage(completedJobs, completedPage, 9);
+        List<Integer> completedJobsPageNums = PaginationUtil.getPageNumbers(completedJobs.size(), 9);
 
+        List<Job> portfolioJobsPage = PaginationUtil.getPage(portfolioJobs, portfolioPage, 9);
+        List<Integer> portfolioJobsPageNums = PaginationUtil.getPageNumbers(portfolioJobs.size(), 9);
 
         model.addAttribute("loggedIn", principal != null);
         model.addAttribute("userId", userId);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(email));
         model.addAttribute("user", viewingUser);
         model.addAttribute("portfolioJobs", portfolioJobs);
+        model.addAttribute("portfolioJobsPage", portfolioJobsPage);
         model.addAttribute("completedJobs", completedJobsPage);
         model.addAttribute("currentCompletedJobPage", completedPage);
+        model.addAttribute("currentPortfolioJobPage", portfolioPage);
+        model.addAttribute("portfolioJobsPageNums", portfolioJobsPageNums);
         model.addAttribute("completedJobsPageNums", completedJobsPageNums);
         model.addAttribute("lastPage", jobService.getNumPages(completedJobs));
+        model.addAttribute("lastPortfolioJobsPage", PaginationUtil.getLastPageNumber(portfolioJobs.size(), 9));
         if (viewingUser.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + viewingUser.getProfilePicture());
         }
@@ -171,19 +178,19 @@ public class UserProfileController {
     public String postCompletedJobPageNumber(
             @RequestParam(name = "userId", required = false) Long userId,
             @RequestParam(name = "completedPage", defaultValue = "1") Integer completedPage,
-            @RequestParam(name = "newCompletedPage", required = false) Integer newCompletedPage)
+            @RequestParam(name = "newCompletedPage", required = false) Integer newCompletedPage,
+            @RequestParam(name = "portfolioPage", defaultValue = "1") Integer portfolioPage,
+            @RequestParam(name = "newPortfolioPage", required = false) Integer newPortfolioPage)
     {
         logger.info("POST /profile");
         try {
-            System.out.println(newCompletedPage);
-            System.out.println(completedPage);
-            List<Job> completedJobs = userService.getCompletedJobsUserHasWorkedOn(userId);
-            List<Integer> completedJobsPageNums = jobService.getPageListPosted(completedPage, completedJobs);
-
-            if (jobService.pageNumberIsInJobPageList(completedJobsPageNums, newCompletedPage)) {
-                completedPage = newCompletedPage;
+            if (newPortfolioPage == null) {
+                return "redirect:/profile?userId=" + userId + "&completedPage=" + newCompletedPage + "&portfolioPage=" + portfolioPage;
             }
-            return "redirect:/profile?userId=" + userId + "&completedPage=" + completedPage;
+            else {
+                return "redirect:/profile?userId=" + userId + "&completedPage=" + completedPage + "&portfolioPage=" + newPortfolioPage;
+            }
+
         } catch (Exception e) {
             logger.error(e.getMessage());
             return "error";

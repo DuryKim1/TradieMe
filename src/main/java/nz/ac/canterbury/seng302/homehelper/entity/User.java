@@ -98,6 +98,11 @@ public class User {
     )
     private List<Job> portfolioJobs = new ArrayList<>();
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "home_page_widget_order", joinColumns = @JoinColumn(name = "user_id"))
+    @Column
+    private List<String> homePageWidgetOrder = new ArrayList<>(List.of("Job Recommendations", "Job Calendar", "Recent Jobs", "Recently Viewed Renovations"));
+
     protected User() {}
 
     /**
@@ -406,6 +411,22 @@ public class User {
 
     public void removePortfolioJob(Job job) {
         this.portfolioJobs.remove(job);
+    }
+
+    /**
+     * Gets the list of home page widget names that are listed in the order they appear on the home page of the user
+     * @return List of home page widget names in the order they appear on the home page of the user
+     */
+    public List<String> getHomePageWidgetOrder() {
+        return homePageWidgetOrder;
+    }
+
+    /**
+     * Sets the list of home page widget names that are listed in the order they appear on the home page of the user
+     * @param homePageWidgetOrder List of home page widget names in the order they will appear on the home page of the user
+     */
+    public void setHomePageWidgetOrder(List<String> homePageWidgetOrder) {
+        this.homePageWidgetOrder = homePageWidgetOrder;
     }
 
     public float getLatitude() {

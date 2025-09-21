@@ -47,10 +47,10 @@
     // setup constants for the swiping functionality
     const csrfToken = `[[${_csrf.token}]]`;
     const csrfHeader = `[[${_csrf.headerName}]]`;
+    const cardsFlyTo = -1500;
 
     function setUpCards() {
         // setup constants for the swiping functionality
-        const cardsFlyTo = -1500;
         const pagePosOffsetRatio = 0.15;
         const rightCardShift = 0.38;
         const angleScalar = 3;
@@ -194,12 +194,8 @@
             fetch(`/get-next-tradie?tradieIds=${tradieIds}&quoteIds=${quoteIds}&side=${side}`)
                 .then(response => response.text())
                 .then(html => {
-                    if (side === "left") {
-                        document.getElementById("leftTradie").innerHTML = html
-                    } else {
-                        document.getElementById("rightTradie").innerHTML = html
-                    }
                     const container = side === "left" ? document.getElementById("leftTradie") : document.getElementById("rightTradie");
+                    container.innerHTML = html;
 
                     const idData = container.querySelector(".id-data");
                     const tradieId = idData.dataset.tradieId;
@@ -217,6 +213,7 @@
                     document.getElementById("fetchData").dataset.tradieIds = JSON.stringify(tradieIds);
                     document.getElementById("fetchData").dataset.quoteIds = JSON.stringify(quoteIds);
                     setUpCards();
+                    bindButtons();
                 })
                 .catch(err => console.error("Error loading tradie", err))
         }
@@ -224,7 +221,41 @@
 
     window.addEventListener("load", function () {
         setUpCards();
+        bindButtons();
     });
+
+    function bindButtons() {
+       document.querySelectorAll("#selectTradie").forEach(button => {
+          button.addEventListener("click", () => {
+              const card = button.closest(".container");
+              const isLeft = card.id.includes("left");
+
+              const otherCard = document.getElementById(isLeft ? "rightTradieCard" : "leftTradieCard")
+              const idData = otherCard.previousElementSibling
+              const quoteId = idData.dataset.quoteId;
+
+              otherCard.style.transition = "transform 0.6s ease-out, left 0.6s ease-out, right 0.6s ease-out";
+
+              const side = card.id.includes("left") ? "right" : "left";
+              if (side === "left") {
+                  otherCard.style.transform = "rotate(-25deg)";
+                  otherCard.style.left = `${cardsFlyTo}px`;
+              } else {
+                  otherCard.style.transform = "rotate(25deg)";
+                  otherCard.style.right = `${cardsFlyTo}px`;
+              }
+
+              otherCard.addEventListener("transitionend", function handler() {
+                  rejectQuote(side, quoteId);
+
+                  // cleanup
+                  otherCard.style.transition = "";
+                  otherCard.style.transform = "";
+                  otherCard.removeEventListener("transitionend", handler);
+              });
+          });
+       });
+    }
 </script>
 </body>
 <script>

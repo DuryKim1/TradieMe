@@ -36,7 +36,8 @@ public interface UserRepository extends CrudRepository<User, Long> {
     @Query("SELECT u FROM User u WHERE u.id = :id")
     User findUserById(@Param("id") Long id);
 
-//    @Query("SELECT u FROM User u WHERE u.")
+    @Query("SELECT u FROM User u WHERE size(u.quotes) > 0")
+    List<User> findAllQuoteSenders();
 
     @Transactional
     @Modifying

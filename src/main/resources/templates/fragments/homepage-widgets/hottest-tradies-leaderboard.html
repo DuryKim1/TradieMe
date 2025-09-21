@@ -1,13 +1,20 @@
-<div th:fragment="jobRecommendations">
+<div th:fragment="hottestTradies">
   <div class="rounded flex-grow-1">
     <div class="d-flex justify-content-between mb-2">
       <h3>Hottest Tradies</h3>
     </div>
     <ul class="job-listing-list">
-      <li th:each="tradie : ${hottestTradies}">
-
-
-
+      <li th:each="tradie : ${hottestTradies}" class="hot-tradie-card">
+        <div style="display: flex; align-items: flex-start; gap: 1rem;">
+          <img class="border border-2 avatar-large"
+               th:src="@{${profileUserImage ?: 'images/DefaultProfileImage.png'}}"
+               alt="Profile Image" height="auto">
+          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <div class="text-break fw-bold fs-4" id="nameId"
+                 th:text="${tradie.getFirstName()} + ' ' + ${tradie.getLastName()}"></div>
+            <div th:text="'Number of Accepted Quotes: ' + ${tradie.getNumberOfSentQuotes()}"></div>
+          </div>
+        </div>
       </li>
       <div th:if="${hottestTradies == null || hottestTradies.isEmpty()}">
         <h5>No hot Tradies were found</h5>

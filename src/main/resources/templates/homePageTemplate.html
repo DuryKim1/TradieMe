@@ -55,6 +55,9 @@
             <div th:if="${widget.equals('Recently Viewed Renovations')}">
                 <div th:replace="~{fragments/homepage-widgets/recent-renovations :: recentRenovations}"></div>
             </div>
+            <div th:if="${widget.equals('Hottest Tradies Leaderboard')}">
+                <div th:replace="~{fragments/homepage-widgets/hottest-tradies-leaderboard :: hottestTradies}"></div>
+            </div>
         </div>
     </div>
 

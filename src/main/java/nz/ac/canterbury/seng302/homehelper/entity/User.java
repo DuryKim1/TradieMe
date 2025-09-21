@@ -95,7 +95,7 @@ public class User {
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "home_page_widget_order", joinColumns = @JoinColumn(name = "user_id"))
     @Column
-    private List<String> homePageWidgetOrder = new ArrayList<>(List.of("Job Recommendations", "Job Calendar", "Recent Jobs", "Recently Viewed Renovations"));
+    private List<String> homePageWidgetOrder = new ArrayList<>(List.of("Job Recommendations", "Job Calendar", "Recent Jobs", "Recently Viewed Renovations", "Hottest Tradies Leaderboard"));
 
     protected User() {}
 
@@ -421,5 +421,15 @@ public class User {
      */
     public void setHomePageWidgetOrder(List<String> homePageWidgetOrder) {
         this.homePageWidgetOrder = homePageWidgetOrder;
+    }
+
+    /**
+     * gets the number of quotes the user has sent and been accepted
+     * @return the number of quotes the user has sent and been accepted
+     */
+    public int getNumberOfSentQuotes() {
+        return (int) quotes.stream()
+                .filter(q -> "Accepted".equals(q.getStatus()))
+                .count();
     }
 }

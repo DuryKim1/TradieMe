@@ -488,6 +488,10 @@ public class UserService {
     }
 
     public List<User> getHottestTradies() {
-
+        List<User> tradies = userRepository.findAllQuoteSenders();
+        return tradies.stream()
+                .sorted(Comparator.comparingInt(User::getNumberOfSentQuotes).reversed())
+                .limit(5)
+                .toList();
     }
 }

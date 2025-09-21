@@ -236,6 +236,14 @@ img {
     background: #ffffff;
     box-shadow: 4px 4px 4px rgba(199, 199, 199, 0.11);
 }
+.hot-tradie-card {
+    padding: 10px;
+    min-width: 300px;
+    border-radius: 5px;
+    border: 1px solid #939393;
+    background: #ffffff;
+    box-shadow: 4px 4px 4px rgba(199, 199, 199, 0.11);
+}
 .cut-text {
     text-overflow: ellipsis;
     overflow: hidden;

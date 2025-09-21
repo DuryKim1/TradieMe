@@ -95,8 +95,13 @@ public class HomePageController {
                 }
             }
 
+            if (user.getProfilePicture() != null) {
+                model.addAttribute("profileUserImage", "/profileImages/" + user.getProfilePicture());
+            }
+
             List<String> homePageWidgetOrder = user.getHomePageWidgetOrder();
             jobs.addAll(quotedJobs);
+            model.addAttribute("hottestTradies", userService.getHottestTradies());
             model.addAttribute("recordIds", jobs.stream().map(j -> j.getRenovationRecord().getId()).toList());
             model.addAttribute("jobIds", jobs.stream().map(Job::getId).toList());
             model.addAttribute("jobNames", jobs.stream().map(Job::getName).toList());

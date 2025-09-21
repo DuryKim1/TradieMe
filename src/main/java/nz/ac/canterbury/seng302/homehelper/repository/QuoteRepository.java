@@ -42,7 +42,7 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
     void deleteAll();
 
     /**
-     *
+     * Gets the quote by user email and quote id and filters by status
      * @param userEmail the email of the owner of the jobs for which quotes have been sent to.
      * @param status the status used to filter the quotes.
      * @param id the id of the quote
@@ -51,7 +51,8 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
     @Query("SELECT q FROM Quote q WHERE q.user.email = :userEmail AND (:status is NULL OR LOWER(q.status) = :status) AND q.id = :id")
     Quote findQuoteById(String userEmail, String status, Long id);
 
-
+    @Query("SELECT q from Quote q WHERE q.user.email = :userEmail AND (:status is NULL OR LOWER(q.status) = LOWER(:status)) AND q.job.id = :jobId")
+    List<Quote> findQuotesForJob(String userEmail, String status, Long jobId);
 
     /**
      * finds the completed jobs from quote that were accepted and completed
@@ -70,8 +71,11 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
     @Query ("DELETE FROM Quote q WHERE q.id = :id")
     void deleteQuoteById(Long id);
 
+    @Query(value = "SELECT * FROM quote WHERE job_id = :jobId AND status = :status", nativeQuery = true
+    )
+    List<Quote> findAllByJobIdAndStatus(Long jobId, String status);
     @Query(value = "SELECT * from quote where job_id = :jobId and status = 'Accepted'", nativeQuery = true)
-    List<Quote> findAllByJobIdAndStatus(Long jobId);
+    List<Quote> findAllByJobIdAndAcceptedStatus(Long jobId);
 
     @Query(value = "select * from quote where job_id = :jobId and user_id = :tradieId", nativeQuery = true)
     List<Quote> findAllByJobIdAndUserId(Long jobId, Long tradieId);

@@ -4,12 +4,21 @@
     <meta charset="UTF-8">
     <title>Map</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
-
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
+    <link rel="stylesheet" href="/css/leaflet.css" />
+    <link rel="stylesheet" href="/css/leaflet-routing-machine.css" />
     <style>
+        .leaflet-map-pane {
+            z-index: 0 !important;
+        }
+        .leaflet-pane {
+            z-index: 0 !important;
+        }
+        img {
+            border: 0;
+            border-radius: 0;
+        }
         html, body { height: 100%; margin: 0; padding: 0; }
         #map { height: 100%; width: 100%;}
         #controls {
@@ -24,17 +33,18 @@
     </style>
 </head>
 <body>
+<div th:replace="~{fragments/header :: header}"></div>
+
 <div id="controls">
-    <div style="text-align: center;">
+    <div style="text-align: center; z-index: 1">
         <a th:href="@{profile(userId=${userId})}" class="btn btn-secondary mb-2">Back &#10000</a>
     </div>
 </div>
 
 <div id="map"></div>
 
-<!-- Leaflet JS -->
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+<script src="./js/leaflet.js"></script>
+<script src="./js/leaflet-routing-machine.js"></script>
 
 <script th:inline="javascript">
     const csrfToken = /*[[${_csrf.token}]]*/ '';
@@ -45,6 +55,7 @@
 
     let map;
     let markers = [];
+    let tradieId = `[[${userId}]]`;
 
     function initMap() {
         var mapOptions = {
@@ -56,20 +67,39 @@
             attribution: '© OpenStreetMap contributors<br>Served by University of Canterbury'
         }).addTo(mapTemplate)
 
-        mapTemplate.on("click", (map_event) => {
-            var latlng = mapTemplate.mouseEventToLatLng(map_event.originalEvent);
-            addMarker(`Lat: ${latlng.lat.toFixed(5)}, Lng: ${latlng.lng.toFixed(5)}`, latlng.lat, latlng.lng);
-            fetch("./addMarker", {
-                method: "POST",
-                headers: {"Content-Type": "application/json",
-                          [csrfHeader]: csrfToken },
-                body: JSON.stringify({lat: latlng.lat, lng: latlng.lng})
-            });
-        });
+        // This adds a marker where you click. this is not needed right now (might use later if we run out of work).
+        // mapTemplate.on("click", (map_event) => {
+        //     var latlng = mapTemplate.mouseEventToLatLng(map_event.originalEvent);
+        //     addMarker(`Lat: ${latlng.lat.toFixed(5)}, Lng: ${latlng.lng.toFixed(5)}`, latlng.lat, latlng.lng);
+        //     fetch("./addMarker", {
+        //         method: "POST",
+        //         headers: {"Content-Type": "application/json",
+        //                   [csrfHeader]: csrfToken },
+        //         body: JSON.stringify({lat: latlng.lat, lng: latlng.lng})
+        //     });
+        // });
     }
 
     initMap();
+    addTradieMarkers(tradieId);
 
+    function addTradieMarkers(id) {
+        fetch(`./profile/map/jobs?userId=${id}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                data.forEach(dtoMapMarker => {
+                    addMarker(dtoMapMarker.name, dtoMapMarker.pos.lat, dtoMapMarker.pos.lng)
+                });
+            })
+            .catch(error => {
+                console.error("Error fetching data:", error);
+            });
+    }
 
     /**
      * Adds a marker to the map and stores it in the markers array for later use (e.g. removal)

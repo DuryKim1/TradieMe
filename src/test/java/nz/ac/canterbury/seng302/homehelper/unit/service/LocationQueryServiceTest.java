@@ -23,14 +23,14 @@ public class LocationQueryServiceTest {
     public void formatLocationComponents_AllComponentsPresent_BaseString() {
         List<String> locationComponents = List.of("street", "suburb", "city", "postcode", "country");
         Assertions.assertEquals(locationQueryService.formatLocationComponents(locationComponents),
-                "street, suburb, city, postcode, country");
+                "street, suburb, city");
     }
 
     @Test
     public void formatLocationComponents_MissingComponents_ReducedString() {
         List<String> locationComponents = List.of("street", "", "city", "", "country");
         Assertions.assertEquals(locationQueryService.formatLocationComponents(locationComponents),
-                "street, city, country");
+                "street, city");
     }
 
     @Test

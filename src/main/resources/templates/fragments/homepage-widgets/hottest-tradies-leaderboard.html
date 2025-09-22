@@ -1,24 +1,102 @@
 <div th:fragment="hottestTradies">
-  <div class="rounded flex-grow-1">
-    <div class="d-flex justify-content-between mb-2">
-      <h3>Hottest Tradies</h3>
-    </div>
-    <ul class="job-listing-list">
-      <li th:each="tradie : ${hottestTradies}" class="hot-tradie-card">
-        <div style="display: flex; align-items: flex-start; gap: 1rem;">
-          <img class="border border-2 avatar-large"
-               th:src="@{${profileUserImage ?: 'images/DefaultProfileImage.png'}}"
-               alt="Profile Image" height="auto">
-          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-            <div class="text-break fw-bold fs-4" id="nameId"
-                 th:text="${tradie.getFirstName()} + ' ' + ${tradie.getLastName()}"></div>
-            <div th:text="'Number of Accepted Quotes: ' + ${tradie.getNumberOfSentQuotes()}"></div>
+  <style>
+    .hot-tradie-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 0 40px;
+    }
+    .hot-tradie-list {
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      padding: 1rem 0;
+      margin: 0;
+      list-style: none;
+      flex-grow: 1;
+    }
+    .scroll-button {
+      background: transparent;
+      border: none;
+      color: #333;
+      width: 48px;
+      height: 80px;
+      font-size: 2.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.7;
+      transition: opacity 0.2s ease;
+      user-select: none;
+    }
+    .scroll-button:hover {
+      opacity: 1;
+    }
+    .scroll-button.left2 {
+      left: 0;
+    }
+    .scroll-button.right2 {
+      right: 0;
+    }
+    .star-rating label {
+      color: #ddd;
+      font-size: 24px;
+      padding: 0 2px;
+      transition: all 0.2s ease;
+    }
+  </style>
+
+  <div class="rounded" style="overflow: hidden; padding-bottom: 5px">
+    <h2 th:text="${hottestTradies.size()} != 0 ? 'Hottest Tradies' : 'No Hot Tradies'"></h2>
+    <div class="hot-tradie-wrapper" style="padding: 0px 15px; translate: 0 -10px">
+      <button th:if="${hottestTradies.size() != 0}" class="scroll-button left2" style="translate: -25px" aria-label="Scroll Left">&lt;</button>
+
+      <ul th:if="${hottestTradies.size() != 0}" class="hot-tradie-list small-scroll-bar-list">
+        <li th:each="tradie : ${hottestTradies}" class="hot-tradie-card" style="padding: 15px 15px; flex: 0 0 auto">
+          <div style="display: flex; align-items: flex-start; gap: 1rem;">
+            <img class="border border-2 avatar-large"
+                 th:src="@{${profileUserImage ?: 'images/DefaultProfileImage.png'}}"
+                 alt="Profile Image">
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+              <div class="text-break fw-bold fs-4" th:text="${tradie.getFirstName()} + ' ' + ${tradie.getLastName()}"></div>
+              <div th:text="'Number of Accepted Quotes: ' + ${tradie.getNumberOfSentQuotes()}"></div>
+              <div class="star-rating d-flex align-items-center">
+                <label class="fs-3" th:style="${tradie.getAverageRating() >= 1} ? 'color: #ffc107;'">★</label>
+                <label class="fs-3" th:style="${tradie.getAverageRating() >= 2} ? 'color: #ffc107;'">★</label>
+                <label class="fs-3" th:style="${tradie.getAverageRating() >= 3} ? 'color: #ffc107;'">★</label>
+                <label class="fs-3" th:style="${tradie.getAverageRating() >= 4} ? 'color: #ffc107;'">★</label>
+                <label class="fs-3" th:style="${tradie.getAverageRating() >= 5} ? 'color: #ffc107;'">★</label>
+                <span class="fs-5 ms-1" th:text="'(' + ${#numbers.formatDecimal(tradie.getAverageRating(), 1, 1)} + ')'"></span>
+              </div>
+            </div>
           </div>
-        </div>
-      </li>
-      <div th:if="${hottestTradies == null || hottestTradies.isEmpty()}">
-        <h5>No hot Tradies were found</h5>
-      </div>
-    </ul>
+        </li>
+      </ul>
+
+      <button th:if="${hottestTradies.size() != 0}" class="scroll-button right2" style="translate: 25px" aria-label="Scroll Right">&gt;</button>
+    </div>
   </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const tradiesWrapper = document.querySelector('.hot-tradie-list');
+      const tradiesScrollLeftBtn = document.querySelector('.scroll-button.left2');
+      const tradiesScrollRightBtn = document.querySelector('.scroll-button.right2');
+
+      tradiesScrollLeftBtn.addEventListener('click', () => {
+        tradiesWrapper.scrollBy({ left: -300, behavior: 'smooth' });
+      });
+
+      tradiesScrollRightBtn.addEventListener('click', () => {
+        tradiesWrapper.scrollBy({ left: 300, behavior: 'smooth' });
+      });
+    });
+  </script>
 </div>

@@ -470,7 +470,7 @@ public class DataLoader implements CommandLineRunner {
 
         }
         try {if (userService.getUser("joan@example.com") == null) {
-            john = userService.getUser("joan@example.com");
+            john = userService.getUser("john@example.com");
             String hashedPassword = passwordEncoder.encode("P4$$word");
 
             User joan = new User("Joan", "Doe", "joan@example.com", hashedPassword, null, null);

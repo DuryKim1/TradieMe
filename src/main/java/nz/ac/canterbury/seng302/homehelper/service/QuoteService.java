@@ -90,14 +90,7 @@ public class QuoteService {
      * @return a list of jobs retrieved by jobId and filtered by status
      */
     public List<Quote> getQuotesByJobIdFilteredStatus(Long jobId, String status) {
-        List<Quote> quotes = quoteRepository.findAllByJobId(jobId);
-        List<Quote> statusFilteredJobs = new ArrayList<>();
-        for (Quote quote : quotes) {
-            if (quote.getStatus().equals(status)) {
-                statusFilteredJobs.add(quote);
-            }
-        }
-        return statusFilteredJobs;
+        return quoteRepository.findAllByJobIdAndStatus(jobId, status);
     }
 
     /**
@@ -287,7 +280,7 @@ public class QuoteService {
      * @param jobId the job to get the quotes for
      */
     public List<Quote> getAcceptedQuotes(Long jobId) {
-        return quoteRepository.findAllByJobIdAndStatus(jobId);
+        return quoteRepository.findAllByJobIdAndAcceptedStatus(jobId);
     }
 
     /**

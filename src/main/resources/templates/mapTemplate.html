@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
+    <link th:href="@{/css/body.css}" rel="stylesheet">
     <link rel="stylesheet" href="/css/leaflet.css" />
     <link rel="stylesheet" href="/css/leaflet-routing-machine.css" />
     <style>
@@ -14,6 +15,10 @@
         }
         .leaflet-pane {
             z-index: 0 !important;
+        }
+        .leaflet-top, .leaflet-left {
+            bottom: 0;
+            top: 75vh;
         }
         img {
             border: 0;
@@ -35,11 +40,12 @@
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 
-<div id="controls">
-    <div style="text-align: center; z-index: 1">
-        <a th:href="@{profile(userId=${userId})}" class="btn btn-secondary mb-2">Back &#10000</a>
-    </div>
+
+<div class="rounded d-flex" style="left: 1vw; z-index: 1; position: absolute; padding: 10px 10px">
+    <a th:href="@{profile(userId=${userId})}" class="btn btn-secondary mb-2" style="padding-left: 10px">Back</a>
+    <div style="translate: -10px" th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
 </div>
+
 
 <div id="map"></div>
 
@@ -59,8 +65,8 @@
 
     function initMap() {
         var mapOptions = {
-            center: [-44.0, 171.0],
-            zoom: 7
+            center: [-43.53112103134325, 172.6204661950861],
+            zoom: 11
         }
         mapTemplate = new L.map('map', mapOptions);
         new L.TileLayer('https://tile.csse.canterbury.ac.nz/hot/{z}/{x}/{y}.png', { // UCs tilemap server

@@ -3,6 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.MapMarker;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.MapPosition;
 import nz.ac.canterbury.seng302.homehelper.repository.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -485,5 +487,22 @@ public class UserService {
         }
 
         return portfolioJobs;
+    }
+
+    /**
+     * Gets a list of map marker dtos. These carry the coords and name and id.
+     * @param userId tradie that has the portfolio jobs.
+     * @return a list of map marker dtos.
+     */
+    public List<MapMarker> getPortfolioMapMarkers(long userId) {
+        User tradie = this.getUserById(userId);
+        return tradie.getPortfolioJobs().stream()
+                .filter(job -> { try {
+                    float lat = job.getRenovationRecord().getLatitude();
+                    float lng = job.getRenovationRecord().getLongitude();
+                    return lat != 0 && lng != 0;
+                } catch (NullPointerException e) {return false;}})
+                .map(job -> new MapMarker(job.getName(), job.getId(), new MapPosition(job.getRenovationRecord().getLatitude(), job.getRenovationRecord().getLongitude())))
+                .toList();
     }
 }

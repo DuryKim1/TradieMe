@@ -57,6 +57,11 @@ public interface UserRepository extends CrudRepository<User, Long> {
                         @Param("newPostcode") String newPostcode,
                         @Param("newCountry") String newCountry);
 
+    @Transactional
+    @Modifying
+    @Query("UPDATE User u SET u.latitude = :latitude, u.longitude = :longitude WHERE u.id = :userId")
+    void updateCoordinates(Long userId, float latitude, float longitude);
+
 
 //    @Query(value = "SELECT renovation_record_id FROM recent_renovation " +
 //            "WHERE user_id = :userId " +

@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.repository;
 import jakarta.persistence.Tuple;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -62,5 +63,10 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
 
     @Query(value = "SELECT DISTINCT city, suburb FROM renovation_record WHERE city IS NOT NULL", nativeQuery = true)
     List<Tuple> findCitySuburbs();
+
+    @Transactional
+    @Modifying
+    @Query("UPDATE RenovationRecord r SET r.latitude = :latitude, r.longitude = :longitude WHERE r.id = :recordId")
+    void updateCoordinates(Long recordId, float latitude, float longitude);
 
 }

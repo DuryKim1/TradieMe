@@ -469,5 +469,61 @@ public class DataLoader implements CommandLineRunner {
             quoteService.addQuote(jackQuote);
 
         }
+        try {if (userService.getUser("joan@example.com") == null) {
+            john = userService.getUser("john@example.com");
+            String hashedPassword = passwordEncoder.encode("P4$$word");
+
+            User joan = new User("Joan", "Doe", "joan@example.com", hashedPassword, null, null);
+            User jeff = new User("Jeff", "Doe", "jeff@example.com", hashedPassword, null, null);
+            User jill = new User("Jill", "Doe", "jill@example.com", hashedPassword, null, null);
+            User jebb = new User("Jebb", "Doe", "jebb@example.com", hashedPassword, null, null);
+
+            joan.setLatitude(-43.530925f);joan.setLongitude(172.637024f);
+            jeff.setLatitude(-43.516107f);jeff.setLongitude(172.571768f);
+            jill.setLatitude(-43.524759f);jill.setLongitude(172.575681f);
+            jebb.setLatitude(-43.531181f);jebb.setLongitude(172.596391f);
+
+            List<User> renovators = List.of(joan, jeff, jill, jebb);
+            for (User user : renovators) {
+
+                user.grantAuthority("ROLE_USER");
+                user.setStreetAddress("123 ABC Street");
+                user.setSuburb("Auckland Central");
+                user.setCity("Auckland");
+                user.setPostcode("1010");
+                user.setCountry("New Zealand");
+                user.setRecentJobs(new ArrayList<>(List.of(1L, 2L, 3L, 4L)));
+                userService.addUser(user);
+
+                RenovationRecord record = new RenovationRecord(user.getFirstName() + " renovation", "desc", List.of(), user.getEmail());
+                renovationRecordService.addRenovationRecord(record);
+                Job job = new Job(user.getFirstName() + " job", "desc", "31/12/2025", "30/12/2025");
+                job.setType("Carpentry");
+                job.setIsPosted(true);
+                Quote quote = new Quote("1", "1", "john@example.com", null, "d");
+                quote.setUser(john);
+                record.setLatitude(user.getLatitude());
+                record.setLongitude(user.getLongitude());
+                quote.setStatus("Accepted");
+                quote.setJob(job);
+                job.setStatus("Completed");
+                job.setQuotes(List.of(quote));
+                record.setJobs(List.of(job));
+                job.setRenovationRecord(record);
+                job.addPortfolioUser(user);
+                john.addPortfolioJob(job);
+                record.setStreetAddress("1 Oliver Street");
+                record.setSuburb("");
+                record.setCity("Cambridge");
+                record.setPostcode("3434");
+                record.setCountry("New Zealand");
+
+                renovationRecordService.addRenovationRecord(record);
+                jobService.addJob(job);
+                quoteService.addQuote(quote);
+                userService.addUser(user);
+            }
+            userService.addUser(john);
+        }} catch (Exception ignored) {}
     }
 }

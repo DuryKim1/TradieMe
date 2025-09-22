@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.MapMarker;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -16,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Slice;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,6 +25,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Controller
 public class UserProfileController {
@@ -109,23 +113,34 @@ public class UserProfileController {
      */
     @GetMapping("/map")
     public String showMap(@RequestParam(name = "userId", required = false) Long userId,
+                          Principal principal,
                           Model model) {
         logger.info("GET /map");
+
+        User viewingUser = userService.getUser(principal.getName());
+
+        model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
         model.addAttribute("userId", userId);
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("user", viewingUser);
+        if (viewingUser.getProfilePicture() != null) {
+            model.addAttribute("profileImage", "/profileImages/" + viewingUser.getProfilePicture());
+        }
+
         return "mapTemplate";
     }
 
     /**
      * handles POST requests to addMarker to receive the coordinates of a marker on the map
-     * @param latlng latitude longitude DTO object used to find a street address
+     * @param pos latitude longitude DTO object used to find a street address
      * @return the latitude and longitude
      */
     @PostMapping("/addMarker")
     @ResponseBody
-    public String addMarker(@RequestBody MapPosition latlng) {
+    public String addMarker(@RequestBody MapPosition pos) {
         logger.info("POST /addMarker");
-        double lat = latlng.lat;
-        double lng = latlng.lng;
+        double lat = pos.lat;
+        double lng = pos.lng;
         return String.format("Clicked position: lat=%f, lng=%f", lat, lng);
     }
 
@@ -183,4 +198,20 @@ public class UserProfileController {
 
     }
 
+    /**
+     * get mapping that responds with a list of map marker dtos. These have jobs and their locations.
+     * @param userId tradie that has portfolio jobs to show on map.
+     * @return a response entity containing map marker dtos.
+     */
+    @GetMapping("/profile/map/jobs")
+    public ResponseEntity<?> getTradiesPortfolioJobMarkers(
+            @RequestParam(name = "userId") Long userId
+    ) {
+        logger.info("GET /profile/map/jobs?userId={}", userId);
+        try {
+            return ResponseEntity.of(Optional.of(userService.getPortfolioMapMarkers(userId)));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 }

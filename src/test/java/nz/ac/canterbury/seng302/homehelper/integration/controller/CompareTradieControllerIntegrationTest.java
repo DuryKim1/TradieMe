@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
@@ -20,9 +21,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -44,6 +47,8 @@ public class CompareTradieControllerIntegrationTest {
     private UserRepository userRepository;
     @MockBean
     private Principal principal;
+    @MockBean
+    private QuoteRepository quoteRepository;
 
     private MockMvc mockMvc;
     private RenovationRecord testRecord;
@@ -55,6 +60,7 @@ public class CompareTradieControllerIntegrationTest {
     private Quote quote1;
     private Quote quote2;
     private Quote quote3;
+
 
     @BeforeEach
     public void setup() {
@@ -79,7 +85,11 @@ public class CompareTradieControllerIntegrationTest {
         quote2.setUser(quote2Sender);
         quote3 = new Quote("", "", quote3Sender.getEmail(), "", "");
         quote3.setUser(quote3Sender);
-        testJob.setQuotes(List.of(quote1, quote2, quote3));
+        List<Quote> quotes = new ArrayList<>();
+        quotes.add(quote1);
+        quotes.add(quote2);
+        quotes.add(quote3);
+        testJob.setQuotes(quotes);
 
         when(jobRepository.findById(testJob.getId())).thenReturn(Optional.ofNullable(testJob));
         when(userRepository.findByEmailContainingIgnoreCase(testUser.getEmail())).thenReturn(testUser);
@@ -137,5 +147,47 @@ public class CompareTradieControllerIntegrationTest {
                 .andExpect(model().attribute("quote1", quote1))
                 .andExpect(model().attribute("tradie2", quote3Sender))
                 .andExpect(model().attribute("quote2", quote3));
+    }
+
+    @Test
+    public void getNextTrade_ValidTradiesAndQuotesLeftSide_ReturnFragment() throws Exception {
+        when(userRepository.findUserById(1L)).thenReturn(quote1Sender);
+        when(quoteRepository.findById(1L)).thenReturn(Optional.of(quote1));
+
+        mockMvc.perform(get("/get-next-tradie")
+                .param("tradieIds", "1")
+                .param("quoteIds", "1")
+                .param("side", "left"))
+                .andExpect(view().name("fragments/tradieCard :: tradieCard"))
+                .andExpect(model().attribute("tradie", quote1Sender))
+                .andExpect(model().attribute("quote", quote1))
+                .andExpect(model().attribute("isLeft", true));
+    }
+
+    @Test
+    public void getNextTrade_ValidTradiesAndQuotesRightSide_ReturnFragment() throws Exception {
+        when(userRepository.findUserById(1L)).thenReturn(quote1Sender);
+        when(quoteRepository.findById(1L)).thenReturn(Optional.of(quote1));
+
+        mockMvc.perform(get("/get-next-tradie")
+                        .param("tradieIds", "1")
+                        .param("quoteIds", "1")
+                        .param("side", "right"))
+                .andExpect(view().name("fragments/tradieCard :: tradieCard"))
+                .andExpect(model().attribute("tradie", quote1Sender))
+                .andExpect(model().attribute("quote", quote1))
+                .andExpect(model().attribute("isLeft", false));
+    }
+
+    @Test
+    public void getNextTrade_QuoteNotLinkedToTradieLeftSide_ReturnFragment() throws Exception {
+        when(userRepository.findUserById(2L)).thenReturn(quote2Sender);
+        when(quoteRepository.findById(1L)).thenReturn(Optional.of(quote1));
+
+        mockMvc.perform(get("/get-next-tradie")
+                        .param("tradieIds", "1")
+                        .param("quoteIds", "1")
+                        .param("side", "right"))
+                .andExpect(view().name("No More Tradies To Compare"));
     }
 }

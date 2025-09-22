@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -70,7 +71,10 @@ public class CompareTradieControllerTest {
         quote2 = new Quote("", "", quote2Sender.getEmail(), "", "");
         quote2.setUser(quote2Sender);
         quote2.setJob(testJob);
-        testJob.setQuotes(List.of(quote1, quote2));
+        List<Quote> quotes = new ArrayList<>();
+        quotes.add(quote1);
+        quotes.add(quote2);
+        testJob.setQuotes(quotes);
 
         controller = new CompareTradieController(jobService, renovationRecordService, userService, quoteService);
     }

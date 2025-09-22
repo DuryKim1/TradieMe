@@ -29,7 +29,6 @@ import java.util.Objects;
  */
 @Controller
 public class CompareTradieController {
-    private final AbstractScriptDatabaseInitializer abstractScriptDatabaseInitializer;
     Logger logger = LoggerFactory.getLogger(CompareTradieController.class);
     private final JobService jobService;
     private final RenovationRecordService renovationRecordService;
@@ -40,12 +39,11 @@ public class CompareTradieController {
     public CompareTradieController(
             JobService jobService,
             RenovationRecordService renovationRecordService,
-            UserService userService, QuoteService quoteService, AbstractScriptDatabaseInitializer abstractScriptDatabaseInitializer) {
+            UserService userService, QuoteService quoteService) {
         this.jobService = jobService;
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
         this.quoteService = quoteService;
-        this.abstractScriptDatabaseInitializer = abstractScriptDatabaseInitializer;
     }
 
     /**
@@ -210,6 +208,6 @@ public class CompareTradieController {
             }
         }
 
-        return null;
+        return "No More Tradies To Compare";
     }
 }

@@ -469,7 +469,8 @@ public class DataLoader implements CommandLineRunner {
             quoteService.addQuote(jackQuote);
 
         }
-        if (userService.getUser("joan@example.com") == null) {
+        try {if (userService.getUser("joan@example.com") == null) {
+            john = userService.getUser("joan@example.com");
             String hashedPassword = passwordEncoder.encode("P4$$word");
 
             User joan = new User("Joan", "Doe", "joan@example.com", hashedPassword, null, null);
@@ -484,6 +485,7 @@ public class DataLoader implements CommandLineRunner {
 
             List<User> renovators = List.of(joan, jeff, jill, jebb);
             for (User user : renovators) {
+
                 user.grantAuthority("ROLE_USER");
                 user.setStreetAddress("123 ABC Street");
                 user.setSuburb("Auckland Central");
@@ -522,6 +524,6 @@ public class DataLoader implements CommandLineRunner {
                 userService.addUser(user);
             }
             userService.addUser(john);
-        }
+        }} catch (Exception ignored) {}
     }
 }

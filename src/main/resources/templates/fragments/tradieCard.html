@@ -1,4 +1,4 @@
-<div th:fragment="tradieCard(tradie, quote, isLeft)">
+<div th:fragment="tradieCard(tradie, quote, isLeft, userService)">
   <style>
     .star-rating {
       display: inline-block;
@@ -33,7 +33,9 @@
                            ${tradie.getPostcode() != null ? ', '+ tradie.getPostcode() : ''} +
                            ${tradie.getCountry() != null ? ', ' + tradie.getCountry() : ''}"></h6>
       <h6 class="ms-2 mb-2 text-break" th:text="'Account Created: ' + ${tradie.getFormattedCreatedTimestamp()}"></h6>
-      </div>
+      <h6 class="ms-2 mb-2 text-break" th:text="'Completed Jobs: ' + ${userService.getCompletedJobsUserHasWorkedOn(tradie.getId()).size()}"></h6>
+
+    </div>
     <div class="d-flex justify-content-center" style="gap: 20px">
       <div th:insert="~{fragments/tradieCard :: jobComparePortfolioCard('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
       <div th:insert="~{fragments/tradieCard :: jobComparePortfolioCard('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>

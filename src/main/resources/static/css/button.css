@@ -45,3 +45,20 @@ li:not(.active) a.page-link {
 .nav-link.active {
     color: black !important;
 }
+
+.form-check-input:checked {
+    border: none !important;
+    background-color: #202d3a;
+}
+
+.form-check-input:checked {
+    border: none !important;
+    background-color: #3d566e;
+}
+.form-check-input:hover {
+    cursor: pointer;
+    background-color: #3d566e !important;
+}
+.form-check-input:focus {
+    box-shadow: none;
+}

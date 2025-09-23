@@ -110,7 +110,8 @@ public class CompareTradieControllerTest {
         ResponseEntity<?> response = controller.rejectTradie(model, principal, "left", quote1.getId());
 
         verify(quoteService, times(1)).rejectQuote(quote1);
-        Assertions.assertEquals(response.getBody(), quote1.getId());
+        Map<String, Object> body = (Map<String, Object>) response.getBody();
+        Assertions.assertEquals(body.get("quoteId"), quote1.getId());
         Assertions.assertTrue(response.getStatusCode().is2xxSuccessful());
     }
 

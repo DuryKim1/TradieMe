@@ -60,7 +60,8 @@
 
 <script>
     let mapTemplate;
-    let markers = []; // stores [marker, [jobIds]]
+    let markers = []; // stores [marker, set[jobIds]]
+    let jobNameMap = {}; // dictionary {jobId: jobName}
 
     function initMap() {
         mapTemplate = new L.map('map', {
@@ -86,9 +87,9 @@
                 data.forEach(dtoMapMarker => {
                     addMarker(dtoMapMarker.name, dtoMapMarker.pos.lat, dtoMapMarker.pos.lng, dtoMapMarker.jobId);
 
-                    // Bootstrap modal created once per job
                     if (!document.getElementById(`jobModal-${dtoMapMarker.jobId}`)) {
                         createJobModal(dtoMapMarker.jobId, dtoMapMarker.name);
+                        jobNameMap[dtoMapMarker.jobId] = dtoMapMarker.name;
                     }
                 });
             })
@@ -102,37 +103,42 @@
         });
         if (existingTuple) {
             let [_, jobIds] = existingTuple;
-            jobIds.push(jobId);
+            jobIds.add(jobId);
         } else {
             let marker = L.marker([lat, lng]);
-            let jobIds = [jobId];
+            let jobIds = new Set([jobId]);
 
             marker.on('click', () => {
                 let ex = markers.find(([m]) => marker === m);
                 let [_, js] = ex;
+                const jobArray = Array.isArray(js) ? js : [...js];
 
-                if (js.length === 1) {
-                    // Show modal directly
-                    let modalEl = document.getElementById(`jobModal-${js[0]}`);
-                    let modal = new bootstrap.Modal(modalEl);
+                if (jobArray.length === 1) {
+                    const modalEl = document.getElementById(`jobModal-${jobArray[0]}`);
+                    const modal = new bootstrap.Modal(modalEl);
                     modal.show();
                 } else {
-                    // Multiple jobs → popup with buttons linked to Bootstrap modals
-                    let container = document.createElement("div");
-                    let heading = document.createElement("strong");
+                    marker.unbindPopup();
+                    const container = document.createElement("div");
+                    const heading = document.createElement("strong");
                     heading.textContent = "Select a job:";
                     container.appendChild(heading);
                     container.appendChild(document.createElement("br"));
 
-                    js.forEach(jobId => {
-                        let btn = document.createElement("button");
+                    jobArray.forEach(jobId => {
+                        const btn = document.createElement("button");
                         btn.type = "button";
                         btn.classList.add("btn", "btn-primary", "btn-sm", "mt-1");
-                        btn.setAttribute("data-bs-toggle", "modal");
-                        btn.setAttribute("data-bs-target", `#jobModal-${jobId}`);
-                        btn.textContent = `Job ${jobId}`;
+                        btn.textContent = jobNameMap[jobId];
                         container.appendChild(btn);
                         container.appendChild(document.createElement("br"));
+
+                        btn.addEventListener('click', (evt) => {
+                            evt.stopPropagation();
+                            const modalEl = document.getElementById(`jobModal-${jobId}`);
+                            const modal = new bootstrap.Modal(modalEl);
+                            modal.show();
+                        });
                     });
 
                     marker.bindPopup(container).openPopup();
@@ -156,11 +162,11 @@
           <div class="modal-dialog">
             <div class="modal-content">
               <div class="modal-header">
-                <h1 class="modal-title fs-5" id="jobModalLabel-${jobId}">Job ${jobId}</h1>
+                <h1 class="modal-title fs-5" id="jobModalLabel-${jobId}">${jobName}</h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
               </div>
               <div class="modal-body">
-                ${jobName}
+                CHANGE THIS: description and important info here (portfolio popup).
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

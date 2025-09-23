@@ -19,6 +19,29 @@ li.active a.page-link {
     background-color: #34495E !important;
 }
 li:not(.active) a.page-link {
-    border: none !important;
     color: #34495E !important;
+}
+.custom-btn {
+    border: none !important;
+    color: #ffffff;
+    background-color: #34495E !important;
+}
+.custom-btn:hover {
+    background-color: #3d566e !important;
+    color: #ffffff !important;
+}
+.btn-check:checked + .custom-btn {
+    background-color: #202d3a !important;
+    color: #c5c5c5 !important;
+}
+.custom-btn:focus {
+    outline: none !important;
+    box-shadow: none !important;
+    background-color: #3d566e !important;
+}
+.nav-link {
+    color:#3d566e !important;
+}
+.nav-link.active {
+    color: black !important;
 }

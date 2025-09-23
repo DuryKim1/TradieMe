@@ -249,14 +249,13 @@
                                 <form th:action="@{/my-renovations/details/update-public-status(recordId=${recordId}, public=${!isPublic})}" method="post">
                                     <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
                                         <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" th:checked="${!isPublic}" onchange="this.form.submit()">
-                                        <label class="btn btn-outline-primary" for="btnradio1">Private</label>
+                                        <label class="btn btn-outline-primary custom-btn" for="btnradio1">Private</label>
 
                                         <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off" th:checked="${isPublic}" onchange="this.form.submit()">
-                                        <label class="btn btn-outline-primary" for="btnradio2">Public</label>
+                                        <label class="btn btn-outline-primary custom-btn" for="btnradio2">Public</label>
                                     </div>
                                 </form>
                             </div>
-
                             <a th:href="@{/my-renovations/edit-renovation(recordId=${recordId},search=${searched} + '-'
                        + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-secondary ms-4 w-auto">
                                 <i class="bi bi-x-circle"></i>Edit &#10000

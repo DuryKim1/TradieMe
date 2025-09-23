@@ -236,12 +236,12 @@
         }
     }
 
-    window.onload = function() {
+    window.addEventListener("load", function () {
         const jobId = `[[${jobId}]]`;
         if (jobId) {
             const myModal = new bootstrap.Modal(document.getElementById('uploadImageModal'+jobId));
             myModal.show();
         }
-    }
+    });
 </script>
 </html>

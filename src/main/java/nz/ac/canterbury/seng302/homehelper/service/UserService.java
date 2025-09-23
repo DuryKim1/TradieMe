@@ -1,16 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.MapMarker;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.MapPosition;
 import nz.ac.canterbury.seng302.homehelper.repository.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Slice;
-import org.springframework.data.domain.SliceImpl;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -461,8 +456,7 @@ public class UserService {
 
         List<Job> completedJobs = new ArrayList<>();
         for (Quote quote : quotes) {
-//            List<Job> jobs = quoteRepository.findCompletedJobs(quote.getId()); //Checks if the quote has been accepted and completed.
-            if (quote.getStatus() == "Accepted" && quote.getJob().getStatus() == "Completed") {
+            if (Objects.equals(quote.getStatus(), "Accepted") && Objects.equals(quote.getJob().getStatus(), "Completed")) {
                 completedJobs.add(quote.getJob());
             }
         }
@@ -485,6 +479,23 @@ public class UserService {
         }
 
         return portfolioJobs;
+    }
+
+    /**
+     * Gets a list of map marker dtos. These carry the coords and name and id.
+     * @param userId tradie that has the portfolio jobs.
+     * @return a list of map marker dtos.
+     */
+    public List<MapMarker> getPortfolioMapMarkers(long userId) {
+        User tradie = this.getUserById(userId);
+        return tradie.getPortfolioJobs().stream()
+                .filter(job -> { try {
+                    float lat = job.getRenovationRecord().getLatitude();
+                    float lng = job.getRenovationRecord().getLongitude();
+                    return lat != 0 && lng != 0;
+                } catch (NullPointerException e) {return false;}})
+                .map(job -> new MapMarker(job.getName(), job.getId(), new MapPosition(job.getRenovationRecord().getLatitude(), job.getRenovationRecord().getLongitude())))
+                .toList();
     }
 
 

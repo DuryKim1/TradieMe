@@ -37,7 +37,19 @@ public class SecurityConfiguration {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
         http.authorizeHttpRequests(auth -> auth.requestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")).permitAll())
-                .headers(headers -> headers.frameOptions().disable())
+                .headers(headers -> headers
+                        .frameOptions().disable()
+                        // Add CSP header here
+                        .contentSecurityPolicy(csp -> csp
+                                .policyDirectives(
+                                        "default-src 'self'; " +
+                                                "img-src 'self' data: https://tile.csse.canterbury.ac.nz; " +
+                                                "style-src 'self' 'unsafe-inline'; " +
+                                                "script-src 'self' 'unsafe-inline' https://code.jquery.com; " +
+                                                "font-src 'self' data:"
+                                )
+                        )
+                )
                 .csrf(csrf -> csrf.ignoringRequestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")))
                 .authorizeHttpRequests()
                 .requestMatchers("/home","/webjars/**","/", "/registration-form", "/login", "/login-error", "/registration-code","/resources/**", "/css/**", "/images/**", "/forgot-password", "/reset-password", "logout","/suggest")
@@ -58,10 +70,20 @@ public class SecurityConfiguration {
                     return new AuthorizationDecision(user != null && user.getVerificationCode() == null); // Allow only if code == null
                 })
                 .and()
-                .formLogin().loginPage("/login").loginProcessingUrl("/login").defaultSuccessUrl("/home", true).failureUrl("/login-error")
+                .formLogin()
+                .loginPage("/login")
+                .loginProcessingUrl("/login")
+                .defaultSuccessUrl("/home", true)
+                .failureUrl("/login-error")
                 .and()
-                .logout().logoutUrl("/logout").logoutSuccessUrl("/login").invalidateHttpSession(true).deleteCookies("JSESSIONID")
-                .and().exceptionHandling().accessDeniedHandler((request,response,accessDeniedException) -> {
+                .logout()
+                .logoutUrl("/logout")
+                .logoutSuccessUrl("/login")
+                .invalidateHttpSession(true)
+                .deleteCookies("JSESSIONID")
+                .and()
+                .exceptionHandling()
+                .accessDeniedHandler((request,response,accessDeniedException) -> {
                     if (request.getUserPrincipal() != null) {
                         var user = userService.getUser(request.getUserPrincipal().getName());
                         if (user != null && user.getVerificationCode() != null) {
@@ -71,6 +93,7 @@ public class SecurityConfiguration {
                         response.sendRedirect("/login-error");
                     }
                 });
+
         return http.build();
     }
 

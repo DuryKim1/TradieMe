@@ -5,8 +5,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -47,6 +47,12 @@ public class User {
 
     @Column
     private String country;
+
+    @Column
+    private float latitude;
+
+    @Column
+    private float longitude;
 
     @Column
     private LocalDate createdTimestamp;
@@ -294,6 +300,15 @@ public class User {
     }
 
     /**
+     * Gets the timestamp for the creation of the users profile and formats it to be shown on the screen
+     * @return The formatted timestamp of the user creation date
+     */
+    public String getFormattedCreatedTimestamp() {
+        DateTimeFormatter myFormatObj = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        return createdTimestamp.format(myFormatObj);
+    }
+
+    /**
      * Gets the user's verification code.
      * @return The user's verification code as a string
      */
@@ -421,6 +436,22 @@ public class User {
      */
     public void setHomePageWidgetOrder(List<String> homePageWidgetOrder) {
         this.homePageWidgetOrder = homePageWidgetOrder;
+    }
+
+    public float getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(float latitude) {
+        this.latitude = latitude;
+    }
+
+    public float getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(float longitude) {
+        this.longitude = longitude;
     }
 
     /**

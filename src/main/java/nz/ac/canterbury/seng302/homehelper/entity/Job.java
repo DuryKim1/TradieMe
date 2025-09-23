@@ -64,6 +64,11 @@ public class Job {
     @ManyToMany(mappedBy = "portfolioJobs", fetch = FetchType.EAGER)
     private List<User> portfolioUsers = new ArrayList<>();
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "job_image_filenames", joinColumns = @JoinColumn(name = "job_id"))
+    @Column
+    private List<String> imageFilenames = new ArrayList<>();
+
     /**
      * JPA required no-args constructor
      */
@@ -172,4 +177,12 @@ public class Job {
     public void removePortfolioUser(User user) {
         this.portfolioUsers.remove(user);
     }
+
+    public List<String> getImageFilenames() {return imageFilenames;}
+
+    public void setImageFilenames(List<String> imageFilenames) {this.imageFilenames = imageFilenames;}
+
+    public void addImageFilename(String imageFilename) {this.imageFilenames.add(imageFilename);}
+
+    public void removeImageFilename(String imageFilename) {this.imageFilenames.remove(imageFilename);}
 }

@@ -70,7 +70,7 @@ public class ImageService {
      * @throws IOException In the case that there is an error with retrieving or saving the file
      */
     public void saveJobImage(MultipartFile file, Job job) throws IOException {
-        String uniqueFileName = "user" + job.getId().toString() + file.getOriginalFilename();
+        String uniqueFileName = "job" + job.getId().toString() + file.getOriginalFilename();
 
         Path uploadPath = Paths.get("uploads/images");
 

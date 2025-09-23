@@ -82,7 +82,7 @@
                             <img th:src="@{'/images/RenovationRoomDefault.png'}" class="img-fluid" loading="lazy" alt="">
                             <hr>
                             <div class="d-flex flex-column">
-                                <button class="btn btn-secondary mb-2" data-bs-toggle="modal" th:data-bs-target="'#uploadImageModal'+${job.getId()}"> Edit &#10000 </button>
+                                <button class="btn btn-secondary mb-2" data-bs-toggle="modal" th:data-bs-target="'#uploadImageModal'+${job.getId()}">Add Image</button>
                             </div>
                         </a>
                         <div class="modal fade" th:id="'uploadImageModal'+${job.getId()}" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">

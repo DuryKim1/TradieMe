@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Edit Profile</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
     <link th:href="@{/css/body.css}" rel="stylesheet">
     <link th:href="@{/css/button.css}" rel="stylesheet">
     <style>
@@ -24,13 +25,13 @@
         }
     </style>
 </head>
-<body>
+<body class="d-flex justify-content-center align-items-center">
 <div class="container py-4">
     <div class="rounded card p-4 shadow-sm mx-auto" style="max-width: 500px;">
         <div class="jumbotron text-center">
             <h4 class="display-4">Edit Profile</h4>
             <img th:src="@{${profileImage ?: 'images/DefaultProfileImage.png'}}" alt="Profile Picture"
-                 class="border border-2 border-dark mb-3" width="20%" height="auto">
+                 class="border border-2 avatar-large">
         </div>
         <div class="d-flex flex-column flex-md-row justify-content-center">
             <button type="button" id="modalButton" class="btn btn-secondary m-1" data-bs-toggle="modal" data-bs-target="#uploadImageModal">
@@ -64,59 +65,74 @@
                 <div id="emailErrorMessage" th:text="${emailErrorMessage}" class="invalid-feedback"></div>
             </div>
             <div class="row">
-                <div class="mb-3 position-relative col-md-6">
+                <div class="mb-3 col-md-6 position-relative">
                     <div class="d-flex">
                         <label for="streetAddress" class="form-label">Street Address</label>
                     </div>
                     <input type="text" class="form-control" id="streetAddress" autocomplete="off"
-                           th:name="streetAddress" th:value="*{streetAddress}">
+                           th:name="streetAddress" th:value="${streetAddress}">
                     <div id="suggestions" class="position-absolute"></div>
                     <div id="streetAddressErrorMessage" th:text="${addressErrorMessage}" class="invalid-feedback"></div>
-                    <div id="streetAddressLengthErrorMessage" th:text="${streetAddressLengthErrorMessage}" class="invalid-feedback" ></div>
                 </div>
                 <div class="mb-3 col-md-6">
                     <div class="d-flex">
                         <label for="suburb" class="form-label">Suburb</label>
                         <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
                     </div>
-                    <input type="text" class="form-control" id="suburb"
+                    <input type="text" class="form-control" id="suburb" autocomplete="off"
                            th:name="suburb" th:value="${suburb}">
                     <div id="suburbErrorMessage" th:text="${suburbErrorMessage}" class="invalid-feedback"></div>
-                    <div id="suburbLengthErrorMessage" th:text="${suburbLengthErrorMessage}" class="invalid-feedback" ></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="mb-3 col-md-6">
+                    <div class="d-flex">
+                        <label for="city" class="form-label">City</label>
+                    </div>
+                    <input type="text" class="form-control" id="city" autocomplete="off"
+                           th:name="city" th:value="${city}">
+                    <div id="cityErrorMessage" th:text="${cityErrorMessage}" class="invalid-feedback"></div>
+                </div>
+                <div class="mb-3 col-md-6">
+                    <div class="d-flex">
+                        <label for="country" class="form-label">Country</label>
+                    </div>
+                    <input type="text" class="form-control" id="country" autocomplete="off"
+                           th:name="country" th:value="${country}">
+                    <div id="countryErrorMessage" th:text="${countryErrorMessage}" class="invalid-feedback"></div>
                 </div>
             </div>
             <div class="row">
                 <div class="mb-3 col-md-4">
                     <div class="d-flex">
-                        <label for="city" class="form-label">City</label>
-                    </div>
-                    <input type="text" class="form-control" id="city"
-                           th:name="city" th:value="${city}">
-                    <div id="cityErrorMessage" th:text="${cityErrorMessage}" class="invalid-feedback"></div>
-                    <div id="cityLengthErrorMessage" th:text="${cityLengthErrorMessage}" class="invalid-feedback" ></div>
-                </div>
-                <div class="mb-3 col-md-4">
-                    <div class="d-flex">
                         <label for="postcode" class="form-label">Postcode</label>
                     </div>
-                    <input type="text" class="form-control" id="postcode"
+                    <input type="text" class="form-control" id="postcode" autocomplete="off"
                            th:name="postcode" th:value="${postcode}">
                     <div id="postcodeErrorMessage" th:text="${postcodeErrorMessage}" class="invalid-feedback"></div>
-                    <div id="postcodeLengthErrorMessage" th:text="${postcodeLengthErrorMessage}" class="invalid-feedback" ></div>
                 </div>
                 <div class="mb-3 col-md-4">
                     <div class="d-flex">
-                        <label for="country" class="form-label">Country</label>
+                        <label for="latitude" class="form-label">Latitude</label>
+                        <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
                     </div>
-                    <input type="text" class="form-control" id="country"
-                           th:name="country" th:value="${country}">
-                    <div id="countryErrorMessage" th:text="${countryErrorMessage}" class="invalid-feedback"></div>
-                    <div id="countryLengthErrorMessage" th:text="${countryLengthErrorMessage}" class="invalid-feedback" ></div>
+                    <input type="text" class="form-control" id="latitude" autocomplete="off"
+                           th:name="latitude" th:value="${latitude}">
+                    <div id="latitudeErrorMessage" th:text="${postcodeErrorMessage}" class="invalid-feedback"></div>
+                </div>
+                <div class="mb-3 col-md-4">
+                    <div class="d-flex">
+                        <label for="longitude" class="form-label">Longitude</label>
+                        <label style="color: #555555; font-size: 12px; translate: 4px 2px">(optional)</label>
+                    </div>
+                    <input type="text" class="form-control" id="longitude" autocomplete="off"
+                           th:name="longitude" th:value="${longitude}">
+                    <div id="longitudeErrorMessage" th:text="${longitudeErrorMessage}" class="invalid-feedback"></div>
                 </div>
             </div>
             <button type="submit" id="submitId" class="btn btn-primary w-100 mt-3">Submit</button>
         </form>
-        <a class="btn btn-secondary w-100 mt-1" th:href="@{/profile}">Cancel</a>
+        <a class="btn btn-secondary w-100 mt-1" th:href="@{/profile(userId=${userId})}">Cancel</a>
     </div>
 </div>
 <div class="modal fade" id="uploadImageModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
@@ -186,6 +202,8 @@
     const cityField = document.getElementById('city');
     const postcodeField = document.getElementById('postcode');
     const countryField = document.getElementById('country');
+    const longitudeField = document.getElementById('longitude');
+    const latitudeField = document.getElementById('latitude');
     let timeoutId;
 
     input.addEventListener('input', () => {
@@ -213,7 +231,7 @@
             }
 
             suggestions.forEach(suggestion => {
-                const [street, suburb, city, postcode, country, fullAddress] = suggestion;
+                const [street, suburb, city, postcode, country,  lat, lon, fullAddress] = suggestion;
 
                 const div = document.createElement('div');
                 div.className = 'suggestion';
@@ -227,6 +245,8 @@
                     if (city) cityField.value = city;
                     if (postcode) postcodeField.value = postcode;
                     if (country) countryField.value = country;
+                    if (lat) latitudeField.value = lat;
+                    if (lon) longitudeField.value = lon;
                 });
 
                 suggestionsBox.appendChild(div);

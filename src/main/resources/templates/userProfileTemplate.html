@@ -24,7 +24,7 @@
 <body>
     <div th:replace="~{fragments/header :: header}"></div>
 
-    <div class="container rounded" style="min-height: 75vh; max-width: 700px">
+    <div class="container rounded" style="min-height: 75vh; max-width: 850px">
         <div class="d-flex justify-content-between align-items-center">
             <div class="d-block">
                 <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
@@ -33,32 +33,147 @@
             <div class="d-flex flex-column">
                 <a th:if="${ownProfile}" th:href="@{edit-profile}" class="btn btn-secondary mb-2">Edit &#10000</a>
                 <a th:href="@{home}" class="btn btn-primary mb-2 ">Return home</a>
+                <a th:href="@{map(userId=${profileUser.id})}" class="btn btn-primary mb-2">Map</a>
+
             </div>
         </div>
-        <div class="d-flex justify-content-between align-items-center">
-            <img class="border border-2 avatar img-fluid" style="width: 40%; max-width: 200px; height: auto;"
-                 th:src="@{${profileUserImage ?: 'images/DefaultProfileImage.png'}}"
-                 alt="Profile Image" height="auto">
-            <div class="d-flex flex-column" style="flex-grow:1">
-                <div class="ms-2 mb-2 text-break fw-bold fs-4" id="nameId"
-                     th:text="'Name: ' + ${profileUser.getFirstName()} + ' ' + ${profileUser.getLastName()}"></div>
-                <div class="ms-2 mb-2 text-break" id="emailId" th:text="'Email: '+${profileUser.getEmail()} "></div>
-                    <div th:if="${profileUser.getStreetAddress() != null}" class="ms-2 mb-2 text-break"
-                        th:text="'Address: ' + ${profileUser.getStreetAddress()} +
-                            ${profileUser.getSuburb() != null ? ', ' + profileUser.getSuburb() : ''} +
-                            ${profileUser.getCity() != null ? ', ' + profileUser.getCity() : ''} +
-                            ${profileUser.getPostcode() != null ? ', '+ profileUser.getPostcode() : ''} +
-                            ${profileUser.getCountry() != null ? ', ' + profileUser.getCountry() : ''}"></div>
-                    <div class="star-rating">
-                        <label th:style="${profileUser.getAverageRating() >= 1} ? 'color: #ffc107;'">★</label>
-                        <label th:style="${profileUser.getAverageRating() >= 2} ? 'color: #ffc107;'">★</label>
-                        <label th:style="${profileUser.getAverageRating() >= 3} ? 'color: #ffc107;'">★</label>
-                        <label th:style="${profileUser.getAverageRating() >= 4} ? 'color: #ffc107;'">★</label>
-                        <label th:style="${profileUser.getAverageRating() >= 5} ? 'color: #ffc107;'">★</label>
-                        <div class="fs-4 mb-2" th:text="'(' + ${#numbers.formatDecimal(profileUser.getAverageRating(), 1, 1)} + ')'"></div>
+
+        <nav class="mt-3">
+            <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                <a class="nav-link active" id="nav-details-tab" data-bs-toggle="tab" href="#nav-details" type="button" role="tab" aria-controls="nav-details" aria-selected="true">Details</a>
+                <a th:if="${ownProfile}" class="nav-link" id="nav-completed-jobs-tab" data-bs-toggle="tab" href="#nav-completed-jobs" type="button" role="tab" aria-controls="nav-completed-jobs" aria-selected="false">Completed Jobs</a>
+            </div>
+        </nav>
+
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="nav-details" role="tabpanel" aria-labelledby="nav-details-tab">
+                <div class="d-flex justify-content-between align-items-center mt-xxl-3">
+                    <img class="border border-2 avatar-large" style="width: 200px; height: 200px;"
+                         th:src="@{${profileUserImage ?: 'images/DefaultProfileImage.png'}}"
+                         alt="Profile Image" height="auto">
+                    <div class="d-flex flex-column" style="flex-grow:1">
+                        <div class="ms-2 mb-2 text-break fw-bold fs-4" id="nameId"
+                             th:text="'Name: ' + ${profileUser.getFirstName()} + ' ' + ${profileUser.getLastName()}"></div>
+                        <div class="ms-2 mb-2 text-break" id="emailId" th:text="'Email: '+${profileUser.getEmail()} "></div>
+                        <div th:if="${profileUser.getStreetAddress() != null}" class="ms-2 mb-2 text-break"
+                            th:text="'Address: ' + ${profileUser.getStreetAddress()} +
+                                ${profileUser.getSuburb() != null ? ', ' + profileUser.getSuburb() : ''} +
+                                ${profileUser.getCity() != null ? ', ' + profileUser.getCity() : ''} +
+                                ${profileUser.getPostcode() != null ? ', '+ profileUser.getPostcode() : ''} +
+                                ${profileUser.getCountry() != null ? ', ' + profileUser.getCountry() : ''}"></div>
+                        <div class="star-rating">
+                            <label th:style="${profileUser.getAverageRating() >= 1} ? 'color: #ffc107;'">★</label>
+                            <label th:style="${profileUser.getAverageRating() >= 2} ? 'color: #ffc107;'">★</label>
+                            <label th:style="${profileUser.getAverageRating() >= 3} ? 'color: #ffc107;'">★</label>
+                            <label th:style="${profileUser.getAverageRating() >= 4} ? 'color: #ffc107;'">★</label>
+                            <label th:style="${profileUser.getAverageRating() >= 5} ? 'color: #ffc107;'">★</label>
+                            <div class="fs-4 mb-2" th:text="'(' + ${#numbers.formatDecimal(profileUser.getAverageRating(), 1, 1)} + ')'"></div>
+                        </div>
+
                     </div>
+                </div>
+                <div th:if="${!portfolioJobs.isEmpty()}" class="mt-4 text-break fw-bold fs-4">Job Portfolio</div>
+                <div class="row mt-xxl-3">
+                    <div class="col-md-4 mb-3" th:each="job : ${portfolioJobsPage}">
+                        <a class="completed-job-card d-block p-3 text-dark text-decoration-none">
+                            <p th:text="${job.getName()}"></p>
+                            <p class="text-break mb-2 small text-muted" th:text="${job.getDescription()}"
+                               style="width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></p>
+                            <hr>
+                            <img th:src="@{'/images/RenovationRoomDefault.png'}" class="img-fluid" loading="lazy" alt="">
+                        </a>
+                    </div>
+                </div>
+                <div class="mt-3" style="position: relative; bottom: 0; left: 50%; transform: translate(-50%, 0%);">
+                    <div th:replace="~{fragments/pagination.html :: page-navigation(
+                    @{/profile(userId=${userId}, completedPage=${currentCompletedJobPage})},
+                    ${portfolioJobsPageNums},
+                    ${currentPortfolioJobPage},
+                    ${lastPortfolioJobsPage},
+                    'newPortfolioPage',
+                    'portfolioPage',
+                    'desktopPageField',
+                    'desktopGoButton',
+                    'desktopPageFieldError')}">
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="tab-pane fade" id="nav-completed-jobs" role="tabpanel" aria-labelledby="nav-completed-jobs">
+                <div class="row mt-xxl-3">
+                    <div class="col-md-4 mt-2 mb-3" th:each="job : ${completedJobs}">
+                        <a class="completed-job-card d-block p-3 text-dark text-decoration-none">
+                            <form th:action="@{/add-to-profile(userId=${profileUser.getId()},jobId=${job.getId()})}"
+                                  method="post">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="addToProfile"
+                                           th:checked="${portfolioJobs.contains(job)}" onchange="submit()">
+                                    <label class="form-check-label" for="addToProfile">
+                                        Add to Profile
+                                    </label>
+                                </div>
+                            </form>
+                            <hr>
+                            <p th:text="${job.getName()}"></p>
+                            <p class="text-break mb-2 small text-muted" th:text="${job.getDescription()}"
+                               style="width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></p>
+                            <hr>
+                            <img th:src="@{'/images/RenovationRoomDefault.png'}" class="img-fluid" loading="lazy" alt="">
+                        </a>
+                    </div>
+                </div>
+                <div class="mt-3" style="position: relative; bottom: 0; left: 50%; transform: translate(-50%, 0%);">
+                    <div th:replace="~{fragments/pagination.html :: page-navigation(
+                    @{/profile(userId=${userId}, portfolioPage=${currentPortfolioJobPage})},
+                    ${completedJobsPageNums},
+                    ${currentCompletedJobPage},
+                    ${lastPage},
+                    'newCompletedPage',
+                    'completedPage',
+                    'desktopPageField',
+                    'desktopGoButton',
+                    'desktopPageFieldError')}">
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const tabLinks = document.querySelectorAll('a[data-bs-toggle="tab"]');
+            tabLinks.forEach(tab => {
+                tab.addEventListener('shown.bs.tab', function (e) {
+                    localStorage.setItem('activeTab', e.target.getAttribute('href'));
+                });
+            });
+
+            const activeTab = localStorage.getItem('activeTab');
+            if (activeTab) {
+                const tabTrigger = document.querySelector(`a[href="${activeTab}"]`);
+                if (tabTrigger) {
+                    new bootstrap.Tab(tabTrigger).show();
+                }
+            }
+        });
+    </script>
 </body>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const tabLinks = document.querySelectorAll('a[data-bs-toggle="tab"]');
+        tabLinks.forEach(tab => {
+            tab.addEventListener('shown.bs.tab', function (e) {
+                localStorage.setItem('activeTab', e.target.getAttribute('href'));
+            });
+        });
+
+        const activeTab = localStorage.getItem('activeTab');
+        if (activeTab) {
+            const tabTrigger = document.querySelector(`a[href="${activeTab}"]`);
+            if (tabTrigger) {
+                new bootstrap.Tab(tabTrigger).show();
+            }
+        }
+    });
+</script>
 </html>

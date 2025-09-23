@@ -38,6 +38,9 @@ public class Quote {
     @Column
     private String status = "Pending";
 
+    @Column
+    private Boolean rated;
+
     public Quote() {}
 
     public Quote(String price, String workTime, String email, String phoneNumber, String description) {
@@ -46,6 +49,7 @@ public class Quote {
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.description = description;
+        this.rated = false;
     }
 
     public Long getId() {
@@ -106,5 +110,12 @@ public class Quote {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Boolean getRated() {
+        return rated;
+    }
+    public void setRated(Boolean rated) {
+        this.rated = rated;
     }
 }

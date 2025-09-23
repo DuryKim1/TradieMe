@@ -133,7 +133,7 @@
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
-<div th:if="${tradies != null}" th:replace="~{fragments/rateTradiesModal :: rateTradiesModal(${tradies}, false)}"></div>
+<div th:if="${tradies != null}" th:replace="~{fragments/rateTradiesModal :: rateTradiesModal(${tradies}, false, ${jobId})}"></div>
 <div class="container rounded" style="min-height: 87vh">
 
     <div class="d-flex flex-wrap align-items-start" style="margin-bottom: -10px">
@@ -452,8 +452,12 @@
                 window.location.href = "../home";
             } else {
                 let baseUrl = `../my-renovations/details?recordId=${recordId}`;
-                let hash = fromCalendar === "true" ? "#nav-calendar" : "#nav-jobs";
-                window.location.href = baseUrl + hash;
+                if (fromCalendar === "true") {
+                    localStorage.setItem("activeTab", "#nav-calendar")
+                } else {
+                    localStorage.setItem("activeTab", "#nav-jobs")
+                }
+                window.location.href = baseUrl;
             }
         });
 

@@ -49,6 +49,12 @@ public class User {
     private String country;
 
     @Column
+    private float latitude;
+
+    @Column
+    private float longitude;
+
+    @Column
     private LocalDate createdTimestamp;
 
     @Column
@@ -83,6 +89,19 @@ public class User {
     @Column
     @OneToMany(mappedBy = "sendingUser", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<Rating> sentRatings = new ArrayList<>();
+
+    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinTable(
+            name = "user_portfolio_jobs",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "job_id")
+    )
+    private List<Job> portfolioJobs = new ArrayList<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "home_page_widget_order", joinColumns = @JoinColumn(name = "user_id"))
+    @Column
+    private List<String> homePageWidgetOrder = new ArrayList<>(List.of("Job Recommendations", "Job Calendar", "Recent Jobs", "Recently Viewed Renovations"));
 
     protected User() {}
 
@@ -376,5 +395,53 @@ public class User {
             double scale = Math.pow(10, 2);
             return Math.round(averageRating * scale) / scale;
         }
+    }
+
+    public List<Job> getPortfolioJobs() {
+        return portfolioJobs;
+    }
+
+    public void setPortfolioJobs(List<Job> portfolioJobs) {
+        this.portfolioJobs = portfolioJobs;
+    }
+
+    public void addPortfolioJob(Job job) {
+        this.portfolioJobs.add(job);
+    }
+
+    public void removePortfolioJob(Job job) {
+        this.portfolioJobs.remove(job);
+    }
+
+    /**
+     * Gets the list of home page widget names that are listed in the order they appear on the home page of the user
+     * @return List of home page widget names in the order they appear on the home page of the user
+     */
+    public List<String> getHomePageWidgetOrder() {
+        return homePageWidgetOrder;
+    }
+
+    /**
+     * Sets the list of home page widget names that are listed in the order they appear on the home page of the user
+     * @param homePageWidgetOrder List of home page widget names in the order they will appear on the home page of the user
+     */
+    public void setHomePageWidgetOrder(List<String> homePageWidgetOrder) {
+        this.homePageWidgetOrder = homePageWidgetOrder;
+    }
+
+    public float getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(float latitude) {
+        this.latitude = latitude;
+    }
+
+    public float getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(float longitude) {
+        this.longitude = longitude;
     }
 }

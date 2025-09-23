@@ -1,9 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.Rating;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -22,10 +20,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Slice;
 import org.springframework.scheduling.TaskScheduler;
 
 import java.util.Arrays;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -41,6 +41,8 @@ public class UserServiceTest {
     public RenovationRecordRepository renovationRecordRepository;
     @Mock
     public RecentRenovationRepository recentRenovationRepository;
+    @Mock
+    public QuoteRepository quoteRepository;
     @Mock
     public ValidationService validationService;
     @Mock
@@ -311,5 +313,37 @@ public class UserServiceTest {
         ratings.add(new Rating(5, testUser, sendingUser));
         testUser.setReceivedRatings(ratings);
         assertEquals(3.33, testUser.getAverageRating());
+    }
+
+    @Test
+    public void getPortfolioJobs_NoCompletedJobs_NoPortfolioJobsReturned() {
+        Job job = new Job(null, null, null, null);
+
+        Quote quote = new Quote(null, null, null, null, null);
+        quote.setId(1L);
+        quote.setUser(testUser);
+        quote.setJob(job);
+        quote.setStatus("Accepted");
+
+        when(quoteRepository.findAllByUserId(testUser.getId())).thenReturn(List.of(quote));
+        assertEquals(0, userService.getPortfolioJobs(testUser).size());
+    }
+
+    @Test
+    public void getPortfolioJobs_CompletedJobsExistAndInUserPortfolioJobs_PortfolioJobsReturned() {
+        Job job = new Job(null, null, null, null);
+        job.setStatus("Completed");
+
+        Quote quote = new Quote(null, null, null, null, null);
+        quote.setId(1L);
+        quote.setUser(testUser);
+        quote.setJob(job);
+        quote.setStatus("Accepted");
+
+        job.addPortfolioUser(testUser);
+        testUser.addPortfolioJob(job);
+
+        when(quoteRepository.findAllByUserId(testUser.getId())).thenReturn(List.of(quote));
+        assertEquals(1, userService.getPortfolioJobs(testUser).size());
     }
 }

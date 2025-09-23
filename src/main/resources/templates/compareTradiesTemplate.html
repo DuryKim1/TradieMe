@@ -8,18 +8,197 @@
     <link th:href="@{/css/body.css}" rel="stylesheet">
     <link th:href="@{/css/button.css}" rel="stylesheet">
     <title>Comparing Tradies</title>
+    <meta name="_csrf" content="${_csrf.token}" />
+    <meta name="_csrf_header" content="${_csrf.headerName}" />
 </head>
-<body>
+<body style="overflow-x: hidden;">
 <div th:replace="~{fragments/header :: header}"></div>
-<div class="flex-wrap rounded container d-flex justify-content-center" style="padding: 5px 5px; width: 55vw">
-    <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
-    <h3 class="display-3 text-center" th:text="'For: ' + ${job.getName()}"></h3>
-</div>
-<div class="container-fluid text-center">
-    <div class="d-flex justify-content-center gap-lg-5">
-        <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1})}"></div>
-        <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2})}"></div>
+<div class="desktop-comparison">
+    <div class="flex-wrap rounded container d-flex justify-content-center" style="padding: 5px 5px; width: 55vw">
+        <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
+        <h3 class="display-3 text-center" th:text="'For: ' + ${job.getName()}"></h3>
+    </div>
+    <div class="container-fluid text-center">
+        <div class="d-flex justify-content-center gap-lg-5">
+            <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1}, true)}"></div>
+            <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2}, false)}"></div>
+        </div>
     </div>
 </div>
+<div class="mobile-comparison">
+    <div class="flex-wrap rounded container d-flex justify-content-center" style="width: 70%">
+        <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
+        <h3 class="display-3 text-center" th:text="'For: ' + ${job.getName()}"></h3>
+    </div>
+    <div class="text-center">
+        <div class="justify-content-center">
+            <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie1}, ${quote1})}"></div>
+            <div class="mb-5"></div>
+            <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie2}, ${quote2})}"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // setup constants for the swiping functionality
+    const cardsFlyTo = -1500;
+    const csrfToken = `[[${_csrf.token}]]`;
+    const csrfHeader = `[[${_csrf.headerName}]]`;
+    const pagePosOffsetRatio = 0.15;
+    const rightCardShift = 0.38;
+    const angleScalar = 3;
+    const angleRejectionThreshold = 20; // degrees
+    const leftCard = document.getElementById("leftTradieCard");
+    const rightCard = document.getElementById("rightTradieCard");
+    // setup variables for the swiping functionality
+    let isDraggingLeft = false;
+    let isDraggingRight = false;
+    let offsetLeftX, offsetRightX;
+    let xMaxRatio = leftCard.getBoundingClientRect().left / window.innerWidth;
+    let xMax = window.innerWidth * xMaxRatio;
+    // !!! Sets the positions of the cards. This will be important if you try to change spacings.
+    leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+    rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+    // animations of cards
+    leftCard.style.transition = 'left 0.3s ease, transform 0.3s ease';
+    rightCard.style.transition = 'right 0.3s ease, transform 0.3s ease';
+    // !!! Sets the positions of the cards. This will be important if you try to change spacings.
+    window.addEventListener('resize', () => {
+        xMax = window.innerWidth * xMaxRatio;
+        leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+        rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+    });
+
+    // LEFT CARD
+    leftCard.addEventListener('mousedown', (e) => {
+        isDraggingLeft = true;
+        offsetLeftX = e.clientX - leftCard.getBoundingClientRect().left;
+        leftCard.style.transition = 'none'; // Disable transition during drag
+        leftCard.style.cursor = 'grabbing';
+    });
+    document.addEventListener('mousemove', (e) => {
+        if (!isDraggingLeft) return;
+        document.body.style.userSelect = 'none';
+        const newX = e.clientX - xMax - offsetLeftX;
+        const maxLeft = xMax - pagePosOffsetRatio * window.innerWidth;
+        const diffRatio = (newX - maxLeft)/ maxLeft;
+        let rotationAngle = -angleScalar * (diffRatio > 0 ? diffRatio : 0);
+        leftCard.style.left = newX < maxLeft ? `${newX}px` : `${maxLeft}px`;
+        leftCard.style.transform = `rotate(${rotationAngle}deg)`;
+    });
+
+    // RIGHT CARD
+    rightCard.addEventListener('mousedown', (e) => {
+        isDraggingRight = true;
+        offsetRightX = e.clientX - rightCard.getBoundingClientRect().left;
+        rightCard.style.transition = 'none'; // Disable transition during drag
+        rightCard.style.cursor = 'grabbing';
+    });
+    document.addEventListener('mousemove', (e) => {
+        if (!isDraggingRight) return;
+        document.body.style.userSelect = 'none';
+        const newRight = e.clientX - offsetRightX - xMax - rightCardShift * window.innerWidth;
+        const maxRight = xMax - pagePosOffsetRatio * window.innerWidth;
+        const diffRatio = (newRight - maxRight)/ maxRight;
+        let rotationAngle = -angleScalar * (diffRatio < 0 ? diffRatio : 0);
+        rightCard.style.right = -newRight < maxRight ? `${-newRight}px` : `${maxRight}px`;
+        rightCard.style.transform = `rotate(${rotationAngle}deg)`;
+    });
+
+    // MOUSE RELEASE RESET CARD POSITIONS
+    document.addEventListener('mouseup', () => {
+        if (isDraggingLeft) {
+            let angle = getRotationAngle(leftCard);
+            if (angle <= 360 - angleRejectionThreshold && angle !== 0) {
+                rejectQuote("left", `[[${quote1.getId()}]]`);
+                leftCard.style.left = `${cardsFlyTo}px`;
+            } else {
+                leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+                leftCard.style.transform = `rotate(0deg)`;
+            }
+            isDraggingLeft = false;
+            leftCard.style.transition = 'left 0.3s ease, transform 0.3s ease';
+            leftCard.style.cursor = 'grab';
+        }
+        if (isDraggingRight) {
+            if (getRotationAngle(rightCard) > angleRejectionThreshold) {
+                rejectQuote("right", `[[${quote2.getId()}]]`);
+                rightCard.style.right = `${cardsFlyTo}px`;
+            } else {
+                rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+                rightCard.style.transform = `rotate(0deg)`;
+            }
+            isDraggingRight = false;
+            rightCard.style.transition = 'right 0.3s ease, transform 0.3s ease';
+            rightCard.style.cursor = 'grab';
+        }
+        document.body.style.userSelect = '';
+    });
+
+    // Chatgpt helped write this. A function that gets the rotated angle of a card.
+    // this is important because we will use the angle as a threshold for quote rejection.
+    function getRotationAngle(card) {
+        const style = window.getComputedStyle(card);
+        const transform = style.transform;
+        if (transform === 'none') return 0;
+        const values = transform.match(/matrix\(([^)]+)\)/);
+        if (!values) return 0;
+        const parts = values[1].split(', ');
+        const a = parseFloat(parts[0]);
+        const b = parseFloat(parts[1]);
+        const angle = Math.round(Math.atan2(b, a) * (180 / Math.PI));
+        return angle < 0 ? angle + 360 : angle;
+    }
+
+    // Chatgpt helped me write this. It tells the controller that a quote needs to be rejected.
+    function rejectQuote(side, rejectedQuoteId) {
+        fetch(`./compare-tradies/reject?side=${encodeURIComponent(side)}&rejectedQuoteId=${rejectedQuoteId}`, {
+            method: "PATCH",
+            headers: {
+                'Content-Type': 'application/json'
+                , [csrfHeader]: csrfToken
+            }
+        })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => { throw new Error(text); });
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("Quote rejected:", data);
+            })
+            .catch(error => {
+                console.error("Error rejecting quote:", error.message);
+            });
+    }
+</script>
 </body>
+<script>
+    window.addEventListener("load", function() {
+        toggleMobileView();
+    });
+
+    window.onresize = toggleMobileView;
+
+
+    function toggleMobileView() {
+        let desktopView = document.querySelector('.desktop-comparison');
+        let mobileView = document.querySelector('.mobile-comparison');
+        if (window.innerWidth <= 992 || isTouchDevice()) {
+            mobileView.style.display = "block";
+            desktopView.style.display = "none";
+        } else {
+            desktopView.style.display = "block";
+            mobileView.style.display = "none";
+        }
+    }
+
+    function isTouchDevice() {
+        return (('ontouchstart' in window) ||
+            (navigator.maxTouchPoints > 0) ||
+            (navigator.msMaxTouchPoints > 0));
+    }
+
+</script>
 </html>

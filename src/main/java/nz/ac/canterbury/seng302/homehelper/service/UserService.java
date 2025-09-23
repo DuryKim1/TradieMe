@@ -1,18 +1,18 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.RecentRenovation;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.MapMarker;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.MapPosition;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -29,7 +29,6 @@ import java.util.*;
  */
 @Service
 public class UserService {
-    Logger logger = LoggerFactory.getLogger(UserService.class);
     private static final long TEN_MINUTES = 600000; // in milliseconds
 
     // Error messages for invalid user details
@@ -53,9 +52,10 @@ public class UserService {
     private final RenovationRecordService renovationRecordService;
     private final RenovationRecordRepository renovationRecordRepository;
     private final RecentRenovationRepository recentRenovationRepository;
+    private final QuoteRepository quoteRepository;
 
     @Autowired
-    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler, LocationService locationService, RenovationRecordService renovationRecordService, RenovationRecordRepository renovationRecordRepository, RecentRenovationRepository recentRenovationRepository) {
+    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler, LocationService locationService, RenovationRecordService renovationRecordService, RenovationRecordRepository renovationRecordRepository, RecentRenovationRepository recentRenovationRepository, QuoteRepository quoteRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
         this.validationService = validationService;
@@ -64,6 +64,7 @@ public class UserService {
         this.renovationRecordService = renovationRecordService;
         this.renovationRecordRepository = renovationRecordRepository;
         this.recentRenovationRepository = recentRenovationRepository;
+        this.quoteRepository = quoteRepository;
     }
 
     /**
@@ -450,5 +451,58 @@ public class UserService {
             renovations.addFirst(viewedRenovation);
         }
         return renovations;
+    }
+
+    /**
+     * gets the jobs that a user has worked on as a tradie that have been completed
+     * @param userId the users id
+     * @return a list of completed jobs worked on by the user
+     */
+    public List<Job> getCompletedJobsUserHasWorkedOn(Long userId) {
+        List<Quote> quotes = quoteRepository.findAllByUserId(userId);
+
+        List<Job> completedJobs = new ArrayList<>();
+        for (Quote quote : quotes) {
+//            List<Job> jobs = quoteRepository.findCompletedJobs(quote.getId()); //Checks if the quote has been accepted and completed.
+            if (quote.getStatus() == "Accepted" && quote.getJob().getStatus() == "Completed") {
+                completedJobs.add(quote.getJob());
+            }
+        }
+        return completedJobs;
+    }
+
+    /**
+     * Gets the jobs that a user has worked on as a tradie that have been completed
+     * and the user has added to their portfolio of jobs on their profile
+     * @param user the user
+     * @return a list of completed jobs worked on by the user that are also in the user's list of portfolio jobs
+     */
+    public List<Job> getPortfolioJobs(User user) {
+        List<Job> completedJobs = getCompletedJobsUserHasWorkedOn(user.getId());
+        List<Job> portfolioJobs = new ArrayList<>();
+        for (Job job : completedJobs) {
+            if (job.getPortfolioUsers().stream().map(u -> u.getId()).toList().contains(user.getId())) {
+                portfolioJobs.add(job);
+            }
+        }
+
+        return portfolioJobs;
+    }
+
+    /**
+     * Gets a list of map marker dtos. These carry the coords and name and id.
+     * @param userId tradie that has the portfolio jobs.
+     * @return a list of map marker dtos.
+     */
+    public List<MapMarker> getPortfolioMapMarkers(long userId) {
+        User tradie = this.getUserById(userId);
+        return tradie.getPortfolioJobs().stream()
+                .filter(job -> { try {
+                    float lat = job.getRenovationRecord().getLatitude();
+                    float lng = job.getRenovationRecord().getLongitude();
+                    return lat != 0 && lng != 0;
+                } catch (NullPointerException e) {return false;}})
+                .map(job -> new MapMarker(job.getName(), job.getId(), new MapPosition(job.getRenovationRecord().getLatitude(), job.getRenovationRecord().getLongitude())))
+                .toList();
     }
 }

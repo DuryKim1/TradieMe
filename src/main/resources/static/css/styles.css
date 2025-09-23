@@ -243,6 +243,9 @@ img {
     border: 1px solid #939393;
     background: #ffffff;
     box-shadow: 4px 4px 4px rgba(199, 199, 199, 0.11);
+    margin-bottom: 10px;
+    flex: 1;
+    justify-content: space-between;
 }
 .cut-text {
     text-overflow: ellipsis;

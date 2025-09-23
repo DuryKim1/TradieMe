@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.entity.dto.MapMarker;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
@@ -13,9 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Slice;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -26,7 +23,6 @@ import java.io.IOException;
 import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Controller
 public class UserProfileController {
@@ -219,10 +215,10 @@ public class UserProfileController {
     }
 
     /**
-     * Updates the user profile picture
-     * @param userId The users ID stored in a hidden input in the form
+     * Adds an image to a job
+     * @param jobId The id of the job the image is being added to.
      * @param submittedFile The file which the user has submitted
-     * @return The edit profile template
+     * @return The profile page
      */
     @PostMapping("/add-job-image")
     public String addJobImage(
@@ -243,6 +239,12 @@ public class UserProfileController {
         return "redirect:" + request.getHeader("Referer");
     }
 
+    /**
+     * Remove an image from a job
+     * @param jobId the id of the job to remove an image from.
+     * @param filename the name of the image to remove.
+     * @return the template that the user is on.
+     */
     @PostMapping("/remove-job-image")
     public String removeJobImage(
             @RequestParam(name = "jobId") Long jobId,

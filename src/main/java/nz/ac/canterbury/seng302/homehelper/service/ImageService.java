@@ -62,6 +62,13 @@ public class ImageService {
         userService.updateDetails(user.getId(), user.getEmail(), user.getFirstName(), user.getLastName(), uniqueFileName);
     }
 
+    /**
+     * Saves the image that a user has uploaded for a job
+     * Saves the file to the storage while linking the image filename with the job it is set for.
+     * @param file The image to save
+     * @param job The job to save the image to.
+     * @throws IOException In the case that there is an error with retrieving or saving the file
+     */
     public void saveJobImage(MultipartFile file, Job job) throws IOException {
         String uniqueFileName = "user" + job.getId().toString() + file.getOriginalFilename();
 
@@ -78,6 +85,13 @@ public class ImageService {
         jobService.addJob(job);
     }
 
+    /**
+     * Removes an image from a given job.
+     * Deletes the job from storage and unlinks the job and image filename.
+     * @param filename The name of the image to remove.
+     * @param job The job the image is being removed from.
+     * @throws IOException In the case that there is an error with retrieving or saving the image file.
+     */
     public void removeJobImage(String filename, Job job) throws IOException {
         Path uploadPath = Paths.get("uploads/images");
         Path filePath = uploadPath.resolve(filename);

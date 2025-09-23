@@ -3,30 +3,26 @@ package nz.ac.canterbury.seng302.homehelper.controller.account;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.entity.dto.MapMarker;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
-import nz.ac.canterbury.seng302.homehelper.service.PaginationUtil;
-import nz.ac.canterbury.seng302.homehelper.service.JobService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.entity.dto.MapPosition;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Slice;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.io.IOException;
 import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Controller
 public class UserProfileController {
@@ -38,15 +34,18 @@ public class UserProfileController {
     private final UserService userService;
     private final RenovationRecordService renovationRecordService;
     private final JobService jobService;
+    private final ImageService imageService;
 
     @Autowired
-    public UserProfileController(UserService userService, RenovationRecordService renovationRecordService, UserRepository userRepository, QuoteRepository quoteRepository, JobRepository jobRepository, JobService jobService) {
+    public UserProfileController(UserService userService, RenovationRecordService renovationRecordService, UserRepository userRepository,
+                                 QuoteRepository quoteRepository, JobRepository jobRepository, JobService jobService, ImageService imageService) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
         this.userRepository = userRepository;
         this.quoteRepository = quoteRepository;
         this.jobRepository = jobRepository;
         this.jobService = jobService;
+        this.imageService = imageService;
     }
 
     /**
@@ -213,5 +212,54 @@ public class UserProfileController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
+    }
+
+    /**
+     * Adds an image to a job
+     * @param jobId The id of the job the image is being added to.
+     * @param submittedFile The file which the user has submitted
+     * @return The profile page
+     */
+    @PostMapping("/add-job-image")
+    public String addJobImage(
+            @RequestParam(name = "jobId") Long jobId,
+            @RequestParam(name = "submittedFile") MultipartFile submittedFile,
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest request) {
+        logger.info("POST /add-job-image");
+
+        try {
+            imageService.validateImage(submittedFile);
+            Job job = jobService.getJobById(jobId);
+            imageService.saveJobImage(submittedFile, job);
+        } catch (IOException | IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("fileErrorMessage", e.getMessage());
+        }
+        redirectAttributes.addFlashAttribute("jobId", jobId);
+        return "redirect:" + request.getHeader("Referer");
+    }
+
+    /**
+     * Remove an image from a job
+     * @param jobId the id of the job to remove an image from.
+     * @param filename the name of the image to remove.
+     * @return the template that the user is on.
+     */
+    @PostMapping("/remove-job-image")
+    public String removeJobImage(
+            @RequestParam(name = "jobId") Long jobId,
+            @RequestParam(name = "filename") String filename,
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest request) {
+        logger.info("POST /remove-job-image");
+
+        try {
+            Job job = jobService.getJobById(jobId);
+            imageService.removeJobImage(filename, job);
+        } catch (IOException | IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("fileErrorMessage", e.getMessage());
+        }
+        redirectAttributes.addFlashAttribute("jobId", jobId);
+        return "redirect:" + request.getHeader("Referer");
     }
 }

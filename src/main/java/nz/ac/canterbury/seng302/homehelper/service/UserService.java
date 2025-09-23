@@ -487,6 +487,12 @@ public class UserService {
         return portfolioJobs;
     }
 
+
+
+    /**
+     * gets the 5 tradies with the highest amount of accepted quotes
+     * @return a list of the 5 tradies with the highest amount of accepted quotes
+     */
     public List<User> getHottestTradies() {
         List<User> tradies = userRepository.findAllQuoteSenders();
         return tradies.stream()

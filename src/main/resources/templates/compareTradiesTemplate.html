@@ -36,9 +36,13 @@
     </div>
     <div class="text-center">
         <div class="justify-content-center">
-            <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie1}, ${quote1})}"></div>
+            <div id="topTradie">
+                <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie1}, ${quote1}, true)}"></div>
+            </div>
             <div class="mb-5"></div>
-            <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie2}, ${quote2})}"></div>
+            <div id="bottomTradie">
+                <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie2}, ${quote2}, false)}"></div>
+            </div>
         </div>
     </div>
 </div>
@@ -59,8 +63,7 @@
         const rightCard = document.getElementById("rightTradieCard");
         const quote1Id = leftCard.parentElement.querySelector(".id-data").dataset.quoteId;
         const quote2Id = rightCard.parentElement.querySelector(".id-data").dataset.quoteId;
-        console.log(quote1Id);
-        console.log(quote2Id);
+
         // setup variables for the swiping functionality
         let isDraggingLeft = false;
         let isDraggingRight = false;
@@ -194,8 +197,22 @@
             fetch(`/get-next-tradie?tradieIds=${tradieIds}&quoteIds=${quoteIds}&side=${side}`)
                 .then(response => response.text())
                 .then(html => {
-                    const container = side === "left" ? document.getElementById("leftTradie") : document.getElementById("rightTradie");
-                    container.innerHTML = html;
+                    const containerOptions = {
+                        left: document.getElementById("leftTradie"),
+                        right: document.getElementById("rightTradie"),
+                        top: document.getElementById("topTradie"),
+                        bottom: document.getElementById("bottomTradie")
+                    };
+                    const container = containerOptions[side];
+
+                    const temp = document.createElement("div");
+                    temp.innerHTML = html;
+                    const newCard = temp.firstElementChild;
+
+                    container.replaceChild(newCard, container.firstElementChild);
+                    if (side === "top" || side === "bottom") {
+                        adjustCardHeights();
+                    }
 
                     const idData = container.querySelector(".id-data");
                     const tradieId = idData.dataset.tradieId;
@@ -225,36 +242,68 @@
     });
 
     function bindButtons() {
-       document.querySelectorAll("#selectTradie").forEach(button => {
-          button.addEventListener("click", () => {
-              const card = button.closest(".container");
-              const isLeft = card.id.includes("left");
+        if (!isMobile()) {
+            document.querySelectorAll("#selectTradie").forEach(button => {
+                button.addEventListener("click", () => {
+                    const card = button.closest(".container");
+                    const isLeft = card.id.includes("left");
 
-              const otherCard = document.getElementById(isLeft ? "rightTradieCard" : "leftTradieCard")
-              const idData = otherCard.previousElementSibling
-              const quoteId = idData.dataset.quoteId;
+                    const otherCard = document.getElementById(isLeft ? "rightTradieCard" : "leftTradieCard")
+                    const idData = otherCard.previousElementSibling
+                    const quoteId = idData.dataset.quoteId;
 
-              otherCard.style.transition = "transform 0.6s ease-out, left 0.6s ease-out, right 0.6s ease-out";
+                    otherCard.style.transition = "transform 0.6s ease-out, left 0.6s ease-out, right 0.6s ease-out";
 
-              const side = card.id.includes("left") ? "right" : "left";
-              if (side === "left") {
-                  otherCard.style.transform = "rotate(-25deg)";
-                  otherCard.style.left = `${cardsFlyTo}px`;
-              } else {
-                  otherCard.style.transform = "rotate(25deg)";
-                  otherCard.style.right = `${cardsFlyTo}px`;
-              }
+                    const side = card.id.includes("left") ? "right" : "left";
+                    if (side === "left") {
+                        otherCard.style.transform = "rotate(-25deg)";
+                        otherCard.style.left = `${cardsFlyTo}px`;
+                    } else {
+                        otherCard.style.transform = "rotate(25deg)";
+                        otherCard.style.right = `${cardsFlyTo}px`;
+                    }
 
-              otherCard.addEventListener("transitionend", function handler() {
-                  rejectQuote(side, quoteId);
+                    otherCard.addEventListener("transitionend", function handler() {
+                        rejectQuote(side, quoteId);
 
-                  // cleanup
-                  otherCard.style.transition = "";
-                  otherCard.style.transform = "";
-                  otherCard.removeEventListener("transitionend", handler);
-              });
-          });
-       });
+                        // cleanup
+                        otherCard.style.transition = "";
+                        otherCard.style.transform = "";
+                        otherCard.removeEventListener("transitionend", handler);
+                    });
+                });
+            });
+        } else {
+            document.querySelectorAll("#selectTradie").forEach(button => {
+                button.addEventListener("click", () => {
+                    const card = button.closest(".card-container");
+                    const isTop = card.id.includes("top");
+
+                    const otherCard = document.getElementById(isTop ? "bottomTradieCard" :  "topTradieCard")
+                    const idData = otherCard.previousElementSibling
+                    const quoteId = idData.dataset.quoteId;
+
+                    otherCard.style.transition = "transform 0.6s ease-out";
+
+                    const side = isTop ? "bottom" : "top";
+                    if (side === "top") {
+                        otherCard.style.transform = "translateX(500px) rotate(-25deg)";
+                    } else {
+                        otherCard.style.transform = "translateX(500px) rotate(25deg)";
+                    }
+
+                    otherCard.addEventListener("transitionend", function handler(e) {
+                        if (e.propertyName !== "transform") return;
+                        rejectQuote(side, quoteId);
+
+                        // cleanup
+                        otherCard.style.transform = "";
+                        otherCard.style.transition = "";
+                    }, {once: true});
+                })
+            })
+        }
+
     }
 </script>
 </body>
@@ -269,7 +318,7 @@
     function toggleMobileView() {
         let desktopView = document.querySelector('.desktop-comparison');
         let mobileView = document.querySelector('.mobile-comparison');
-        if (window.innerWidth <= 992 || isTouchDevice()) {
+        if (isMobile()) {
             mobileView.style.display = "block";
             desktopView.style.display = "none";
         } else {
@@ -282,6 +331,11 @@
         return (('ontouchstart' in window) ||
             (navigator.maxTouchPoints > 0) ||
             (navigator.msMaxTouchPoints > 0));
+    }
+
+    function isMobile() {
+        return !!(window.innerWidth <= 992 || isTouchDevice());
+
     }
 
 </script>

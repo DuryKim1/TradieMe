@@ -1,4 +1,4 @@
-<div th:fragment="mobileTradieCard(tradie, quote)">
+<div th:fragment="mobileTradieCard(tradie, quote, isTop)">
   <style>
     .star-rating {
       display: inline-block;
@@ -46,7 +46,8 @@
     }
 
   </style>
-  <div class="card-container">
+  <div class="id-data" th:data-tradie-id="${tradie.getId()}" th:data-quote-id="${quote.getId()}"></div>
+  <div class="card-container" th:id="${isTop} ? 'topTradieCard' : 'bottomTradieCard'">
     <div class="card-flip" id="flipCard">
       <!-- Front Card -->
       <div class="card-front">
@@ -79,7 +80,7 @@
           </div>
 
           <!-- Main action button -->
-          <button class="btn btn-primary btn-lg" >This Tradie</button>
+          <button id="selectTradie" class="btn btn-primary btn-lg" >This Tradie</button>
         </div>
       </div>
 

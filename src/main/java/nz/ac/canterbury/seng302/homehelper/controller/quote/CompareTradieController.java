@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.sql.init.AbstractScriptDatabaseInitializer;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.support.SimpleTriggerContext;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -148,6 +149,7 @@ public class CompareTradieController {
             User user = userService.getUser(principal.getName());
             Quote quote = quoteService.findQuoteById(rejectedQuoteId);
             Job job = quote.getJob();
+            List<String> validSides = List.of("left", "right", "top", "bottom");
             boolean isLeft = side.equals("left");
 
             // verify before updating data
@@ -155,8 +157,8 @@ public class CompareTradieController {
                 String warning = "Job: "+job.getId()+" does not belong to the user: "+user.getEmail();
                 logger.warn(warning);
                 return ResponseEntity.badRequest().body("Error: Invalid data in patch request: "+ warning);
-            } else if (!side.equals("right") && !isLeft) {
-                throw new Exception("Side is not valid (not 'left' or 'right')");
+            } else if (!validSides.contains(side.toLowerCase())) {
+                throw new Exception("Side is not valid (not 'left', 'right', 'top' or 'bottom')");
             }
 
             // update data
@@ -172,6 +174,7 @@ public class CompareTradieController {
     public String getNextTradieCard(@RequestParam List<Long> tradieIds,
                                     @RequestParam List<Long> quoteIds,
                                     @RequestParam String side, Model model) {
+        List<String> mobileCards = List.of("top", "bottom");
         List<User> tradies = new ArrayList<>();
         for (Long tradieId : tradieIds) {
             User user = userService.getUserById(tradieId);
@@ -194,17 +197,25 @@ public class CompareTradieController {
 
         model.addAttribute("tradie", tradie);
         model.addAttribute("quote", quote);
-        if (side.equals("left")) {
-            model.addAttribute("isLeft", true);
-        } else {
-            model.addAttribute("isLeft", false);
-        }
-
-        if (quote != null) {
+        if (!mobileCards.contains(side.toLowerCase())) {
             if (side.equals("left")) {
+                model.addAttribute("isLeft", true);
+            } else {
+                model.addAttribute("isLeft", false);
+            }
+        } else {
+            if (side.equals("top")) {
+                model.addAttribute("isTop", true);
+            } else {
+                model.addAttribute("isTop", false);
+            }
+        }
+        System.out.println(quote.getUser().getFirstName());
+        if (quote != null || tradie != null) {
+            if (!mobileCards.contains(side.toLowerCase())) {
                 return "fragments/tradieCard :: tradieCard";
             } else {
-                return "fragments/tradieCard :: tradieCard";
+                return "fragments/mobileTradieCard :: mobileTradieCard";
             }
         }
 

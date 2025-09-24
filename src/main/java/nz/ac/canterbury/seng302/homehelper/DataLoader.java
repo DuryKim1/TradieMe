@@ -299,42 +299,42 @@ public class DataLoader implements CommandLineRunner {
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "calan@example.com", null, "Quote Description.");
+                        "calan@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
                 quote.setJob(job);
                 quote.setUser(calan);
                 quote.setStatus("Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "luke@example.com", null, "Quote Description.");
+                        "luke@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
                 quote.setJob(job);
                 quote.setUser(luke);
                 quote.setStatus("Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "fergus@example.com", null, "Quote Description.");
+                        "fergus@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
                 quote.setJob(job);
                 quote.setUser(fergus);
                 quote.setStatus("Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "dury@example.com", null, "Quote Description.");
+                        "dury@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
                 quote.setJob(job);
                 quote.setUser(dury);
                 quote.setStatus("Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "alex@example.com", null, "Quote Description.");
+                        "alex@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
                 quote.setJob(job);
                 quote.setUser(alex);
                 quote.setStatus("Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "morgan@example.com", null, "Quote Description.");
+                        "morgan@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
                 quote.setJob(job);
                 quote.setUser(morgan);
                 quote.setStatus("Pending");

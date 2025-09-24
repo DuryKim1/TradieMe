@@ -9,8 +9,14 @@
       font-size: 35px;
       transition: all 0.2s ease;
     }
+
+    .small-star {
+      font-size: 25px !important;
+    }
   </style>
-    <div class="container rounded" style="max-height: 75vh; width: 100%; max-width: 35vw; min-width: 35vw; position: relative;" th:id="${isLeft} ? 'leftTradieCard' : 'rightTradieCard'">
+  <div class="container" style="max-height: 75vh; width: 100%; max-width: 35vw; min-width: 35vw; position: relative;" th:id="${isLeft} ? 'leftTradieCard' : 'rightTradieCard'">
+    <div class="container rounded" style="width: 22vw; padding: 20px; height: 70vh">
+
       <img th:if="${tradie != null and tradie.profilePicture != null}"
            th:src="@{/profileImages/${tradie.profilePicture}}"
            class="border border-2 avatar-large" alt="" loading="lazy"
@@ -20,40 +26,58 @@
            th:src="@{/images/DefaultProfileImage.png}"
            class="border border-2 avatar-large" alt="" loading="lazy"
            style="border: 0px solid #c7c7c7;">
-    <div style="flex-grow:1">
-      <h4 class="display-4" th:text="${tradie != null} ? ${tradie.firstName} + ' ' + ${tradie.lastName}"></h4>
-      <div class="star-rating">
-        <label th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 1} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
-        <label th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 2} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
-        <label th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 3} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
-        <label th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 4} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
-        <label th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 5} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
-      </div>
-      <h6 class="ms-2 mb-2 text-break" th:text="${quote != null} ? '$' + quote.price + ' for ' + quote.workTime + 'h' : ''"></h6>
-      <h6 th:text="${quote != null ? quote.description : ''}"></h6>
-      <h6 th:if="${quote != null and quote.email != null}" th:text="'Email: ' + quote.email"></h6>
-      <h6 th:if="${quote != null and quote.phoneNumber != null}" th:text="'Phone Number: ' + quote.phoneNumber"></h6>
+      <div style="flex-grow:1">
+        <h4 class="display-6" style="margin-bottom: -10px" th:text="${tradie != null} ? ${tradie.firstName} + ' ' + ${tradie.lastName}"></h4>
+        <div class="star-rating">
+          <label class="small-star" th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 1} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
+          <label class="small-star" th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 2} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
+          <label class="small-star" th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 3} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
+          <label class="small-star" th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 4} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
+          <label class="small-star" th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 5} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
+        </div>
 
-      <h6 th:if="${tradie != null and tradie.streetAddress != null}" class="ms-2 mb-2 text-break"
-          th:text="'Address: ' + ${tradie.streetAddress} +
-             ${tradie.suburb != null ? ', ' + tradie.suburb : ''} +
-             ${tradie.city != null ? ', ' + tradie.city : ''} +
-             ${tradie.postcode != null ? ', ' + tradie.postcode : ''} +
-             ${tradie.country != null ? ', ' + tradie.country : ''}">
-      </h6>
+        <div class="d-flex justify-content-center">
+          <h7 th:if="${quote != null and quote.email != null}" th:text="${quote.email}"></h7>
+          <h7 th:if="${quote != null and quote.phoneNumber != null}" th:text="', '+${quote.phoneNumber}"></h7>
+        </div>
+
+        <h6 style="font-size: 10px" th:text="${quote != null ? quote.description : ''}"></h6>
+
+        <div class="container">
+          <div class="row row-cols-2 g-1 text-start">
+            <div class="col" th:text="${tradie.formatRatings()}"></div>
+            <div class="col" th:text="'🗓️ ' + ${tradie.formatAccountAge()}"></div>
+            <div class="col" th:text="'💵 $' + ${quote.price}"></div>
+            <div class="col"th:text="'⚖️ '+ '20' +' completed jobs'"></div> <!-- no done yet -->
+            <div class="col" th:text="'⏱️ ' + ${quote.workTime} + 'h'"></div>
+            <div class="col">➗ 71% efficiency</div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-center" th:if="${tradie != null and tradie.city != null}" style="padding-top: 10px">
+          <img th:src="@{'/icons/location-dot-solid-full.svg'}" class="inline-icon" alt="icon" style="padding-right: 10px"/>
+          <h6 class="mb-0 text-break" th:text="${tradie.city}"></h6>
+        </div>
+
+        <div style="bottom: 0; position: absolute; translate: 3%">
+          <div class="d-flex justify-content-center" style="gap: 5px">
+            <div th:insert="~{fragments/tradieCard :: jobComparePortfolioCard('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
+            <div th:insert="~{fragments/tradieCard :: jobComparePortfolioCard('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
+          </div>
+          <button class="btn btn-primary btn-lg" style="translate: 0 -10px">This Tradie</button>
+        </div>
+      </div>
 
       </div>
-    <div class="d-flex justify-content-center" style="gap: 20px">
-      <div th:insert="~{fragments/tradieCard :: jobComparePortfolioCard('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
-      <div th:insert="~{fragments/tradieCard :: jobComparePortfolioCard('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
     </div>
-    <button class="btn btn-primary btn-lg">This Tradie</button>
   </div>
+  <div >
+
 </div>
 
 <!--This is the job card show on the compare page for a job.-->
 <div th:fragment="jobComparePortfolioCard(jobName, jobType, jobIcon, jobImage)">
-  <div class="rounded container" style="width: 13vw; padding: 0px">
+  <div class="rounded container" style="width: 9vw; padding: 0px">
     <div class="container-overlay">
       <div class="btn icon-picker-btn no-icon job-icon-btn overlay-element disabled" style="opacity: 100%;">
         <img class="job-icon"
@@ -61,13 +85,13 @@
              alt="icon"
              th:style="${jobIcon != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'"/>
       </div>
-      <img class="border border-2 background-element" style="width: 12.9vw; height: auto; border-radius: 5px;"
+      <img class="border border-2 background-element" style="width: 8.9vw; height: auto; border-radius: 5px;"
            th:src="@{${null ?: '/images/RenovationRoomDefault.png'}}"
            alt="Job Image" height="auto" loading="lazy">
     </div>
-    <hr>
+    <hr style="margin-top: -30px; margin-bottom: 3px">
     <h6 class="ms-2 mb-2 text-break" th:text="${jobName}"></h6>
-    <hr>
+    <hr style="margin: 3px">
     <h6 class="ms-2 mb-2 text-break" th:text="'Job Type: ' + ${jobType}"></h6>
   </div>
 </div>

@@ -13,9 +13,9 @@
 <body style="overflow-x: hidden;">
 <div th:replace="~{fragments/header :: header}"></div>
 <div class="desktop-comparison">
-    <div class="flex-wrap rounded container d-flex justify-content-center" style="padding: 5px 5px; width: 55vw">
+    <div class="flex-wrap rounded container d-flex justify-content-center" style="padding: 5px 5px; width: 40vw; margin-bottom: 0">
         <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
-        <h3 class="display-3 text-center" th:text="'For: ' + ${job.getName()}"></h3>
+        <h3 class="display-5 text-center" th:text="${job.getName()}"></h3>
     </div>
     <div class="container-fluid text-center">
         <div class="d-flex justify-content-center gap-lg-5">
@@ -65,7 +65,7 @@
     const csrfHeader = `[[${_csrf.headerName}]]`;
     const pagePosOffsetRatio = 0.15;
     const rightCardShift = 0.38;
-    const angleScalar = 3;
+    const angleScalar = 1;
     const angleRejectionThreshold = 20; // degrees
     const leftCard = document.getElementById("leftTradieCard");
     const rightCard = document.getElementById("rightTradieCard");

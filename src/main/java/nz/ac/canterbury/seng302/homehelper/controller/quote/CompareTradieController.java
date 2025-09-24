@@ -175,6 +175,14 @@ public class CompareTradieController {
         }
     }
 
+    /**
+     * Gets the next tradie card fragment for the compare tradies page
+     * @param tradieIds All the remaining tradie Ids for a given job
+     * @param quoteIds All the remaining quote Ids for a given job
+     * @param side The side of the page the quote is for, left or right for desktop, top or bottom for mobile
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @return A tradie card fragment
+     */
     @GetMapping("/get-next-tradie")
     public String getNextTradieCard(@RequestParam List<Long> tradieIds,
                                     @RequestParam List<Long> quoteIds,

@@ -380,6 +380,15 @@ public class RenovationDetailsController {
         return "redirect:" + request.getHeader("Referer");
     }
 
+    /**
+     * Adds a submitted image to a renovation record room if it is a valid image
+     * @param recordId ID of the renovation record
+     * @param roomId ID of the room
+     * @param submittedFile The file which the user has submitted
+     * @param redirectAttributes Attributes that are set after the page is redirected
+     * @param request Link requester to find the prev link
+     * @return redirect to the renovation/job details page
+     */
     @PostMapping("/add-room-image")
     public String addRoomImage(
             @RequestParam(name = "recordId") Long recordId,
@@ -392,7 +401,7 @@ public class RenovationDetailsController {
         RenovationRecord record = renovationRecordService.getRecordById(recordId);
         Room room = record.getRooms().stream().filter(r -> r.getId().equals(roomId)).findFirst().get();
 
-        try{
+        try {
             imageService.validateImage(submittedFile);
             imageService.saveRoomImage(submittedFile, room);
             renovationRecordService.addRenovationRecord(record);

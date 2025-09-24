@@ -106,7 +106,6 @@
                                         </div>
                                         <form th:if="${job.getImageFilenames().size() < 5}" th:id="'imageForm'+${job.getId()}" th:action="@{/add-job-image}"
                                               method="post" enctype="multipart/form-data">
-                                            <input type="hidden" name="actionType" value="updatePicture" th:name="actionType">
                                             <input type="hidden" th:name="jobId" th:value="*{job.getId()}">
                                             <input type="file" name="file" th:jobId="${job.getId()}" onchange="submitImageForm(this)" class="form-control"
                                                    th:name="submittedFile" aria-label="file example" th:id="'profileImage' + ${job.getId()}" required>

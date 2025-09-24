@@ -101,6 +101,12 @@ public class ImageService {
         jobService.addJob(job);
     }
 
+    /**
+     * Saves the image that a user has uploaded for a job
+     * @param file The image to save
+     * @param room The room to save the image to
+     * @throws IOException In the case that there is an error with retrieving or saving the file
+     */
     public void saveRoomImage(MultipartFile file, Room room) throws IOException {
         String uniqueFileName = "room" + room.getId().toString() + file.getOriginalFilename();
 

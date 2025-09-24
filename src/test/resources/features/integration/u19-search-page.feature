@@ -1,3 +1,5 @@
+@SearchPage
+
 Feature: U19 - As Inaya, I want to be able to make my renovation record public so that I can share my progress with other.
   Scenario: AC1 - On the renovation record details page, I can set a renovation record to public
     Given I have created a renovation record with public status set to "false"

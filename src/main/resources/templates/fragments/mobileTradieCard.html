@@ -56,26 +56,32 @@
           <button type="button" class="btn btn-outline-secondary btn-sm position-absolute top-0 start-0 m-2" onclick="flipCard(this)">Portfolio</button>
 
           <!-- Profile image -->
-          <img th:src="@{${tradie.getProfilePicture() != null ? '/profileImages/' + tradie.getProfilePicture() : '/images/DefaultProfileImage.png'}}"
+          <img th:if="${tradie != null and tradie.profilePicture != null}"
+               th:src="@{/profileImages/${tradie.profilePicture}}"
                class="border border-2 avatar-large" alt="" loading="lazy"
-               style="border: 0 solid #c7c7c7;">
+               style="border: 0px solid #c7c7c7;">
+
+          <img th:if="${tradie == null or tradie.profilePicture == null}"
+               th:src="@{/images/DefaultProfileImage.png}"
+               class="border border-2 avatar-large" alt="" loading="lazy"
+               style="border: 0px solid #c7c7c7;">
 
           <div style="flex-grow:1; margin-top: 1rem;">
             <!-- Name -->
-            <h4 class="display-4" th:text="${tradie.getFirstName()} + ' ' + ${tradie.getLastName()}"></h4>
+            <h4 class="display-4" th:text="${tradie != null} ? ${tradie.firstName} + ' ' + ${tradie.lastName}"></h4>
 
             <!-- Star rating -->
             <div class="star-rating">
-              <label th:style="${tradie.getAverageRating() >= 1} ? 'color: #ffc107;'">★</label>
-              <label th:style="${tradie.getAverageRating() >= 2} ? 'color: #ffc107;'">★</label>
-              <label th:style="${tradie.getAverageRating() >= 3} ? 'color: #ffc107;'">★</label>
-              <label th:style="${tradie.getAverageRating() >= 4} ? 'color: #ffc107;'">★</label>
-              <label th:style="${tradie.getAverageRating() >= 5} ? 'color: #ffc107;'">★</label>
+              <label th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 1} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
+              <label th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 2} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
+              <label th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 3} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
+              <label th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 4} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
+              <label th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 5} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
             </div>
 
             <!-- Quote details -->
-            <h6 class="ms-2 mb-2 text-break" th:text="'$'+${quote.getPrice()}+' for ' + ${quote.getWorkTime()}+'h'"></h6>
-            <h6 class="ms-2 mb-2 text-break" th:text="${quote.getDescription()}"></h6>
+            <h6 class="ms-2 mb-2 text-break" th:text="${quote != null} ? '$' + quote.price + ' for ' + quote.workTime + 'h' : ''"></h6>
+            <h6 class="ms-2 mb-2 text-break" th:text="${quote != null ? quote.description : ''}"></h6>
           </div>
 
           <!-- Main action button -->

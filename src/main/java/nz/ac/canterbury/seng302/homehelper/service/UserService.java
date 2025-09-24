@@ -14,7 +14,10 @@ import org.springframework.stereotype.Service;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Service class for User, defined by the @link{Service} annotation.
@@ -496,5 +499,32 @@ public class UserService {
                 } catch (NullPointerException e) {return false;}})
                 .map(job -> new MapMarker(job.getName(), job.getId(), new MapPosition(job.getRenovationRecord().getLatitude(), job.getRenovationRecord().getLongitude())))
                 .toList();
+    }
+
+
+
+    public double getUsersWorkEfficiency(Long userId) {
+        List<Job> completedJobs = getCompletedJobsUserHasWorkedOn(userId).stream()
+                .filter(j -> j.getCompletedTimestamp() != null)
+                .toList();
+        if (completedJobs.isEmpty()) return 0.0;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        double totalEfficiency = 0;
+        int count = 0;
+        for (Job job : completedJobs) {
+            LocalDate startDate = LocalDate.parse(job.getStartDate(), formatter);
+            LocalDate dueDate = LocalDate.parse(job.getDueDate(), formatter);
+            LocalDate completedDate = job.getCompletedTimestamp();
+            long plannedDays = ChronoUnit.DAYS.between(startDate, dueDate);
+            long actualDays = ChronoUnit.DAYS.between(startDate, completedDate);
+            if (actualDays <= 0) continue;
+            if (plannedDays <= 0) plannedDays = 1;
+
+            double efficiencyRatio = (double) actualDays / plannedDays;
+            totalEfficiency += efficiencyRatio;
+            count++;
+        }
+        if (count == 0) return 0.0;
+        return (totalEfficiency / count);
     }
 }

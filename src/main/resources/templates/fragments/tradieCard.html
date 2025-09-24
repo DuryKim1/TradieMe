@@ -15,7 +15,7 @@
         }
     </style>
     <div class="container" style="max-height: 75vh; width: 100%; max-width: 35vw; min-width: 35vw; position: relative;" th:id="${isLeft} ? 'leftTradieCard' : 'rightTradieCard'">
-        <div class="container rounded" style="width: 22vw; padding: 20px; height: 70vh">
+        <div class="container rounded" style="width: 24vw; padding: 25px; height: 70vh">
             <img th:src="@{${tradie.getProfilePicture() != null ? '/profileImages/' + tradie.getProfilePicture() : '/images/DefaultProfileImage.png'}}"
                  class="border border-2 avatar-large" alt="" loading="lazy" style="border: 0px solid #c7c7c7;">
             <div style="flex-grow:1">
@@ -40,19 +40,19 @@
                         <div class="col" th:text="${tradie.formatRatings()}"></div>
                         <div class="col" th:text="'🗓️ ' + ${tradie.formatAccountAge()}"></div>
                         <div class="col" th:text="'💵 $' + ${quote.price}"></div>
-                        <div class="col"th:text="'⚖️ '+ ${userService.getCompletedJobsUserHasWorkedOn(tradie.getId()).size()} +' completed jobs'"></div> <!-- no done yet -->
+                        <div class="col"th:text="'⚖️ '+ ${userService.getCompletedJobsUserHasWorkedOn(tradie.getId()).size()} +' completed jobs'"></div>
                         <div class="col" th:text="'⏱️ ' + ${quote.workTime} + 'h'"></div>
-                        <div class="col">➗ 71% efficiency</div>
+                        <div class="col" th:text="'➗ '+ ${userService.getUsersWorkEfficiency(tradie.getId()) * 100}+'% efficiency'"></div>
                     </div>
                 </div>
 
-                <div class="d-flex align-items-center justify-content-center" th:if="${tradie != null and tradie.city != null}" style="padding-top: 10px">
+                <div class="d-flex align-items-center justify-content-center" th:if="${tradie != null and tradie.city != null}" style="padding-top: 5px">
                     <img th:src="@{'/icons/location-dot-solid-full.svg'}" class="inline-icon" alt="icon" style="padding-right: 10px"/>
                     <h6 class="mb-0 text-break" th:text="${tradie.city}"></h6>
                 </div>
 
                 <div style="bottom: 0; position: absolute; translate: 3%">
-                    <div class="d-flex justify-content-center" style="gap: 10px">
+                    <div class="d-flex justify-content-center" style="gap: 20px">
                         <div th:insert="~{fragments/tradieCard :: jobComparePortfolioCard('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
                         <div th:insert="~{fragments/tradieCard :: jobComparePortfolioCard('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
                     </div>

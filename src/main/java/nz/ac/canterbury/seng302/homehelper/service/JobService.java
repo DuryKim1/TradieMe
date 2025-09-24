@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.IntStream;
@@ -251,6 +252,9 @@ public class JobService {
      */
     public void editJobStatus(Job job, String newStatus) {
         job.setStatus(newStatus);
+        if (Objects.equals(newStatus, "Completed")) {
+            job.setCompletedTimestamp(LocalDate.now());
+        }
         jobRepository.save(job);
     }
 

@@ -385,6 +385,7 @@ public class DataLoader implements CommandLineRunner {
             dueDate = calendar.getTime();
             dateSeparatedInDays = 0;
             int numberOfCompletedJobsInPortfolio = 4;
+            int numberOfCompletedJobs = 20;
             for (int i = 1; i <= 95; i++) {
                 calendar.setTime(startDate);
                 calendar.add(Calendar.DATE, dateSeparatedInDays);
@@ -405,7 +406,12 @@ public class DataLoader implements CommandLineRunner {
                         "john@example.com", "123456", "Quote");
                 quote.setJob(job);
                 quote.setUser(john);
-                quote.setStatus("Accepted");
+                if (numberOfCompletedJobs > 0) {
+                    quote.setStatus("Accepted");
+                    numberOfCompletedJobs--;
+                } else {
+                    quote.setStatus("Pending");
+                }
                 quoteService.addQuote(quote);
 
 

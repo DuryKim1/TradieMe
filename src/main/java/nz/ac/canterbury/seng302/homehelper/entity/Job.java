@@ -4,6 +4,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,6 +69,9 @@ public class Job {
     @CollectionTable(name = "job_image_filenames", joinColumns = @JoinColumn(name = "job_id"))
     @Column
     private List<String> imageFilenames = new ArrayList<>();
+
+    @Column
+    private LocalDate completedTimestamp;
 
     /**
      * JPA required no-args constructor
@@ -185,4 +189,12 @@ public class Job {
     public void addImageFilename(String imageFilename) {this.imageFilenames.add(imageFilename);}
 
     public void removeImageFilename(String imageFilename) {this.imageFilenames.remove(imageFilename);}
+
+    public LocalDate getCompletedTimestamp() {
+        return completedTimestamp;
+    }
+
+    public void setCompletedTimestamp(LocalDate completedTimestamp) {
+        this.completedTimestamp = completedTimestamp;
+    }
 }

@@ -501,8 +501,20 @@ public class UserService {
                 .toList();
     }
 
-
-
+    /**
+     * Calculates the average work efficiency of a user across all their completed jobs. Jobs without a completion timestamp are ignored.
+     * <p>
+     * Efficiency is measured as the ratio of the actual time taken to complete a job
+     * versus the planned time (from start date to due date). A ratio of:
+     * <ul>
+     *   <li><b>1.0</b> means the job was completed exactly on time.</li>
+     *   <li><b>&lt; 1.0</b> means the job was completed faster than planned.</li>
+     *   <li><b>&gt; 1.0</b> means the job took longer than planned.</li>
+     * </ul>
+     *
+     * @param userId the id of the user
+     * @return the average efficiency ratio
+     */
     public double getUsersWorkEfficiency(Long userId) {
         List<Job> completedJobs = getCompletedJobsUserHasWorkedOn(userId).stream()
                 .filter(j -> j.getCompletedTimestamp() != null)

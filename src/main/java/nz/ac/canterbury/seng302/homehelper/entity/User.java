@@ -465,16 +465,12 @@ public class User {
         if (receivedRatings == null || receivedRatings.isEmpty()) {
             return "⭐ No ratings yet";
         }
-        // Calculate average
         double average = receivedRatings.stream()
                 .mapToInt(Rating::getRating)
                 .average()
                 .orElse(0.0);
-        // Count total
         int total = receivedRatings.size();
-        // Format average with 1 decimal place
         DecimalFormat avgFormat = new DecimalFormat("#.0");
-        // Format total with commas (e.g. 2,321)
         NumberFormat countFormat = NumberFormat.getIntegerInstance();
         return "⭐ " + avgFormat.format(average) + " (" + countFormat.format(total) + ")";
     }

@@ -19,8 +19,8 @@
     </div>
     <div class="container-fluid text-center">
         <div class="d-flex justify-content-center gap-lg-5">
-            <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1}, true)}"></div>
-            <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2}, false)}"></div>
+            <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1}, true, ${userService})}"></div>
+            <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2}, false, ${userService})}"></div>
         </div>
     </div>
 </div>

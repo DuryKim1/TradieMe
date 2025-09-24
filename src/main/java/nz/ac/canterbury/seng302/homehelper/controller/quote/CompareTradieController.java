@@ -91,6 +91,7 @@ public class CompareTradieController {
             model.addAttribute("quote1", quote1);
             model.addAttribute("tradie2", tradie2);
             model.addAttribute("quote2", quote2);
+            model.addAttribute("userService", userService);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }

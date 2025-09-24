@@ -74,7 +74,10 @@ public class CompareTradieControllerTest {
         quote2.setId(2L);
         quote2.setUser(quote2Sender);
         quote2.setJob(testJob);
-        testJob.setQuotes(List.of(quote1, quote2));
+        List<Quote> quotes = new ArrayList<>();
+        quotes.add(quote1);
+        quotes.add(quote2);
+        testJob.setQuotes(quotes);
 
         controller = new CompareTradieController(jobService, renovationRecordService, userService, quoteService);
     }
@@ -137,7 +140,7 @@ public class CompareTradieControllerTest {
         ResponseEntity<?> response = controller.rejectTradie(model, principal, "not left or right", quote1.getId());
 
         verify(quoteService, times(0)).rejectQuote(quote1);
-        Assertions.assertTrue(Objects.requireNonNull(response.getBody()).toString().contains("Side is not valid (not 'left' or 'right')"));
+        Assertions.assertTrue(Objects.requireNonNull(response.getBody()).toString().contains("Side is not valid (not 'left', 'right', 'top' or 'bottom')"));
         Assertions.assertTrue(response.getStatusCode().is4xxClientError());
     }
 

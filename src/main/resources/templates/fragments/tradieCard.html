@@ -14,12 +14,16 @@
             font-size: 25px !important;
         }
     </style>
-    <div class="container" style="max-height: 75vh; width: 100%; max-width: 35vw; min-width: 35vw; position: relative;" th:id="${isLeft} ? 'leftTradieCard' : 'rightTradieCard'">
+    <div class="container id-data"
+         style="max-height: 75vh; width: 100%; max-width: 35vw; min-width: 35vw; position: relative;"
+         th:attr="data-tradie-id=${tradie != null ? tradie.id : ''},
+              data-quote-id=${quote != null ? quote.id : ''}"
+         th:id="${isLeft} ? 'leftTradieCard' : 'rightTradieCard'">
         <div class="container rounded" style="width: 24vw; padding: 25px; height: 70vh">
             <img th:src="@{${tradie.getProfilePicture() != null ? '/profileImages/' + tradie.getProfilePicture() : '/images/DefaultProfileImage.png'}}"
-                 class="border border-2 avatar-large" alt="" loading="lazy" style="border: 0px solid #c7c7c7;">
+                 class="border border-2 avatar-large" alt="" loading="lazy" style="border: 0 solid #c7c7c7;">
             <div style="flex-grow:1">
-                <h4 class="display-6" style="margin-bottom: -10px" th:text="${tradie != null} ? ${tradie.firstName} + ' ' + ${tradie.lastName}"></h4>
+                <h4 class="" style="margin-bottom: -10px" th:text="${tradie != null} ? ${tradie.firstName} + ' ' + ${tradie.lastName}"></h4>
                 <div class="star-rating">
                     <label class="small-star" th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 1} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
                     <label class="small-star" th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 2} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
@@ -29,8 +33,8 @@
                 </div>
 
                 <div class="d-flex justify-content-center">
-                    <h7 th:if="${quote != null and quote.email != null}" th:text="${quote.email}"></h7>
-                    <h7 th:if="${quote != null and quote.phoneNumber != null}" th:text="', '+${quote.phoneNumber}"></h7>
+                    <p>📧 <span th:text="${quote != null && quote.email != null ? quote.email : 'No email provided'}"></span></p>
+                    <p th:if="${quote != null && quote.phoneNumber != null}">📱 <span th:text="${quote.phoneNumber}"></span></p>
                 </div>
 
                 <h6 style="font-size: 13px" th:text="${quote != null ? quote.description : ''}"></h6>
@@ -40,7 +44,7 @@
                         <div class="col" th:text="${tradie.formatRatings()}"></div>
                         <div class="col" th:text="'🗓️ ' + ${tradie.formatAccountAge()}"></div>
                         <div class="col" th:text="'💵 $' + ${quote.price}"></div>
-                        <div class="col"th:text="'⚖️ '+ ${userService.getCompletedJobsUserHasWorkedOn(tradie.getId()).size()} +' completed jobs'"></div>
+                        <div class="col" th:text="'⚖️ '+ ${userService.getCompletedJobsUserHasWorkedOn(tradie.getId()).size()} +' jobs'"></div>
                         <div class="col" th:text="'⏱️ ' + ${quote.workTime} + 'h'"></div>
                         <div class="col" th:text="'➗ '+ ${userService.getUsersWorkEfficiency(tradie.getId()) * 100}+'% efficiency'"></div>
                     </div>
@@ -56,7 +60,7 @@
                         <div th:insert="~{fragments/tradieCard :: jobComparePortfolioCard('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
                         <div th:insert="~{fragments/tradieCard :: jobComparePortfolioCard('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
                     </div>
-                    <button class="btn btn-primary btn-lg" style="translate: 0 -10px">This Tradie</button>
+                    <button id="selectTradie" class="btn btn-primary btn-lg" style="translate: 0 -10px">This Tradie</button>
                 </div>
             </div>
 
@@ -69,7 +73,7 @@
 
 <!--This is the job card show on the compare page for a job.-->
 <div th:fragment="jobComparePortfolioCard(jobName, jobType, jobIcon, jobImage)">
-    <div class="rounded container" style="width: 9vw; padding: 0px">
+    <div class="rounded container" style="width: 9vw; padding: 0">
         <div class="container-overlay">
             <div class="btn icon-picker-btn no-icon job-icon-btn overlay-element disabled" style="opacity: 100%;">
                 <img class="job-icon"

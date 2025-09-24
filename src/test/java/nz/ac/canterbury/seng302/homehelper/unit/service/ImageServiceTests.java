@@ -6,7 +6,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ImageService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -16,6 +15,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -81,5 +82,18 @@ public class ImageServiceTests {
         Path filePath = uploadPath.resolve(uniqueFileName);
         assertFalse(Files.exists(filePath));
         assertFalse(job.getImageFilenames().contains(uniqueFileName));
+    }
+
+    @Test
+    void addImage_5ImagesExist_ExceptionThrown() {
+        Job job = new Job("Job", "Job", null, null);
+        job.setId(1L);
+        List<String> filenames = Arrays.asList("image1", "image2", "image3", "image4", "image5");
+        job.setImageFilenames(filenames);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            imageService.checkJobImageCount(job);
+        }, "You cannot have more than 5 images per job");
+
     }
 }

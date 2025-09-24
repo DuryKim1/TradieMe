@@ -12,6 +12,7 @@
 </head>
 <body style="overflow-x: hidden;">
 <div th:replace="~{fragments/header :: header}"></div>
+<div id="fetchData" th:attr="data-tradie-ids=${tradieIds}, data-quote-ids=${quoteIds}"></div>
 <div class="desktop-comparison">
     <div class="flex-wrap rounded container d-flex justify-content-center" style="padding: 5px 5px; width: 55vw">
         <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
@@ -19,8 +20,12 @@
     </div>
     <div class="container-fluid text-center">
         <div class="d-flex justify-content-center gap-lg-5">
-            <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1}, true, ${userService})}"></div>
-            <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2}, false, ${userService})}"></div>
+            <div id="leftTradie">
+                <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1}, true, ${userService})}"></div>
+            </div>
+            <div id="rightTradie">
+                <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2}, false, ${userService})}"></div>
+            </div>
         </div>
     </div>
 </div>
@@ -31,9 +36,13 @@
     </div>
     <div class="text-center">
         <div class="justify-content-center">
-            <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie1}, ${quote1})}"></div>
+            <div id="topTradie">
+                <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie1}, ${quote1}, true)}"></div>
+            </div>
             <div class="mb-5"></div>
-            <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie2}, ${quote2})}"></div>
+            <div id="bottomTradie">
+                <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie2}, ${quote2}, false)}"></div>
+            </div>
         </div>
     </div>
 </div>
@@ -42,7 +51,6 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Accept Last Tradie</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 Do you want to accept the last tradie?
@@ -60,99 +68,107 @@
 
 <script>
     // setup constants for the swiping functionality
-    const cardsFlyTo = -1500;
     const csrfToken = `[[${_csrf.token}]]`;
     const csrfHeader = `[[${_csrf.headerName}]]`;
-    const pagePosOffsetRatio = 0.15;
-    const rightCardShift = 0.38;
-    const angleScalar = 3;
-    const angleRejectionThreshold = 20; // degrees
-    const leftCard = document.getElementById("leftTradieCard");
-    const rightCard = document.getElementById("rightTradieCard");
-    // setup variables for the swiping functionality
-    let isDraggingLeft = false;
-    let isDraggingRight = false;
-    let offsetLeftX, offsetRightX;
-    let xMaxRatio = leftCard.getBoundingClientRect().left / window.innerWidth;
-    let xMax = window.innerWidth * xMaxRatio;
-    // !!! Sets the positions of the cards. This will be important if you try to change spacings.
-    leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
-    rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
-    // animations of cards
-    leftCard.style.transition = 'left 0.3s ease, transform 0.3s ease';
-    rightCard.style.transition = 'right 0.3s ease, transform 0.3s ease';
-    // !!! Sets the positions of the cards. This will be important if you try to change spacings.
-    window.addEventListener('resize', () => {
-        xMax = window.innerWidth * xMaxRatio;
+    const cardsFlyTo = -1500;
+
+    function setUpCards() {
+        // setup constants for the swiping functionality
+        const pagePosOffsetRatio = 0.15;
+        const rightCardShift = 0.38;
+        const angleScalar = 3;
+        const angleRejectionThreshold = 20; // degrees
+        const leftCard = document.getElementById("leftTradieCard");
+        const rightCard = document.getElementById("rightTradieCard");
+        const quote1Id = leftCard.parentElement.querySelector(".id-data").dataset.quoteId;
+        const quote2Id = rightCard.parentElement.querySelector(".id-data").dataset.quoteId;
+
+        // setup variables for the swiping functionality
+        let isDraggingLeft = false;
+        let isDraggingRight = false;
+        let offsetLeftX, offsetRightX;
+        let xMaxRatio = leftCard.getBoundingClientRect().left / window.innerWidth;
+        let xMax = window.innerWidth * xMaxRatio;
+        // !!! Sets the positions of the cards. This will be important if you try to change spacings.
         leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
         rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
-    });
+        // animations of cards
+        leftCard.style.transition = 'left 0.3s ease, transform 0.3s ease';
+        rightCard.style.transition = 'right 0.3s ease, transform 0.3s ease';
+        // !!! Sets the positions of the cards. This will be important if you try to change spacings.
+        window.addEventListener('resize', () => {
+            xMax = window.innerWidth * xMaxRatio;
+            leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+            rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+        });
 
-    // LEFT CARD
-    leftCard.addEventListener('mousedown', (e) => {
-        isDraggingLeft = true;
-        offsetLeftX = e.clientX - leftCard.getBoundingClientRect().left;
-        leftCard.style.transition = 'none'; // Disable transition during drag
-        leftCard.style.cursor = 'grabbing';
-    });
-    document.addEventListener('mousemove', (e) => {
-        if (!isDraggingLeft) return;
-        document.body.style.userSelect = 'none';
-        const newX = e.clientX - xMax - offsetLeftX;
-        const maxLeft = xMax - pagePosOffsetRatio * window.innerWidth;
-        const diffRatio = (newX - maxLeft)/ maxLeft;
-        let rotationAngle = -angleScalar * (diffRatio > 0 ? diffRatio : 0);
-        leftCard.style.left = newX < maxLeft ? `${newX}px` : `${maxLeft}px`;
-        leftCard.style.transform = `rotate(${rotationAngle}deg)`;
-    });
+        // LEFT CARD
+        leftCard.addEventListener('mousedown', (e) => {
+            isDraggingLeft = true;
+            offsetLeftX = e.clientX - leftCard.getBoundingClientRect().left;
+            leftCard.style.transition = 'none'; // Disable transition during drag
+            leftCard.style.cursor = 'grabbing';
+        });
+        document.addEventListener('mousemove', (e) => {
+            if (!isDraggingLeft) return;
+            document.body.style.userSelect = 'none';
+            const newX = e.clientX - xMax - offsetLeftX;
+            const maxLeft = xMax - pagePosOffsetRatio * window.innerWidth;
+            const diffRatio = (newX - maxLeft)/ maxLeft;
+            let rotationAngle = -angleScalar * (diffRatio > 0 ? diffRatio : 0);
+            leftCard.style.left = newX < maxLeft ? `${newX}px` : `${maxLeft}px`;
+            leftCard.style.transform = `rotate(${rotationAngle}deg)`;
+        });
 
-    // RIGHT CARD
-    rightCard.addEventListener('mousedown', (e) => {
-        isDraggingRight = true;
-        offsetRightX = e.clientX - rightCard.getBoundingClientRect().left;
-        rightCard.style.transition = 'none'; // Disable transition during drag
-        rightCard.style.cursor = 'grabbing';
-    });
-    document.addEventListener('mousemove', (e) => {
-        if (!isDraggingRight) return;
-        document.body.style.userSelect = 'none';
-        const newRight = e.clientX - offsetRightX - xMax - rightCardShift * window.innerWidth;
-        const maxRight = xMax - pagePosOffsetRatio * window.innerWidth;
-        const diffRatio = (newRight - maxRight)/ maxRight;
-        let rotationAngle = -angleScalar * (diffRatio < 0 ? diffRatio : 0);
-        rightCard.style.right = -newRight < maxRight ? `${-newRight}px` : `${maxRight}px`;
-        rightCard.style.transform = `rotate(${rotationAngle}deg)`;
-    });
+        // RIGHT CARD
+        rightCard.addEventListener('mousedown', (e) => {
+            isDraggingRight = true;
+            offsetRightX = e.clientX - rightCard.getBoundingClientRect().left;
+            rightCard.style.transition = 'none'; // Disable transition during drag
+            rightCard.style.cursor = 'grabbing';
+        });
+        document.addEventListener('mousemove', (e) => {
+            if (!isDraggingRight) return;
+            document.body.style.userSelect = 'none';
+            const newRight = e.clientX - offsetRightX - xMax - rightCardShift * window.innerWidth;
+            const maxRight = xMax - pagePosOffsetRatio * window.innerWidth;
+            const diffRatio = (newRight - maxRight)/ maxRight;
+            let rotationAngle = -angleScalar * (diffRatio < 0 ? diffRatio : 0);
+            rightCard.style.right = -newRight < maxRight ? `${-newRight}px` : `${maxRight}px`;
+            rightCard.style.transform = `rotate(${rotationAngle}deg)`;
+        });
 
-    // MOUSE RELEASE RESET CARD POSITIONS
-    document.addEventListener('mouseup', () => {
-        if (isDraggingLeft) {
-            let angle = getRotationAngle(leftCard);
-            if (angle <= 360 - angleRejectionThreshold && angle !== 0) {
-                rejectQuote("left", `[[${quote1.getId()}]]`);
-                leftCard.style.left = `${cardsFlyTo}px`;
-            } else {
-                leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
-                leftCard.style.transform = `rotate(0deg)`;
+        // MOUSE RELEASE RESET CARD POSITIONS
+        document.addEventListener('mouseup', () => {
+            if (isDraggingLeft) {
+                let angle = getRotationAngle(leftCard);
+                if (angle <= 360 - angleRejectionThreshold && angle !== 0) {
+                    rejectQuote("left", quote1Id);
+                    leftCard.style.left = `${cardsFlyTo}px`;
+                } else {
+                    leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+                    leftCard.style.transform = `rotate(0deg)`;
+                }
+                isDraggingLeft = false;
+                leftCard.style.transition = 'left 0.3s ease, transform 0.3s ease';
+                leftCard.style.cursor = 'grab';
             }
-            isDraggingLeft = false;
-            leftCard.style.transition = 'left 0.3s ease, transform 0.3s ease';
-            leftCard.style.cursor = 'grab';
-        }
-        if (isDraggingRight) {
-            if (getRotationAngle(rightCard) > angleRejectionThreshold) {
-                rejectQuote("right", `[[${quote2.getId()}]]`);
-                rightCard.style.right = `${cardsFlyTo}px`;
-            } else {
-                rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
-                rightCard.style.transform = `rotate(0deg)`;
+            if (isDraggingRight) {
+                if (getRotationAngle(rightCard) > angleRejectionThreshold) {
+                    rejectQuote("right", quote2Id);
+                    rightCard.style.right = `${cardsFlyTo}px`;
+                } else {
+                    rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
+                    rightCard.style.transform = `rotate(0deg)`;
+                }
+                isDraggingRight = false;
+                rightCard.style.transition = 'right 0.3s ease, transform 0.3s ease';
+                rightCard.style.cursor = 'grab';
             }
-            isDraggingRight = false;
-            rightCard.style.transition = 'right 0.3s ease, transform 0.3s ease';
-            rightCard.style.cursor = 'grab';
-        }
-        document.body.style.userSelect = '';
-    });
+            document.body.style.userSelect = '';
+        });
+    }
+
 
     // Chatgpt helped write this. A function that gets the rotated angle of a card.
     // this is important because we will use the angle as a threshold for quote rejection.
@@ -185,9 +201,10 @@
                 return response.json();
             })
             .then(data => {
+                loadNextTradie(side);
                 console.log("Quote rejected:", data.quoteId);
                 console.log("Quotes remaining", data.remainingQuotes);
-                if (data.remainingQuotes == 1) {
+                if (data.remainingQuotes === 1) {
                     const modalEl = document.getElementById("acceptLastTradie");
                     if (modalEl) {
                         const modal = new bootstrap.Modal(modalEl);
@@ -199,6 +216,117 @@
             .catch(error => {
                 console.error("Error rejecting quote:", error.message);
             });
+    }
+
+    function loadNextTradie(side) {
+        let tradieIds = JSON.parse(document.getElementById("fetchData").dataset.tradieIds);
+        let quoteIds = JSON.parse(document.getElementById("fetchData").dataset.quoteIds);
+        if (tradieIds.length > 0 && quoteIds.length > 0) {
+            fetch(`/get-next-tradie?tradieIds=${tradieIds}&quoteIds=${quoteIds}&side=${side}`)
+                .then(response => response.text())
+                .then(html => {
+                    const containerOptions = {
+                        left: document.getElementById("leftTradie"),
+                        right: document.getElementById("rightTradie"),
+                        top: document.getElementById("topTradie"),
+                        bottom: document.getElementById("bottomTradie")
+                    };
+                    const container = containerOptions[side];
+
+                    const temp = document.createElement("div");
+                    temp.innerHTML = html;
+                    const newCard = temp.firstElementChild;
+
+                    container.replaceChild(newCard, container.firstElementChild);
+                    if (side === "top" || side === "bottom") {
+                        adjustCardHeights();
+                    }
+
+                    const idData = container.querySelector(".id-data");
+                    const tradieId = idData.dataset.tradieId;
+                    const quoteId = idData.dataset.quoteId;
+
+                    let indexT = tradieIds.indexOf(parseInt(tradieId));
+                    if (indexT > -1) {
+                        tradieIds.splice(indexT, 1);
+                    }
+
+                    let indexQ = quoteIds.indexOf(parseInt(quoteId));
+                    if (indexQ > -1) {
+                        quoteIds.splice(indexQ, 1);
+                    }
+                    document.getElementById("fetchData").dataset.tradieIds = JSON.stringify(tradieIds);
+                    document.getElementById("fetchData").dataset.quoteIds = JSON.stringify(quoteIds);
+                    setUpCards();
+                    bindButtons();
+                })
+                .catch(err => console.error("Error loading tradie", err))
+        }
+    }
+
+    window.addEventListener("load", function () {
+        setUpCards();
+        bindButtons();
+    });
+
+    function bindButtons() {
+        if (!isMobile()) {
+            document.querySelectorAll("#selectTradie").forEach(button => {
+                button.onclick = () => {
+                    const card = button.closest(".container");
+                    const isLeft = card.id.includes("left");
+
+                    const otherCard = document.getElementById(isLeft ? "rightTradieCard" : "leftTradieCard")
+                    const idData = otherCard.previousElementSibling
+                    const quoteId = idData.dataset.quoteId;
+
+                    otherCard.style.transition = "transform 0.6s ease-out, left 0.6s ease-out, right 0.6s ease-out";
+
+                    const side = card.id.includes("left") ? "right" : "left";
+                    if (side === "left") {
+                        otherCard.style.transform = "rotate(-25deg)";
+                        otherCard.style.left = `${cardsFlyTo}px`;
+                    } else {
+                        otherCard.style.transform = "rotate(25deg)";
+                        otherCard.style.right = `${cardsFlyTo}px`;
+                    }
+
+                    const duration = 600;
+                    setTimeout(() => {
+                        rejectQuote(side, quoteId);
+                        otherCard.style.transform = "";
+                        otherCard.style.transition = "";
+                    }, duration);
+                };
+            });
+        } else {
+            document.querySelectorAll("#selectTradie").forEach(button => {
+                button.onclick = () => {
+                    const card = button.closest(".card-container");
+                    const isTop = card.id.includes("top");
+
+                    const otherCard = document.getElementById(isTop ? "bottomTradieCard" :  "topTradieCard")
+                    const idData = otherCard.previousElementSibling
+                    const quoteId = idData.dataset.quoteId;
+
+                    otherCard.style.transition = "transform 0.6s ease-out";
+
+                    const side = isTop ? "bottom" : "top";
+                    if (side === "top") {
+                        otherCard.style.transform = "translateX(500px) rotate(-25deg)";
+                    } else {
+                        otherCard.style.transform = "translateX(500px) rotate(25deg)";
+                    }
+
+                    const duration = 600; // match CSS transition: 0.6s
+                    setTimeout(() => {
+                        rejectQuote(side, quoteId);
+                        otherCard.style.transform = "";
+                        otherCard.style.transition = "";
+                    }, duration);
+                };
+            });
+        };
     }
 </script>
 </body>
@@ -213,7 +341,7 @@
     function toggleMobileView() {
         let desktopView = document.querySelector('.desktop-comparison');
         let mobileView = document.querySelector('.mobile-comparison');
-        if (window.innerWidth <= 992 || isTouchDevice()) {
+        if (isMobile()) {
             mobileView.style.display = "block";
             desktopView.style.display = "none";
         } else {
@@ -228,6 +356,10 @@
             (navigator.msMaxTouchPoints > 0));
     }
 
-</script>
+    function isMobile() {
+        return !!(window.innerWidth <= 992 || isTouchDevice());
 
+    }
+
+</script>
 </html>

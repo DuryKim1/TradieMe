@@ -215,7 +215,6 @@ public class CompareTradieController {
                 model.addAttribute("isTop", false);
             }
         }
-        System.out.println(quote.getUser().getFirstName());
         if (quote != null || tradie != null) {
             if (!mobileCards.contains(side.toLowerCase())) {
                 return "fragments/tradieCard :: tradieCard";
@@ -226,7 +225,7 @@ public class CompareTradieController {
 
         return "No More Tradies To Compare";
     }
-}
+
 
     /**
      * Prompts user to accept last tradie if all others have been rejected

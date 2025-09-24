@@ -140,7 +140,7 @@ public class CompareTradieControllerTest {
         ResponseEntity<?> response = controller.rejectTradie(model, principal, "not left or right", quote1.getId());
 
         verify(quoteService, times(0)).rejectQuote(quote1);
-        Assertions.assertTrue(Objects.requireNonNull(response.getBody()).toString().contains("Side is not valid (not 'left' or 'right')"));
+        Assertions.assertTrue(Objects.requireNonNull(response.getBody()).toString().contains("Side is not valid (not 'left', 'right', 'top' or 'bottom')"));
         Assertions.assertTrue(response.getStatusCode().is4xxClientError());
     }
 

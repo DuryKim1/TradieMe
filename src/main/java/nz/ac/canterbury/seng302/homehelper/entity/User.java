@@ -5,8 +5,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -297,6 +297,15 @@ public class User {
      */
     public LocalDate getCreatedTimestamp() {
         return createdTimestamp;
+    }
+
+    /**
+     * Gets the timestamp for the creation of the users profile and formats it to be shown on the screen
+     * @return The formatted timestamp of the user creation date
+     */
+    public String getFormattedCreatedTimestamp() {
+        DateTimeFormatter myFormatObj = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        return createdTimestamp.format(myFormatObj);
     }
 
     /**

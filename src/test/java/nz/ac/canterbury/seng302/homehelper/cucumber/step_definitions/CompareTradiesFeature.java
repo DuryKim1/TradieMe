@@ -1,5 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -29,6 +32,7 @@ import org.springframework.ui.Model;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Map;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -127,7 +131,13 @@ public class CompareTradiesFeature {
     }
     @Then("their quote is also rejected")
     public void their_quote_is_also_rejected() {
-        Assertions.assertThat(responseString).isEqualTo(quote1.getId().toString());
+        String quoteId = null;
+        try {
+            quoteId = new ObjectMapper().readTree(responseString).get("quoteId").asText();
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+        Assertions.assertThat(quoteId).isEqualTo(quote1.getId().toString());
         Assertions.assertThat(quoteService.findQuoteById(quote1.getId()).getStatus()).isEqualTo("Rejected");
     }
 }

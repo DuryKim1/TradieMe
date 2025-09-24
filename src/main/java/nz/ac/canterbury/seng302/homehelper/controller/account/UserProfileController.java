@@ -234,6 +234,7 @@ public class UserProfileController {
             imageService.checkJobImageCount(job);
             imageService.saveJobImage(submittedFile, job);
         } catch (IOException | IllegalArgumentException e) {
+            logger.error(e.getMessage());
             redirectAttributes.addFlashAttribute("fileErrorMessage", e.getMessage());
         }
         redirectAttributes.addFlashAttribute("jobId", jobId);

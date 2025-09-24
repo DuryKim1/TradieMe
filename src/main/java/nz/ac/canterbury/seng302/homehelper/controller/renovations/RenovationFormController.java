@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.service.LocationQueryService;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
@@ -27,6 +28,7 @@ import java.util.Objects;
  */
 @Controller
 public class RenovationFormController {
+    private final RenovationRecordRepository renovationRecordRepository;
     Logger logger = LoggerFactory.getLogger(RenovationFormController.class);
 
     private final RenovationRecordService renovationRecordService;
@@ -35,10 +37,11 @@ public class RenovationFormController {
 
     @Autowired
     public RenovationFormController(RenovationRecordService renovationRecordService, LocationService locationService,
-                                    LocationQueryService locationQueryService) {
+                                    LocationQueryService locationQueryService, RenovationRecordRepository renovationRecordRepository) {
         this.renovationRecordService = renovationRecordService;
         this.locationService = locationService;
         this.locationQueryService = locationQueryService;
+        this.renovationRecordRepository = renovationRecordRepository;
     }
 
     /**
@@ -65,6 +68,8 @@ public class RenovationFormController {
         model.addAttribute("city", "");
         model.addAttribute("postcode", "");
         model.addAttribute("country", "");
+        model.addAttribute("latitude", "");
+        model.addAttribute("longitude", "");
         model.addAttribute("displayRooms", displayRooms.trim());
         model.addAttribute("descLen", "0/512");
         model.addAttribute("prevPage", request.getHeader("Referer"));
@@ -97,6 +102,8 @@ public class RenovationFormController {
             @RequestParam(name = "city") String city,
             @RequestParam(name = "postcode") String postcode,
             @RequestParam(name = "country") String country,
+            @RequestParam(name = "latitude") String latitude,
+            @RequestParam(name = "longitude") String longitude,
             @RequestParam(name = "prevPage") String prevPage,
             Principal principal,
             Model model) {
@@ -106,6 +113,10 @@ public class RenovationFormController {
         List<Room> roomsList = roomNamesList.stream().map(Room::new).toList();
         try {
             RenovationRecord record = new RenovationRecord(title, description, roomsList, principal.getName());
+            try {
+                record.setLatitude(Float.parseFloat(latitude));
+                record.setLongitude(Float.parseFloat(longitude));
+            } catch (Exception ignored) {}
             List<String> locationInfo = renovationRecordService.setEmptyLocationsToNull(
                     List.of(streetAddress, suburb, city, postcode, country));
             renovationRecordService.validateRenovationRecord(record, title, description, roomsList, locationInfo,
@@ -124,6 +135,8 @@ public class RenovationFormController {
             model.addAttribute("city", city);
             model.addAttribute("postcode", postcode);
             model.addAttribute("country", country);
+            model.addAttribute("latitude", latitude);
+            model.addAttribute("longitude", longitude);
             model.addAttribute("renoRooms", "[" + String.join("`", roomNamesList) + "]");
             model.addAttribute("descLen", description.codePointCount(0, description.length()) + "/512");
             model.addAttribute("prevPage", prevPage);
@@ -169,6 +182,8 @@ public class RenovationFormController {
             model.addAttribute("city", record.getCity());
             model.addAttribute("postcode", record.getPostcode());
             model.addAttribute("country", record.getCountry());
+            model.addAttribute("latitude", record.getLatitude() == 0.0f ? null : record.getLatitude());
+            model.addAttribute("longitude", record.getLongitude() == 0.0f ? null : record.getLongitude());
             model.addAttribute("renoRooms",
                     "["+String.join("`", record.getRooms().stream().map(Room::getName).toList())+"]");
             model.addAttribute("mode", "edit");
@@ -212,6 +227,8 @@ public class RenovationFormController {
             @RequestParam(name = "city") String city,
             @RequestParam(name = "postcode") String postcode,
             @RequestParam(name = "country") String country,
+            @RequestParam(name = "latitude") String latitude,
+            @RequestParam(name = "longitude") String longitude,
             @RequestParam(name = "rooms") String rooms,
             @RequestParam(name = "oldName") String oldTitle,
             @RequestParam(name = "prevPage") String prevPage,
@@ -234,6 +251,10 @@ public class RenovationFormController {
             renovationRecordService.setRenovationRecordLocation(record, locationInfo);
             renovationRecordService.editRenovationRecord(record, title, description, roomsList);
 
+            try {
+                renovationRecordRepository.updateCoordinates(recordId, Float.parseFloat(latitude), Float.parseFloat(longitude));
+            } catch (Exception ignored) {}
+
             return "redirect:/my-renovations/details?recordId="+record.getId() + "&search=" + search;
         } catch (IllegalArgumentException e) {
             logger.error("Edit form submission error {}", e.getMessage());
@@ -248,6 +269,8 @@ public class RenovationFormController {
             model.addAttribute("city", city);
             model.addAttribute("postcode", postcode);
             model.addAttribute("country", country);
+            model.addAttribute("latitude", latitude);
+            model.addAttribute("longitude", longitude);
             model.addAttribute("renoRooms", "["+String.join("`", roomNamesList)+"]");
             model.addAttribute("mode", "edit");
             model.addAttribute("descLen", description.codePointCount(0, description.length())+"/512");

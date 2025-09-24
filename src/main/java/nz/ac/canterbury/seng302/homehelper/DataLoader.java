@@ -1,6 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
@@ -22,15 +25,19 @@ public class DataLoader implements CommandLineRunner {
     private final TagService tagService;
     private final ExpenseService expenseService;
     private final QuoteService quoteService;
+    private final UserRepository userRepository;
+    private final JobRepository jobRepository;
 
     public DataLoader(UserService userService, RenovationRecordService renovationRecordService, JobService jobService,
-                      TagService tagService, ExpenseService expenseService, QuoteService quoteService) {
+                      TagService tagService, ExpenseService expenseService, QuoteService quoteService, UserRepository userRepository, JobRepository jobRepository) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
         this.jobService = jobService;
         this.tagService = tagService;
         this.expenseService = expenseService;
         this.quoteService = quoteService;
+        this.userRepository = userRepository;
+        this.jobRepository = jobRepository;
     }
 
     @Override
@@ -365,6 +372,8 @@ public class DataLoader implements CommandLineRunner {
             recordJane.setCity("Auckland");
             recordJane.setPostcode("1010");
             recordJane.setCountry("New Zealand");
+            recordJane.setLatitude(-43.52287339922578f);
+            recordJane.setLongitude(172.62022729095878f);
             renovationRecordService.addRenovationRecord(recordJane);
             jobJane.setRenovationRecord(recordJane);
             jobJane.setIsPosted(true);
@@ -375,6 +384,7 @@ public class DataLoader implements CommandLineRunner {
             calendar.add(Calendar.DATE, 5);
             dueDate = calendar.getTime();
             dateSeparatedInDays = 0;
+            int numberOfCompletedJobsInPortfolio = 4;
             for (int i = 1; i <= 95; i++) {
                 calendar.setTime(startDate);
                 calendar.add(Calendar.DATE, dateSeparatedInDays);
@@ -395,9 +405,19 @@ public class DataLoader implements CommandLineRunner {
                         "john@example.com", "123456", "Quote");
                 quote.setJob(job);
                 quote.setUser(john);
-//                quote.setStatus(List.of("Pending", "Accepted", "Rejected").get(rand.nextInt(0,3)));
                 quote.setStatus("Accepted");
                 quoteService.addQuote(quote);
+
+
+                try {
+                    if (numberOfCompletedJobsInPortfolio > 0) {
+                        job.addPortfolioUser(john);
+                        john.addPortfolioJob(job);
+                        jobRepository.save(job);
+                        userRepository.save(john);
+                        numberOfCompletedJobsInPortfolio -= 1;
+                    }
+                } catch (Exception ignored) {}
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
                         "calan@example.com", null, "Quote");
@@ -470,5 +490,61 @@ public class DataLoader implements CommandLineRunner {
             quoteService.addQuote(jackQuote);
 
         }
+        try {if (userService.getUser("joan@example.com") == null) {
+            john = userService.getUser("john@example.com");
+            String hashedPassword = passwordEncoder.encode("P4$$word");
+
+            User joan = new User("Joan", "Doe", "joan@example.com", hashedPassword, null, null);
+            User jeff = new User("Jeff", "Doe", "jeff@example.com", hashedPassword, null, null);
+            User jill = new User("Jill", "Doe", "jill@example.com", hashedPassword, null, null);
+            User jebb = new User("Jebb", "Doe", "jebb@example.com", hashedPassword, null, null);
+
+            joan.setLatitude(-43.530925f);joan.setLongitude(172.637024f);
+            jeff.setLatitude(-43.516107f);jeff.setLongitude(172.571768f);
+            jill.setLatitude(-43.524759f);jill.setLongitude(172.575681f);
+            jebb.setLatitude(-43.531181f);jebb.setLongitude(172.596391f);
+
+            List<User> renovators = List.of(joan, jeff, jill, jebb);
+            for (User user : renovators) {
+
+                user.grantAuthority("ROLE_USER");
+                user.setStreetAddress("123 ABC Street");
+                user.setSuburb("Auckland Central");
+                user.setCity("Auckland");
+                user.setPostcode("1010");
+                user.setCountry("New Zealand");
+                user.setRecentJobs(new ArrayList<>(List.of(1L, 2L, 3L, 4L)));
+                userService.addUser(user);
+
+                RenovationRecord record = new RenovationRecord(user.getFirstName() + " renovation", "desc", List.of(), user.getEmail());
+                renovationRecordService.addRenovationRecord(record);
+                Job job = new Job(user.getFirstName() + " job", "desc", "31/12/2025", "30/12/2025");
+                job.setType("Carpentry");
+                job.setIsPosted(true);
+                Quote quote = new Quote("1", "1", "john@example.com", null, "d");
+                quote.setUser(john);
+                record.setLatitude(user.getLatitude());
+                record.setLongitude(user.getLongitude());
+                quote.setStatus("Accepted");
+                quote.setJob(job);
+                job.setStatus("Completed");
+                job.setQuotes(List.of(quote));
+                record.setJobs(List.of(job));
+                job.setRenovationRecord(record);
+                job.addPortfolioUser(user);
+                john.addPortfolioJob(job);
+                record.setStreetAddress("1 Oliver Street");
+                record.setSuburb("");
+                record.setCity("Cambridge");
+                record.setPostcode("3434");
+                record.setCountry("New Zealand");
+
+                renovationRecordService.addRenovationRecord(record);
+                jobService.addJob(job);
+                quoteService.addQuote(quote);
+                userService.addUser(user);
+            }
+            userService.addUser(john);
+        }} catch (Exception ignored) {}
     }
 }

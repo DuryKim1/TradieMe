@@ -1,16 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.MapMarker;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.MapPosition;
 import nz.ac.canterbury.seng302.homehelper.repository.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Slice;
-import org.springframework.data.domain.SliceImpl;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,10 +22,7 @@ import java.util.*;
  */
 @Service
 public class UserService {
-    private final QuoteRepository quoteRepository;
-    Logger logger = LoggerFactory.getLogger(UserService.class);
     private static final long TEN_MINUTES = 600000; // in milliseconds
-    private static final Integer PAGE_SIZE = 9;
 
     // Error messages for invalid user details
     public static final String FIRST_NAME_EMPTY = "First name cannot be empty";
@@ -53,6 +45,7 @@ public class UserService {
     private final RenovationRecordService renovationRecordService;
     private final RenovationRecordRepository renovationRecordRepository;
     private final RecentRenovationRepository recentRenovationRepository;
+    private final QuoteRepository quoteRepository;
 
     @Autowired
     public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler, LocationService locationService, RenovationRecordService renovationRecordService, RenovationRecordRepository renovationRecordRepository, RecentRenovationRepository recentRenovationRepository, QuoteRepository quoteRepository) {
@@ -463,34 +456,12 @@ public class UserService {
 
         List<Job> completedJobs = new ArrayList<>();
         for (Quote quote : quotes) {
-//            List<Job> jobs = quoteRepository.findCompletedJobs(quote.getId()); //Checks if the quote has been accepted and completed.
-            if (quote.getStatus() == "Accepted" && quote.getJob().getStatus() == "Completed") {
+            if (Objects.equals(quote.getStatus(), "Accepted") && Objects.equals(quote.getJob().getStatus(), "Completed")) {
                 completedJobs.add(quote.getJob());
             }
         }
         return completedJobs;
     }
-
-    /**
-     * Gets a slice of jobs to display on the users portfolio
-     * @param pageNumber the current page number
-     * @param jobs the jobs to be displayed as pages
-     * @return the slice of jobs to display
-     */
-    public Slice<Job> getCompletedJobSlice(int pageNumber, List<Job> jobs) {
-        int pageOffset = 1;
-        Pageable pageable = PageRequest.of(pageNumber - pageOffset, PAGE_SIZE);
-
-        int startIndex  = (int) pageable.getOffset();
-        int end = Math.min(startIndex + PAGE_SIZE, jobs.size());
-
-        List<Job> sliceContent = jobs.subList(startIndex, end);
-        Slice<Job> currentJobSlice = new SliceImpl<>(sliceContent, pageable, jobs.size() > end);
-
-        return currentJobSlice;
-    }
-
-
 
     /**
      * Gets the jobs that a user has worked on as a tradie that have been completed
@@ -502,11 +473,28 @@ public class UserService {
         List<Job> completedJobs = getCompletedJobsUserHasWorkedOn(user.getId());
         List<Job> portfolioJobs = new ArrayList<>();
         for (Job job : completedJobs) {
-            if (job.getPortfolioUsers().contains(user)) {
+            if (job.getPortfolioUsers().stream().map(u -> u.getId()).toList().contains(user.getId())) {
                 portfolioJobs.add(job);
             }
         }
 
         return portfolioJobs;
+    }
+
+    /**
+     * Gets a list of map marker dtos. These carry the coords and name and id.
+     * @param userId tradie that has the portfolio jobs.
+     * @return a list of map marker dtos.
+     */
+    public List<MapMarker> getPortfolioMapMarkers(long userId) {
+        User tradie = this.getUserById(userId);
+        return tradie.getPortfolioJobs().stream()
+                .filter(job -> { try {
+                    float lat = job.getRenovationRecord().getLatitude();
+                    float lng = job.getRenovationRecord().getLongitude();
+                    return lat != 0 && lng != 0;
+                } catch (NullPointerException e) {return false;}})
+                .map(job -> new MapMarker(job.getName(), job.getId(), new MapPosition(job.getRenovationRecord().getLatitude(), job.getRenovationRecord().getLongitude())))
+                .toList();
     }
 }

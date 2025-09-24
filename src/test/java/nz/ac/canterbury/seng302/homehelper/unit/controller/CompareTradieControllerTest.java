@@ -18,6 +18,7 @@ import org.springframework.ui.Model;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import static org.mockito.Mockito.*;
@@ -66,9 +67,11 @@ public class CompareTradieControllerTest {
         quote1Sender = new User("1", "last", "1@doe.nz", "P4$$word", null, null);
         quote2Sender = new User("2", "last", "2@doe.nz", "P4$$word", null, null);
         quote1 = new Quote("", "", quote1Sender.getEmail(), "", "");
+        quote1.setId(1L);
         quote1.setUser(quote1Sender);
         quote1.setJob(testJob);
         quote2 = new Quote("", "", quote2Sender.getEmail(), "", "");
+        quote2.setId(2L);
         quote2.setUser(quote2Sender);
         quote2.setJob(testJob);
         List<Quote> quotes = new ArrayList<>();
@@ -110,7 +113,8 @@ public class CompareTradieControllerTest {
         ResponseEntity<?> response = controller.rejectTradie(model, principal, "left", quote1.getId());
 
         verify(quoteService, times(1)).rejectQuote(quote1);
-        Assertions.assertEquals(response.getBody(), quote1.getId());
+        Map<String, Object> body = (Map<String, Object>) response.getBody();
+        Assertions.assertEquals(body.get("quoteId"), quote1.getId());
         Assertions.assertTrue(response.getStatusCode().is2xxSuccessful());
     }
 
@@ -138,5 +142,49 @@ public class CompareTradieControllerTest {
         verify(quoteService, times(0)).rejectQuote(quote1);
         Assertions.assertTrue(Objects.requireNonNull(response.getBody()).toString().contains("Side is not valid (not 'left' or 'right')"));
         Assertions.assertTrue(response.getStatusCode().is4xxClientError());
+    }
+
+    @Test
+    public void rejectTradie_QuoteStatusSetToRejected() {
+        when(principal.getName()).thenReturn("jane@doe.nz");
+        when(userService.getUser(testUser.getEmail())).thenReturn(testUser);
+        when(quoteService.findQuoteById(quote1.getId())).thenReturn(quote1);
+
+        doAnswer(invocation -> {
+            Quote q = invocation.getArgument(0);
+            q.setStatus("Rejected");
+            return null;
+        }).when(quoteService).rejectQuote(quote1);
+
+        ResponseEntity<?> response = controller.rejectTradie(model, principal, "left", quote1.getId());
+        verify(quoteService, times(1)).rejectQuote(quote1);
+        Map<String, Object> body = (Map<String, Object>) response.getBody();
+        Assertions.assertEquals(body.get("remainingQuotes"), 0);
+        Assertions.assertEquals(body.get("quoteId"), quote1.getId());
+        Assertions.assertTrue(response.getStatusCode().is2xxSuccessful());
+        Assertions.assertEquals("Rejected", quote1.getStatus());
+    }
+
+    @Test
+    public void lastQuote_StatusSetToAccepted() {
+        when(principal.getName()).thenReturn("jane@doe.nz");
+        when(userService.getUser(testUser.getEmail())).thenReturn(testUser);
+        when(jobService.getJobById(testJob.getId())).thenReturn(testJob);
+        List<RenovationRecord> recordsList = new ArrayList<>();
+        recordsList.add(testRecord);
+        when(renovationRecordService.getRenovationRecordsByOwner(testUser.getEmail())).thenReturn(recordsList);
+        when(quoteService.getQuotesByJobIdFilteredStatus(testJob.getId(), "Pending")).thenReturn(List.of(quote1));
+
+        doAnswer(invocation -> {
+            Quote q = invocation.getArgument(0);
+            q.setStatus("Accepted");
+            return null;
+        }).when(quoteService).acceptQuote(quote1);
+
+        String view = controller.acceptLastTradie(testJob.getId(), model, principal);
+        Assertions.assertEquals("redirect:/my-renovations/job-details?jobId=" + testJob.getId(), view);
+        verify(quoteService, times(1)).acceptQuote(quote1);
+        Assertions.assertEquals("Accepted", quote1.getStatus());
+
     }
 }

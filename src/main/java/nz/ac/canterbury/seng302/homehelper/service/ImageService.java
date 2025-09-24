@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,11 +19,13 @@ public class ImageService {
     Logger logger = LoggerFactory.getLogger(RenovationRecordService.class);
     UserService userService;
     ValidationService validationService;
+    private final JobService jobService;
 
     @Autowired
-    public ImageService(ValidationService validationService, UserService userService) {
+    public ImageService(ValidationService validationService, UserService userService, JobService jobService) {
         this.validationService = validationService;
         this.userService = userService;
+        this.jobService = jobService;
     }
 
     /**
@@ -57,5 +60,43 @@ public class ImageService {
         Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
         logger.info("Saving image at: {}", filePath.toAbsolutePath());
         userService.updateDetails(user.getId(), user.getEmail(), user.getFirstName(), user.getLastName(), uniqueFileName);
+    }
+
+    /**
+     * Saves the image that a user has uploaded for a job
+     * Saves the file to the storage while linking the image filename with the job it is set for.
+     * @param file The image to save
+     * @param job The job to save the image to.
+     * @throws IOException In the case that there is an error with retrieving or saving the file
+     */
+    public void saveJobImage(MultipartFile file, Job job) throws IOException {
+        String uniqueFileName = "job" + job.getId().toString() + file.getOriginalFilename();
+
+        Path uploadPath = Paths.get("uploads/images");
+
+        if (!Files.exists(uploadPath)) {
+            Files.createDirectories(uploadPath);
+        }
+
+        Path filePath = uploadPath.resolve(uniqueFileName);
+        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+        logger.info("Saving image at: {}", filePath.toAbsolutePath());
+        job.addImageFilename(uniqueFileName);
+        jobService.addJob(job);
+    }
+
+    /**
+     * Removes an image from a given job.
+     * Deletes the job from storage and unlinks the job and image filename.
+     * @param filename The name of the image to remove.
+     * @param job The job the image is being removed from.
+     * @throws IOException In the case that there is an error with retrieving or saving the image file.
+     */
+    public void removeJobImage(String filename, Job job) throws IOException {
+        Path uploadPath = Paths.get("uploads/images");
+        Path filePath = uploadPath.resolve(filename);
+        Files.deleteIfExists(filePath);
+        job.removeImageFilename(filename);
+        jobService.addJob(job);
     }
 }

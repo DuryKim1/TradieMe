@@ -27,6 +27,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -60,7 +61,6 @@ public class CompareTradieControllerIntegrationTest {
     private Quote quote1;
     private Quote quote2;
     private Quote quote3;
-
 
     @BeforeEach
     public void setup() {

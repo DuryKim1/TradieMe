@@ -16,6 +16,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -27,9 +28,8 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -119,8 +119,8 @@ public class UserProfileControllerIntegrationTest {
 
         ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
-        Mockito.verify(jobRepository).save(jobCaptor.capture());
-        Mockito.verify(userRepository).save(userCaptor.capture());
+        verify(jobRepository).save(jobCaptor.capture());
+        verify(userRepository).save(userCaptor.capture());
         Job capturedJob = jobCaptor.getValue();
         User capturedUser = userCaptor.getValue();
         assertTrue(capturedJob.getPortfolioUsers().contains(user1));
@@ -141,8 +141,8 @@ public class UserProfileControllerIntegrationTest {
 
         ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
-        Mockito.verify(jobRepository).save(jobCaptor.capture());
-        Mockito.verify(userRepository).save(userCaptor.capture());
+        verify(jobRepository).save(jobCaptor.capture());
+        verify(userRepository).save(userCaptor.capture());
         Job capturedJob = jobCaptor.getValue();
         User capturedUser = userCaptor.getValue();
         assertFalse(capturedJob.getPortfolioUsers().contains(user1));
@@ -157,6 +157,48 @@ public class UserProfileControllerIntegrationTest {
                 .param("newCompletedPage", "2")
                 .principal(principal))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/profile?userId=" + user1.getId().toString() + "&completedPage=2"));
+                .andExpect(view().name("redirect:/profile?userId=" + user1.getId().toString() + "&completedPage=2&portfolioPage=1"));
+    }
+
+    @Test
+    public void addJobImage_ValidImageGiven_ImageAddedToJobImageFilenamesList() throws Exception {
+        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.png", "image/png", "test".getBytes());
+
+        mockMvc.perform(multipart("/add-job-image")
+                        .file(file)
+                        .param("jobId", job.getId().toString()))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
+        verify(jobRepository).save(jobCaptor.capture());
+        Job capturedJob = jobCaptor.getValue();
+        String uniqueFileName = "job" + job.getId().toString() + file.getOriginalFilename();
+        assertTrue(capturedJob.getImageFilenames().contains(uniqueFileName));
+    }
+
+    @Test
+    public void removeJobImage_ValidImageGiven_ImageAddedToJobImageFilenamesList() throws Exception {
+        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.png", "image/png", "test".getBytes());
+
+        mockMvc.perform(multipart("/add-job-image")
+                        .file(file)
+                        .param("jobId", job.getId().toString()))
+                .andExpect(status().is3xxRedirection());
+
+        String uniqueFileName = "job" + job.getId().toString() + file.getOriginalFilename();
+        ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
+        verify(jobRepository).save(jobCaptor.capture());
+        Job capturedJob = jobCaptor.getValue();
+        assertTrue(capturedJob.getImageFilenames().contains(uniqueFileName));
+
+        mockMvc.perform(post("/remove-job-image")
+                .param("jobId", job.getId().toString())
+                .param("filename", uniqueFileName))
+                .andExpect(status().is3xxRedirection());
+
+        jobCaptor = ArgumentCaptor.forClass(Job.class);
+        verify(jobRepository, times(2)).save(jobCaptor.capture());
+        capturedJob = jobCaptor.getValue();
+        assertFalse(capturedJob.getImageFilenames().contains(uniqueFileName));
     }
 }

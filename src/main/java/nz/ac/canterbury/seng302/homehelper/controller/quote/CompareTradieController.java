@@ -11,19 +11,17 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.sql.init.AbstractScriptDatabaseInitializer;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.support.SimpleTriggerContext;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * Controller for the Compare Tradies page
@@ -110,6 +108,7 @@ public class CompareTradieController {
             model.addAttribute("quote1", quote1);
             model.addAttribute("tradie2", tradie2);
             model.addAttribute("quote2", quote2);
+            model.addAttribute("userService", userService);
             model.addAttribute("tradieIds", tradieIds);
             model.addAttribute("quoteIds", quoteIds);
             if (user.getProfilePicture() != null) {
@@ -160,10 +159,16 @@ public class CompareTradieController {
             } else if (!validSides.contains(side.toLowerCase())) {
                 throw new Exception("Side is not valid (not 'left', 'right', 'top' or 'bottom')");
             }
-
             // update data
             quoteService.rejectQuote(quote);
-            return ResponseEntity.ok(quote.getId());
+
+            //information used to show modal for accepting last tradie
+            int remainingQuotes = quoteService.getQuotesByJobIdFilteredStatus(job.getId(), "Pending").size();
+            Map<String, Object> response = new HashMap<>();
+            response.put("remainingQuotes", remainingQuotes);
+            response.put("quoteId", quote.getId());
+
+            return ResponseEntity.ok(response);
 
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Error: Invalid data in patch request: " + e.getMessage());
@@ -222,3 +227,66 @@ public class CompareTradieController {
         return "No More Tradies To Compare";
     }
 }
+
+    /**
+     * Prompts user to accept last tradie if all others have been rejected
+     * @param jobId The id of the job
+     * @return to the job details page
+     */
+    @PostMapping("my-renovations/job-details/compare-tradies/accept-last")
+    public String acceptLastTradie(
+            @RequestParam("jobId") Long jobId,
+            Model model,
+            Principal principal){
+
+        Job job = jobService.getJobById(jobId);
+        User user = userService.getUser(principal.getName());
+        List<RenovationRecord> headerRecords = renovationRecordService.getRenovationRecordsByOwner(principal.getName());
+        List<Quote> quotes = job.getQuotes();
+        List<User> quoteSenders = new ArrayList<>();
+        for (Quote quote : quotes) {
+            if (!quoteSenders.contains(quote.getUser()) && Objects.equals(quote.getStatus(), "Pending")) {
+                quoteSenders.add(quote.getUser());
+            }
+        }
+        User tradie1 = quoteSenders.size() > 0 ? quoteSenders.get(0) : null;
+        User tradie2 = quoteSenders.size() > 1 ? quoteSenders.get(1) : null;
+        Quote quote1 = null, quote2 = null;
+
+        for (Quote quote : quotes) {
+            if (quote.getUser().equals(tradie1)) {
+                quote1 = quote;
+            } else if (quote.getUser().equals(tradie2)) {
+                quote2 = quote;
+            }
+        }
+
+        //this should contain one quote if everything has been rejected already, just easier to retrieve in list form
+        List<Quote> finalQuoteList = quoteService.getQuotesByJobIdFilteredStatus(jobId, "Pending");
+        Quote finalQuote = null;
+        if (!finalQuoteList.isEmpty()) {
+            finalQuote = finalQuoteList.get(0);
+        }
+        if (finalQuote.getJob().getRenovationRecord().getUserEmail().equals(principal.getName())) {
+            quoteService.acceptQuote(finalQuote);
+        }
+        model.addAttribute("finalQuoteList", finalQuoteList);
+        model.addAttribute("job", job);
+        model.addAttribute("user", user);
+        model.addAttribute("loggedIn", true);
+        model.addAttribute("renovationRecords", headerRecords);
+        model.addAttribute("job", job);
+        model.addAttribute("tradie1", tradie1);
+        model.addAttribute("quote1", quote1);
+        model.addAttribute("tradie2", tradie2);
+        model.addAttribute("quote2", quote2);
+
+        String profileImage = (user != null && user.getProfilePicture() != null)
+                ? "/profileImages/" + user.getProfilePicture()
+                : "/images/DefaultProfileImage.png";
+        model.addAttribute("profileImage", profileImage);
+        return "redirect:/my-renovations/job-details?jobId="
+                +jobId;
+    }
+}
+

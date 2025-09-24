@@ -4,12 +4,26 @@
     <meta charset="UTF-8">
     <title>Map</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
-
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
+    <link th:href="@{/css/body.css}" rel="stylesheet">
+    <link rel="stylesheet" href="./css/leaflet.css" />
+    <link rel="stylesheet" href="./css/leaflet-routing-machine.css" />
     <style>
+        .leaflet-map-pane {
+            z-index: 0 !important;
+        }
+        .leaflet-pane {
+            z-index: 0 !important;
+        }
+        .leaflet-top, .leaflet-left {
+            bottom: 0;
+            top: 75vh;
+        }
+        img {
+            border: 0;
+            border-radius: 0;
+        }
         html, body { height: 100%; margin: 0; padding: 0; }
         #map { height: 100%; width: 100%;}
         #controls {
@@ -24,17 +38,20 @@
     </style>
 </head>
 <body>
-<div id="controls">
-    <div style="text-align: center;">
-        <a th:href="@{profile(userId=${userId})}" class="btn btn-secondary mb-2">Back &#10000</a>
-    </div>
+<div th:replace="~{fragments/header :: header}"></div>
+
+
+<div class="rounded d-flex" style="left: 1vw; z-index: 1; position: absolute; padding: 10px 10px">
+    <a th:href="@{profile(userId=${userId})}" class="btn btn-secondary mb-2" style="padding-left: 10px">Back</a>
+    <div style="translate: 5px 5px" th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
+</div>
+
 </div>
 
 <div id="map"></div>
 
-<!-- Leaflet JS -->
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+<script src="./js/leaflet.js"></script>
+<script src="./js/leaflet-routing-machine.js"></script>
 
 <script th:inline="javascript">
     const csrfToken = /*[[${_csrf.token}]]*/ '';
@@ -42,58 +59,141 @@
 </script>
 
 <script>
-
-    let map;
-    let markers = [];
+    let mapTemplate;
+    let markers = []; // stores [marker, set[jobIds]]
+    let jobNameMap = {}; // dictionary {jobId: jobName}
 
     function initMap() {
-        var mapOptions = {
-            center: [-44.0, 171.0],
-            zoom: 7
-        }
-        mapTemplate = new L.map('map', mapOptions);
-        new L.TileLayer('https://tile.csse.canterbury.ac.nz/hot/{z}/{x}/{y}.png', { // UCs tilemap server
-            attribution: '© OpenStreetMap contributors<br>Served by University of Canterbury'
-        }).addTo(mapTemplate)
-
-        mapTemplate.on("click", (map_event) => {
-            var latlng = mapTemplate.mouseEventToLatLng(map_event.originalEvent);
-            addMarker(`Lat: ${latlng.lat.toFixed(5)}, Lng: ${latlng.lng.toFixed(5)}`, latlng.lat, latlng.lng);
-            fetch("./addMarker", {
-                method: "POST",
-                headers: {"Content-Type": "application/json",
-                          [csrfHeader]: csrfToken },
-                body: JSON.stringify({lat: latlng.lat, lng: latlng.lng})
-            });
+        mapTemplate = new L.map('map', {
+            center: [-43.53112103134325, 172.6204661950861],
+            zoom: 11
         });
+
+        new L.TileLayer('https://tile.csse.canterbury.ac.nz/hot/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors<br>Served by University of Canterbury'
+        }).addTo(mapTemplate);
     }
 
     initMap();
+    addTradieMarkers(`[[${userId}]]`);
 
 
     /**
-     * Adds a marker to the map and stores it in the markers array for later use (e.g. removal)
-     * @param title tooltip to display on hover
-     * @param lat latitude to place marker at
-     * @param lng longitude to place marker at
+     * given the tradies id, we can fetch their completed jobs. after doing so we can mark each jobs location on the map.
+     * @param id tradie id used to fetch completed jobs.
      */
-    function addMarker(title, lat, lng) {
-        var m = new L.Marker([lat, lng])
-        m.bindPopup(title).openPopup()
-        m.addTo(mapTemplate)
-        markers.push(m)
+    function addTradieMarkers(id) {
+        fetch(`./profile/map/jobs?userId=${id}`)
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                data.forEach(dtoMapMarker => {
+                    addMarker(dtoMapMarker.name, dtoMapMarker.pos.lat, dtoMapMarker.pos.lng, dtoMapMarker.jobId);
+
+                    if (!document.getElementById(`jobModal-${dtoMapMarker.jobId}`)) {
+                        createJobModal(dtoMapMarker.jobId, dtoMapMarker.name);
+                        jobNameMap[dtoMapMarker.jobId] = dtoMapMarker.name;
+                    }
+                });
+            })
+            .catch(console.error);
     }
 
-
-    // Event listeners
-    document.querySelectorAll('input[name="route"]').forEach(radio => {
-        radio.addEventListener('change', e => {
-            displayRoute(e.target.value);
+    /**
+     * Adds markers to the map, if there are existing markers they are combined into one with a job selector.
+     * @param title title of job being marked
+     * @param lat latitude of jobs location
+     * @param lng longitude of jobs location
+     * @param jobId repo id of job.
+     */
+    function addMarker(title, lat, lng, jobId) {
+        let existingTuple = markers.find(([marker]) => {
+            let pos = marker.getLatLng();
+            return pos.lat === lat && pos.lng === lng;
         });
-    });
+        if (existingTuple) {
+            let [_, jobIds] = existingTuple;
+            jobIds.add(jobId);
+        } else {
+            let marker = L.marker([lat, lng]);
+            let jobIds = new Set([jobId]);
 
-    document.getElementById('addBtn').addEventListener('click', addLocation);
+            marker.on('click', () => {
+                let ex = markers.find(([m]) => marker === m);
+                let [_, js] = ex;
+                const jobArray = Array.isArray(js) ? js : [...js];
+
+                if (jobArray.length === 1) {
+                    const modalEl = document.getElementById(`jobModal-${jobArray[0]}`);
+                    const modal = new bootstrap.Modal(modalEl);
+                    modal.show();
+                } else {
+                    marker.unbindPopup();
+                    const container = document.createElement("div");
+                    const heading = document.createElement("strong");
+                    heading.textContent = "Select a job:";
+                    container.appendChild(heading);
+                    container.appendChild(document.createElement("br"));
+
+                    jobArray.forEach(jobId => {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.classList.add("btn", "btn-primary", "btn-sm", "mt-1");
+                        btn.textContent = jobNameMap[jobId];
+                        container.appendChild(btn);
+                        container.appendChild(document.createElement("br"));
+
+                        btn.addEventListener('click', (evt) => {
+                            evt.stopPropagation();
+                            const modalEl = document.getElementById(`jobModal-${jobId}`);
+                            const modal = new bootstrap.Modal(modalEl);
+                            modal.show();
+                        });
+                    });
+
+                    marker.bindPopup(container).openPopup();
+                }
+            });
+
+            marker.addTo(mapTemplate);
+            markers.push([marker, jobIds]);
+        }
+    }
+
+    /**
+     * creates a modal for a job. When you click a marked job this modal will appear.
+     * @param jobId repo id of the marked job
+     * @param jobName name of the marked job.
+     */
+    function createJobModal(jobId, jobName) {
+        let modal = document.createElement("div");
+        modal.classList.add("modal", "fade");
+        modal.id = `jobModal-${jobId}`;
+        modal.setAttribute("tabindex", "-1");
+        modal.setAttribute("aria-labelledby", `jobModalLabel-${jobId}`);
+        modal.setAttribute("aria-hidden", "true");
+
+        modal.innerHTML = `
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h1 class="modal-title fs-5" id="jobModalLabel-${jobId}">${jobName}</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                CHANGE THIS: description and important info here (portfolio popup).
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.body.appendChild(modal);
+    }
 </script>
-
 </body>
 </html>

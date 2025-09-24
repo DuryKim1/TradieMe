@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -108,5 +109,26 @@ public class ImageService {
         Files.deleteIfExists(filePath);
         job.removeImageFilename(filename);
         jobService.addJob(job);
+    }
+
+    /**
+     * Saves the image that a user has uploaded for a job
+     * @param file The image to save
+     * @param room The room to save the image to
+     * @throws IOException In the case that there is an error with retrieving or saving the file
+     */
+    public void saveRoomImage(MultipartFile file, Room room) throws IOException {
+        String uniqueFileName = "room" + room.getId().toString() + file.getOriginalFilename();
+
+        Path uploadPath = Paths.get("uploads/images");
+
+        if (!Files.exists(uploadPath)) {
+            Files.createDirectories(uploadPath);
+        }
+
+        Path filePath = uploadPath.resolve(uniqueFileName);
+        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+        logger.info("Saving image at: {}", filePath.toAbsolutePath());
+        room.setImageFilename(uniqueFileName);
     }
 }

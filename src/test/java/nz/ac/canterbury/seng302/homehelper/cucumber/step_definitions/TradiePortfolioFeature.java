@@ -1,12 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
-import io.cucumber.java.After;
 import io.cucumber.java.Before;
-import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.controller.account.UserProfileController;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
@@ -24,9 +21,7 @@ import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
-import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Slice;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;

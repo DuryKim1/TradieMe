@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ImageService;
@@ -24,7 +25,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 
 @SpringBootTest
-public class ImageServiceTests {
+public class ImageServiceTest {
     @Autowired
     UserService userService;
     @Autowired
@@ -82,6 +83,20 @@ public class ImageServiceTests {
         Path filePath = uploadPath.resolve(uniqueFileName);
         assertFalse(Files.exists(filePath));
         assertFalse(job.getImageFilenames().contains(uniqueFileName));
+    }
+
+    @Test
+    void saveRoomImage_ValidRoomImageGiven_ImageSavedAsRoomImage() throws IOException {
+        Room room = new Room("Room");
+        room.setId(1L);
+        MockMultipartFile file = new MockMultipartFile("file", "test.png", "image/png", "test".getBytes());
+        imageService.saveRoomImage(file, room);
+
+        String uniqueFileName = "room" + room.getId().toString() + file.getOriginalFilename();
+        Path uploadPath = Paths.get("uploads/images/");
+        Path filePath = uploadPath.resolve(uniqueFileName);
+        assertTrue(Files.exists(filePath));
+        assertEquals(room.getImageFilename(), uniqueFileName);
     }
 
     @Test

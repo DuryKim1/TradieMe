@@ -1,4 +1,4 @@
-<div th:fragment="mobileTradieCard(tradie, quote)">
+<div th:fragment="mobileTradieCard(tradie, quote, isTop)">
   <style>
     .star-rating {
       display: inline-block;
@@ -46,7 +46,8 @@
     }
 
   </style>
-  <div class="card-container">
+  <div class="id-data" th:data-tradie-id="${tradie.getId()}" th:data-quote-id="${quote.getId()}"></div>
+  <div class="card-container" th:id="${isTop} ? 'topTradieCard' : 'bottomTradieCard'">
     <div class="card-flip" id="flipCard">
       <!-- Front Card -->
       <div class="card-front">
@@ -83,13 +84,13 @@
           </div>
 
           <!-- Main action button -->
-          <button class="btn btn-primary btn-lg" >This Tradie</button>
+          <button id="selectTradie" class="btn btn-primary btn-lg" >This Tradie</button>
         </div>
       </div>
 
       <!-- Back Card -->
       <div class="card-back">
-        <div class="container rounded position-relative" style="width: 80%; min-width: 35vw; height: fit-content;">
+        <div class="container rounded position-relative" style="width: 80%; min-width: 35vw;">
 
           <!-- Top-left button -->
           <button type="button" class="btn btn-outline-secondary btn-sm position-absolute top-0 start-0 m-2" onclick="flipCard(this)">Quote</button>
@@ -118,21 +119,23 @@
     // This function sets the height of the cards to be the same so cards don't overlap or show when flipped over
     function adjustCardHeights() {
       document.querySelectorAll('.card-flip').forEach(card => {
-        const front = card.querySelector('.card-front');
-        const back = card.querySelector('.card-back');
+        const frontContainer = card.querySelector('.card-front > .container');
+        const backContainer = card.querySelector('.card-back > .container');
 
-        card.style.height = '';
-        front.style.height = '';
-        back.style.height = '';
+        if (!frontContainer || !backContainer) return;
 
-        const maxHeight = Math.max(front.scrollHeight, back.scrollHeight);
+        frontContainer.style.height = '';
+        backContainer.style.height = '';
+
+        const maxHeight = Math.max(frontContainer.scrollHeight, backContainer.scrollHeight);
 
         card.style.height = maxHeight + 'px';
-        front.style.height = maxHeight + 'px';
-        back.style.height = maxHeight + 'px';
+        frontContainer.style.height = maxHeight + 'px';
+        backContainer.style.height = maxHeight + 'px';
       });
     }
-    window.addEventListener('load', adjustCardHeights); // wait for images
+
+    window.addEventListener('load', adjustCardHeights);
     window.addEventListener('resize', adjustCardHeights);
   </script>
 </div>

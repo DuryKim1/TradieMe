@@ -263,14 +263,12 @@
                         otherCard.style.right = `${cardsFlyTo}px`;
                     }
 
-                    otherCard.addEventListener("transitionend", function handler() {
+                    const duration = 600;
+                    setTimeout(() => {
                         rejectQuote(side, quoteId);
-
-                        // cleanup
-                        otherCard.style.transition = "";
                         otherCard.style.transform = "";
-                        otherCard.removeEventListener("transitionend", handler);
-                    });
+                        otherCard.style.transition = "";
+                    }, duration);
                 });
             });
         } else {
@@ -292,14 +290,12 @@
                         otherCard.style.transform = "translateX(500px) rotate(25deg)";
                     }
 
-                    otherCard.addEventListener("transitionend", function handler(e) {
-                        if (e.propertyName !== "transform") return;
+                    const duration = 600; // match CSS transition: 0.6s
+                    setTimeout(() => {
                         rejectQuote(side, quoteId);
-
-                        // cleanup
                         otherCard.style.transform = "";
                         otherCard.style.transition = "";
-                    }, {once: true});
+                    }, duration);
                 })
             })
         }

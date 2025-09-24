@@ -51,7 +51,6 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Accept Last Tradie</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 Do you want to accept the last tradie?
@@ -199,13 +198,13 @@
                 if (!response.ok) {
                     return response.text().then(text => { throw new Error(text); });
                 }
-                loadNextTradie(side);
                 return response.json();
             })
             .then(data => {
+                loadNextTradie(side);
                 console.log("Quote rejected:", data.quoteId);
                 console.log("Quotes remaining", data.remainingQuotes);
-                if (data.remainingQuotes == 1) {
+                if (data.remainingQuotes === 1) {
                     const modalEl = document.getElementById("acceptLastTradie");
                     if (modalEl) {
                         const modal = new bootstrap.Modal(modalEl);
@@ -273,7 +272,7 @@
     function bindButtons() {
         if (!isMobile()) {
             document.querySelectorAll("#selectTradie").forEach(button => {
-                button.addEventListener("click", () => {
+                button.onclick = () => {
                     const card = button.closest(".container");
                     const isLeft = card.id.includes("left");
 
@@ -298,11 +297,11 @@
                         otherCard.style.transform = "";
                         otherCard.style.transition = "";
                     }, duration);
-                });
+                };
             });
         } else {
             document.querySelectorAll("#selectTradie").forEach(button => {
-                button.addEventListener("click", () => {
+                button.onclick = () => {
                     const card = button.closest(".card-container");
                     const isTop = card.id.includes("top");
 
@@ -325,10 +324,9 @@
                         otherCard.style.transform = "";
                         otherCard.style.transition = "";
                     }, duration);
-                })
-            })
-        }
-
+                };
+            });
+        };
     }
 </script>
 </body>

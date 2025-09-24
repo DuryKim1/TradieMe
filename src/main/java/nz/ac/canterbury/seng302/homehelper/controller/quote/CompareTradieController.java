@@ -202,6 +202,7 @@ public class CompareTradieController {
 
         model.addAttribute("tradie", tradie);
         model.addAttribute("quote", quote);
+        model.addAttribute("userService", userService);
         if (!mobileCards.contains(side.toLowerCase())) {
             if (side.equals("left")) {
                 model.addAttribute("isLeft", true);

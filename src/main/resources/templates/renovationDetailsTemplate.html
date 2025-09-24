@@ -313,15 +313,21 @@
                 <div class="container mb-3 small-scroll-bar-list rounded" style="background-color: white; box-shadow: 0 0 0">
                     <div th:if="${!rooms.isEmpty()}" class="row-rooms">
                         <div class="card room-card" th:each="room : ${rooms}">
-                            <img th:src="@{${room.getImageFilename() != null ? '/profileImages/' + room.getImageFilename() :
+                            <div style="position:relative">
+                                <img th:src="@{${room.getImageFilename() != null ? '/profileImages/' + room.getImageFilename() :
                                 '/images/RenovationRoomDefault.png'}}" loading="lazy" alt="Room Image">
+                                <button style="left: 0;" type="submit"
+                                        class="btn btn-secondary opacity-95 position-absolute sticky-top fs-6" data-bs-toggle="modal"
+                                        th:data-bs-target="'#uploadImageModal'+${room.getId()}">
+                                    &#10000
+                                </button>
+                            </div>
                             <h5 class="text-break" th:text="${room.getName()}"></h5>
-                            <button class="btn btn-secondary mb-2" data-bs-toggle="modal" th:data-bs-target="'#uploadImageModal'+${room.getId()}">Add Image</button>
                             <div class="modal fade" th:id="'uploadImageModal'+${room.getId()}" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
                                 <div class="modal-dialog modal-dialog-centered">
                                     <div class="modal-content">
                                         <div class="modal-header">
-                                            <h5 class="modal-title" id="uploadImageLabel" th:text="'Upload Image for ' + ${room.getName()}"></h5>
+                                            <h5 class="modal-title" id="uploadImageLabel" th:text="'Upload Image for '+${room.getName()}"></h5>
                                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                         </div>
                                         <div class="modal-body">
@@ -331,7 +337,7 @@
                                                 <input type="hidden" th:name="roomId" th:value="${room.getId()}">
                                                 <input type="file" name="file" th:roomId="${room.getId()}" onchange="submitImageForm(this)" class="form-control"
                                                        th:name="submittedFile" aria-label="file example" th:id="'roomImage' + ${room.getId()}" required>
-                                                <div th:id="${'fileErrorMessage' + room.getId()}" th:text="${fileErrorMessage}" class="invalid-feedback"></div>
+                                                <div th:id="${'fileErrorMessage'+room.getId()}" th:text="${fileErrorMessage}" class="invalid-feedback"></div>
                                             </form>
                                         </div>
                                         <div class="modal-footer">
@@ -794,11 +800,15 @@
         }
     }
 
+    // Reopening modal after invalid room image was submitted
     window.addEventListener("load", function () {
         const roomId = `[[${roomId}]]`;
         if (roomId) {
-            const myModal = new bootstrap.Modal(document.getElementById('uploadImageModal'+roomId));
-            myModal.show();
+            if (document.getElementById("fileErrorMessage"+roomId).textContent !== "") {
+                document.getElementById('imageForm'+roomId).classList.add("was-validated");
+                const myModal = new bootstrap.Modal(document.getElementById('uploadImageModal'+roomId));
+                myModal.show();
+            }
         }
     });
 </script>

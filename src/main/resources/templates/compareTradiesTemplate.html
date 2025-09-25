@@ -78,6 +78,8 @@
     let rightCard = document.getElementById("rightTradieCard");
     let quote1Id = leftCard.parentElement.querySelector(".id-data").dataset.quoteId;
     let quote2Id = rightCard.parentElement.querySelector(".id-data").dataset.quoteId;
+    leftCard.style.transition = "opacity 1.5s ease-in-out";
+    rightCard.style.transition = "opacity 1.5s ease-in-out";
 
     // setup variables for the swiping functionality
     let isDraggingLeft = false;
@@ -247,6 +249,9 @@
                     newCard.style.transition = "opacity 1.5s ease-in-out";
 
                     container.replaceChild(newCard, container.firstElementChild);
+
+                    newCard.style.opacity = "0";
+                    newCard.style.transition = "opacity 1.5s ease-in-out";
 
                     requestAnimationFrame(() => {
                         newCard.style.opacity = "1";

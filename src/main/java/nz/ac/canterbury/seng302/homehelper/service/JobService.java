@@ -716,7 +716,7 @@ public class JobService {
                         job.getStatus(),
                         job.getIcon(),
                         job.getId(),
-                        job.getRooms().isEmpty() ? "/images/RenovationRoomDefault.png" : (job.getRooms().getFirst().getImageFilename() == null ? "/images/RenovationRoomDefault.png" : "/profileImages/" + job.getRooms().getFirst().getImageFilename())
+                        job.getRooms().isEmpty() ? "/images/JobDefault.png" : (job.getRooms().getFirst().getImageFilename() == null ? "/images/RenovationRoomDefault.png" : "/profileImages/" + job.getRooms().getFirst().getImageFilename())
                 ));
             }
         }

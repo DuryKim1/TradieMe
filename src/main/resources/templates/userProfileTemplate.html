@@ -79,7 +79,7 @@
                             <p class="text-break mb-2 small text-muted" th:text="${job.getDescription()}"
                                style="width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></p>
                             <hr>
-                            <img th:src="@{${job.getImageFilenames().isEmpty() ? (job.getRooms().isEmpty() ? '/images/RenovationRoomDefault.png' : '/profileImages/' + job.getRooms().getFirst().getImageFilename()) : '/profileImages/' + job.getImageFilenames().getFirst()}}"
+                            <img th:src="@{${job.getImageFilenames().isEmpty() ? (job.getRooms().isEmpty() ? '/images/JobDefault.png' : '/profileImages/' + job.getRooms().getFirst().getImageFilename()) : '/profileImages/' + job.getImageFilenames().getFirst()}}"
                                  style="height: 125px; max-width: 100%;" class="img-fluid" loading="lazy" alt="">
                             <hr>
                             <div class="d-flex flex-column">
@@ -156,7 +156,7 @@
                             <p class="text-break mb-2 small text-muted" th:text="${job.getDescription()}"
                                style="width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></p>
                             <hr>
-                            <img th:src="@{${job.getImageFilenames().isEmpty() ? (job.getRooms().isEmpty() ? '/images/RenovationRoomDefault.png' : '/profileImages/' + job.getRooms().getFirst().getImageFilename()) : '/profileImages/' + job.getImageFilenames().getFirst()}}"
+                            <img th:src="@{${job.getImageFilenames().isEmpty() ? (job.getRooms().isEmpty() ? '/images/JobDefault.png' : '/profileImages/' + job.getRooms().getFirst().getImageFilename()) : '/profileImages/' + job.getImageFilenames().getFirst()}}"
                                  style="height: 125px; max-width: 100%;" class="img-fluid" loading="lazy" alt="">
                         </a>
                     </div>

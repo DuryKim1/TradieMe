@@ -497,4 +497,28 @@ public class UserService {
                 .map(job -> new MapMarker(job.getName(), job.getId(), new MapPosition(job.getRenovationRecord().getLatitude(), job.getRenovationRecord().getLongitude())))
                 .toList();
     }
+
+
+
+    /**
+     * gets the 5 tradies with the highest amount of accepted quotes
+     * @return a list of the 5 tradies with the highest amount of accepted quotes
+     */
+    public List<User> getHottestTradies() {
+        List<User> tradies = userRepository.findAllQuoteSenders();
+        for (User user : tradies) {
+            System.out.println(user.getFirstName());
+        }
+        List<User> returnable = tradies.stream()
+                .sorted(Comparator.comparingInt(User::getNumberOfAcceptedQuotes).reversed())
+                .limit(5)
+                .toList();
+        for (User user : returnable) {
+            System.out.println(user.getFirstName());
+        }
+        return tradies.stream()
+                .sorted(Comparator.comparingInt(User::getNumberOfAcceptedQuotes).reversed())
+                .limit(5)
+                .toList();
+    }
 }

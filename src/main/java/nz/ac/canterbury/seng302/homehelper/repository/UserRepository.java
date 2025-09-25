@@ -36,6 +36,9 @@ public interface UserRepository extends CrudRepository<User, Long> {
     @Query("SELECT u FROM User u WHERE u.id = :id")
     User findUserById(@Param("id") Long id);
 
+    @Query("SELECT u FROM User u WHERE size(u.quotes) > 0")
+    List<User> findAllQuoteSenders();
+
     @Transactional
     @Modifying
     @Query("UPDATE User u SET u.email = :newEmail, u.firstName = :newFirstName, u.lastName = :newLastName, " +
@@ -63,8 +66,4 @@ public interface UserRepository extends CrudRepository<User, Long> {
     void updateCoordinates(Long userId, float latitude, float longitude);
 
 
-//    @Query(value = "SELECT renovation_record_id FROM recent_renovation " +
-//            "WHERE user_id = :userId " +
-//            "ORDER BY timestamp DESC", nativeQuery = true)
-//    List<Long> getRecentRenovationRecords(@Param("userId") Long userId);
 }

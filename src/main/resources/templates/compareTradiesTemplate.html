@@ -230,7 +230,7 @@
         let quoteIds = JSON.parse(document.getElementById("fetchData").dataset.quoteIds);
 
         if (tradieIds.length > 0 && quoteIds.length > 0) {
-            fetch(`/get-next-tradie?tradieIds=${tradieIds}&quoteIds=${quoteIds}&side=${side}`)
+            fetch(`./compare-tradies/get-next-tradie?tradieIds=${tradieIds}&quoteIds=${quoteIds}&side=${side}`)
                 .then(response => response.text())
                 .then(html => {
                     const containerOptions = {
@@ -294,12 +294,11 @@
         if (!isMobile()) {
             document.querySelectorAll("#selectTradie").forEach(button => {
                 button.onclick = () => {
-                    const card = button.closest(".container");
+                    const card = button.closest(".card-container");
                     const isLeft = card.id.includes("left");
 
                     const otherCard = document.getElementById(isLeft ? "rightTradieCard" : "leftTradieCard")
-                    const idData = otherCard.previousElementSibling
-                    const quoteId = idData.dataset.quoteId;
+                    const quoteId = otherCard.parentElement.querySelector(".id-data").dataset.quoteId;
 
                     otherCard.style.transition = "transform 0.6s ease-out, left 0.6s ease-out, right 0.6s ease-out";
 
@@ -327,8 +326,7 @@
                     const isTop = card.id.includes("top");
 
                     const otherCard = document.getElementById(isTop ? "bottomTradieCard" :  "topTradieCard")
-                    const idData = otherCard.previousElementSibling
-                    const quoteId = idData.dataset.quoteId;
+                    const quoteId = otherCard.parentElement.querySelector(".id-data").dataset.quoteId;
 
                     otherCard.style.transition = "transform 0.6s ease-out";
 

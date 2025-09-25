@@ -46,8 +46,10 @@
     }
 
   </style>
-  <div class="id-data" th:data-tradie-id="${tradie.getId()}" th:data-quote-id="${quote.getId()}"></div>
-  <div class="card-container" th:id="${isTop} ? 'topTradieCard' : 'bottomTradieCard'">
+  <div class="card-container id-data"
+       th:attr="data-tradie-id=${tradie != null ? tradie.getId() : ''},
+              data-quote-id=${quote != null ? quote.getId() : ''}"
+       th:id="${isTop} ? 'topTradieCard' : 'bottomTradieCard'">
     <div class="card-flip" id="flipCard">
       <!-- Front Card -->
       <div class="card-front">

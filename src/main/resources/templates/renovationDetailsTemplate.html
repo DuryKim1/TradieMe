@@ -8,6 +8,8 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet">
     <link th:href="@{/css/body.css}" rel="stylesheet">
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <link th:href="@{/css/button.css}" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" th:href="@{./favicon.ico}">
     <style>
         /* chatgpt told me how to do this*/
         .header-container {
@@ -212,6 +214,24 @@
             color: #000000;
             text-align: center;
         }
+        .custom-btn {
+            border: none !important;
+            color: #ffffff;
+            background-color: #34495E !important;
+        }
+        .custom-btn:hover {
+            background-color: #3d566e !important;
+            color: #ffffff !important;
+        }
+        .btn-check:checked + .custom-btn {
+            background-color: #202d3a !important;
+            color: #c5c5c5 !important;
+        }
+        .custom-btn:focus {
+            outline: none !important;
+            box-shadow: none !important;
+            background-color: #3d566e !important;
+        }
     </style>
 </head>
 <body>
@@ -224,7 +244,7 @@
 
             <a th:if="${searched == 'true'}"
                class="button btn-primary mt-3 ms-auto"
-               style="margin-top: 0.5rem;"
+               style="margin-top: 0.5rem; color: white"
                th:href="@{/search(searchString=${search}, searchTags=${searchTags}, results-page=${searchPage})}">
                 Back to search results
             </a>
@@ -248,14 +268,13 @@
                                 <form th:action="@{/my-renovations/details/update-public-status(recordId=${recordId}, public=${!isPublic})}" method="post">
                                     <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
                                         <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" th:checked="${!isPublic}" onchange="this.form.submit()">
-                                        <label class="btn btn-outline-primary" for="btnradio1">Private</label>
+                                        <label class="btn custom-btn" for="btnradio1">Private</label>
 
                                         <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off" th:checked="${isPublic}" onchange="this.form.submit()">
-                                        <label class="btn btn-outline-primary" for="btnradio2">Public</label>
+                                        <label class="btn custom-btn" for="btnradio2">Public</label>
                                     </div>
                                 </form>
                             </div>
-
                             <a th:href="@{/my-renovations/edit-renovation(recordId=${recordId},search=${searched} + '-'
                        + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-secondary ms-4 w-auto">
                                 <i class="bi bi-x-circle"></i>Edit &#10000

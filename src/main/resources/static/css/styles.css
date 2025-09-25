@@ -236,6 +236,17 @@ img {
     background: #ffffff;
     box-shadow: 4px 4px 4px rgba(199, 199, 199, 0.11);
 }
+.hot-tradie-card {
+    padding: 10px;
+    min-width: 300px;
+    border-radius: 5px;
+    border: 1px solid #939393;
+    background: #ffffff;
+    box-shadow: 4px 4px 4px rgba(199, 199, 199, 0.11);
+    margin-bottom: 10px;
+    flex: 1;
+    justify-content: space-between;
+}
 .cut-text {
     text-overflow: ellipsis;
     overflow: hidden;
@@ -383,6 +394,18 @@ ul.job-listing-list li {
     top: 0px;
     left: 0px;
     z-index: 2;
+}
+.logo-large {
+    border-color: rgba(39, 39, 39, 0);
+    vertical-align: middle;
+    width: 120px;
+    height: 120px;
+}
+.logo-small {
+    border-color: rgba(39, 39, 39, 0);
+    vertical-align: middle;
+    width: 40px;
+    height: 40px;
 }
 #leftTradieCard,
 #rightTradieCard {

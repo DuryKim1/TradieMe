@@ -4,6 +4,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,7 +33,7 @@ public class Job {
     private String startDate;
 
     @ManyToMany(mappedBy = "jobs", fetch = FetchType.EAGER)
-    private List<Room> rooms;
+    private List<Room> rooms = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "renovation_record_id")
@@ -52,14 +53,25 @@ public class Job {
 
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "job_id")
-    private List<Expense> expenses;
+    private List<Expense> expenses = new ArrayList<>();
 
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "job_id")
-    private List<Quote> quotes;
+    private List<Quote> quotes = new ArrayList<>();
 
     @Column
     private LocalDateTime lastUpdated = LocalDateTime.now();
+
+    @ManyToMany(mappedBy = "portfolioJobs", fetch = FetchType.EAGER)
+    private List<User> portfolioUsers = new ArrayList<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "job_image_filenames", joinColumns = @JoinColumn(name = "job_id"))
+    @Column
+    private List<String> imageFilenames = new ArrayList<>();
+
+    @Column
+    private LocalDate completedTimestamp;
 
     /**
      * JPA required no-args constructor
@@ -78,8 +90,6 @@ public class Job {
         this.description = description;
         this.dueDate = dueDate;
         this.startDate = startDate;
-        this.rooms = new ArrayList<>();
-        this.expenses = new ArrayList<>();
     }
 
     public Long getId() {return id;}
@@ -148,7 +158,43 @@ public class Job {
 
     public void removeExpense(Expense expense) {this.expenses.remove(expense);}
 
+    public List<Quote> getQuotes() {return quotes;}
+
+    public void setQuotes(List<Quote> quotes) {this.quotes = quotes;}
+
     public LocalDateTime getLastUpdated() {return lastUpdated;}
 
     public void setLastUpdated(LocalDateTime lastUpdated) {this.lastUpdated = lastUpdated;}
+
+    public List<User> getPortfolioUsers() {
+        return portfolioUsers;
+    }
+
+    public void setPortfolioUsers(List<User> portfolioUsers) {
+        this.portfolioUsers = portfolioUsers;
+    }
+
+    public void addPortfolioUser(User user) {
+        this.portfolioUsers.add(user);
+    }
+
+    public void removePortfolioUser(User user) {
+        this.portfolioUsers.remove(user);
+    }
+
+    public List<String> getImageFilenames() {return imageFilenames;}
+
+    public void setImageFilenames(List<String> imageFilenames) {this.imageFilenames = imageFilenames;}
+
+    public void addImageFilename(String imageFilename) {this.imageFilenames.add(imageFilename);}
+
+    public void removeImageFilename(String imageFilename) {this.imageFilenames.remove(imageFilename);}
+
+    public LocalDate getCompletedTimestamp() {
+        return completedTimestamp;
+    }
+
+    public void setCompletedTimestamp(LocalDate completedTimestamp) {
+        this.completedTimestamp = completedTimestamp;
+    }
 }

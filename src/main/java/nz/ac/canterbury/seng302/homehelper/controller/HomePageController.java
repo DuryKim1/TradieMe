@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Controller for the home page
@@ -43,9 +44,13 @@ public class HomePageController {
      * @return redirect to /demo
      */
     @GetMapping("/")
-    public String home() {
+    public String home(Principal principal) {
         logger.info("GET /");
-        return "redirect:./home";
+        if (principal != null) {
+            return "redirect:./home";
+        } else {
+            return "redirect:./login";
+        }
     }
 
     /**
@@ -71,7 +76,8 @@ public class HomePageController {
             List<Job> recommendedPostedJobs = jobService.getRecommendedPostedJobs(user);
             model.addAttribute("name", name);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-            model.addAttribute("recommendedJobs", jobService.getJobCards(userService, recommendedPostedJobs));
+            model.addAttribute("recommendedJobs", jobService.getJobCardsPosted(userService,  recommendedPostedJobs));
+            model.addAttribute("recentJobs", jobService.getJobCardsAll(userService, user.getRecentJobs().stream().map(jobService::getJobById).collect(Collectors.toList())));
 
             // calendar info
             List<RenovationRecord> renovationRecords = renovationRecordService.getRenovationRecordsByOwner(principal.getName());
@@ -83,10 +89,19 @@ public class HomePageController {
             List<Job> quotedJobs = new ArrayList<>();
             for (Quote quote : quotes) {
                 if (quote.getStatus() == "Accepted") {
-                    quotedJobs.add(quote.getJob());
+                    if (quote.getJob() != null) {
+                        quotedJobs.add(quote.getJob());
+                    }
                 }
             }
+
+            if (user.getProfilePicture() != null) {
+                model.addAttribute("profileUserImage", "/profileImages/" + user.getProfilePicture());
+            }
+
+            List<String> homePageWidgetOrder = user.getHomePageWidgetOrder();
             jobs.addAll(quotedJobs);
+            model.addAttribute("hottestTradies", userService.getHottestTradies());
             model.addAttribute("recordIds", jobs.stream().map(j -> j.getRenovationRecord().getId()).toList());
             model.addAttribute("jobIds", jobs.stream().map(Job::getId).toList());
             model.addAttribute("jobNames", jobs.stream().map(Job::getName).toList());
@@ -96,12 +111,16 @@ public class HomePageController {
             model.addAttribute("jobWasModified", jobService.jobsWereModified(jobs));
             model.addAttribute("isQuotedJob", jobs.stream().map(quotedJobs::contains).toList());
             model.addAttribute("publicUser", true);
+            model.addAttribute("homePageWidgetOrder", homePageWidgetOrder);
 
             model.addAttribute("recentRenovations", renovationRecordService.getRenovationRecordCards(userService, recentRenovations));
+            model.addAttribute("user", user);
             if (user != null && user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
+        } else {
+            return "redirect:./login";
         }
-        return "homepage";
+        return "homePageTemplate";
     }
 }

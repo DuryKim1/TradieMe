@@ -1,16 +1,18 @@
 <div th:fragment="header" style="padding-bottom: 80px">
     <!--    Desktop Navbar -->
     <nav class="navbar navbar-expand-lg bg-light desktop-navbar" style="display: none; z-index: 5; width: 100%; position: fixed;">
-        <div class="container">
+        <div class="container" style="margin-bottom: -10px;">
             <div class="collapse navbar-collapse">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="navbar-nav">
-                        <a th:href="@{/home}" class="nav-link active">Home</a>
+                        <a th:href="@{/home}" class="nav-link active">
+                            <img th:src="@{'/images/TradieMeLogo.png'}" class="logo-small" alt="" loading="lazy" style="border: 0px solid #c7c7c7; translate: 0 -10px" >
+                        </a>
                     </li>
                     <li class="nav-item dropdown" th:if="${loggedIn == true}">
                         <a th:href="@{/my-renovations}" class="nav-link dropdown-toggle">My Renovations</a>
                         <div class="dropdown-menu" style="overflow-y: scroll; max-height: 300px">
-                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
+                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">+ Create new renovation record</a>
                             <div class="list-group" th:each="record : ${renovationRecords}">
                                 <a th:href="@{/my-renovations/details(recordId=${record.getId()})}" class="dropdown-item" th:text="${record.getName()}"></a>
                             </div>
@@ -31,8 +33,10 @@
                         <button class="nav-link dropdown-toggle" onclick="toggleProfileDropdown()" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <img th:src="@{${profileImage ?: '/images/DefaultProfileImage.png'}}" class="avatar" alt="" loading="lazy" style="border: 0px solid #c7c7c7" >
                         </button>
-                        <ul class="dropdown-menu" id="myProfileDropdown" aria-labelledby="navbarDropdown">
-                            <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
+                        <ul class="dropdown-menu " id="myProfileDropdown" aria-labelledby="navbarDropdown">
+                            <li th:if="${user != null}">
+                                <a class="dropdown-item" th:href="@{/profile(userId=${user.getId()})}">My Profile</a>
+                            </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <form th:action="@{/logout}" method="post">
@@ -48,7 +52,10 @@
 
     <!-- Mobile Navbar -->
     <nav class="navbar navbar-light bg-light mobile-navbar" style="display: none; z-index: 5; width: 100%; position: fixed;">
-        <a class="navbar-brand ps-2" th:href="@{/home}">Home Helper</a>
+        <a class="navbar-brand ps-2" th:href="@{/home}">
+            <img th:src="@{'/images/TradieMeLogo.png'}" class="logo-small" alt="" loading="lazy" style="border: 0px solid #c7c7c7; translate: 0 -5px" >
+            TradieMe
+        </a>
         <button class="navbar-toggler ms-auto" type="button" id="mobileNavbarToggler">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -64,7 +71,7 @@
                         </button>
                         <div class="dropdown-menu position-absolute custom-dropdown" id="myRenosDropdown"
                              style="overflow-y: scroll; max-height: 300px">
-                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">Create new renovation record</a>
+                            <a class="dropdown-item" th:href="@{/my-renovations/create-renovation}">+ Create new renovation record</a>
                             <div class="list-group" th:each="record : ${renovationRecords}">
                                 <a th:href="@{/my-renovations/details(recordId=${record.getId()})}" class="dropdown-item" th:text="${record.getName()}"></a>
                             </div>
@@ -75,19 +82,19 @@
                     <a th:href="@{'/search?searchString='}" class="nav-link">Browse Renovations</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
-                    <a th:href="@{'/search'}" class="nav-link">Search</a>
+                    <a th:href="@{/search}" class="nav-link">Search</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
-                    <a th:href="@{'/job-listings'}" class="nav-link">Available Jobs</a>
+                    <a th:href="@{/job-listings}" class="nav-link">Available Jobs</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
-                    <a th:href="@{'/my-quotes'}" class="nav-link">My Quotes</a>
+                    <a th:href="@{/my-quotes}" class="nav-link">My Quotes</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
-                    <a th:href="@{'/profile'}" class="nav-link">My Profile</a>
+                    <a th:href="@{/profile(userId=${user.getId()})}" class="nav-link">My Profile</a>
                 </li>
                 <li class="nav-item ps-3 dropdown d-flex align-items-center" th:if="${loggedIn == true}">
-                    <form th:action="@{'/logout'}" method="post">
+                    <form th:action="@{/logout}" method="post">
                         <button type="submit" class="dropdown-item" style="color:red;text-decoration: underline;">Logout</button>
                     </form>
                 </li>

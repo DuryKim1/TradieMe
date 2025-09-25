@@ -12,11 +12,12 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.io.IOException;
 import java.security.Principal;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * Controller for the renovation record details page
@@ -30,15 +31,18 @@ public class RenovationDetailsController {
     private final UserService userService;
     private final TagService tagService;
     private final ExpenseService expenseService;
+    private final ImageService imageService;
 
     @Autowired
     public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService,
-                                       JobService jobService, TagService tagService, ExpenseService expenseService) {
+                                       JobService jobService, TagService tagService, ExpenseService expenseService,
+                                       ImageService imageService) {
         this.renovationRecordService = renovationRecordService;
         this.jobService = jobService;
         this.userService = userService;
         this.tagService = tagService;
         this.expenseService = expenseService;
+        this.imageService = imageService;
     }
 
     /**
@@ -61,6 +65,7 @@ public class RenovationDetailsController {
             Principal principal) {
         logger.info("GET /my-renovations/details");
 
+        User user = userService.getUser(principal.getName());
         try {
             boolean publicUser = false;
             RenovationRecord record = renovationRecordService.getRecordById(recordId);
@@ -69,7 +74,7 @@ public class RenovationDetailsController {
                 publicUser = true;
             }
 
-            User user = userService.getUser(principal.getName());
+
             userService.updateRecentRenovations(user, record);
             Slice<Job> jobSlice = jobService.getJobPages(jobPage, record, filter);
             List<Integer> jobPages = jobService.getPageList(jobPage, record, filter);
@@ -136,6 +141,7 @@ public class RenovationDetailsController {
             model.addAttribute("jobWasModified", jobService.jobsWereModified(jobs));
             model.addAttribute("isQuotedJob", jobs.stream().map(j -> false).toList());
 
+            model.addAttribute("user", user);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
@@ -144,11 +150,22 @@ public class RenovationDetailsController {
         } catch (IllegalArgumentException | NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
     }
 
+    /**
+     * Posts the value of the job state filter that will be applied to the jobs listed in the jobs tab
+     * @param recordId ID of the renovation record
+     * @param search whether the user came to this page from the search page
+     * @param currentPageNumber Current pagination page number on the jobs tab
+     * @param filter job state the list of jobs will be filtered by
+     * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal The currently authenticated user
+     * @return redirect to the jobs tab with the job state filter applied
+     */
     @PostMapping("/my-renovations/details/filter-state")
     public String postFilterJobs(
             @RequestParam(name = "recordId") long recordId,
@@ -156,8 +173,8 @@ public class RenovationDetailsController {
             @RequestParam(name = "job-page", defaultValue = "1") Integer currentPageNumber,
             @RequestParam(name = "filter") String filter,
             Model model,
-            Principal principal
-    ) {
+            Principal principal) {
+        User user = userService.getUser(principal.getName());
         try {
             RenovationRecord record = renovationRecordService.getRecordById(recordId);
             return "redirect:/my-renovations/details?recordId="+recordId
@@ -167,6 +184,7 @@ public class RenovationDetailsController {
         } catch (Exception e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -200,6 +218,7 @@ public class RenovationDetailsController {
             Principal principal) {
         logger.info("POST /my-renovations/details");
 
+        User user = userService.getUser(principal.getName());
         try {
             RenovationRecord record = renovationRecordService.getRecordById(recordId);
             List<Integer> pages = jobService.getPageList(currentJobPageNumber, record, filter);
@@ -224,6 +243,7 @@ public class RenovationDetailsController {
         } catch (Exception e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -248,6 +268,7 @@ public class RenovationDetailsController {
             HttpServletRequest request) {
         logger.info("POST /my-renovations/details/update-public-status");
 
+        User user = userService.getUser(principal.getName());
         try {
             RenovationRecord record = renovationRecordService.getRecordById(recordId);
             record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
@@ -257,6 +278,7 @@ public class RenovationDetailsController {
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -287,6 +309,7 @@ public class RenovationDetailsController {
                          RedirectAttributes redirectAttributes) {
         logger.info("POST /my-renovations/details/add-tag");
 
+        User user = userService.getUser(principal.getName());
         try {
             RenovationRecord record = renovationRecordService.getRecordById(recordId);
             if (!record.getUserEmail().equals(principal.getName())) {
@@ -319,6 +342,7 @@ public class RenovationDetailsController {
         } catch (Exception e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -352,6 +376,38 @@ public class RenovationDetailsController {
                 }
                 renovationRecordService.addRenovationRecord(record);
             }
+        }
+        return "redirect:" + request.getHeader("Referer");
+    }
+
+    /**
+     * Adds a submitted image to a renovation record room if it is a valid image
+     * @param recordId ID of the renovation record
+     * @param roomId ID of the room
+     * @param submittedFile The file which the user has submitted
+     * @param redirectAttributes Attributes that are set after the page is redirected
+     * @param request Link requester to find the prev link
+     * @return redirect to the renovation/job details page
+     */
+    @PostMapping("/add-room-image")
+    public String addRoomImage(
+            @RequestParam(name = "recordId") Long recordId,
+            @RequestParam(name = "roomId") Long roomId,
+            @RequestParam(name = "submittedFile") MultipartFile submittedFile,
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest request) {
+        logger.info("POST /add-room-image");
+
+        RenovationRecord record = renovationRecordService.getRecordById(recordId);
+        Room room = record.getRooms().stream().filter(r -> r.getId().equals(roomId)).findFirst().get();
+
+        try {
+            imageService.validateImage(submittedFile);
+            imageService.saveRoomImage(submittedFile, room);
+            renovationRecordService.addRenovationRecord(record);
+        } catch (IOException | IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("fileErrorMessage", e.getMessage());
+            redirectAttributes.addFlashAttribute("roomId", roomId);
         }
         return "redirect:" + request.getHeader("Referer");
     }

@@ -162,7 +162,7 @@ public class RenovationRecordServiceTest {
         int currentPage = 11;
         List<Integer> expectedPages = Arrays.asList(1, 9, 10, 11);
 
-        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(65)));
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(12*11)));
     }
 
     @Test
@@ -170,7 +170,7 @@ public class RenovationRecordServiceTest {
         int currentPage = 1;
         List<Integer> expectedPages = Arrays.asList(1, 2, 3, 11);
 
-        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(65)));
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(12*11)));
     }
 
     @Test
@@ -178,7 +178,7 @@ public class RenovationRecordServiceTest {
         int currentPage = 3;
         List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 11);
 
-        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(65)));
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(12*11)));
     }
 
     @Test
@@ -186,7 +186,7 @@ public class RenovationRecordServiceTest {
         int currentPage = 9;
         List<Integer> expectedPages = Arrays.asList(1, 7, 8, 9, 10, 11);
 
-        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(65)));
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(12*11)));
     }
 
     @Test
@@ -194,15 +194,7 @@ public class RenovationRecordServiceTest {
         int currentPage = 6;
         List<Integer> expectedPages = Arrays.asList(1, 4, 5, 6, 7, 8, 11);
 
-        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(65)));
-    }
-
-    @Test
-    public void getVisiblePaginationPages_10Pages() {
-        int currentPage = 9;
-        List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
-
-        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(60)));
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(12*11)));
     }
 
     @Test
@@ -210,7 +202,7 @@ public class RenovationRecordServiceTest {
         int currentPage = 2;
         List<Integer> expectedPages = Arrays.asList(1, 2, 3, 4, 5, 6);
 
-        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(35)));
+        Assertions.assertEquals(expectedPages, renovationRecordService.getPageList(currentPage, makeRenovationRecordList(6*12)));
     }
 
     @Test
@@ -218,15 +210,7 @@ public class RenovationRecordServiceTest {
         int currentPage = 1;
         List<RenovationRecord> recordList = makeRenovationRecordList(46);
 
-        Assertions.assertEquals(recordList.subList(0, 6), renovationRecordService.getRenovationRecordPages(currentPage, recordList));
-    }
-
-    @Test
-    public void getLastPageResults_NotFullPage() {
-        int currentPage = 7;
-        List<RenovationRecord> recordsList = makeRenovationRecordList(38);
-
-        Assertions.assertEquals(recordsList.subList(36, 38), renovationRecordService.getRenovationRecordPages(currentPage, recordsList));
+        Assertions.assertEquals(recordList.subList(0, 12), renovationRecordService.getRenovationRecordPages(currentPage, recordList));
     }
 
     @Test

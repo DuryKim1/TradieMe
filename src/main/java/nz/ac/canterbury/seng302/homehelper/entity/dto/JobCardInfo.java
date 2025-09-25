@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper.entity;
+package nz.ac.canterbury.seng302.homehelper.entity.dto;
 
 /**
  * Used to pass a job listings info to the template. This is just a compiled info record.
@@ -21,7 +21,9 @@ public record JobCardInfo(
         String jobType,
         String budget,
         String jobState,
-        Long jobId
+        String jobIcon,
+        Long jobId,
+        String jobImage
 ) {
     public String getTitle() {
         return title;
@@ -47,5 +49,7 @@ public record JobCardInfo(
     public String getJobState() {
         return jobState;
     }
+    public String getJobIcon() {return jobIcon;}
     public Long getJobId() {return jobId;}
+    public String getJobImage() {return jobImage;}
 }

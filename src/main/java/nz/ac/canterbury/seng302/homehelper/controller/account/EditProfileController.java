@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 
 import org.slf4j.Logger;
@@ -34,16 +35,18 @@ public class EditProfileController {
     private final ImageService imageService;
     private final LocationService locationService;
     private final LocationQueryService locationQueryService;
+    private final UserRepository userRepository;
 
     @Autowired
     public EditProfileController(UserService userService, RenovationRecordService renovationRecordService,
                                  ImageService imageService, LocationService locationService,
-                                 LocationQueryService locationQueryService) {
+                                 LocationQueryService locationQueryService, UserRepository userRepository) {
         this.userService = userService;
         this.renovationRecordService = renovationRecordService;
         this.imageService = imageService;
         this.locationService = locationService;
         this.locationQueryService = locationQueryService;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -74,6 +77,9 @@ public class EditProfileController {
         model.addAttribute("city", user.getCity());
         model.addAttribute("postcode", user.getPostcode());
         model.addAttribute("country", user.getCountry());
+        model.addAttribute("latitude", user.getLatitude() == 0.0f ? null : user.getLatitude());
+        model.addAttribute("longitude", user.getLongitude() == 0.0f ? null : user.getLongitude());
+        model.addAttribute("user", user);
         if (user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
@@ -99,6 +105,8 @@ public class EditProfileController {
             @RequestParam(name = "city") String city,
             @RequestParam(name = "postcode") String postcode,
             @RequestParam(name = "country") String country,
+            @RequestParam(name = "latitude", required = false) String latitude,
+            @RequestParam(name = "longitude", required = false) String longitude,
             Model model) {
         logger.info("POST /edit-profile");
 
@@ -114,8 +122,12 @@ public class EditProfileController {
             }
             userService.updateDetails(userId, email, firstName, lastName, user.getProfilePicture());
             userService.updateLocation(userId, locationInfo);
+            try {
+                userRepository.updateCoordinates(userId, Float.parseFloat(latitude), Float.parseFloat(longitude));
+            } catch (Exception ignored) {}
 
             User updatedUser = userService.getUserById(userId);
+
             try {
                 Authentication authentication = new UsernamePasswordAuthenticationToken(email, updatedUser.getPassword(), updatedUser.getAuthorities());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
@@ -124,7 +136,7 @@ public class EditProfileController {
             }
 
             logger.info("Updated Authentication: " + SecurityContextHolder.getContext().getAuthentication().getPrincipal());
-            return "redirect:./profile";
+            return "redirect:./profile?userId="+user.getId();
         } catch (IllegalArgumentException e) {
             logger.info("Exception caught");
             model.addAttribute("userId", userId);
@@ -136,6 +148,8 @@ public class EditProfileController {
             model.addAttribute("city", city.trim());
             model.addAttribute("postcode", postcode.trim());
             model.addAttribute("country", country.trim());
+            model.addAttribute("latitude", latitude.trim());
+            model.addAttribute("longitude", longitude.trim());
 
             logger.error(e.getMessage());
             List<String> errorMessages = userService.getErrorMessages(e.getMessage());

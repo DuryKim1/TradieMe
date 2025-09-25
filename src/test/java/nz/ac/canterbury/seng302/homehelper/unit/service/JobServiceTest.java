@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.JobFilter;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -494,7 +495,7 @@ public class JobServiceTest {
     }
 
     @Test
-    public void getJobCards_RepoHasPostedJobs_AllJobsAreMadeIntoCards() {
+    public void getJobCards_RepoHasPostedJobs_AllJobsAreMadeIntoCardsPosted() {
         UserService userService = Mockito.mock(UserService.class);
         User user = Mockito.mock(User.class);
         RenovationRecord renovationRecord = Mockito.mock(RenovationRecord.class);
@@ -516,8 +517,8 @@ public class JobServiceTest {
         when(jobRepository.findPostedJobs()).thenReturn(List.of(job));
         List<Job> jobSlice = jobRepository.findPostedJobs();
 
-        Assertions.assertTrue(jobService.getJobCards(userService, jobSlice).size() == 1);
-        Assertions.assertTrue(jobService.getJobCards(userService, jobSlice).get(0).getTitle().equals("job"));
+        Assertions.assertTrue(jobService.getJobCardsPosted(userService, jobSlice).size() == 1);
+        Assertions.assertTrue(jobService.getJobCardsPosted(userService, jobSlice).get(0).getTitle().equals("job"));
     }
 
     @Test

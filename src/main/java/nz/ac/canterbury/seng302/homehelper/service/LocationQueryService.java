@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-import nz.ac.canterbury.seng302.homehelper.entity.LocationQuery;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.LocationQuery;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -123,7 +123,8 @@ public class LocationQueryService {
             String response;
             try {
                 response = fetchResponse(boundedUrl);
-            } catch (Exception e) { // fallback to unbounded search
+            } catch (Exception e) {
+                // Fallback to unbounded search
                 String unboundedUrl = buildLocationIqUrl(query, null, false);
                 response = fetchResponse(unboundedUrl);
             }
@@ -134,29 +135,46 @@ public class LocationQueryService {
 
             for (JsonNode suggestion : root) {
                 JsonNode address = suggestion.path("address");
-
-                String houseNumber = address.path("house_number").asText("");
-                String road = address.path("road").asText("");
-                String suburb = address.path("suburb").asText("");
-                String city = address.path("city").asText("");
-                if (city.isEmpty()) {
-                    city = address.path("town").asText("");
-                }
-                if (city.isEmpty()) {
-                    city = address.path("village").asText("");
-                }
-                String postcode = address.path("postcode").asText("");
-                String country = address.path("country").asText("");
-
+                String houseNumber = getFirstNonEmpty(address,
+                        "house_number", "housenumber");
+                String road = getFirstNonEmpty(address,
+                        "road", "pedestrian", "path", "footway", "residential", "street", "address29");
+                String suburb = getFirstNonEmpty(address,
+                        "suburb", "neighbourhood", "quarter", "borough", "locality");
+                String city = getFirstNonEmpty(address,
+                        "city", "town", "village", "municipality", "hamlet", "locality", "county", "state_district");
+                String postcode = getFirstNonEmpty(address,
+                        "postcode", "postal_code");
+                String country = getFirstNonEmpty(address,
+                        "country", "country_name");
                 String streetAddress = (houseNumber + " " + road).trim();
+
+                // Coordinates
+                String lat = suggestion.path("lat").asText("");
+                String lon = suggestion.path("lon").asText("");
+
+                boolean hasStructuredAddress = !streetAddress.isEmpty() || !suburb.isEmpty() || !city.isEmpty();
+                if (!hasStructuredAddress) {
+                    String displayName = suggestion.path("display_name").asText("");
+                    if (!displayName.isEmpty() && !lat.isEmpty() && !lon.isEmpty()) {
+                        List<String> components = Arrays.asList(
+                                displayName, "", "", "", "", lat, lon
+                        );
+                        structuredSuggestions.add(components);
+                        continue;
+                    }
+                }
 
                 List<String> components = Arrays.asList(
                         streetAddress,
                         suburb,
                         city,
                         postcode,
-                        country
+                        country,
+                        lat,
+                        lon
                 );
+
                 structuredSuggestions.add(components);
             }
             return structuredSuggestions;
@@ -164,6 +182,17 @@ public class LocationQueryService {
             return Collections.emptyList();
         }
     }
+
+    private String getFirstNonEmpty(JsonNode node, String... fields) {
+        for (String field : fields) {
+            String value = node.path(field).asText("");
+            if (!value.isEmpty()) {
+                return value;
+            }
+        }
+        return "";
+    }
+
 
     /**
      * Formats a list of address components into a readable address string.
@@ -173,6 +202,7 @@ public class LocationQueryService {
      */
     public String formatLocationComponents(List<String> components) {
         return components.stream()
+                .limit(components.size() - 2)
                 .filter(s -> s != null && !s.isBlank())
                 .reduce((a, b) -> a + ", " + b)
                 .orElse("");

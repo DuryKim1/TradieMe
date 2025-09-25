@@ -2,12 +2,13 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.persistence.Tuple;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.RenovationCardInfo;
+import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -23,11 +24,12 @@ public class RenovationRecordService {
     Logger logger = LoggerFactory.getLogger(RenovationRecordService.class);
 
     private final RenovationRecordRepository renovationRecordRepository;
+    private final RecentRenovationRepository recentRenovationRepository;
     private final RoomRepository roomRepository;
     private final LocationService locationService;
     private final ValidationService validationService = new ValidationService();
 
-    private final Integer numberOfRecords = 6;
+    private final Integer numberOfRecords = 12;
 
     public static final String RENO_TITLE_EMPTY = "Renovation record name cannot be empty";
     public static final String RENO_TITLE_TOO_LONG = "Renovation record name must be 60 characters or less";
@@ -38,10 +40,12 @@ public class RenovationRecordService {
     public static final String RENO_ROOM_NAME_INVALID = "Renovation record room names must only include letters, numbers, spaces, dots, commas, hyphens or apostrophes";
 
     @Autowired
-    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository, LocationService locationService) {
+    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository,
+                                   LocationService locationService, RecentRenovationRepository recentRenovationRepository) {
         this.renovationRecordRepository = renovationRecordRepository;
         this.roomRepository = roomRepository;
         this.locationService = locationService;
+        this.recentRenovationRepository = recentRenovationRepository;
     }
 
     /**
@@ -272,6 +276,7 @@ public class RenovationRecordService {
      * @param recordId ID of the record wanting to be deleted
      */
     public void deleteRenovationRecord(Long recordId) {
+        recentRenovationRepository.deleteByRecordId(recordId);
         renovationRecordRepository.deleteById(recordId);
     }
 
@@ -400,16 +405,13 @@ public class RenovationRecordService {
         Map<String, List<String>> cityAndSuburb = new HashMap<>();
         List<Tuple> locations = renovationRecordRepository.findCitySuburbs();
         for (Tuple location: locations) {
-            if (cityAndSuburb.containsKey(location.get(0).toString())) {
+            if (!cityAndSuburb.containsKey(location.get(0).toString())) {
+                cityAndSuburb.put(location.get(0).toString(), new ArrayList<>());
+            }
+            if (location.get(1) != null) {
                 cityAndSuburb.get(location.get(0).toString()).add(location.get(1).toString());
             } else {
-                cityAndSuburb.put(location.get(0).toString(), new ArrayList<String>());
-                if (location.get(1) != null) {
-                    cityAndSuburb.get(location.get(0).toString()).add(location.get(1).toString());
-                } else {
-                    cityAndSuburb.get(location.get(0).toString()).add("");
-                }
-
+                cityAndSuburb.get(location.get(0).toString()).add("");
             }
         }
         return cityAndSuburb;
@@ -426,8 +428,7 @@ public class RenovationRecordService {
         for (RenovationRecord record: records) {
             User user = userService.getUser(record.getUserEmail());
             cardInfos.add(
-                    new RenovationCardInfo(record.getName(), record.getDescription(), record.getCity(), user.getFirstName() + " " + user.getLastName(), record.getId() )
-            );
+                    new RenovationCardInfo(record.getName(), record.getDescription(), record.getCity(), user.getFirstName() + " " + user.getLastName(), record.getId(), user != null && user.getProfilePicture() != null ? "/profileImages/" + user.getProfilePicture() : null));
         }
         return cardInfos;
     }

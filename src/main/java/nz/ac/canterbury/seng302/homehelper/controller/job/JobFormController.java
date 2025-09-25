@@ -40,7 +40,10 @@ public class JobFormController {
     /**
      * Gets the form for creating a new job for a renovation record
      * @param recordId ID of the renovation record that the job will belong to
-     * @param principal the currently authenticated user.
+     * @param search Renovation record search information
+     * @param fromCalendar Variable for if the form was accessed from the job calendar
+     * @param fromJob Variable for if the form was accessed from the job details page
+     * @param principal the currently authenticated user
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf jobFormTemplate
      */
@@ -50,7 +53,6 @@ public class JobFormController {
             @RequestParam(name = "search", required = false) String search,
             @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
             @RequestParam(name = "fromJob", required = false, defaultValue = "false") boolean fromJob,
-            @RequestParam(name = "fromWidget", required = false, defaultValue = "false") boolean fromWidget,
             Principal principal,
             Model model) {
         logger.info("GET /my-renovations/create-job");
@@ -62,7 +64,6 @@ public class JobFormController {
             model.addAttribute("descriptionLength", "0/512");
             model.addAttribute("search", search);
             model.addAttribute("fromCalendar", fromCalendar);
-            model.addAttribute("fromWidget", fromWidget);
             model.addAttribute("fromJob", fromJob);
             return "jobFormTemplate";
         } catch (NullPointerException e) {
@@ -76,15 +77,18 @@ public class JobFormController {
     /**
      * Posts the name, description, due date and selected renovation record rooms entered into the form
      * and creates a new job using them
-     * @param recordId       ID of the renovation record the job will belong to
-     * @param jobName        Job name entered into the form
+     * @param recordId ID of the renovation record the job will belong to
+     * @param jobName Job name entered into the form
      * @param jobDescription Job description entered into the form
-     * @param jobType        Job type entered into the form
-     * @param jobDueDate     Job due date entered into the form
-     * @param jobStartDate   Job start date entered into the form
-     * @param selectedRooms  Room names selected in the form
-     * @param principal      the currently authenticated user
-     * @param model          (map-like) representation of data to be used in thymeleaf display
+     * @param jobType Job type entered into the form
+     * @param jobDueDate Job due date entered into the form
+     * @param jobStartDate Job start date entered into the form
+     * @param selectedRooms Room names selected in the form
+     * @param search Renovation record search information
+     * @param fromCalendar Variable for if the form was accessed from the job calendar
+     * @param fromJob Variable for if the form was accessed from the job details page
+     * @param principal the currently authenticated user
+     * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf jobFormTemplate
      */
     @PostMapping("/my-renovations/create-job")
@@ -97,6 +101,8 @@ public class JobFormController {
             @RequestParam(name = "jobStartDate") String jobStartDate,
             @RequestParam(name = "selectedRooms", required = false) String selectedRooms,
             @RequestParam(name = "search", required = false) String search,
+            @RequestParam(name = "fromCalendar", required = false, defaultValue = "false") boolean fromCalendar,
+            @RequestParam(name = "fromJob", required = false, defaultValue = "false") boolean fromJob,
             Principal principal,
             Model model) {
         logger.info("POST /my-renovations/create-job");
@@ -115,8 +121,11 @@ public class JobFormController {
             job.setRenovationRecord(record);
             job = jobService.addJob(job);
 
-            return "redirect:/my-renovations/job-details?jobId="+job.getId()
-                    +"&search="+search;
+            if (fromCalendar) {
+                return "redirect:/my-renovations/details?recordId="+record.getId() +"&search="+search;
+            } else {
+                return "redirect:/my-renovations/job-details?jobId="+job.getId()+"&search="+search;
+            }
         } catch (IllegalArgumentException e) {
             model.addAttribute("record", record);
             model.addAttribute("renoRooms", "[" + String.join("`",
@@ -129,7 +138,8 @@ public class JobFormController {
             model.addAttribute("jobStartDate", jobStartDate);
             model.addAttribute("jobRooms", selectedRooms);
             model.addAttribute("search", search);
-            model.addAttribute("fromCalendar", false);
+            model.addAttribute("fromCalendar", fromCalendar);
+            model.addAttribute("fromJob", fromJob);
 
             setErrorMessages(model, e.getMessage());
 
@@ -146,8 +156,12 @@ public class JobFormController {
      * Gets the details of a renovation record job and displays them in the input fields of an edit form
      * @param recordId ID of the renovation record
      * @param jobId ID of the job
-     * @param principal the currently authenticated user
+     * @param search Renovation record search information
+     * @param fromCalendar Variable for if the form was accessed from the job calendar
+     * @param fromJob Variable for if the form was accessed from the job details page
+     * @param fromWidget Variable for if the form was accessed from the home page calendar widget
      * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the currently authenticated user
      * @return thymeleaf jobFormTemplate
      */
     @GetMapping("/my-renovations/edit-job")
@@ -165,7 +179,6 @@ public class JobFormController {
         try {
             RenovationRecord record = renovationRecordService.getAndAuthenticateRecord(recordId, principal.getName());
             Job job = jobService.getAndAuthenticateJob(jobId, record);
-
             model.addAttribute("record", record);
             model.addAttribute("job", job);
             model.addAttribute("jobIcon", job.getIcon());
@@ -203,8 +216,12 @@ public class JobFormController {
      * @param jobDueDate Job due date entered into the form
      * @param jobStartDate Job start date entered into the form
      * @param selectedRooms Room names selected in the form
-     * @param principal the currently authenticated user
+     * @param search Renovation record search information
+     * @param fromCalendar Variable for if the form was accessed from the job calendar
+     * @param fromJob Variable for if the form was accessed from the job details page
+     * @param fromWidget Variable for if the form was accessed from the home page calendar widget
      * @param model (map-like) representation of data to be used in thymeleaf display
+     * @param principal the currently authenticated user
      * @return thymeleaf jobFormTemplate
      */
     @PostMapping("/my-renovations/edit-job")
@@ -263,6 +280,8 @@ public class JobFormController {
             model.addAttribute("mode", "edit");
             model.addAttribute("search", search);
             model.addAttribute("fromCalendar", fromCalendar);
+            model.addAttribute("fromJob", fromJob);
+            model.addAttribute("fromWidget", fromWidget);
 
             setErrorMessages(model, e.getMessage());
 

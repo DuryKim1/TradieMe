@@ -6,8 +6,8 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobListingController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.JobCardInfo;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
@@ -87,7 +87,7 @@ public class JobFilterFeature {
         mockMvc.perform(get("/job-listings")
                         .param("job-page", "1")
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"));
+                .andExpect(view().name("jobListingTemplate"));
     }
 
     @When("I enter {string} in the search bar and click filter results")
@@ -98,7 +98,7 @@ public class JobFilterFeature {
                         .param("job-page", "1")
                         .param("keywords-filter", string)
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andReturn();
     }
     @Then("I am shown only posted jobs whose name or description include {string}")
@@ -124,7 +124,7 @@ public class JobFilterFeature {
                         .param("job-page", "1")
                         .param("type-filter", string)
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andReturn();
     }
 
@@ -149,7 +149,7 @@ public class JobFilterFeature {
                         .param("job-page", "1")
                         .param("jobDueDate", string)
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andReturn();
     }
 
@@ -180,7 +180,7 @@ public class JobFilterFeature {
                         .param("job-page", "1")
                         .param("jobStartDate", string)
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andReturn();
     }
 
@@ -200,7 +200,7 @@ public class JobFilterFeature {
                         .param("jobStartDate", "12/10/2025")
                         .param("jobDueDate", "12/11/2025")
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andReturn();
 
         ModelAndView mav = mvcResult.getModelAndView();
@@ -212,7 +212,7 @@ public class JobFilterFeature {
     public void i_click_the_clear_filters_button() throws Exception {
         mvcResult = mockMvc.perform(get("/job-listings")
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andReturn();
     }
 
@@ -235,7 +235,7 @@ public class JobFilterFeature {
                         .param("job-page", "1")
                         .param("city-filter", string)
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andReturn();
     }
 
@@ -261,7 +261,7 @@ public class JobFilterFeature {
                         .param("city-filter", cityString)
                         .param("suburb-filter", suburbString)
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andReturn();
     }
 

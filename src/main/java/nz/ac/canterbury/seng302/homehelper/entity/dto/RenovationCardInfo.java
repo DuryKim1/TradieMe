@@ -1,11 +1,12 @@
-package nz.ac.canterbury.seng302.homehelper.entity;
+package nz.ac.canterbury.seng302.homehelper.entity.dto;
 
 public record RenovationCardInfo (
         String name,
         String description,
         String location,
         String userFullName,
-        Long recordId
+        Long recordId,
+        String profilePicture
 ) {
     public String getName() {
         return name;
@@ -16,5 +17,6 @@ public record RenovationCardInfo (
         return location;
     }
     public Long getRecordId() {return recordId;}
+    public String getProfilePicture() { return profilePicture; }
 }
 

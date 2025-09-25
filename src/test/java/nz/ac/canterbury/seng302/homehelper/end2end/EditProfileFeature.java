@@ -22,7 +22,7 @@ public class EditProfileFeature {
     }
     @Then("I am taken back to my profile page")
     public void i_am_taken_back_to_my_profile_page() {
-        Assertions.assertEquals("Profile", PlaywrightCucumberTest.page.locator("title").textContent());
+        Assertions.assertEquals("First's Profile", PlaywrightCucumberTest.page.locator("title").textContent());
     }
     @Then("my new details are saved")
     public void my_new_details_are_saved() {

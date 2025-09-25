@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
@@ -8,8 +9,10 @@ import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +28,8 @@ public class QuoteService {
 
     private final QuoteRepository quoteRepository;
     private final ValidationService validationService;
+    private final TaskScheduler taskScheduler;
+    private final EmailService emailService;
 
     public static final String QUOTE_PRICE_EMPTY = "Quote price cannot be empty";
     public static final String QUOTE_PRICE_INVALID = "Quote price must only include positive numbers, including decimal point numbers";
@@ -40,9 +45,16 @@ public class QuoteService {
 
 
     @Autowired
-    public QuoteService(QuoteRepository quoteRepository, ValidationService validationService) {
+    public QuoteService(
+            QuoteRepository quoteRepository,
+            ValidationService validationService,
+            TaskScheduler taskScheduler,
+            EmailService emailService
+    ) {
         this.quoteRepository = quoteRepository;
         this.validationService = validationService;
+        this.taskScheduler = taskScheduler;
+        this.emailService = emailService;
     }
 
     /**
@@ -69,6 +81,16 @@ public class QuoteService {
      */
     public List<Quote> getQuotesByJobId(Long jobId) {
         return quoteRepository.findAllByJobId(jobId);
+    }
+
+    /**
+     *
+     * @param jobId the job id used to get quotes
+     * @param status the status used to filter jobs
+     * @return a list of jobs retrieved by jobId and filtered by status
+     */
+    public List<Quote> getQuotesByJobIdFilteredStatus(Long jobId, String status) {
+        return quoteRepository.findAllByJobIdAndStatus(jobId, status);
     }
 
     /**
@@ -231,6 +253,75 @@ public class QuoteService {
             quotes.addAll(quoteRepository.findAllByJobId(job.getId()));
         }
         return quotes;
+    }
+
+    /**
+     * gets quote from repository by its id
+     * @param userEmail authenticated user's email
+     * @param status status of job
+     * @param id job id
+     * @return the quote repository
+     */
+    public Quote getQuote(String userEmail, String status, Long id) {
+        return quoteRepository.findQuoteById(userEmail, status, id);
+    }
+
+    /**
+     * Retracts the quote from the repository
+     * @param quote The quote to be retracted
+     */
+    @Transactional
+    public void retractQuote(Quote quote) {
+        quoteRepository.deleteQuoteById(quote.getId());
+    }
+
+    /**
+     * Gets the accepted quotes for a given job
+     * @param jobId the job to get the quotes for
+     */
+    public List<Quote> getAcceptedQuotes(Long jobId) {
+        return quoteRepository.findAllByJobIdAndAcceptedStatus(jobId);
+    }
+
+    /**
+     * Sets the tradies quote for a job as rated so that it cannot be rated again
+     * @param jobId the job to rated for
+     * @param tradieId the tradie being rated
+     */
+    public void setQuoteAsRated(Long jobId, Long tradieId) {
+        List<Quote> acceptedQuotes = getAcceptedQuotes(jobId);
+        for (Quote quote : acceptedQuotes) {
+            if (quote.getUser().getId().equals(tradieId)) {
+                quote.setRated(true);
+                quoteRepository.save(quote);
+            }
+        }
+    }
+
+    /**
+     * Rejects a quote and emails the sender to inform them of their tragic loss.
+     * @param quote the quote being rejected.
+     */
+    public Quote rejectQuote(Quote quote) {
+        Job job = quote.getJob();
+        quote.setStatus("Rejected");
+        this.addQuote(quote);
+        User user = quote.getUser();
+        String email = user.getEmail();
+        taskScheduler.schedule(
+                () -> emailService.sendQuoteRejectedEmail(email, job),
+                Instant.now()
+        );
+        return quote;
+    }
+
+    /**
+     * Accepts quote and saves in database
+     * @param quote the quote being accepted.
+     */
+    public void acceptQuote(Quote quote) {
+        quote.setStatus("Accepted");
+        this.addQuote(quote);
     }
 
 }

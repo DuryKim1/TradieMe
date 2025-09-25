@@ -4,12 +4,18 @@ import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
+import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.LinkedList;
 import java.util.List;
 
+/**
+ * Entity class reflecting a user
+ */
 @Entity
 @Table(name = "tab_user")
 public class User {
@@ -46,6 +52,12 @@ public class User {
     private String country;
 
     @Column
+    private float latitude;
+
+    @Column
+    private float longitude;
+
+    @Column
     private LocalDate createdTimestamp;
 
     @Column
@@ -57,14 +69,42 @@ public class User {
     @Column
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")
-    private List<Authority> userRoles;
+    private List<Authority> userRoles = new ArrayList<>();
 
+    @Column
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id")
-    private List<Quote> quotes;
+    private List<Quote> quotes = new ArrayList<>();
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "user_recent_jobs", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "job_id")
+    private List<Long> recentJobs = new ArrayList<>();
+
+    @Column
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-    private List<RecentRenovation> recentRenovations;
+    private List<RecentRenovation> recentRenovations = new LinkedList<>();
+
+    @Column
+    @OneToMany(mappedBy = "receivingUser", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<Rating> receivedRatings = new ArrayList<>();
+
+    @Column
+    @OneToMany(mappedBy = "sendingUser", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<Rating> sentRatings = new ArrayList<>();
+
+    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinTable(
+            name = "user_portfolio_jobs",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "job_id")
+    )
+    private List<Job> portfolioJobs = new ArrayList<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "home_page_widget_order", joinColumns = @JoinColumn(name = "user_id"))
+    @Column
+    private List<String> homePageWidgetOrder = new ArrayList<>(List.of("Job Recommendations", "Job Calendar", "Recent Jobs", "Recently Viewed Renovations", "Hottest Tradies Leaderboard"));
 
     protected User() {}
 
@@ -83,7 +123,6 @@ public class User {
         this.password = password;
         this.profilePictureFilename = profilePictureFilename;
         this.verificationCode = verificationCode;
-        this.recentRenovations = new LinkedList<>();
     }
 
     /**
@@ -91,9 +130,23 @@ public class User {
      * @param authority the role of user e.g "ROLE_USER" or "ROLE_ADMIN"
      */
     public void grantAuthority(String authority) {
-        if (userRoles == null) {
-            userRoles = new ArrayList<>();}
         userRoles.add(new Authority(authority));
+    }
+
+    /**
+     * Sets the users most recently visited jobs to a given list of jobs. This should be used when the list needs updating.
+     * @param recentJobs the new list of jobs that represent the users recent jobs.
+     */
+    public void setRecentJobs(List<Long> recentJobs) {
+        this.recentJobs = recentJobs;
+    }
+
+    /**
+     * Gets the users most recently visited jobs from the database. This should have a max of maybe four jobs.
+     * @return a list of the users most recently visited jobs (in order)
+     */
+    public List<Long> getRecentJobs() {
+        return recentJobs;
     }
 
     /**
@@ -250,6 +303,15 @@ public class User {
     }
 
     /**
+     * Gets the timestamp for the creation of the users profile and formats it to be shown on the screen
+     * @return The formatted timestamp of the user creation date
+     */
+    public String getFormattedCreatedTimestamp() {
+        DateTimeFormatter myFormatObj = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        return createdTimestamp.format(myFormatObj);
+    }
+
+    /**
      * Gets the user's verification code.
      * @return The user's verification code as a string
      */
@@ -311,5 +373,142 @@ public class User {
      */
     public void setRecentRenovations(List<RecentRenovation> recentRenovations) {
         this.recentRenovations = recentRenovations;
+    }
+
+    public List<Rating> getReceivedRatings() {
+        return receivedRatings;
+    }
+
+    public void setReceivedRatings(List<Rating> receivedRatings) {
+        this.receivedRatings = receivedRatings;
+    }
+
+    public List<Rating> getSentRatings() {
+        return sentRatings;
+    }
+
+    public void setSentRatings(List<Rating> sentRatings) {
+        this.sentRatings = sentRatings;
+    }
+
+    /**
+     * Calculates the average rating for a user out of all ratings that user has received
+     * @return Average of all received ratings, or zero if there are no received ratings
+     */
+    public double getAverageRating() {
+        if (receivedRatings.isEmpty()) {
+            return 0;
+        } else {
+            int ratingsSum = 0;
+            for (Rating rating : receivedRatings) {
+                ratingsSum += rating.getRating();
+            }
+            float averageRating = (float) ratingsSum / receivedRatings.size();
+            double scale = Math.pow(10, 2);
+            return Math.round(averageRating * scale) / scale;
+        }
+    }
+
+    public List<Job> getPortfolioJobs() {
+        return portfolioJobs;
+    }
+
+    public void setPortfolioJobs(List<Job> portfolioJobs) {
+        this.portfolioJobs = portfolioJobs;
+    }
+
+    public void addPortfolioJob(Job job) {
+        this.portfolioJobs.add(job);
+    }
+
+    public void removePortfolioJob(Job job) {
+        this.portfolioJobs.remove(job);
+    }
+
+    /**
+     * Gets the list of home page widget names that are listed in the order they appear on the home page of the user
+     * @return List of home page widget names in the order they appear on the home page of the user
+     */
+    public List<String> getHomePageWidgetOrder() {
+        return homePageWidgetOrder;
+    }
+
+    /**
+     * Sets the list of home page widget names that are listed in the order they appear on the home page of the user
+     * @param homePageWidgetOrder List of home page widget names in the order they will appear on the home page of the user
+     */
+    public void setHomePageWidgetOrder(List<String> homePageWidgetOrder) {
+        this.homePageWidgetOrder = homePageWidgetOrder;
+    }
+
+    public float getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(float latitude) {
+        this.latitude = latitude;
+    }
+
+    public float getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(float longitude) {
+        this.longitude = longitude;
+    }
+
+    /**
+     * should only be used in testing
+     * @param quotes
+     */
+    public void setQuotes(List<Quote> quotes) {
+        this.quotes = quotes;
+    }
+
+    /**
+     * gets the number of quotes the user has sent and been accepted
+     * @return the number of quotes the user has sent and been accepted
+     */
+    public int getNumberOfAcceptedQuotes() {
+        return (int) quotes.stream()
+                .filter(q -> "Accepted".equals(q.getStatus()))
+                .count();
+    }
+
+    /**
+     * chat helped write this. It gets the users ratings formatted as : ⭐ 4.6 (2,321)
+     * @return a string formatted as ⭐ 4.6 (2,321)
+     */
+    public String formatRatings() {
+        if (receivedRatings == null || receivedRatings.isEmpty()) {
+            return "⭐ No ratings yet";
+        }
+        double average = receivedRatings.stream()
+                .mapToInt(Rating::getRating)
+                .average()
+                .orElse(0.0);
+        int total = receivedRatings.size();
+        DecimalFormat avgFormat = new DecimalFormat("#.0");
+        NumberFormat countFormat = NumberFormat.getIntegerInstance();
+        return "⭐ " + avgFormat.format(average) + " (" + countFormat.format(total) + ")";
+    }
+
+    /**
+     * Formats a string as account age e.g. 2 years. it takes the biggest unit.
+     * @return a string of the users account age.
+     */
+    public String formatAccountAge() {
+        if (createdTimestamp == null) {
+            return "Unknown";
+        }
+        LocalDate now = LocalDate.now();
+        Period period = Period.between(createdTimestamp, now);
+        if (period.getYears() > 0) {
+            return period.getYears() + (period.getYears() == 1 ? " year" : " years");
+        } else if (period.getMonths() > 0) {
+            return period.getMonths() + (period.getMonths() == 1 ? " month" : " months");
+        } else {
+            return period.getDays() + (period.getDays() == 1 ? " day" : " days");
+        }
     }
 }

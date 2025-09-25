@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.controller.account.EditProfileController;
 import nz.ac.canterbury.seng302.homehelper.controller.quote.MyQuotesController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.*;
@@ -10,23 +9,15 @@ import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Bean;
-import org.springframework.scheduling.TaskScheduler;
-import org.springframework.scheduling.concurrent.ConcurrentTaskScheduler;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -270,4 +261,52 @@ public class MyQuotesControllerIntegrationTest {
         Assertions.assertEquals("Quote", expense.getCategory());
         Assertions.assertEquals("Quote from jane Doe", expense.getDescription());
     }
+
+//    @Test
+//    public void postMyQuotesPage_StatusRemainsAfterQuoteRemoval() throws Exception {
+//        List<Quote> quotesList = new ArrayList<>(quotes);
+//        Quote quote = quotes.get(3);
+//        String status = "pending";
+//        when(principalJohn.getName()).thenReturn(user.getEmail());
+//        when(userService.getUser(user.getEmail())).thenReturn(user);
+//        when(quoteService.getAllQuotes()).thenReturn(quotesList);
+//        when(quoteService.getQuote(user.getEmail(), status, quote.getId())).thenReturn(quote);
+//        doAnswer(invocation -> {
+//            Quote q = invocation.getArgument(0);
+//            quotesList.remove(q);
+//            return null;
+//        }).when(quoteService).retractQuote(any(Quote.class));
+//        mockMvc.perform(post("/my-quotes")
+//                        .param("quoteId", String.valueOf(quote.getId()))
+//                        .param("status", status)
+//                        .principal(principalJohn))
+//                .andExpect(status().is3xxRedirection())
+//                .andExpect(view().name("redirect:/my-quotes?status=" + status));
+//
+//    }
+//
+//    @Test
+//    public void postMyQuotesPage_RetractedQuotesGetRemoved() throws Exception {
+//        List<Quote> quotesList = new ArrayList<>(quotes);
+//        Quote quote = quotes.get(1);
+//        String status = "accepted";
+//        when(principalJohn.getName()).thenReturn(user.getEmail());
+//        when(userService.getUser(user.getEmail())).thenReturn(user);
+//        when(quoteService.getAllQuotes()).thenReturn(quotesList);
+//        when(quoteService.getQuote(user.getEmail(), status, quote.getId())).thenReturn(quote);
+//        doAnswer(invocation -> {
+//            Quote q = invocation.getArgument(0);
+//            quotesList.remove(q);
+//            return null;
+//        }).when(quoteService).retractQuote(any(Quote.class));
+//        mockMvc.perform(post("/my-quotes")
+//                        .param("quoteId", String.valueOf(quote.getId()))
+//                        .param("status", status)
+//                        .principal(principalJohn))
+//                .andExpect(status().is3xxRedirection());
+//
+//        Assertions.assertFalse(quotesList.contains(quote));
+//    }
+
+
 }

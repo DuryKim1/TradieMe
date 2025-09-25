@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller.job;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
-import nz.ac.canterbury.seng302.homehelper.entity.JobFilter;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.JobFilter;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.service.LocationService;
@@ -92,13 +92,13 @@ public class JobListingController {
         List<Integer> pages = jobService.getPageListPosted(jobPage, filteredJobs);
         List<Job> paginatedJobs = jobService.getPostedJobPages(jobPage, filteredJobs);
 
+        model.addAttribute("user", user);
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
-        session.removeAttribute("jobListingPageUrl");
         model.addAttribute("loggedIn", true);
         model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
-        model.addAttribute("jobs", jobService.getJobCards(userService, paginatedJobs));
+        model.addAttribute("jobs", jobService.getJobCardsPosted(userService, paginatedJobs));
         model.addAttribute("pages", pages);
         model.addAttribute("jobPage", jobPage);
         model.addAttribute("lastPage", jobService.getNumPages(filteredJobs));
@@ -109,10 +109,12 @@ public class JobListingController {
         model.addAttribute("cityFilter", cityFilter != null ? cityFilter : "");
         model.addAttribute("suburbFilter", suburbFilter != null ? suburbFilter : "");
         model.addAttribute("citySuburb", citySuburbs);
+
+        model.addAttribute("user", user);
         if (user != null && user.getProfilePicture() != null) {
             model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
         }
-        return "jobListingPage";
+        return "jobListingTemplate";
     }
 
     /**
@@ -142,10 +144,10 @@ public class JobListingController {
                 jobDueDate
         );
 
-        System.out.println(newPageNumber);
         try {
             List<Job> filteredJobs = jobService.getFilteredJobs(filter);
             List<Integer> pages = jobService.getPageListPosted(currentPageNumber, filteredJobs);
+            System.out.println(pages);
             if (jobService.pageNumberIsInJobPageList(pages, newPageNumber)) {
                 currentPageNumber = newPageNumber;
             }

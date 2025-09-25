@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import nz.ac.canterbury.seng302.homehelper.controller.job.JobDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.*;
@@ -12,6 +13,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -22,11 +25,15 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.security.Principal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -35,6 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @ActiveProfiles("test")
 public class JobDetailsControllerIntegrationTest {
+    private static final Logger log = LoggerFactory.getLogger(JobDetailsControllerIntegrationTest.class);
     @Autowired
     private JobDetailsController jobDetailsController;
     @Autowired
@@ -45,6 +53,10 @@ public class JobDetailsControllerIntegrationTest {
     private UserService userService;
     @Autowired
     private ExpenseService expenseService;
+    @Autowired
+    private RatingService ratingService;
+    @MockBean
+    private QuoteService quoteService;
     @MockBean
     private JobRepository jobRepository;
     @MockBean
@@ -52,27 +64,34 @@ public class JobDetailsControllerIntegrationTest {
     @MockBean
     private UserRepository userRepository;
     @MockBean
-    private Principal principal;
-    @MockBean
-    private QuoteService quoteService;
-    @MockBean
     private QuoteRepository quoteRepository;
     @MockBean
     private ExpenseRepository expenseRepository;
+    @MockBean
+    private RatingRepository ratingRepository;
+    @MockBean
+    private Principal principal;
+
 
     private MockMvc mockMvc;
     private RenovationRecord renovationRecord;
-    private User user;
+    private User user1;
     private Job job;
+    private User user2;
     private Quote johnQuote;
 
     @BeforeEach
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(jobDetailsController).build();
-        user = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
-        when(principal.getName()).thenReturn("jane@doe.nz");
+        user1 = new User("John", "Doe", "john@doe.nz", "P4$$word", null, null);
+        user1.setId(1L);
+        when(principal.getName()).thenReturn("john@doe.nz");
 
-        renovationRecord = new RenovationRecord("Record", "Record", new ArrayList<>(), user.getEmail());
+        when(userRepository.findByEmailContainingIgnoreCase(user1.getEmail())).thenReturn(user1);
+        when(userRepository.findUserById(user1.getId())).thenReturn(user1);
+        when(userRepository.findById(user1.getId())).thenReturn(Optional.ofNullable(user1));
+
+        renovationRecord = new RenovationRecord("Record", "Record", new ArrayList<>(), user1.getEmail());
         job = new Job("Job", "Job", null, null);
         job.setId(1L);
         job.setRenovationRecord(renovationRecord);
@@ -84,22 +103,25 @@ public class JobDetailsControllerIntegrationTest {
             job.addExpense(expense);
         }
 
-        User janeUser = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
-        johnQuote = new Quote("50", "12" , user.getEmail(), "123456", "Quote");
+        user2 = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
+        user2.setId(2L);
+        johnQuote = new Quote("50", "12" , user1.getEmail(), "123456", "Quote");
         johnQuote.setJob(job);
-        johnQuote.setUser(janeUser);
+        johnQuote.setUser(user2);
         johnQuote.setStatus("Pending");
 
+        when(userRepository.findByEmailContainingIgnoreCase(user2.getEmail())).thenReturn(user2);
+        when(userRepository.findUserById(user2.getId())).thenReturn(user2);
 
         when(renovationRecordRepository.findRenovationRecordsByEmail(Mockito.anyString())).thenReturn(List.of(renovationRecord));
         when(jobRepository.findById(job.getId())).thenReturn(Optional.of(job));
         when(quoteService.checkIfAlreadyQuoted(any(), any())).thenReturn(false);
+        Mockito.doNothing().when(quoteService).setQuoteAsRated(any(), any());
     }
 
     @Test
     public void getJobDetailsPage_JobExists_JobDetailsPageReturned() throws Exception {
-        when(jobRepository.findById(Mockito.anyLong())).thenReturn(Optional.ofNullable(job));
-        when(userRepository.findByEmailContainingIgnoreCase(Mockito.anyString())).thenReturn(user);
+        user1.setId(123L);
 
         mockMvc.perform(get("/my-renovations/job-details")
                         .param("jobId", job.getId().toString())
@@ -182,7 +204,7 @@ public class JobDetailsControllerIntegrationTest {
 
         mockMvc.perform(post("/my-renovations/update-job-status")
                         .param("jobId", "1")
-                        .param("newJobStatus", jobStatus))
+                        .param("newJobStatus", jobStatus).principal(principal))
                 .andExpect(status().is3xxRedirection());
 
         ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
@@ -208,7 +230,7 @@ public class JobDetailsControllerIntegrationTest {
         ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
         Mockito.verify(quoteService).addQuote(quoteCaptor.capture());
         Quote capturedQuote = quoteCaptor.getValue();
-        Assertions.assertEquals("Accepted", capturedQuote.getStatus());
+        assertEquals("Accepted", capturedQuote.getStatus());
         Assertions.assertFalse(capturedQuote.getJob().getIsPosted());
     }
 
@@ -229,15 +251,14 @@ public class JobDetailsControllerIntegrationTest {
         ArgumentCaptor<Quote> quoteCaptor = ArgumentCaptor.forClass(Quote.class);
         Mockito.verify(quoteService).addQuote(quoteCaptor.capture());
         Quote capturedQuote = quoteCaptor.getValue();
-        Assertions.assertEquals("Accepted", capturedQuote.getStatus());
+        assertEquals("Accepted", capturedQuote.getStatus());
         Assertions.assertTrue(capturedQuote.getJob().getIsPosted());
     }
 
     @Test
     public void rejectQuotesTest() throws Exception {
-
         User johnUser = new User("Jane", "Doe", "jane@doe.nz", "P4$$word", null, null);
-        Quote johnQuote = new Quote("50", "12" , user.getEmail(), "123456", "Quote");
+        Quote johnQuote = new Quote("50", "12" , user1.getEmail(), "123456", "Quote");
         johnQuote.setJob(job);
         johnQuote.setUser(johnUser);
         johnQuote.setStatus("Pending");
@@ -259,7 +280,7 @@ public class JobDetailsControllerIntegrationTest {
         Mockito.verify(quoteService).addQuote(quoteCaptor.capture());
 
         Quote quote = quoteCaptor.getValue();
-        Assertions.assertEquals("rejected", quote.getStatus().toLowerCase());
+        assertEquals("rejected", quote.getStatus().toLowerCase());
     }
 
     @Test
@@ -280,8 +301,73 @@ public class JobDetailsControllerIntegrationTest {
         ArgumentCaptor<Expense> expenseArgumentCaptor = ArgumentCaptor.forClass(Expense.class);
         Mockito.verify(expenseRepository, Mockito.times(1)).save(expenseArgumentCaptor.capture());
         Expense expense = expenseArgumentCaptor.getValue();
-        Assertions.assertEquals(johnQuote.getPrice(), expense.getCost());
-        Assertions.assertEquals("Quote", expense.getCategory());
-        Assertions.assertEquals("Quote from Jane Doe", expense.getDescription());
+        assertEquals(johnQuote.getPrice(), expense.getCost());
+        assertEquals("Quote", expense.getCategory());
+        assertEquals("Quote from Jane Doe", expense.getDescription());
+    }
+
+
+    static Stream<Integer> validRatingValues() {
+        return Stream.of(
+                1,2,3,4,5
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("validRatingValues")
+    public void rateTradie_OneValidRatingJsonGiven_RatingCreated(Integer ratingValue) throws Exception {
+        String ratingJson = "[{\"tradieId\": \""+user2.getId()+"\", \"rating\": \""+ratingValue+"\"}]";
+        mockMvc.perform(post("/rate-tradie")
+                    .param("ratings", ratingJson)
+                    .param("jobId", "1")
+                    .principal(principal))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Rating> ratingArgumentCaptor = ArgumentCaptor.forClass(Rating.class);
+        Mockito.verify(ratingRepository, Mockito.times(1)).save(ratingArgumentCaptor.capture());
+        Rating rating = ratingArgumentCaptor.getValue();
+        assertEquals(ratingValue, rating.getRating());
+        assertEquals(user1, rating.getSendingUser());
+        assertEquals(user2, rating.getReceivingUser());
+    }
+
+    @Test
+    public void rateTradie_MultipleValidRatingsJsonGiven_RatingsCreated() throws Exception {
+        Integer ratingValue = 1;
+        User user3 = new User("Calan", "Doe", "calan@doe.nz", "P4$$word", null, null);
+        user3.setId(3L);
+        User user4 = new User("Luke", "Doe", "luke@doe.nz", "P4$$word", null, null);
+        user4.setId(4L);
+        User user5 = new User("Fergus", "Doe", "fergus@doe.nz", "P4$$word", null, null);
+        user5.setId(5L);
+        User user6 = new User("Dury", "Doe", "dury@doe.nz", "P4$$word", null, null);
+        user6.setId(6L);
+        User user7 = new User("Alex", "Doe", "alex@doe.nz", "P4$$word", null, null);
+        user7.setId(7L);
+        User user8 = new User("Morgan", "Doe", "morgan@doe.nz", "P4$$word", null, null);
+        user8.setId(8L);
+        List<User> users = Arrays.asList(user3, user4, user5, user6, user7, user8);
+        for (User user : users) {
+            when(userRepository.findUserById(user.getId())).thenReturn(user);
+        }
+        String ratingJson = "[{\"tradieId\": \""+user3.getId()+"\", \"rating\": \""+ratingValue+"\"}";
+        for (User user : users.subList(1, users.size())) {
+            ratingJson += ",{\"tradieId\": \""+user.getId()+"\", \"rating\": \""+ratingValue+"\"}";
+        }
+        ratingJson += "]";
+
+        mockMvc.perform(post("/rate-tradie")
+                        .param("ratings", ratingJson)
+                        .param("jobId", "1")
+                        .principal(principal))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<Rating> ratingArgumentCaptor = ArgumentCaptor.forClass(Rating.class);
+        Mockito.verify(ratingRepository, Mockito.times(users.size())).save(ratingArgumentCaptor.capture());
+        List<Rating> ratings = ratingArgumentCaptor.getAllValues();
+        for (int i = 0; i < ratings.size(); i++) {
+            assertEquals(ratingValue, ratings.get(i).getRating());
+            assertEquals(user1, ratings.get(i).getSendingUser());
+            assertEquals(users.get(i), ratings.get(i).getReceivingUser());
+        }
     }
 }

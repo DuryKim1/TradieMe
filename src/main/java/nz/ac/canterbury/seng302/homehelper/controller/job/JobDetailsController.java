@@ -1,9 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.controller.job;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.TradieRating;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,15 +16,16 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.time.Instant;
-import java.util.Objects;
-import java.util.List;
+import java.util.*;
 
 @Controller
 public class JobDetailsController {
     private final ExpenseService expenseService;
+    private final ValidationService validationService;
     Logger logger = LoggerFactory.getLogger(RenovationDetailsController.class);
 
     private final JobService jobService;
@@ -31,10 +34,12 @@ public class JobDetailsController {
     private final QuoteService quoteService;
     private final EmailService emailService;
     private final TaskScheduler taskScheduler;
+    private final RatingService ratingService;
 
     @Autowired
     public JobDetailsController(JobService jobService, RenovationRecordService renovationRecordService, UserService userService,
-                                ExpenseService expenseService, QuoteService quoteService, EmailService emailService, TaskScheduler taskScheduler) {
+                                ExpenseService expenseService, QuoteService quoteService, EmailService emailService, TaskScheduler taskScheduler,
+                                ValidationService validationService, RatingService ratingService) {
         this.jobService = jobService;
         this.renovationRecordService = renovationRecordService;
         this.userService = userService;
@@ -42,6 +47,8 @@ public class JobDetailsController {
         this.quoteService = quoteService;
         this.emailService = emailService;
         this.taskScheduler = taskScheduler;
+        this.validationService = validationService;
+        this.ratingService = ratingService;
     }
 
     /**
@@ -59,12 +66,12 @@ public class JobDetailsController {
             @RequestParam(name = "fromSearch", required = false) boolean fromSearch,
             @RequestParam(name = "fromCalendar", required = false) boolean fromCalendar,
             @RequestParam(name = "fromWidget", required = false) boolean fromWidget,
-            HttpSession session,
-            HttpServletRequest request,
             Model model,
             Principal principal) {
         logger.info("GET /my-renovations/job-details");
 
+        String userEmail = principal.getName();
+        User user = userService.getUser(userEmail);
         try {
             boolean publicUser = false;
             Job job = jobService.getJobById(jobId);
@@ -74,16 +81,13 @@ public class JobDetailsController {
             if (!job.getRenovationRecord().getUserEmail().equals(principal.getName())) {
                 publicUser = true;
             }
-            if (session.getAttribute("jobListingPageUrl") == null) {
-                session.setAttribute("jobListingPageUrl", request.getHeader("Referer"));
-            }
-            String userEmail = principal.getName();
-            User user = userService.getUser(userEmail);
+
             if (quoteService.checkIfAlreadyQuoted(user, jobService.getJobById(jobId))) {
                 model.addAttribute("quoted", true);
             } else {
                 model.addAttribute("quoted", false);
             }
+            userService.addJobToUsersMostRecent(user, job);
             model.addAttribute("job", job);
             model.addAttribute("jobId", job.getId());
             model.addAttribute("renovationRecord", job.getRenovationRecord());
@@ -109,6 +113,7 @@ public class JobDetailsController {
             model.addAttribute("fromSearch", fromSearch);
             model.addAttribute("fromCalendar", fromCalendar);
             model.addAttribute("fromWidget", fromWidget);
+            model.addAttribute("user", user);
             if (user.getProfilePicture() != null) {
                 model.addAttribute("profileImage", "/profileImages/" + user.getProfilePicture());
             }
@@ -116,6 +121,7 @@ public class JobDetailsController {
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -143,6 +149,7 @@ public class JobDetailsController {
             HttpServletRequest request) {
         logger.info("POST /my-renovations/update-icon");
 
+        User user = userService.getUser(principal.getName());
         try {
             RenovationRecord record = renovationRecordService.getRecordById(recordId);
             record = Objects.equals(record.getUserEmail(), principal.getName()) ? record : null;
@@ -158,6 +165,7 @@ public class JobDetailsController {
         } catch (NullPointerException e) {
             logger.warn(e.getMessage());
             model.addAttribute("loggedIn", principal != null);
+            model.addAttribute("user", user);
             model.addAttribute("renovationRecords", renovationRecordService.getRenovationRecordsByOwner(principal.getName()));
             return "error";
         }
@@ -171,13 +179,33 @@ public class JobDetailsController {
      * @return the redirect back to the users last page
      */
     @PostMapping("/my-renovations/update-job-status")
-    public String updateJobStatus(@RequestParam(name = "jobId") long jobId,
-                                  @RequestParam(name = "newJobStatus") String newJobStatus,
-                                  HttpServletRequest request) {
+    public String updateJobStatus(
+            @RequestParam(name = "jobId") long jobId,
+            @RequestParam(name = "newJobStatus") String newJobStatus,
+            Principal principal,
+            HttpServletRequest request, RedirectAttributes redirectAttributes) {
         logger.info("POST /my-renovations/update-job-state");
 
         Job job = jobService.getJobById(jobId);
         jobService.editJobStatus(job, newJobStatus);
+        userService.addJobToUsersMostRecent(userService.getUser(principal.getName()), job);
+
+        if (newJobStatus.equals("Completed")) {
+            List<Quote> acceptedQuotes = quoteService.getAcceptedQuotes(job.getId());
+            Set<User> users = new HashSet<>();
+            for (Quote quote : acceptedQuotes) {
+                if (!quote.getRated()) {
+                    users.add(quote.getUser());
+                }
+            }
+
+            if (!users.isEmpty()) {
+                redirectAttributes.addFlashAttribute("tradies", users);
+                redirectAttributes.addFlashAttribute("showCompletedModal", true);
+                redirectAttributes.addFlashAttribute("completedJobId", jobId);
+            }
+
+        }
 
         return "redirect:" + request.getHeader("Referer");
     }
@@ -231,14 +259,15 @@ public class JobDetailsController {
      * @return Redirects user back to the Job Details page
      */
     @PostMapping("/my-renovations/job-details/accept-quote")
-    public String acceptQuoteJobDetails(@RequestParam(name = "quoteId") long quoteId,
-                                        @RequestParam(name = "retract", defaultValue = "false") boolean retract,
-                                        @RequestParam(name = "transfer", defaultValue = "false") boolean transfer,
-                                        @RequestParam(name = "jobId") long jobId,
-                                        @RequestParam(name = "fromSearch") boolean fromSearch,
-                                        @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
-                                        @RequestParam(name = "quotesPage", required = false) Integer quotesPage,
-                                        Principal principal) {
+    public String acceptQuoteJobDetails(
+            @RequestParam(name = "quoteId") long quoteId,
+            @RequestParam(name = "retract", defaultValue = "false") boolean retract,
+            @RequestParam(name = "transfer", defaultValue = "false") boolean transfer,
+            @RequestParam(name = "jobId") long jobId,
+            @RequestParam(name = "fromSearch") boolean fromSearch,
+            @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
+            @RequestParam(name = "quotesPage", required = false) Integer quotesPage,
+            Principal principal) {
         Quote quote = quoteService.findQuoteById(quoteId);
         Job job = quote.getJob();
         if (!Objects.equals(principal.getName(), job.getRenovationRecord().getUserEmail())) {
@@ -278,12 +307,13 @@ public class JobDetailsController {
      * @return Redirects user back to the Job Details page
      */
     @PostMapping("/my-renovations/job-details/reject-quote")
-    public String rejectQuoteJobDetails(@RequestParam(name = "quoteId") long quoteId,
-                                        @RequestParam(name = "jobId") long jobId,
-                                        @RequestParam(name = "fromSearch") boolean fromSearch,
-                                        @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
-                                        @RequestParam(name = "quotesPage", required = false) Integer quotesPage,
-                                        Principal principal) {
+    public String rejectQuoteJobDetails(
+            @RequestParam(name = "quoteId") long quoteId,
+            @RequestParam(name = "jobId") long jobId,
+            @RequestParam(name = "fromSearch") boolean fromSearch,
+            @RequestParam(name = "expensesPage", required = false) Integer expensesPage,
+            @RequestParam(name = "quotesPage", required = false) Integer quotesPage,
+            Principal principal) {
         Quote quote = quoteService.findQuoteById(quoteId);
         Job job = quote.getJob();
         if (job.getRenovationRecord().getUserEmail().equals(principal.getName())) {
@@ -302,5 +332,35 @@ public class JobDetailsController {
                 +"&expensesPage="+expensesPage
                 +"&quotesPage="+quotesPage
                 +"#nav-quotes";
+    }
+
+    /**
+     * Gets the ratings for the tradies from the user
+     * @param ratingsJson The ratings of the tradies from the user in a JSON string in a structure which has the tradie
+     * ID and the rating
+     * @param principal the currently authenticated user
+     * @param request HttpServletRequest of session
+     * @return Returns use to the page that they changed the status if the job from
+     * @throws JsonProcessingException Needed when using the mapper to parse JSON string
+     */
+    @PostMapping("/rate-tradie")
+    public String rateTradie(
+            @RequestParam(name = "ratings") String ratingsJson,
+            @RequestParam(name = "jobId") Long jobId,
+            Principal principal,
+            HttpServletRequest request) throws JsonProcessingException {
+        logger.info("POST /rate-tradie");
+        ObjectMapper mapper = new ObjectMapper();
+        List<TradieRating> tradieRatings = Arrays.asList(mapper.readValue(ratingsJson, TradieRating[].class));
+        //Still need to save ratings
+        tradieRatings = validationService.checkTradieRatings(tradieRatings);
+        for (TradieRating tradieRating : tradieRatings) {
+            quoteService.setQuoteAsRated(jobId, tradieRating.getTradieId());
+            User tradie = userService.getUserById(tradieRating.getTradieId());
+            User sendingUser = userService.getUser(principal.getName());
+            Rating rating = new Rating(tradieRating.getRating(), tradie, sendingUser);
+            ratingService.addRating(rating);
+        }
+        return "redirect:" + request.getHeader("Referer");
     }
 }

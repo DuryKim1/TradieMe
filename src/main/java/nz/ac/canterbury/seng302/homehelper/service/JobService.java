@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.JobCardInfo;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.JobFilter;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Service;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.IntStream;
@@ -29,7 +32,7 @@ public class JobService {
     private final RoomRepository roomRepository;
     private final ValidationService validationService;
 
-    private Integer numberOfJobs = 5;
+    private Integer numberOfJobs = 6;
 
     public static final String JOB_NAME_EMPTY_OR_INVALID = "Job name cannot be empty and must only include " +
             "letters, numbers, spaces, dots, hyphens or apostrophes";
@@ -249,6 +252,9 @@ public class JobService {
      */
     public void editJobStatus(Job job, String newStatus) {
         job.setStatus(newStatus);
+        if (Objects.equals(newStatus, "Completed")) {
+            job.setCompletedTimestamp(LocalDate.now());
+        }
         jobRepository.save(job);
     }
 
@@ -308,15 +314,17 @@ public class JobService {
             if (!validationService.correctDateFormat(jobStartDateTrim)) {
                 errors.add(JOB_START_DATE_INVALID_FORMAT);
             } else {
-                try {
-                    if (validationService.dateInThePast(jobStartDateTrim)) {
-                        errors.add(JOB_START_DATE_NOT_IN_FUTURE);
-                    } else {
-                        isValidStart = true;
-                    }
-                } catch (ParseException e) {
-                    errors.add(JOB_START_DATE_INVALID_DATE);
-                }
+                // Job start date should be able to be set in the past.
+//                try {
+//                    if (validationService.dateInThePast(jobStartDateTrim)) {
+//                        errors.add(JOB_START_DATE_NOT_IN_FUTURE);
+//                    } else {
+//                        isValidStart = true;
+//                    }
+//                } catch (ParseException e) {
+//                    errors.add(JOB_START_DATE_INVALID_DATE);
+//                }
+                isValidStart = true;
             }
         }
 
@@ -669,27 +677,59 @@ public class JobService {
     /**
      * Creates a job card which contains info about a job that is to be advertised on
      * the job listings page. This is done for several jobs and the function gathers them in a list.
-     * @param userService is used to get info about the owner of the job
-     * @return a list of job cards
+     * The jobs returned will ONLY be posted jobs.
+     * @param userService the service to get to jobs owners
+     * @param jobs the jobs to be filtered and converted.
+     * @return a list of jobCards to be display
      */
-    public List<JobCardInfo> getJobCards(UserService userService, List<Job> jobs) {
+    public List<JobCardInfo> getJobCardsPosted(UserService userService, List<Job> jobs) {
+        return getJobCards(userService, jobs, true);
+    }
+
+    /**
+     * Creates a job card which contains info about a job that is to be advertised on
+     * the job listings page. This is done for several jobs and the function gathers them in a list.
+     * The jobs returned will be all jobs not just posted jobs.
+     * @param userService the service to get to jobs owners
+     * @param jobs the jobs to be filtered and converted.
+     * @return a list of jobCards to be display
+     */
+    public List<JobCardInfo> getJobCardsAll(UserService userService, List<Job> jobs) {
+        return getJobCards(userService, jobs, false);
+    }
+
+    /**
+     * Creates a job card which contains info about a job that is to be advertised on
+     * the job listings page. This is done for several jobs and the function gathers them in a list.
+     * @param userService the service to get to jobs owners
+     * @param jobs the jobs to be filtered and converted.
+     * @param shouldBePosted if the jobs returned should be posted jobs
+     * @return a list of jobCards to be display
+     */
+    public List<JobCardInfo> getJobCards(UserService userService, List<Job> jobs, boolean shouldBePosted) {
         List<JobCardInfo> jobCards = new ArrayList<>();
-        for (Job job : jobs.stream().filter(job -> job.getIsPosted()).toList()) {
-            User user = userService.getUser(job.getRenovationRecord().getUserEmail());
-            jobCards.add(new JobCardInfo(
-                    job.getName(),
-                    user.getFirstName() + " " + user.getLastName(),
-                    job.getStartDate(),
-                    job.getDueDate(),
-                    writeLocationString(job.getRenovationRecord()),
-                    job.getType(),
-                    "Budget not set", // this is because there is no budget yet
-                    job.getStatus(),
-                    job.getId()
-            ));
+        for (Job job : jobs.stream().filter(job -> !shouldBePosted || job.getIsPosted()).toList()) {
+            if (job != null) {
+                User user = userService.getUser(job.getRenovationRecord().getUserEmail());
+                jobCards.add(new JobCardInfo(
+                        job.getName(),
+                        user.getFirstName() + " " + user.getLastName(),
+                        job.getStartDate(),
+                        job.getDueDate(),
+                        writeLocationString(job.getRenovationRecord()),
+                        job.getType(),
+                        "Budget not set", // this is because there is no budget yet
+                        job.getStatus(),
+                        job.getIcon(),
+                        job.getId(),
+                        job.getRooms().isEmpty() ? "/images/JobDefault.png" : (job.getRooms().getFirst().getImageFilename() == null ? "/images/RenovationRoomDefault.png" : "/profileImages/" + job.getRooms().getFirst().getImageFilename())
+                ));
+            }
         }
         return jobCards;
     }
+
+
 
     /**
      * Converts all start date formats of jobs into the correct format required for adding jobs to the job calendar

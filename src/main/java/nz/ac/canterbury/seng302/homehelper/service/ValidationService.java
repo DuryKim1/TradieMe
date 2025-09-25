@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.TradieRating;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -18,6 +19,9 @@ import java.util.regex.Pattern;
 
 @Service
 public class ValidationService {
+
+    private static final int MAX_TRADIE_RATING = 5;
+    private static final int MIN_TRADIE_RATING = 1;
 
 
     public ValidationService() {}
@@ -372,7 +376,6 @@ public class ValidationService {
             if (country == null) errorList.add("COUNTRY_EMPTY");
         }
 
-        System.out.println("Errors found: " + errorList);
         return errorList;
     }
 
@@ -537,5 +540,20 @@ public class ValidationService {
         Pattern numberPattern = Pattern.compile(numberRegex);
         Matcher numberMatcher = numberPattern.matcher(number);
         return numberMatcher.matches();
+    }
+
+    /**
+     * checks if the user provided ratings are greater than zero and filters out the ratings are not.
+     * @param tradieRatings the user's tradie ratings
+     * @return the tradie ratings that are going to be saved.
+     */
+    public List<TradieRating> checkTradieRatings(List<TradieRating> tradieRatings) {
+        List<TradieRating> validTradieRatings = new ArrayList<>();
+        for (TradieRating tradieRating : tradieRatings) {
+            if (tradieRating.getRating() >= MIN_TRADIE_RATING && tradieRating.getRating() <= MAX_TRADIE_RATING) {
+                validTradieRatings.add(tradieRating);
+            }
+        }
+        return validTradieRatings;
     }
 }

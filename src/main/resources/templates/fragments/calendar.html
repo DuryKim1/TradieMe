@@ -7,7 +7,7 @@
             margin: 3px;
         }
     </style>
-    <div class="container mb-3 mt-3" id='calendar'></div>
+    <div class="container rounded mb-3 mt-3 bg-white" id='calendar'></div>
     <script th:src="@{/webjars/fullcalendar/6.1.15/index.global.js}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -100,59 +100,46 @@
                 headerToolbar: getHeaderToolbar(),
                 fixedWeekCount: false,
                 events: jobs,
-                eventClick: function(info) {
-                    if (isMobileView()) {
-                        if (!info.jsLongPressFired) {
-                            localStorage.setItem("currentDate", calendar.getDate().toISOString())
-                            localStorage.setItem('activeTab', "#nav-details")
-                            window.location = info.event.extendedProps.viewJobUrl;
-                        }
-                    } else {
-                        // Desktop single click
-                        if (!info._clickTimeout) info._clickTimeout = null;
-                        clearTimeout(info._clickTimeout);
-                        info._clickTimeout = setTimeout(() => {
-                            localStorage.setItem("currentDate", calendar.getDate().toISOString())
-                            localStorage.setItem('activeTab', "#nav-details")
-                            window.location = info.event.extendedProps.viewJobUrl;
-                        }, doubleClickDelay);
-                    }
-                },
                 eventDidMount: function(info) {
                     const el = info.el;
                     el.setAttribute('tabindex', '0');
                     el.style.borderWidth = '3px';
-                    if (info.event.extendedProps.isQuotedJob === "false") {
-                        // Desktop double click
-                        el.addEventListener('dblclick', function(e) {
-                            e.stopPropagation(); // prevent bubbling
-                            if (info._clickTimeout) {
-                                clearTimeout(info._clickTimeout);
-                                info._clickTimeout = null;
-                            }
+                    if (isMobileView()) {
+                        el.addEventListener('click', function () {
                             localStorage.setItem("currentDate", calendar.getDate().toISOString())
-                            window.location = info.event.extendedProps.editJobFormUrl;
+                            localStorage.setItem('activeTab', "#nav-details")
+                            window.location = info.event.extendedProps.viewJobUrl;
                         });
-
-                        // Mobile long press
-                        if (isMobileView()) {
-                            el.addEventListener('touchstart', function(e) {
-                                info.jsLongPressFired = false;
+                        if (info.event.extendedProps.isQuotedJob === "false") {
+                            el.addEventListener('touchstart', function() {
                                 longPressTimer = setTimeout(() => {
-                                    info.jsLongPressFired = true;
-                                    console.log("Mobile long press on event:", info.event.title);
                                     localStorage.setItem("currentDate", calendar.getDate().toISOString())
                                     window.location = info.event.extendedProps.editJobFormUrl;
                                 }, holdDelay);
                             }, { passive: true });
-
-                            el.addEventListener('touchend', function(e) {
+                            el.addEventListener('touchend', function() {
                                 clearTimeout(longPressTimer);
                             });
-                            el.addEventListener('touchcancel', function(e) {
+                            el.addEventListener('touchcancel', function() {
                                 clearTimeout(longPressTimer);
                             });
                         }
+                    } else {
+                        el.addEventListener('click', function () {
+                            if (info._clickTimeout && info.event.extendedProps.isQuotedJob === "false") {
+                                clearTimeout(info._clickTimeout);
+                                info._clickTimeout = null;
+                                localStorage.setItem("currentDate", calendar.getDate().toISOString())
+                                window.location = info.event.extendedProps.editJobFormUrl;
+                            } else {
+                                info._clickTimeout = setTimeout(() => {
+                                    localStorage.setItem("currentDate", calendar.getDate().toISOString())
+                                    localStorage.setItem('activeTab', "#nav-details")
+                                    info._clickTimeout = null
+                                    window.location = info.event.extendedProps.viewJobUrl;
+                                }, doubleClickDelay);
+                            }
+                        });
                     }
                 },
                 dayCellDidMount: function(info) {
@@ -177,10 +164,10 @@
                                 }, holdDelay);
                             }, {passive: true});
 
-                            el.addEventListener('touchend', function (e) {
+                            el.addEventListener('touchend', function () {
                                 clearTimeout(longPressTimer);
                             });
-                            el.addEventListener('touchcancel', function (e) {
+                            el.addEventListener('touchcancel', function () {
                                 clearTimeout(longPressTimer);
                             });
                         }

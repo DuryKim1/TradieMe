@@ -1,12 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.RecentRenovation;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import jakarta.transaction.Transactional;
-import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.MapMarker;
+import nz.ac.canterbury.seng302.homehelper.entity.dto.MapPosition;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -16,7 +14,10 @@ import org.springframework.stereotype.Service;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Service class for User, defined by the @link{Service} annotation.
@@ -47,9 +48,10 @@ public class UserService {
     private final RenovationRecordService renovationRecordService;
     private final RenovationRecordRepository renovationRecordRepository;
     private final RecentRenovationRepository recentRenovationRepository;
+    private final QuoteRepository quoteRepository;
 
     @Autowired
-    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler, LocationService locationService, RenovationRecordService renovationRecordService, RenovationRecordRepository renovationRecordRepository, RecentRenovationRepository recentRenovationRepository) {
+    public UserService(UserRepository userRepository, ValidationService validationService, TaskScheduler taskScheduler, LocationService locationService, RenovationRecordService renovationRecordService, RenovationRecordRepository renovationRecordRepository, RecentRenovationRepository recentRenovationRepository, QuoteRepository quoteRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
         this.validationService = validationService;
@@ -58,6 +60,7 @@ public class UserService {
         this.renovationRecordService = renovationRecordService;
         this.renovationRecordRepository = renovationRecordRepository;
         this.recentRenovationRepository = recentRenovationRepository;
+        this.quoteRepository = quoteRepository;
     }
 
     /**
@@ -355,6 +358,24 @@ public class UserService {
     }
 
     /**
+     * Updates a users list of most recently visited jobs, a new job is added to the front of the list.
+     * @param user the user to be updated.
+     * @param job the job being added to the users list.
+     */
+    public void addJobToUsersMostRecent(User user, Job job) {
+        List<Long> oldJobs = new ArrayList<>();
+        oldJobs.addAll(user.getRecentJobs());
+        oldJobs.remove(job.getId());
+        List<Long> newJobs = new ArrayList<>();
+        newJobs.add(job.getId());
+        for (int i = 0; i < Math.min(oldJobs.size(), 3); i++) {
+            newJobs.add(oldJobs.get(i));
+        }
+        user.setRecentJobs(newJobs);
+        userRepository.save(user);
+    }
+
+    /**
      * uses new details to update existing user details
      * @param userId user's id (doesn't change)
      * @param newEmail user's updated email
@@ -426,5 +447,108 @@ public class UserService {
             renovations.addFirst(viewedRenovation);
         }
         return renovations;
+    }
+
+    /**
+     * gets the jobs that a user has worked on as a tradie that have been completed
+     * @param userId the users id
+     * @return a list of completed jobs worked on by the user
+     */
+    public List<Job> getCompletedJobsUserHasWorkedOn(Long userId) {
+        List<Quote> quotes = quoteRepository.findAllByUserId(userId);
+
+        List<Job> completedJobs = new ArrayList<>();
+        for (Quote quote : quotes) {
+            if (Objects.equals(quote.getStatus(), "Accepted") && Objects.equals(quote.getJob().getStatus(), "Completed")) {
+                completedJobs.add(quote.getJob());
+            }
+        }
+        return completedJobs;
+    }
+
+    /**
+     * Gets the jobs that a user has worked on as a tradie that have been completed
+     * and the user has added to their portfolio of jobs on their profile
+     * @param user the user
+     * @return a list of completed jobs worked on by the user that are also in the user's list of portfolio jobs
+     */
+    public List<Job> getPortfolioJobs(User user) {
+        List<Job> completedJobs = getCompletedJobsUserHasWorkedOn(user.getId());
+        List<Job> portfolioJobs = new ArrayList<>();
+        for (Job job : completedJobs) {
+            if (job.getPortfolioUsers().stream().map(u -> u.getId()).toList().contains(user.getId())) {
+                portfolioJobs.add(job);
+            }
+        }
+
+        return portfolioJobs;
+    }
+
+    /**
+     * Gets a list of map marker dtos. These carry the coords and name and id.
+     * @param userId tradie that has the portfolio jobs.
+     * @return a list of map marker dtos.
+     */
+    public List<MapMarker> getPortfolioMapMarkers(long userId) {
+        User tradie = this.getUserById(userId);
+        return tradie.getPortfolioJobs().stream()
+                .filter(job -> { try {
+                    float lat = job.getRenovationRecord().getLatitude();
+                    float lng = job.getRenovationRecord().getLongitude();
+                    return lat != 0 && lng != 0;
+                } catch (NullPointerException e) {return false;}})
+                .map(job -> new MapMarker(job.getName(), job.getId(), new MapPosition(job.getRenovationRecord().getLatitude(), job.getRenovationRecord().getLongitude())))
+                .toList();
+    }
+
+    /**
+     * gets the 5 tradies with the highest amount of accepted quotes
+     * @return a list of the 5 tradies with the highest amount of accepted quotes
+     */
+    public List<User> getHottestTradies() {
+        List<User> tradies = userRepository.findAllQuoteSenders();
+        return tradies.stream()
+                .sorted(Comparator.comparingInt(User::getNumberOfAcceptedQuotes).reversed())
+                .limit(5)
+                .toList();
+    }
+
+    /**
+     * Calculates the average work efficiency of a user across all their completed jobs. Jobs without a completion timestamp are ignored.
+     * <p>
+     * Efficiency is measured as the ratio of the actual time taken to complete a job
+     * versus the planned time (from start date to due date). A ratio of:
+     * <ul>
+     *   <li><b>1.0</b> means the job was completed exactly on time.</li>
+     *   <li><b>&lt; 1.0</b> means the job was completed faster than planned.</li>
+     *   <li><b>&gt; 1.0</b> means the job took longer than planned.</li>
+     * </ul>
+     *
+     * @param userId the id of the user
+     * @return the average efficiency ratio
+     */
+    public double getUsersWorkEfficiency(Long userId) {
+        List<Job> completedJobs = getCompletedJobsUserHasWorkedOn(userId).stream()
+                .filter(j -> j.getCompletedTimestamp() != null)
+                .toList();
+        if (completedJobs.isEmpty()) return 0.0;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        double totalEfficiency = 0;
+        int count = 0;
+        for (Job job : completedJobs) {
+            LocalDate startDate = LocalDate.parse(job.getStartDate(), formatter);
+            LocalDate dueDate = LocalDate.parse(job.getDueDate(), formatter);
+            LocalDate completedDate = job.getCompletedTimestamp();
+            long plannedDays = ChronoUnit.DAYS.between(startDate, dueDate);
+            long actualDays = ChronoUnit.DAYS.between(startDate, completedDate);
+            if (actualDays <= 0) continue;
+            if (plannedDays <= 0) plannedDays = 1;
+
+            double efficiencyRatio = (double) actualDays / plannedDays;
+            totalEfficiency += efficiencyRatio;
+            count++;
+        }
+        if (count == 0) return 0.0;
+        return Math.round((totalEfficiency / count) * 100.0) / 100.0;
     }
 }

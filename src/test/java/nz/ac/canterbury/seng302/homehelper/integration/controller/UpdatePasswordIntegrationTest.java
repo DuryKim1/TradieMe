@@ -50,6 +50,7 @@ public class UpdatePasswordIntegrationTest {
         mockMvc = MockMvcBuilders.standaloneSetup(updatePasswordController).build();
         testUser = new User("Jane", "Doe", "jane@example.com", passwordEncoder.encode("P4$$word"),
                 null, userService.generateValidationCode());
+        testUser.setId(1L);
         testUser.grantAuthority("ROLE_USER");
         authentication = new UsernamePasswordAuthenticationToken(testUser.getEmail(), null, testUser.getAuthorities());
     }
@@ -136,7 +137,7 @@ public class UpdatePasswordIntegrationTest {
                         .param("newPassword", "newP4$$word" )
                         .param("confirmPassword", "newP4$$word"))
             .andExpect(status().is3xxRedirection())
-            .andExpect(view().name("redirect:./profile"));
+            .andExpect(view().name("redirect:./profile?userId="+testUser.getId()));
 
         verify(userRepository).updatePasswordWithUserEmail(eq("jane@example.com"), anyString());
     }

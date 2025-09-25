@@ -107,7 +107,7 @@ public class SubmitQuoteFeature {
         mockMvc.perform(get("/job-listings")
                         .param("job-page", "1")
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"));
+                .andExpect(view().name("jobListingTemplate"));
     }
 
     @Given("I have already submitted a quote")
@@ -177,7 +177,7 @@ public class SubmitQuoteFeature {
 
     @Then("I am returned to the posted job details page")
     public void i_am_returned_to_the_posted_job_details_page() throws Exception {
-        resultActions.andExpect(view().name("redirect:/my-renovations/job-details?jobId=" + postedJob.getId()));
+        resultActions.andExpect(view().name("redirect:/my-renovations/job-details?jobId="+postedJob.getId()+"&fromSearch=true"));
     }
 
     @When("I enter empty or invalid values for price and I press Submit")

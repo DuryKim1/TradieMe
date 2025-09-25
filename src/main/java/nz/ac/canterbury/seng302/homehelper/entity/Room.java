@@ -30,6 +30,9 @@ public class Room {
     )
     private List<Job> jobs;
 
+    @Column
+    private String imageFilename;
+
     public Room() {}
 
     public Room(String name) {
@@ -58,5 +61,13 @@ public class Room {
     public void addJob(Job job) {this.jobs.add(job);}
 
     public void removeJob(Job job) {this.jobs.remove(job);}
+
+    public String getImageFilename() {
+        return imageFilename;
+    }
+
+    public void setImageFilename(String imageFilename) {
+        this.imageFilename = imageFilename;
+    }
 }
 

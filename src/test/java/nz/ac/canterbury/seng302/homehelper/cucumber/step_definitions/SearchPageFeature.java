@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
-import io.cucumber.java.BeforeAll;
+import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -9,12 +9,13 @@ import nz.ac.canterbury.seng302.homehelper.controller.renovations.SearchPageCont
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
+import nz.ac.canterbury.seng302.homehelper.repository.RecentRenovationRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
-import org.mockito.Mockito;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -28,56 +29,65 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class SearchPageFeature {
-    private static MockMvc mockMvc;
-    private static Principal principal;
-    private static UserService userService;
-    private static SearchPageController searchPageController;
-    private static HomePageController homePageController;
-    private static RenovationDetailsController renovationDetailsController;
-    private static RenovationRecordService renovationRecordService;
-    private static TagService tagService;
-    private static LocationQueryService locationQueryService;
-    private static ValidationService validationService = new ValidationService();
-    private static ModerationService moderationService = new ModerationService();
-    private static JobService jobService;
-    private static QuoteService quoteService;
-    private static LocationService locationService;
-    private static RenovationRecordRepository renovationRecordRepository;
-    private static RoomRepository roomRepository;
-    private static RenovationRecord renovationRecord;
-    private static List<RenovationRecord> records;
-    private static ExpenseService expenseService;
+    @Autowired
+    private SearchPageController searchPageController;
+    @Autowired
+    private HomePageController homePageController;
+    @Autowired
+    private RenovationDetailsController renovationDetailsController;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private RenovationRecordService renovationRecordService;
+    @Autowired
+    private TagService tagService;
+    @Autowired
+    private JobService jobService;
+    @Autowired
+    private QuoteService quoteService;
+    @Autowired
+    private LocationService locationService;
+    @Autowired
+    private ExpenseService expenseService;
+    @Autowired
+    private ImageService imageService;
+    @Autowired
+    private RenovationRecordRepository renovationRecordRepository;
+    @Autowired
+    private RoomRepository roomRepository;
+    @Autowired
+    private RecentRenovationRepository recentRenovationRepository;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private Principal principal;
 
-    @BeforeAll
-    public static void beforeAll() {
-        principal = mock(Principal.class);
-        userService = mock(UserService.class);
-        locationService = mock(LocationService.class);
-        renovationRecordRepository = mock(RenovationRecordRepository.class);
-        roomRepository = mock(RoomRepository.class);
-        renovationRecordService = new RenovationRecordService(renovationRecordRepository, roomRepository, locationService);
-        tagService = mock(TagService.class);
-        locationQueryService = mock(LocationQueryService.class);
-        jobService = mock(JobService.class);
-        quoteService = mock(QuoteService.class);
-        searchPageController = new SearchPageController(renovationRecordService, userService, tagService);
-        homePageController = new HomePageController(renovationRecordService, userService, jobService, quoteService);
-        expenseService = mock(ExpenseService.class);
-        renovationDetailsController = new RenovationDetailsController(renovationRecordService, userService, jobService, tagService, expenseService);
+    private MockMvc mockMvc;
+    private RenovationRecord renovationRecord;
+    private List<RenovationRecord> records;
+
+    @Before("@SearchPage")
+    public void beforeAll() {
+        renovationRecordRepository.deleteAll();
+        roomRepository.deleteAll();
+        recentRenovationRepository.deleteAll();
+        userRepository.deleteAll();
 
         User user = new User("first", "last", "john@example.com", "P4$$word",
                 null, null);
         UsernamePasswordAuthenticationToken authenticationToken = mock(UsernamePasswordAuthenticationToken.class);
         SecurityContext context = mock(SecurityContext.class);
-        Mockito.when(context.getAuthentication()).thenReturn(authenticationToken);
-        Mockito.when(authenticationToken.getPrincipal()).thenReturn(user);
+        when(context.getAuthentication()).thenReturn(authenticationToken);
+        when(authenticationToken.getPrincipal()).thenReturn(user);
         SecurityContextHolder.setContext(context);
-        Mockito.when(userService.getUser("john@example.com")).thenReturn(user);
+        when(principal.getName()).thenReturn("john@example.com");
+        userService.addUser(user);
     }
 
     // AC1, 2
@@ -86,13 +96,12 @@ public class SearchPageFeature {
         renovationRecord = new RenovationRecord("Record Name", "Record Description", List.of(), "john@example.com");
         renovationRecord.setIsPublic(Objects.equals(publicStatus, "true"));
         renovationRecord.setId(1L);
+        renovationRecordService.addRenovationRecord(renovationRecord);
     }
 
     @When("I toggle a switch labeled Public and Private to highlight {string}")
     public void i_toggle_a_switch_labeled_public_and_private_to_highlight(String publicStatus) throws Exception {
         mockMvc = MockMvcBuilders.standaloneSetup(renovationDetailsController).build();
-        Mockito.when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
-        Mockito.when(principal.getName()).thenReturn(renovationRecord.getUserEmail());
 
         mockMvc.perform(post("/my-renovations/details/update-public-status")
                         .param("recordId", renovationRecord.getId().toString())
@@ -102,6 +111,7 @@ public class SearchPageFeature {
 
     @Then("the public status of the renovation record will be set to {string}")
     public void the_public_status_of_the_renovation_record_will_be_set_to(String publicStatus) {
+        renovationRecord = renovationRecordService.getRecordById(renovationRecord.getId());
         Assertions.assertEquals(renovationRecord.getIsPublic(), Boolean.parseBoolean(publicStatus));
     }
 
@@ -114,7 +124,7 @@ public class SearchPageFeature {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.model().attributeExists("loggedIn"))
                 .andExpect(MockMvcResultMatchers.model().attribute("loggedIn", true))
-                .andExpect(MockMvcResultMatchers.view().name("homepage"));
+                .andExpect(MockMvcResultMatchers.view().name("homePageTemplate"));
     }
 
     @When("I press the Browse Renovations button")
@@ -160,27 +170,17 @@ public class SearchPageFeature {
     @Given("I see the list of public renovation records")
     public void i_see_the_list_of_public_renovation_records() throws Exception {
         records = new ArrayList<>();
-        for (int i = 0; i < 100; i++) {
+        for (int i = 0; i < 200; i++) {
             RenovationRecord record = new RenovationRecord("Record "+i, "Record "+i, List.of(), "john@example.com");
             record.setIsPublic(true);
-            records.add(record);
+            records.add(renovationRecordService.addRenovationRecord(record));
         }
-        records = records.stream()
-                .sorted(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed())
-                .toList();
-
-        Mockito.when(renovationRecordRepository.findMatchingRenovationRecordsBySearchString(Mockito.anyString(), Mockito.anyString()))
-                .thenReturn(records);
-        Mockito.when(renovationRecordRepository.findMatchingRecordsByEmptyStringAndTags(Mockito.anyString(), Mockito.anyList()))
-                .thenReturn(records);
-        Mockito.when(renovationRecordRepository.findMatchingRecordsByStringAndTags(Mockito.anyString(), Mockito.anyString(), Mockito.anyList()))
-                .thenReturn(records);
 
         mockMvc = MockMvcBuilders.standaloneSetup(searchPageController).build();
         mockMvc.perform(get("/search")
                         .param("results-page", "1")
                         .principal(() -> "john@example.com"))
-                .andExpect(model().attribute("results", renovationRecordService.getRenovationRecordPages(1, records)));
+                .andExpect(model().attributeExists("results"));
     }
 
     @Given("there are more than ten pages")

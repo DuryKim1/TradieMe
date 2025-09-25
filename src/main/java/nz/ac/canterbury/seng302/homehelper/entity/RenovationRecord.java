@@ -40,13 +40,19 @@ public class RenovationRecord {
     @Column
     private String country;
 
-    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    @JoinColumn(name = "renovation_record_id")
-    private List<Room> rooms;
+    @Column
+    private float latitude;
+
+    @Column
+    private float longitude;
 
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "renovation_record_id")
-    private List<Job> jobs;
+    private List<Room> rooms = new ArrayList<>();
+
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "renovation_record_id")
+    private List<Job> jobs = new ArrayList<>();
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -63,7 +69,7 @@ public class RenovationRecord {
     private LocalDateTime createdTimestamp;
 
     @OneToMany(mappedBy = "renovationRecord", fetch = FetchType.EAGER)
-    private List<RecentRenovation> recentRenovations;
+    private List<RecentRenovation> recentRenovations = new ArrayList<>();
 
     /**
      * JPA required no-args constructor
@@ -81,7 +87,6 @@ public class RenovationRecord {
         this.rooms = rooms;
         this.userEmail = userEmail;
         this.createdTimestamp = LocalDateTime.now();
-        this.jobs = new ArrayList<>();
     }
 
     public LocalDateTime getCreatedTimestamp() {
@@ -197,4 +202,20 @@ public class RenovationRecord {
     public List<Tag> getTags() {return tags;}
 
     public void addTag(Tag tag) {this.tags.add(tag);}
+
+    public float getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(float latitude) {
+        this.latitude = latitude;
+    }
+
+    public float getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(float longitude) {
+        this.longitude = longitude;
+    }
 }

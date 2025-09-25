@@ -5,10 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.job.JobListingController;
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,18 +41,24 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class JobListingsControllerIntegrationTest {
     @Autowired
     private UserService userService;
-    @MockBean
-    private UserRepository userRepository;
     @Autowired
     private JobService jobService;
-    @MockBean
-    private JobRepository jobRepository;
     @Autowired
     private RenovationRecordService renovationRecordService;
-    @MockBean
-    private RenovationRecordRepository renovationRecordRepository;
     @Autowired
     private JobListingController jobListingController;
+    @Autowired
+    private RoomRepository roomRepository;
+    @Autowired
+    private LocationService locationService;
+    @MockBean
+    private UserRepository userRepository;
+    @MockBean
+    private RenovationRecordRepository renovationRecordRepository;
+    @MockBean
+    private RecentRenovationRepository recentRenovationRepository;
+    @MockBean
+    private JobRepository jobRepository;
 
     private MockMvc mockMvc;
     private Principal principal;
@@ -65,10 +68,6 @@ public class JobListingsControllerIntegrationTest {
     private final Job testJob = new Job("Test Job", "Test desc", "01/01/01", "01/01/01");
     private List<Job> jobs;
     private Integer pageNumbers;
-    @Autowired
-    private RoomRepository roomRepository;
-    @Autowired
-    private LocationService locationService;
 
     @BeforeEach
     public void setup() {
@@ -209,7 +208,7 @@ public class JobListingsControllerIntegrationTest {
         RenovationRecordRepository renovationRecordRepository = mock(RenovationRecordRepository.class);
         when(renovationRecordRepository.findCitySuburbs()).thenReturn(mockTuples);
 
-        RenovationRecordService renovationRecordService = new RenovationRecordService(renovationRecordRepository, roomRepository, locationService);
+        RenovationRecordService renovationRecordService = new RenovationRecordService(renovationRecordRepository, roomRepository, locationService, recentRenovationRepository);
 
         Map<String, List<String>> expectedMap = new HashMap<>();
         expectedMap.put("Christchurch", List.of("Avonhead", "Sumner"));
@@ -230,7 +229,7 @@ public class JobListingsControllerIntegrationTest {
                         .param("job-page", "1")
                         .param("city-filter", "Christchurch")
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andExpect(model().attribute("cityFilter", "Christchurch"));
     }
 
@@ -249,7 +248,7 @@ public class JobListingsControllerIntegrationTest {
                         .param("job-page", "1")
                         .param("city-filter", invalidCity)
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andExpect(model().attribute("cityFilter", invalidCity))
                 .andExpect(model().attribute("cityErrorMessage", LocationService.CITY_INVALID));
     }
@@ -269,7 +268,7 @@ public class JobListingsControllerIntegrationTest {
                         .param("city-filter", "Christchurch")
                         .param("suburb-filter", invalidSuburb)
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andExpect(model().attribute("suburbFilter", invalidSuburb))
                 .andExpect(model().attribute("suburbErrorMessage", LocationService.SUBURB_INVALID));
     }
@@ -293,7 +292,7 @@ public class JobListingsControllerIntegrationTest {
                         .param("job-page", "1")
                         .param("jobStartDate", invalidStartDate)
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andExpect(model().attribute("jobStartDate", invalidStartDate))
                 .andExpect(model().attribute("jobStartDateErrorMessage", errorMessage));
     }
@@ -317,7 +316,7 @@ public class JobListingsControllerIntegrationTest {
                         .param("job-page", "1")
                         .param("jobDueDate", invalidDueDate)
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andExpect(model().attribute("jobDueDate", invalidDueDate))
                 .andExpect(model().attribute("jobDueDateErrorMessage", errorMessage));
     }
@@ -329,7 +328,7 @@ public class JobListingsControllerIntegrationTest {
                         .param("jobStartDate", "01/01/2026")
                         .param("jobDueDate", "31/12/2025")
                         .principal(principal))
-                .andExpect(view().name("jobListingPage"))
+                .andExpect(view().name("jobListingTemplate"))
                 .andExpect(model().attribute("jobStartDate", "01/01/2026"))
                 .andExpect(model().attribute("jobDueDate", "31/12/2025"))
                 .andExpect(model().attribute("jobStartDateErrorMessage", JobService.JOB_START_DATE_AFTER_DUE));

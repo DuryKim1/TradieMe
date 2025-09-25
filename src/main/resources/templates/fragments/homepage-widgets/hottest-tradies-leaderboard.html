@@ -33,7 +33,7 @@
                   <label class="fs-3" th:style="${tradie.getAverageRating() >= 5} ? 'color: #ffc107;'">★</label>
                   <span class="fs-5 ms-1" th:text="'(' + ${#numbers.formatDecimal(tradie.getAverageRating(), 1, 1)} + ')'"></span>
                 </div>
-              <div th:text="'Number of Accepted Quotes: ' + ${tradie.getNumberOfSentQuotes()}"></div>
+              <div th:text="'Number of Accepted Quotes: ' + ${tradie.getNumberOfAcceptedQuotes()}"></div>
             </div>
           </a>
         </li>

@@ -506,8 +506,18 @@ public class UserService {
      */
     public List<User> getHottestTradies() {
         List<User> tradies = userRepository.findAllQuoteSenders();
+        for (User user : tradies) {
+            System.out.println(user.getFirstName());
+        }
+        List<User> returnable = tradies.stream()
+                .sorted(Comparator.comparingInt(User::getNumberOfAcceptedQuotes).reversed())
+                .limit(5)
+                .toList();
+        for (User user : returnable) {
+            System.out.println(user.getFirstName());
+        }
         return tradies.stream()
-                .sorted(Comparator.comparingInt(User::getNumberOfSentQuotes).reversed())
+                .sorted(Comparator.comparingInt(User::getNumberOfAcceptedQuotes).reversed())
                 .limit(5)
                 .toList();
     }

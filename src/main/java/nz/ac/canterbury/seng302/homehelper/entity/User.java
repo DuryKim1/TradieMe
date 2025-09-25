@@ -455,10 +455,18 @@ public class User {
     }
 
     /**
+     * should only be used in testing
+     * @param quotes
+     */
+    public void setQuotes(List<Quote> quotes) {
+        this.quotes = quotes;
+    }
+
+    /**
      * gets the number of quotes the user has sent and been accepted
      * @return the number of quotes the user has sent and been accepted
      */
-    public int getNumberOfSentQuotes() {
+    public int getNumberOfAcceptedQuotes() {
         return (int) quotes.stream()
                 .filter(q -> "Accepted".equals(q.getStatus()))
                 .count();

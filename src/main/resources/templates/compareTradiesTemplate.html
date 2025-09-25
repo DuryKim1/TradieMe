@@ -11,15 +11,17 @@
     <title>Comparing Tradies</title>
     <meta name="_csrf" content="${_csrf.token}" />
     <meta name="_csrf_header" content="${_csrf.headerName}" />
+    <style>
+    </style>
 </head>
-<body style="overflow-x: hidden;">
+<body style="overflow-x: hidden; overflow-y: hidden;">
 <div th:replace="~{fragments/header :: header}"></div>
 <div id="fetchData" th:attr="data-tradie-ids=${tradieIds}, data-quote-ids=${quoteIds}"></div>
+<div class="flex-wrap rounded container d-flex justify-content-center" style="padding: 5px 5px; width: 40vw; margin-bottom: 0; min-width: 350px; margin-top: 1vw">
+    <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
+    <h4 class="text-center" th:text="${job.getName()}"></h4>
+</div>
 <div class="desktop-comparison">
-    <div class="flex-wrap rounded container d-flex justify-content-center" style="padding: 5px 5px; width: 55vw">
-        <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
-        <h3 class="display-3 text-center" th:text="'For: ' + ${job.getName()}"></h3>
-    </div>
     <div class="container-fluid text-center">
         <div class="d-flex justify-content-center gap-lg-5">
             <div id="leftTradie">
@@ -32,16 +34,11 @@
     </div>
 </div>
 <div class="mobile-comparison">
-    <div class="flex-wrap rounded container d-flex justify-content-center" style="width: 70%">
-        <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
-        <h3 class="display-3 text-center" th:text="'For: ' + ${job.getName()}"></h3>
-    </div>
     <div class="text-center">
         <div class="justify-content-center">
             <div id="topTradie">
                 <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie1}, ${quote1}, true)}"></div>
             </div>
-            <div class="mb-5"></div>
             <div id="bottomTradie">
                 <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie2}, ${quote2}, false)}"></div>
             </div>
@@ -74,29 +71,39 @@
     const csrfHeader = `[[${_csrf.headerName}]]`;
     const cardsFlyTo = -1500;
 
-    function setUpCards() {
-        // setup constants for the swiping functionality
-        const pagePosOffsetRatio = 0.15;
-        const rightCardShift = 0.38;
-        const angleScalar = 3;
-        const angleRejectionThreshold = 20; // degrees
-        const leftCard = document.getElementById("leftTradieCard");
-        const rightCard = document.getElementById("rightTradieCard");
-        const quote1Id = leftCard.parentElement.querySelector(".id-data").dataset.quoteId;
-        const quote2Id = rightCard.parentElement.querySelector(".id-data").dataset.quoteId;
+    // setup constants for the swiping functionality
+    const pagePosOffsetRatio = 0.15;
+    const rightCardShift = 0.38;
+    const angleScalar = 1.5;
+    const angleRejectionThreshold = 20; // degrees
+    let leftCard = document.getElementById("leftTradieCard");
+    let rightCard = document.getElementById("rightTradieCard");
+    let quote1Id = leftCard.parentElement.querySelector(".id-data").dataset.quoteId;
+    let quote2Id = rightCard.parentElement.querySelector(".id-data").dataset.quoteId;
+    leftCard.style.transition = "opacity 1.5s ease-in-out";
+    rightCard.style.transition = "opacity 1.5s ease-in-out";
 
-        // setup variables for the swiping functionality
-        let isDraggingLeft = false;
-        let isDraggingRight = false;
-        let offsetLeftX, offsetRightX;
-        let xMaxRatio = leftCard.getBoundingClientRect().left / window.innerWidth;
-        let xMax = window.innerWidth * xMaxRatio;
+    // setup variables for the swiping functionality
+    let isDraggingLeft = false;
+    let isDraggingRight = false;
+    let offsetLeftX, offsetRightX;
+    let xMaxRatio = leftCard.getBoundingClientRect().left / window.innerWidth;
+    let xMax = window.innerWidth * xMaxRatio;
+
+
+    function setUpCards() {
+        leftCard = document.getElementById("leftTradieCard");
+        rightCard = document.getElementById("rightTradieCard");
+        quote1Id = leftCard.parentElement.querySelector(".id-data").dataset.quoteId;
+        quote2Id = rightCard.parentElement.querySelector(".id-data").dataset.quoteId;
+
         // !!! Sets the positions of the cards. This will be important if you try to change spacings.
         leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
         rightCard.style.right = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
         // animations of cards
         leftCard.style.transition = 'left 0.3s ease, transform 0.3s ease';
         rightCard.style.transition = 'right 0.3s ease, transform 0.3s ease';
+
         // !!! Sets the positions of the cards. This will be important if you try to change spacings.
         window.addEventListener('resize', () => {
             xMax = window.innerWidth * xMaxRatio;
@@ -223,8 +230,9 @@
     function loadNextTradie(side) {
         let tradieIds = JSON.parse(document.getElementById("fetchData").dataset.tradieIds);
         let quoteIds = JSON.parse(document.getElementById("fetchData").dataset.quoteIds);
+
         if (tradieIds.length > 0 && quoteIds.length > 0) {
-            fetch(`/get-next-tradie?tradieIds=${tradieIds}&quoteIds=${quoteIds}&side=${side}`)
+            fetch(`./compare-tradies/get-next-tradie?tradieIds=${tradieIds}&quoteIds=${quoteIds}&side=${side}`)
                 .then(response => response.text())
                 .then(html => {
                     const containerOptions = {
@@ -239,7 +247,18 @@
                     temp.innerHTML = html;
                     const newCard = temp.firstElementChild;
 
+                    newCard.style.opacity = "0";
+                    newCard.style.transition = "opacity 1.5s ease-in-out";
+
                     container.replaceChild(newCard, container.firstElementChild);
+
+                    newCard.style.opacity = "0";
+                    newCard.style.transition = "opacity 1.5s ease-in-out";
+
+                    requestAnimationFrame(() => {
+                        newCard.style.opacity = "1";
+                    });
+
                     if (side === "top" || side === "bottom") {
                         adjustCardHeights();
                     }
@@ -257,12 +276,14 @@
                     if (indexQ > -1) {
                         quoteIds.splice(indexQ, 1);
                     }
+
                     document.getElementById("fetchData").dataset.tradieIds = JSON.stringify(tradieIds);
                     document.getElementById("fetchData").dataset.quoteIds = JSON.stringify(quoteIds);
+
                     setUpCards();
                     bindButtons();
                 })
-                .catch(err => console.error("Error loading tradie", err))
+                .catch(err => console.error("Error loading tradie", err));
         }
     }
 
@@ -275,12 +296,11 @@
         if (!isMobile()) {
             document.querySelectorAll("#selectTradie").forEach(button => {
                 button.onclick = () => {
-                    const card = button.closest(".container");
+                    const card = button.closest(".card-container");
                     const isLeft = card.id.includes("left");
 
                     const otherCard = document.getElementById(isLeft ? "rightTradieCard" : "leftTradieCard")
-                    const idData = otherCard.previousElementSibling
-                    const quoteId = idData.dataset.quoteId;
+                    const quoteId = otherCard.parentElement.querySelector(".id-data").dataset.quoteId;
 
                     otherCard.style.transition = "transform 0.6s ease-out, left 0.6s ease-out, right 0.6s ease-out";
 
@@ -308,8 +328,7 @@
                     const isTop = card.id.includes("top");
 
                     const otherCard = document.getElementById(isTop ? "bottomTradieCard" :  "topTradieCard")
-                    const idData = otherCard.previousElementSibling
-                    const quoteId = idData.dataset.quoteId;
+                    const quoteId = otherCard.parentElement.querySelector(".id-data").dataset.quoteId;
 
                     otherCard.style.transition = "transform 0.6s ease-out";
 
@@ -341,12 +360,15 @@
 
 
     function toggleMobileView() {
-        let desktopView = document.querySelector('.desktop-comparison');
-        let mobileView = document.querySelector('.mobile-comparison');
+        const desktopView = document.querySelector('.desktop-comparison');
+        const mobileView = document.querySelector('.mobile-comparison');
+        const body = document.body;
         if (isMobile()) {
+            body.style.overflowY = 'auto';
             mobileView.style.display = "block";
             desktopView.style.display = "none";
         } else {
+            body.style.overflowY = 'hidden';
             desktopView.style.display = "block";
             mobileView.style.display = "none";
         }

@@ -46,59 +46,77 @@
     }
 
   </style>
-  <div class="id-data" th:data-tradie-id="${tradie.getId()}" th:data-quote-id="${quote.getId()}"></div>
-  <div class="card-container" th:id="${isTop} ? 'topTradieCard' : 'bottomTradieCard'">
+  <div class="card-container id-data"
+       th:attr="data-tradie-id=${tradie != null ? tradie.getId() : ''},
+              data-quote-id=${quote != null ? quote.getId() : ''}"
+       th:id="${isTop} ? 'topTradieCard' : 'bottomTradieCard'">
     <div class="card-flip" id="flipCard">
       <!-- Front Card -->
       <div class="card-front">
-        <div class="container rounded position-relative" style="width: 80%; min-width: 35vw; padding: 1rem; height: fit-content;">
+        <div class="card shadow rounded p-2" style="width: 90%; min-width: 35vw; height: 310px">
 
-          <!-- Top-left button -->
-          <button type="button" class="btn btn-outline-secondary btn-sm position-absolute top-0 start-0 m-2" onclick="flipCard(this)">Portfolio</button>
+          <!-- Top-right Portfolio button -->
+          <button type="button" class="btn btn-outline-secondary btn-sm position-absolute m-1"
+                  onclick="flipCard(this)" style="right: 0;">Portfolio</button>
 
-          <!-- Profile image -->
-          <img th:src="@{${tradie.getProfilePicture() != null ? '/profileImages/' + tradie.getProfilePicture() : '/images/DefaultProfileImage.png'}}"
-               class="border border-2 avatar-large" alt="" loading="lazy"
-               style="border: 0 solid #c7c7c7;">
+          <!-- Header: image + name + rating -->
+          <div class="d-flex align-items-center mb-2">
+            <img th:src="@{${tradie.getProfilePicture() != null ? '/profileImages/' + tradie.getProfilePicture() : '/images/DefaultProfileImage.png'}}"
+                 class="border border-2 rounded-circle me-2"
+                 alt="Profile" loading="lazy"
+                 style="width: 60px; height: 60px; object-fit: cover;">
 
-          <div style="flex-grow:1; margin-top: 1rem;">
-            <!-- Name -->
-            <h4 class="display-4" th:text="${tradie != null} ? ${tradie.firstName} + ' ' + ${tradie.lastName}"></h4>
-
-            <!-- Star rating -->
-            <div class="star-rating">
-              <label th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 1} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
-              <label th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 2} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
-              <label th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 3} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
-              <label th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 4} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
-              <label th:style="${tradie != null and tradie.averageRating != null and tradie.averageRating >= 5} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
+            <div>
+              <h4 class="mb-0"
+                  th:text="${tradie != null} ? ${tradie.firstName} + ' ' + ${tradie.lastName}"></h4>
+              <div class="star-rating" style="font-size: 0.9rem;">
+                <label th:style="${tradie.averageRating >= 1} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
+                <label th:style="${tradie.averageRating >= 2} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
+                <label th:style="${tradie.averageRating >= 3} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
+                <label th:style="${tradie.averageRating >= 4} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
+                <label th:style="${tradie.averageRating >= 5} ? 'color: #ffc107;' : 'color:#bababa;'">★</label>
+              </div>
             </div>
-
-            <!-- Quote details -->
-            <h6 class="ms-2 mb-2 text-break" th:text="'$'+${quote.getPrice()}+' for ' + ${quote.getWorkTime()}+'h'"></h6>
-            <h6 class="ms-2 mb-2 text-break" th:text="${quote.getDescription()}"></h6>
-
-            <!-- Tradie details -->
-            <h6 class="ms-2 mb-2 text-break" th:text="'Account Created: ' + ${tradie.getFormattedCreatedTimestamp()}"></h6>
-            <h6 class="ms-2 mb-2 text-break" th:text="'Completed Jobs: ' + ${userService.getCompletedJobsUserHasWorkedOn(tradie.getId()).size()}"></h6>
           </div>
 
-          <!-- Main action button -->
-          <button id="selectTradie" class="btn btn-primary btn-lg" >This Tradie</button>
+          <!-- Contact info -->
+          <div class="small text-center mb-1">
+            <span>📧 <span th:text="${quote != null && quote.email != null ? quote.email : 'No email'}"></span></span>
+            <span th:if="${quote != null && quote.phoneNumber != null}"> | 📱 <span th:text="${quote.phoneNumber}"></span></span>
+          </div>
+
+          <!-- Description -->
+          <p class="text-muted small mb-2" style="max-height: 4.5em; overflow: hidden; text-overflow: ellipsis;"
+             th:text="${quote != null ? quote.description : 'No description provided'}"></p>
+
+          <!-- Stats grid -->
+          <div class="row row-cols-2 g-1 mb-2 text-start small">
+            <div class="col" th:text="${tradie.formatRatings()}"></div>
+            <div class="col" th:text="'🗓️ ' + ${tradie.formatAccountAge()}"></div>
+            <div class="col" th:text="'💵 $' + ${quote.price}"></div>
+            <div class="col" th:text="'⚖️ ' + ${userService.getCompletedJobsUserHasWorkedOn(tradie.getId()).size()} + ' jobs'"></div>
+            <div class="col" th:text="'⏱️ ' + ${quote.workTime} + 'h'"></div>
+            <div class="col" th:text="'➗ ' + ${userService.getUsersWorkEfficiency(tradie.getId()) * 100} + '%'"></div>
+          </div>
+
+          <!-- Footer action -->
+          <div class="text-center">
+            <button id="selectTradie" class="btn btn-primary btn-sm w-100">This Tradie</button>
+          </div>
         </div>
       </div>
 
+
+
       <!-- Back Card -->
       <div class="card-back">
-        <div class="container rounded position-relative" style="width: 80%; min-width: 35vw;">
+        <div class="container rounded position-relative" style="width: 90%; min-width: 35vw; height: 310px">
 
           <!-- Top-left button -->
-          <button type="button" class="btn btn-outline-secondary btn-sm position-absolute top-0 start-0 m-2" onclick="flipCard(this)">Quote</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm top-0 m-2" onclick="flipCard(this)" style="right: 0; position: absolute">Quote</button>
 
           <div class="mb-5"></div>
           <div class="row row-cols-2 g-3">
-            <div th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
-            <div th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
             <div th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
             <div th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
           </div>

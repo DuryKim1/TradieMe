@@ -4,7 +4,10 @@ import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
+import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -470,5 +473,42 @@ public class User {
         return (int) quotes.stream()
                 .filter(q -> "Accepted".equals(q.getStatus()))
                 .count();
+    }
+
+    /**
+     * chat helped write this. It gets the users ratings formatted as : ⭐ 4.6 (2,321)
+     * @return a string formatted as ⭐ 4.6 (2,321)
+     */
+    public String formatRatings() {
+        if (receivedRatings == null || receivedRatings.isEmpty()) {
+            return "⭐ No ratings yet";
+        }
+        double average = receivedRatings.stream()
+                .mapToInt(Rating::getRating)
+                .average()
+                .orElse(0.0);
+        int total = receivedRatings.size();
+        DecimalFormat avgFormat = new DecimalFormat("#.0");
+        NumberFormat countFormat = NumberFormat.getIntegerInstance();
+        return "⭐ " + avgFormat.format(average) + " (" + countFormat.format(total) + ")";
+    }
+
+    /**
+     * Formats a string as account age e.g. 2 years. it takes the biggest unit.
+     * @return a string of the users account age.
+     */
+    public String formatAccountAge() {
+        if (createdTimestamp == null) {
+            return "Unknown";
+        }
+        LocalDate now = LocalDate.now();
+        Period period = Period.between(createdTimestamp, now);
+        if (period.getYears() > 0) {
+            return period.getYears() + (period.getYears() == 1 ? " year" : " years");
+        } else if (period.getMonths() > 0) {
+            return period.getMonths() + (period.getMonths() == 1 ? " month" : " months");
+        } else {
+            return period.getDays() + (period.getDays() == 1 ? " day" : " days");
+        }
     }
 }

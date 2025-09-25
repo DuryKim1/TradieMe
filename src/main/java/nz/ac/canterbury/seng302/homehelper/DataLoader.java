@@ -11,6 +11,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -76,7 +79,10 @@ public class DataLoader implements CommandLineRunner {
             newUser.setPostcode("8041");
             newUser.setCountry("New Zealand");
             newUser.grantAuthority("ROLE_USER");
+            addRatings(newUser);
             userService.addUser(newUser);
+            newUser.setCreatedTimestamp(LocalDate.now().minusDays(3 + (new Random()).nextInt(1825)));
+            userRepository.save(newUser);
         }
         if (userService.getUser("luke@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
@@ -87,7 +93,10 @@ public class DataLoader implements CommandLineRunner {
             newUser.setPostcode("8041");
             newUser.setCountry("New Zealand");
             newUser.grantAuthority("ROLE_USER");
+            addRatings(newUser);
             userService.addUser(newUser);
+            newUser.setCreatedTimestamp(LocalDate.now().minusDays(3 + (new Random()).nextInt(1825)));
+            userRepository.save(newUser);
         }
         if (userService.getUser("fergus@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
@@ -98,7 +107,10 @@ public class DataLoader implements CommandLineRunner {
             newUser.setPostcode("8041");
             newUser.setCountry("New Zealand");
             newUser.grantAuthority("ROLE_USER");
+            addRatings(newUser);
             userService.addUser(newUser);
+            newUser.setCreatedTimestamp(LocalDate.now().minusDays(3 + (new Random()).nextInt(1825)));
+            userRepository.save(newUser);
         }
         if (userService.getUser("dury@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
@@ -109,7 +121,10 @@ public class DataLoader implements CommandLineRunner {
             newUser.setPostcode("8041");
             newUser.setCountry("New Zealand");
             newUser.grantAuthority("ROLE_USER");
+            addRatings(newUser);
             userService.addUser(newUser);
+            newUser.setCreatedTimestamp(LocalDate.now().minusDays(3 + (new Random()).nextInt(1825)));
+            userRepository.save(newUser);
         }
         if (userService.getUser("alex@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
@@ -120,7 +135,10 @@ public class DataLoader implements CommandLineRunner {
             newUser.setPostcode("8041");
             newUser.setCountry("New Zealand");
             newUser.grantAuthority("ROLE_USER");
+            addRatings(newUser);
             userService.addUser(newUser);
+            newUser.setCreatedTimestamp(LocalDate.now().minusDays(3 + (new Random()).nextInt(1825)));
+            userRepository.save(newUser);
         }
         if (userService.getUser("morgan@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
@@ -131,7 +149,10 @@ public class DataLoader implements CommandLineRunner {
             newUser.setPostcode("8041");
             newUser.setCountry("New Zealand");
             newUser.grantAuthority("ROLE_USER");
+            addRatings(newUser);
             userService.addUser(newUser);
+            newUser.setCreatedTimestamp(LocalDate.now().minusDays(3 + (new Random()).nextInt(1825)));
+            userRepository.save(newUser);
         }
         User john = userService.getUser("john@example.com");
         User jane = userService.getUser("jane@example.com");
@@ -299,42 +320,42 @@ public class DataLoader implements CommandLineRunner {
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "calan@example.com", null, "Quote Description.");
+                        "calan@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
                 quote.setJob(job);
                 quote.setUser(calan);
                 quote.setStatus("Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "luke@example.com", null, "Quote Description.");
+                        "luke@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
                 quote.setJob(job);
                 quote.setUser(luke);
                 quote.setStatus("Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "fergus@example.com", null, "Quote Description.");
+                        "fergus@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
                 quote.setJob(job);
                 quote.setUser(fergus);
                 quote.setStatus("Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "dury@example.com", null, "Quote Description.");
+                        "dury@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
                 quote.setJob(job);
                 quote.setUser(dury);
                 quote.setStatus("Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "alex@example.com", null, "Quote Description.");
+                        "alex@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
                 quote.setJob(job);
                 quote.setUser(alex);
                 quote.setStatus("Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
-                        "morgan@example.com", null, "Quote Description.");
+                        "morgan@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
                 quote.setJob(job);
                 quote.setUser(morgan);
                 quote.setStatus("Pending");
@@ -385,27 +406,40 @@ public class DataLoader implements CommandLineRunner {
             dueDate = calendar.getTime();
             dateSeparatedInDays = 0;
             int numberOfCompletedJobsInPortfolio = 4;
+            int numberOfCompletedJobs = 20;
+            Random random = new Random();
+            LocalDate start = startDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
             for (int i = 1; i <= 95; i++) {
-                calendar.setTime(startDate);
-                calendar.add(Calendar.DATE, dateSeparatedInDays);
-                String startDateString = format.format(calendar.getTime());
-                calendar.setTime(dueDate);
-                calendar.add(Calendar.DATE, dateSeparatedInDays);
-                String dueDateString = format.format(calendar.getTime());
-                job = new Job("Jane Example Job "+i, "Jane Example Job "+i,
+                int separation = 2 + random.nextInt(13);
+                dateSeparatedInDays += separation;
+                LocalDate jobStart = start.plusDays(dateSeparatedInDays);
+                int time = 3 + random.nextInt(5);
+                LocalDate jobDue = jobStart.plusDays(time);
+                LocalDate completionDate = jobDue.plusDays(random.nextInt(0, 8) - time);
+                String startDateString = jobStart.format(formatter);
+                String dueDateString = jobDue.format(formatter);
+
+                job = new Job("Jane Example Job " + i, "Jane Example Job " + i,
                         dueDateString, startDateString);
                 job.setRenovationRecord(recordJane);
                 job.setType("Carpentry");
                 job.setIsPosted(true);
                 job.setStatus("Completed");
+                job.setCompletedTimestamp(completionDate);
+
                 job = jobService.addJob(job);
-                dateSeparatedInDays += 4;
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
                         "john@example.com", "123456", "Quote");
                 quote.setJob(job);
                 quote.setUser(john);
-                quote.setStatus("Accepted");
+                if (numberOfCompletedJobs > 0) {
+                    quote.setStatus("Accepted");
+                    numberOfCompletedJobs--;
+                } else {
+                    quote.setStatus("Pending");
+                }
                 quoteService.addQuote(quote);
 
 
@@ -419,46 +453,50 @@ public class DataLoader implements CommandLineRunner {
                     }
                 } catch (Exception ignored) {}
 
+                if (i < 60 && i > 30) {
+
+                }
+
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
                         "calan@example.com", null, "Quote");
                 quote.setJob(job);
                 quote.setUser(calan);
-                quote.setStatus("Pending");
+                quote.setStatus(i < 60 && i > 36 ? "Accepted" : "Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
                         "luke@example.com", null, "Quote");
                 quote.setJob(job);
                 quote.setUser(luke);
-                quote.setStatus("Pending");
+                quote.setStatus(i < 60 && i > 32 ? "Accepted" : "Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
                         "fergus@example.com", null, "Quote");
                 quote.setJob(job);
                 quote.setUser(fergus);
-                quote.setStatus("Pending");
+                quote.setStatus(i < 60 && i > 23 ? "Accepted" : "Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
                         "dury@example.com", null, "Quote");
                 quote.setJob(job);
                 quote.setUser(dury);
-                quote.setStatus("Pending");
+                quote.setStatus(i < 60 && i > 22 ? "Accepted" : "Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
                         "alex@example.com", null, "Quote");
                 quote.setJob(job);
                 quote.setUser(alex);
-                quote.setStatus("Pending");
+                quote.setStatus(i < 60 && i > 46 ? "Accepted" : "Pending");
                 quoteService.addQuote(quote);
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
                         "morgan@example.com", null, "Quote");
                 quote.setJob(job);
                 quote.setUser(morgan);
-                quote.setStatus("Pending");
+                quote.setStatus(i < 60 && i > 38 ? "Accepted" : "Pending");
                 quoteService.addQuote(quote);
             }
 
@@ -546,5 +584,15 @@ public class DataLoader implements CommandLineRunner {
             }
             userService.addUser(john);
         }} catch (Exception ignored) {}
+    }
+
+    public static void addRatings(User user) {
+        List<Rating> ratings = new ArrayList<>();
+        Random r = new Random();
+        for (int i = 0; i < r.nextInt(10, 50); i++) {
+            Rating rating = new Rating(r.nextInt(1, 6), user, null);
+            ratings.add(rating);
+        }
+        user.setReceivedRatings(ratings);
     }
 }

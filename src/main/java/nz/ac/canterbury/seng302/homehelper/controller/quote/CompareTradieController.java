@@ -183,7 +183,7 @@ public class CompareTradieController {
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return A tradie card fragment
      */
-    @GetMapping("/get-next-tradie")
+    @GetMapping("my-renovations/job-details/compare-tradies/get-next-tradie")
     public String getNextTradieCard(@RequestParam List<Long> tradieIds,
                                     @RequestParam List<Long> quoteIds,
                                     @RequestParam String side, Model model) {

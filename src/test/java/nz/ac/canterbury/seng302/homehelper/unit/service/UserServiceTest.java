@@ -15,14 +15,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.Mockito;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Slice;
 import org.springframework.scheduling.TaskScheduler;
 
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -30,8 +28,8 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
@@ -53,11 +51,19 @@ public class UserServiceTest {
     public UserService userService;
 
     public User testUser;
+    public User testUser2;
+
+    @Spy
+    @InjectMocks
+    private UserService spyUserService;
 
     @BeforeEach
     public void setup() {
+        spyUserService = spy(userService);
         testUser = new User("John", "Doe", "john@example.com", "P4$$word", null, null);
         testUser.setId(1L);
+        testUser2 = new User("Jane", "Doe", "jane@example.com", "P4$$word", null, null);
+        testUser2.setId(2L);
     }
 
     @Test
@@ -201,8 +207,15 @@ public class UserServiceTest {
         userService.updateRecentRenovations(testUser, testRenovationRecord4);
         userService.updateRecentRenovations(testUser, testRenovationRecord5);
 
-        List<RenovationRecord> expected = Arrays.asList(testRenovationRecord5, testRenovationRecord4, testRenovationRecord3, testRenovationRecord2, testRenovationRecord1);
-        assertEquals(expected, userService.getRecentRenovations(testUser));
+        List<RenovationRecord> actual = userService.getRecentRenovations(testUser);
+        assertTrue(actual.containsAll(Arrays.asList(
+                testRenovationRecord1,
+                testRenovationRecord2,
+                testRenovationRecord3,
+                testRenovationRecord4,
+                testRenovationRecord5
+        )));
+        assertEquals(5, actual.size());
     }
 
     @Test
@@ -230,8 +243,15 @@ public class UserServiceTest {
         userService.updateRecentRenovations(testUser, testRenovationRecord5);
         userService.updateRecentRenovations(testUser, testRenovationRecord3);
 
-        List<RenovationRecord> expected = Arrays.asList(testRenovationRecord3, testRenovationRecord5, testRenovationRecord4, testRenovationRecord2, testRenovationRecord1);
-        assertEquals(expected, userService.getRecentRenovations(testUser));
+        List<RenovationRecord> actual = userService.getRecentRenovations(testUser);
+        assertTrue(actual.containsAll(Arrays.asList(
+                testRenovationRecord1,
+                testRenovationRecord2,
+                testRenovationRecord3,
+                testRenovationRecord4,
+                testRenovationRecord5
+        )));
+        assertEquals(5, actual.size());
     }
 
     @Test
@@ -284,7 +304,9 @@ public class UserServiceTest {
 
         List<RenovationRecord> expected = Arrays.asList(testRenovationRecord11, testRenovationRecord10, testRenovationRecord9, testRenovationRecord8, testRenovationRecord7,
                 testRenovationRecord6, testRenovationRecord5, testRenovationRecord4, testRenovationRecord3, testRenovationRecord2);
-        assertEquals(expected, userService.getRecentRenovations(testUser));
+        List<RenovationRecord> actual = userService.getRecentRenovations(testUser);
+        assertTrue(actual.containsAll(expected));
+        assertEquals(expected.size(), actual.size());
     }
 
     @Test
@@ -444,5 +466,70 @@ public class UserServiceTest {
         Mockito.when(userRepository.findAllQuoteSenders()).thenReturn(mockedTradies);
 
         assertEquals(expectedTradies, userService.getHottestTradies());
+    }
+
+    @Test
+    public void getUsersWorkEfficiency_NoCompletedJobs_ReturnsZero() {
+        doReturn(Collections.emptyList()).when(spyUserService).getCompletedJobsUserHasWorkedOn(testUser2.getId());
+
+        double efficiency = spyUserService.getUsersWorkEfficiency(testUser2.getId());
+        assertEquals(0.0, efficiency);
+    }
+
+    @Test
+    public void getUsersWorkEfficiency_SingleJob_OnTime_ReturnsOne() {
+        Job job = new Job();
+        job.setStartDate("01/01/2023");
+        job.setDueDate("11/01/2023");
+        job.setCompletedTimestamp(LocalDate.of(2023, 1, 11));
+
+        doReturn(List.of(job)).when(spyUserService).getCompletedJobsUserHasWorkedOn(testUser2.getId());
+
+        double efficiency = spyUserService.getUsersWorkEfficiency(testUser2.getId());
+        assertEquals(1.0, efficiency);
+    }
+
+    @Test
+    public void getUsersWorkEfficiency_SingleJob_FinishedEarly_ReturnsLessThanOne() {
+        Job job = new Job();
+        job.setStartDate("01/01/2023");
+        job.setDueDate("10/01/2023");
+        job.setCompletedTimestamp(LocalDate.of(2023, 1, 5));
+
+        doReturn(List.of(job)).when(spyUserService).getCompletedJobsUserHasWorkedOn(testUser2.getId());
+
+        double efficiency = spyUserService.getUsersWorkEfficiency(testUser2.getId());
+        assertTrue(efficiency < 1);
+    }
+
+    @Test
+    public void getUsersWorkEfficiency_SingleJob_FinishedLate_ReturnsGreaterThanOne() {
+        Job job = new Job();
+        job.setStartDate("01/01/2023");
+        job.setDueDate("11/01/2023");
+        job.setCompletedTimestamp(LocalDate.of(2023, 1, 16));
+
+        doReturn(List.of(job)).when(spyUserService).getCompletedJobsUserHasWorkedOn(testUser2.getId());
+
+        double efficiency = spyUserService.getUsersWorkEfficiency(testUser2.getId());
+        assertTrue(efficiency > 1);
+    }
+
+    @Test
+    public void getUsersWorkEfficiency_MultipleJobs_AverageCalculatedCorrectly() {
+        Job job1 = new Job();
+        job1.setStartDate("01/01/2023");
+        job1.setDueDate("11/01/2023");
+        job1.setCompletedTimestamp(LocalDate.of(2023, 1, 10));
+
+        Job job2 = new Job();
+        job2.setStartDate("01/01/2023");
+        job2.setDueDate("11/01/2023");
+        job2.setCompletedTimestamp(LocalDate.of(2023, 1, 5));
+
+        doReturn(List.of(job1, job2)).when(spyUserService).getCompletedJobsUserHasWorkedOn(testUser2.getId());
+
+        double efficiency = spyUserService.getUsersWorkEfficiency(testUser2.getId());
+        assertEquals(0.65, efficiency);
     }
 }

@@ -8,6 +8,8 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet">
     <link th:href="@{/css/body.css}" rel="stylesheet">
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <link th:href="@{/css/button.css}" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" th:href="@{./favicon.ico}">
     <style>
         /* chatgpt told me how to do this*/
         .header-container {
@@ -212,6 +214,24 @@
             color: #000000;
             text-align: center;
         }
+        .custom-btn {
+            border: none !important;
+            color: #ffffff;
+            background-color: #34495E !important;
+        }
+        .custom-btn:hover {
+            background-color: #3d566e !important;
+            color: #ffffff !important;
+        }
+        .btn-check:checked + .custom-btn {
+            background-color: #202d3a !important;
+            color: #c5c5c5 !important;
+        }
+        .custom-btn:focus {
+            outline: none !important;
+            box-shadow: none !important;
+            background-color: #3d566e !important;
+        }
     </style>
 </head>
 <body>
@@ -224,7 +244,7 @@
 
             <a th:if="${searched == 'true'}"
                class="button btn-primary mt-3 ms-auto"
-               style="margin-top: 0.5rem;"
+               style="margin-top: 0.5rem; color: white"
                th:href="@{/search(searchString=${search}, searchTags=${searchTags}, results-page=${searchPage})}">
                 Back to search results
             </a>
@@ -248,14 +268,13 @@
                                 <form th:action="@{/my-renovations/details/update-public-status(recordId=${recordId}, public=${!isPublic})}" method="post">
                                     <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
                                         <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" th:checked="${!isPublic}" onchange="this.form.submit()">
-                                        <label class="btn btn-outline-primary" for="btnradio1">Private</label>
+                                        <label class="btn custom-btn" for="btnradio1">Private</label>
 
                                         <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off" th:checked="${isPublic}" onchange="this.form.submit()">
-                                        <label class="btn btn-outline-primary" for="btnradio2">Public</label>
+                                        <label class="btn custom-btn" for="btnradio2">Public</label>
                                     </div>
                                 </form>
                             </div>
-
                             <a th:href="@{/my-renovations/edit-renovation(recordId=${recordId},search=${searched} + '-'
                        + ${searchPage} + '-' + ${search} + '-' + ${searchTags})}" class="btn btn-secondary ms-4 w-auto">
                                 <i class="bi bi-x-circle"></i>Edit &#10000
@@ -313,8 +332,39 @@
                 <div class="container mb-3 small-scroll-bar-list rounded" style="background-color: white; box-shadow: 0 0 0">
                     <div th:if="${!rooms.isEmpty()}" class="row-rooms">
                         <div class="card room-card" th:each="room : ${rooms}">
-                            <img th:src="@{'/images/RenovationRoomDefault.png'}" loading="lazy">
+                            <div style="position:relative">
+                                <img th:src="@{${room.getImageFilename() != null ? '/profileImages/' + room.getImageFilename() :
+                                '/images/RenovationRoomDefault.png'}}" loading="lazy" alt="Room Image">
+                                <button style="left: 0;" type="submit"
+                                        class="btn btn-secondary opacity-95 position-absolute sticky-top fs-6" data-bs-toggle="modal"
+                                        th:data-bs-target="'#uploadImageModal'+${room.getId()}">
+                                    &#10000
+                                </button>
+                            </div>
                             <h5 class="text-break" th:text="${room.getName()}"></h5>
+                            <div class="modal fade" th:id="'uploadImageModal'+${room.getId()}" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="uploadImageLabel" th:text="'Upload Image for '+${room.getName()}"></h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <form th:id="'imageForm'+${room.getId()}" th:action="@{/add-room-image}"
+                                                  method="post" enctype="multipart/form-data">
+                                                <input type="hidden" th:name="recordId" th:value="${record.getId()}">
+                                                <input type="hidden" th:name="roomId" th:value="${room.getId()}">
+                                                <input type="file" name="file" th:roomId="${room.getId()}" onchange="submitImageForm(this)" class="form-control"
+                                                       th:name="submittedFile" aria-label="file example" th:id="'roomImage' + ${room.getId()}" required>
+                                                <div th:id="${'fileErrorMessage'+room.getId()}" th:text="${fileErrorMessage}" class="invalid-feedback"></div>
+                                            </form>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div th:if="${rooms.isEmpty()}">
@@ -703,8 +753,6 @@
         })
     }
 
-
-
     // Tag name autocomplete suggestions
     const input = document.getElementById('tagName');
     const suggestionsBox = document.getElementById('suggestions');
@@ -745,6 +793,40 @@
                 div.className = 'suggestion text-muted';
                 div.textContent = 'No matching tags';
                 suggestionsBox.appendChild(div);
+            }
+        }
+    });
+
+    // Submitting room image form after image is selected
+    function submitImageForm(item) {
+        var roomId = item.getAttribute("roomId")
+
+        document.getElementById('imageForm'+roomId).classList.remove("was-validated");
+        const fi = document.getElementById('roomImage'+roomId);
+
+        if (fi.files.length > 0) {
+            for (let i = 0; i <= fi.files.length - 1; i++) {
+                fsize = fi.files.item(i).size;
+                const file = Math.round((fsize / 1024));
+                if (file >= 10240) {
+                    const errorDiv = document.getElementById('fileErrorMessage'+roomId);
+                    errorDiv.textContent = "Image must be less than 10MB";
+                    errorDiv.classList.add("d-block");
+                } else {
+                    document.getElementById('imageForm'+roomId).submit();
+                }
+            }
+        }
+    }
+
+    // Reopening modal after invalid room image was submitted
+    window.addEventListener("load", function () {
+        const roomId = `[[${roomId}]]`;
+        if (roomId) {
+            if (document.getElementById("fileErrorMessage"+roomId).textContent !== "") {
+                document.getElementById('imageForm'+roomId).classList.add("was-validated");
+                const myModal = new bootstrap.Modal(document.getElementById('uploadImageModal'+roomId));
+                myModal.show();
             }
         }
     });

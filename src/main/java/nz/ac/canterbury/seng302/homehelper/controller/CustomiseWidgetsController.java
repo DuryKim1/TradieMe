@@ -26,7 +26,7 @@ public class CustomiseWidgetsController {
     private final RenovationRecordService renovationRecordService;
 
     public static final List<String> ALL_WIDGETS = List.of(
-            "Job Recommendations", "Job Calendar", "Recent Jobs", "Recently Viewed Renovations"
+            "Job Recommendations", "Job Calendar", "Recent Jobs", "Recently Viewed Renovations", "Hottest Tradies Leaderboard"
     );
 
     @Autowired

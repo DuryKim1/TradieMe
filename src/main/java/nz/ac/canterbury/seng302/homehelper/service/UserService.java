@@ -502,6 +502,18 @@ public class UserService {
     }
 
     /**
+     * gets the 5 tradies with the highest amount of accepted quotes
+     * @return a list of the 5 tradies with the highest amount of accepted quotes
+     */
+    public List<User> getHottestTradies() {
+        List<User> tradies = userRepository.findAllQuoteSenders();
+        return tradies.stream()
+                .sorted(Comparator.comparingInt(User::getNumberOfAcceptedQuotes).reversed())
+                .limit(5)
+                .toList();
+    }
+
+    /**
      * Calculates the average work efficiency of a user across all their completed jobs. Jobs without a completion timestamp are ignored.
      * <p>
      * Efficiency is measured as the ratio of the actual time taken to complete a job

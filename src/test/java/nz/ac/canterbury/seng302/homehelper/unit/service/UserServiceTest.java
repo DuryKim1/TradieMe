@@ -370,6 +370,105 @@ public class UserServiceTest {
     }
 
     @Test
+    public void getHottestTradies_BlueSkyScenario() {
+        User dumbledore = new User("dumbledore", "dumbledore", "hogwarts@gmail.com", "dumbledore", "dumbledore", "dumbledore");
+        User harry2 = new User("harry2", "potter", "harrypotter", "potter", "potter", "potter");
+        User harry3 = new User("harry3", "potter", "harrypotter", "potter", "potter", "potter");
+        User harry4 = new User("harry4", "potter", "harrypotter", "potter", "potter", "potter");
+        User harry5 = new User("harry5", "potter", "harrypotter", "potter", "potter", "potter");
+        dumbledore.setId(1L);
+        harry2.setId(2L);
+        harry3.setId(3L);
+        harry4.setId(4L);
+        harry5.setId(5L);
+        RenovationRecord hogwarts = new RenovationRecord();
+        hogwarts.setId(1L);
+        hogwarts.setUserEmail("hogwarts@gmail.com");
+        Job hogwartsJob = new Job(null, null, null, null);
+        hogwartsJob.setId(1L);
+        hogwartsJob.setStatus("Completed");
+        Job hogwartsJob2 = new Job(null, null, null, null);
+        hogwartsJob2.setId(2L);
+        hogwartsJob2.setStatus("Completed");
+        Job hogwartsJob3 = new Job(null, null, null, null);
+        hogwartsJob3.setId(3L);
+        hogwartsJob3.setStatus("Completed");
+        Job hogwartsJob4 = new Job(null, null, null, null);
+        hogwartsJob4.setId(4L);
+        hogwartsJob4.setStatus("Completed");
+        hogwartsJob4.setRenovationRecord(hogwarts);
+        hogwartsJob2.setRenovationRecord(hogwarts);
+        hogwartsJob3.setRenovationRecord(hogwarts);
+
+        Quote hogwartsQuote1 = new Quote(null, null, null, null, null);
+        hogwartsQuote1.setId(1L);
+        hogwartsQuote1.setJob(hogwartsJob);
+        hogwartsQuote1.setStatus("Accepted");
+        Quote hogwartsQuote2 = new Quote(null, null, null, null, null);
+        hogwartsQuote2.setId(2L);
+        hogwartsQuote2.setJob(hogwartsJob);
+        hogwartsQuote2.setStatus("Accepted");
+        Quote hogwartsQuote3 = new Quote(null, null, null, null, null);
+        hogwartsQuote3.setId(3L);
+        hogwartsQuote3.setJob(hogwartsJob2);
+        hogwartsQuote3.setStatus("Accepted");
+        Quote hogwartsQuote4 = new Quote(null, null, null, null, null);
+        hogwartsQuote4.setId(4L);
+        hogwartsQuote4.setJob(hogwartsJob);
+        hogwartsQuote4.setStatus("Accepted");
+        Quote hogwartsQuote5 = new Quote(null, null, null, null, null);
+        hogwartsQuote5.setId(5L);
+        hogwartsQuote5.setJob(hogwartsJob2);
+        hogwartsQuote5.setStatus("Accepted");
+        Quote hogwartsQuote6 = new Quote(null, null, null, null, null);
+        hogwartsQuote6.setId(6L);
+        hogwartsQuote6.setJob(hogwartsJob3);
+        hogwartsQuote6.setStatus("Accepted");
+        Quote hogwartsQuote7 = new Quote(null, null, null, null, null);
+        hogwartsQuote7.setId(7L);
+        hogwartsQuote7.setJob(hogwartsJob);
+        hogwartsQuote7.setStatus("Accepted");
+        Quote hogwartsQuote8 = new Quote(null, null, null, null, null);
+        hogwartsQuote8.setId(8L);
+        hogwartsQuote8.setJob(hogwartsJob2);
+        hogwartsQuote8.setStatus("Accepted");
+        Quote hogwartsQuote9 = new Quote(null, null, null, null, null);
+        hogwartsQuote9.setId(9L);
+        hogwartsQuote9.setJob(hogwartsJob3);
+        hogwartsQuote9.setStatus("Accepted");
+        Quote hogwartsQuote10 = new Quote(null, null, null, null, null);
+        hogwartsQuote10.setId(10L);
+        hogwartsQuote10.setJob(hogwartsJob4);
+        hogwartsQuote10.setStatus("Accepted");
+
+        hogwartsQuote1.setUser(harry2);
+        hogwartsQuote2.setUser(harry3);
+        hogwartsQuote3.setUser(harry3);
+        hogwartsQuote4.setUser(harry4);
+        hogwartsQuote5.setUser(harry4);
+        hogwartsQuote6.setUser(harry4);
+        hogwartsQuote7.setUser(harry5);
+        hogwartsQuote8.setUser(harry5);
+        hogwartsQuote9.setUser(harry5);
+        hogwartsQuote10.setUser(harry5);
+        harry2.setQuotes(new ArrayList<>(List.of(hogwartsQuote1)));
+        harry3.setQuotes(new ArrayList<>(List.of(hogwartsQuote2, hogwartsQuote3)));
+        harry4.setQuotes(new ArrayList<>(List.of(hogwartsQuote4, hogwartsQuote5, hogwartsQuote6)));
+        harry5.setQuotes(new ArrayList<>(List.of(hogwartsQuote7, hogwartsQuote8, hogwartsQuote9, hogwartsQuote10)));
+
+        List<User> mockedTradies = List.of(
+                dumbledore, harry5, harry4, harry2, harry3
+        ) ;
+
+        List<User> expectedTradies = List.of(
+                harry5, harry4, harry3, harry2, dumbledore
+        ) ;
+        Mockito.when(userRepository.findAllQuoteSenders()).thenReturn(mockedTradies);
+
+        assertEquals(expectedTradies, userService.getHottestTradies());
+    }
+
+    @Test
     public void getUsersWorkEfficiency_NoCompletedJobs_ReturnsZero() {
         doReturn(Collections.emptyList()).when(spyUserService).getCompletedJobsUserHasWorkedOn(testUser2.getId());
 

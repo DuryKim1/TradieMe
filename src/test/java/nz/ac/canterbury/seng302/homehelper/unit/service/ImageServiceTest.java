@@ -1,12 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.ImageService;
 import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -16,6 +16,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -23,7 +25,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 
 @SpringBootTest
-public class ImageServiceTests {
+public class ImageServiceTest {
     @Autowired
     UserService userService;
     @Autowired
@@ -81,5 +83,32 @@ public class ImageServiceTests {
         Path filePath = uploadPath.resolve(uniqueFileName);
         assertFalse(Files.exists(filePath));
         assertFalse(job.getImageFilenames().contains(uniqueFileName));
+    }
+
+    @Test
+    void saveRoomImage_ValidRoomImageGiven_ImageSavedAsRoomImage() throws IOException {
+        Room room = new Room("Room");
+        room.setId(1L);
+        MockMultipartFile file = new MockMultipartFile("file", "test.png", "image/png", "test".getBytes());
+        imageService.saveRoomImage(file, room);
+
+        String uniqueFileName = "room" + room.getId().toString() + file.getOriginalFilename();
+        Path uploadPath = Paths.get("uploads/images/");
+        Path filePath = uploadPath.resolve(uniqueFileName);
+        assertTrue(Files.exists(filePath));
+        assertEquals(room.getImageFilename(), uniqueFileName);
+    }
+
+    @Test
+    void addImage_5ImagesExist_ExceptionThrown() {
+        Job job = new Job("Job", "Job", null, null);
+        job.setId(1L);
+        List<String> filenames = Arrays.asList("image1", "image2", "image3", "image4", "image5");
+        job.setImageFilenames(filenames);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            imageService.checkJobImageCount(job);
+        }, "You cannot have more than 5 images per job");
+
     }
 }

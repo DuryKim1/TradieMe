@@ -537,6 +537,6 @@ public class UserService {
             count++;
         }
         if (count == 0) return 0.0;
-        return (totalEfficiency / count);
+        return Math.round((totalEfficiency / count) * 100.0) / 100.0;
     }
 }

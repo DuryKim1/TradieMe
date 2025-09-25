@@ -314,15 +314,17 @@ public class JobService {
             if (!validationService.correctDateFormat(jobStartDateTrim)) {
                 errors.add(JOB_START_DATE_INVALID_FORMAT);
             } else {
-                try {
-                    if (validationService.dateInThePast(jobStartDateTrim)) {
-                        errors.add(JOB_START_DATE_NOT_IN_FUTURE);
-                    } else {
-                        isValidStart = true;
-                    }
-                } catch (ParseException e) {
-                    errors.add(JOB_START_DATE_INVALID_DATE);
-                }
+                // Job start date should be able to be set in the past.
+//                try {
+//                    if (validationService.dateInThePast(jobStartDateTrim)) {
+//                        errors.add(JOB_START_DATE_NOT_IN_FUTURE);
+//                    } else {
+//                        isValidStart = true;
+//                    }
+//                } catch (ParseException e) {
+//                    errors.add(JOB_START_DATE_INVALID_DATE);
+//                }
+                isValidStart = true;
             }
         }
 

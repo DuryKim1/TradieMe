@@ -43,6 +43,16 @@ public class ImageService {
     }
 
     /**
+     * Checks to confirm a job has a valid number of images
+     * @param job the job to check
+     */
+    public void checkJobImageCount(Job job) {
+        if (!(job.getImageFilenames().size() < 5)) {
+            throw new IllegalArgumentException("You cannot have more than 5 images per job");
+        }
+    }
+
+    /**
      * Saves the image the user uploaded to server side storage and saves the name of the file to the users profile
      * @param file Img file which the user has uploaded
      * @param user The logged-in user who is changing their profile picture

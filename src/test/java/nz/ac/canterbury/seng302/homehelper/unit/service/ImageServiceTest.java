@@ -16,6 +16,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -95,5 +97,18 @@ public class ImageServiceTest {
         Path filePath = uploadPath.resolve(uniqueFileName);
         assertTrue(Files.exists(filePath));
         assertEquals(room.getImageFilename(), uniqueFileName);
+    }
+
+    @Test
+    void addImage_5ImagesExist_ExceptionThrown() {
+        Job job = new Job("Job", "Job", null, null);
+        job.setId(1L);
+        List<String> filenames = Arrays.asList("image1", "image2", "image3", "image4", "image5");
+        job.setImageFilenames(filenames);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            imageService.checkJobImageCount(job);
+        }, "You cannot have more than 5 images per job");
+
     }
 }

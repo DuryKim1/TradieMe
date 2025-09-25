@@ -12,7 +12,6 @@ import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -174,6 +173,21 @@ public class UserProfileControllerIntegrationTest {
         Job capturedJob = jobCaptor.getValue();
         String uniqueFileName = "job" + job.getId().toString() + file.getOriginalFilename();
         assertTrue(capturedJob.getImageFilenames().contains(uniqueFileName));
+    }
+
+    @Test
+    public void addJobImage_InvalidImageGiven_ErrorMessageShown() throws Exception {
+        MockMultipartFile file = new MockMultipartFile("submittedFile", "test.pdf", "application/pdf", "test".getBytes());
+
+        mockMvc.perform(multipart("/add-job-image")
+                        .file(file)
+                        .param("jobId", job.getId().toString()))
+                .andExpect(flash().attributeExists("fileErrorMessage"))
+                .andExpect(status().is3xxRedirection());
+
+
+        ArgumentCaptor<Job> jobCaptor = ArgumentCaptor.forClass(Job.class);
+        verify(jobRepository, never()).save(jobCaptor.capture());
     }
 
     @Test

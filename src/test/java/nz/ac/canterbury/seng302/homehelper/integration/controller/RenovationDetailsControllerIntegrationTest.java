@@ -1,17 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.renovations.RenovationDetailsController;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.User;
-import nz.ac.canterbury.seng302.homehelper.entity.Job;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.*;
 import nz.ac.canterbury.seng302.homehelper.service.JobService;
 import nz.ac.canterbury.seng302.homehelper.service.ModerationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -23,6 +20,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.SliceImpl;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -32,12 +30,13 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -45,49 +44,47 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class RenovationDetailsControllerIntegrationTest {
     @Autowired
     private RenovationDetailsController renovationDetailsController;
-
     @MockBean
     private TagRepository tagRepository;
-
     @MockBean
     private RenovationRecordRepository renovationRecordRepository;
     @MockBean
     private JobRepository jobRepository;
     @MockBean
     private RecentRenovationRepository recentRenovationRepository;
-
     @MockBean
     private UserRepository userRepository;
-
     @Autowired
     private TagService tagService;
-
     @MockBean
     private ModerationService moderationService;
-
     @Autowired
     private RenovationRecordService renovationRecordService;
-
     @Autowired
     private JobService jobService;
+    @MockBean
+    private Principal principal;
 
     private MockMvc mockMvc;
-    private Principal principal;
     private RenovationRecord renovationRecord;
+    private Room room;
     private User user;
 
-    @PostConstruct
+    @BeforeEach
     public void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(renovationDetailsController).build();
         renovationRecord = new RenovationRecord("John", "Cena", null, "john@cena.com");
+        room = new Room("Room");
+        room.setId(1L);
+        renovationRecord.setRooms(List.of(room));
+        room.setRenovationRecord(renovationRecord);
         user = new User("John", "Cena", "john@cena.com", "PASSWORD", null, null);
-        principal = Mockito.mock(Principal.class);
+        when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
+        when(principal.getName()).thenReturn("john@cena.com");
     }
 
     @Test
     void testAddingTag_WithValidValues_TagAdded() throws Exception {
-        when(renovationRecordRepository.findById(1L)).thenReturn(Optional.of(renovationRecord));
-        when(principal.getName()).thenReturn("john@cena.com");
         when(moderationService.isProfanity(Mockito.anyString())).thenReturn(false);
 
         mockMvc.perform(post("/my-renovations/details/add-tag")
@@ -97,9 +94,9 @@ public class RenovationDetailsControllerIntegrationTest {
                         .principal(principal))
                 .andExpect(model().attributeDoesNotExist("tagErrorMessage"));
         ArgumentCaptor<Tag> tagArgumentCaptor = ArgumentCaptor.forClass(Tag.class);
-        Mockito.verify(tagRepository, Mockito.times(1)).save(tagArgumentCaptor.capture());
+        verify(tagRepository, Mockito.times(1)).save(tagArgumentCaptor.capture());
         Tag tag = tagArgumentCaptor.getValue();
-        Assertions.assertEquals("chic", tag.getName());
+        assertEquals("chic", tag.getName());
     }
 
     @Test
@@ -218,7 +215,7 @@ public class RenovationDetailsControllerIntegrationTest {
                 .param("job-page", "1")
                 .principal(principal));
         Tag tag = renovationRecord.getTags().get(0);
-        Assertions.assertEquals("chic", tag.getName());
+        assertEquals("chic", tag.getName());
     }
 
     static Stream<Arguments> invalidTags() {
@@ -244,7 +241,7 @@ public class RenovationDetailsControllerIntegrationTest {
                 .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_NAME_INVALID_CHARS));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
-        Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
+        verify(tagRepository, never()).save(argument.capture());
     }
 
     @Test
@@ -263,7 +260,7 @@ public class RenovationDetailsControllerIntegrationTest {
                 .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_NAME_TOO_LONG));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
-        Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
+        verify(tagRepository, never()).save(argument.capture());
     }
 
     @Test
@@ -281,7 +278,7 @@ public class RenovationDetailsControllerIntegrationTest {
                 .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_NAME_NO_LETTERS));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
-        Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
+        verify(tagRepository, never()).save(argument.capture());
     }
 
     @Test
@@ -305,7 +302,7 @@ public class RenovationDetailsControllerIntegrationTest {
                 .andExpect(flash().attribute("tagErrorMessage", TagService.FIVE_TAGS_ALREADY_EXIST));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
-        Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
+        verify(tagRepository, never()).save(argument.capture());
     }
 
     @Test
@@ -325,7 +322,7 @@ public class RenovationDetailsControllerIntegrationTest {
                 .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_ALREADY_EXISTS));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
-        Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
+        verify(tagRepository, never()).save(argument.capture());
     }
 
     @Test
@@ -345,7 +342,7 @@ public class RenovationDetailsControllerIntegrationTest {
                 .andExpect(flash().attribute("tagErrorMessage", TagService.TAG_NAME_CONTAINS_PROFANITY));
 
         ArgumentCaptor<Tag> argument = ArgumentCaptor.forClass(Tag.class);
-        Mockito.verify(tagRepository, Mockito.never()).save(argument.capture());
+        verify(tagRepository, never()).save(argument.capture());
     }
 
     @Test
@@ -398,7 +395,7 @@ public class RenovationDetailsControllerIntegrationTest {
 
         Assertions.assertTrue(renovationRecordService.getRecordById(1).getTags().isEmpty());
         Assertions.assertTrue(tagService.getTagByName("choc").getRenovationRecords().isEmpty());
-        Mockito.verify(tagRepository, Mockito.times(1)).delete(Mockito.any());
+        verify(tagRepository, Mockito.times(1)).delete(Mockito.any());
     }
 
     @Test
@@ -426,8 +423,8 @@ public class RenovationDetailsControllerIntegrationTest {
                 .principal(principal));
 
         Assertions.assertTrue(renovationRecordService.getRecordById(1).getTags().isEmpty());
-        Assertions.assertEquals(tagService.getTagByName("choc").getRenovationRecords(), List.of(record2));
-        Mockito.verify(tagRepository, Mockito.times(0)).delete(Mockito.any());
+        assertEquals(tagService.getTagByName("choc").getRenovationRecords(), List.of(record2));
+        verify(tagRepository, Mockito.times(0)).delete(Mockito.any());
     }
 
     @Test
@@ -482,7 +479,7 @@ public class RenovationDetailsControllerIntegrationTest {
                 .andExpect(status().is3xxRedirection());
 
         ArgumentCaptor<RenovationRecord> recordCaptor = ArgumentCaptor.forClass(RenovationRecord.class);
-        Mockito.verify(renovationRecordRepository).save(recordCaptor.capture());
+        verify(renovationRecordRepository).save(recordCaptor.capture());
         RenovationRecord record = recordCaptor.getValue();
         Assertions.assertTrue(record.getIsPublic());
     }
@@ -639,5 +636,53 @@ public class RenovationDetailsControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("renovationDetailsTemplate"))
                 .andExpect(model().attribute("jobWasModified", jobWasModified));
+    }
+
+    static Stream<Arguments> validFiles() {
+        return Stream.of(
+                Arguments.of("test.png", "image/png"),
+                Arguments.of("test.jpg", "image/jpeg"),
+                Arguments.of("test.jpeg", "image/jpeg"),
+                Arguments.of("test.svg", "image/svg+xml")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("validFiles")
+    public void addRoomImage_ValidImageGiven_ImageAddedToRoom(String fileName, String fileType) throws Exception {
+        MockMultipartFile file = new MockMultipartFile("submittedFile", fileName, fileType, "test".getBytes());
+
+        mockMvc.perform(multipart("/add-room-image")
+                        .file(file)
+                        .param("recordId", "1")
+                        .param("roomId", "1"))
+                .andExpect(status().is3xxRedirection());
+
+        ArgumentCaptor<RenovationRecord> recordCaptor = ArgumentCaptor.forClass(RenovationRecord.class);
+        verify(renovationRecordRepository).save(recordCaptor.capture());
+        RenovationRecord record = recordCaptor.getValue();
+        assertEquals("room"+room.getId()+fileName, record.getRooms().getFirst().getImageFilename());
+    }
+
+    static Stream<Arguments> invalidFiles() {
+        return Stream.of(
+                Arguments.of("test.gif", "image/gif"),
+                Arguments.of("test.bmp", "image/bmp"),
+                Arguments.of("test.tiff", "image/tiff"),
+                Arguments.of("test.webp", "image/webp")
+        );
+    }
+    @ParameterizedTest
+    @MethodSource("invalidFiles")
+    public void addRoomImage_InvalidImageGiven_ImageNotAddedToRoom(String fileName, String fileType) throws Exception {
+        MockMultipartFile file = new MockMultipartFile("submittedFile", fileName, fileType, "test".getBytes());
+
+        mockMvc.perform(multipart("/add-room-image")
+                        .file(file)
+                        .param("recordId", "1")
+                        .param("roomId", "1"))
+                .andExpect(status().is3xxRedirection());
+
+        verify(renovationRecordRepository, never()).save(renovationRecord);
+        assertNull(renovationRecord.getRooms().getFirst().getImageFilename());
     }
 }

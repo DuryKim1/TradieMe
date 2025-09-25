@@ -12,8 +12,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.io.IOException;
 import java.security.Principal;
 import java.util.*;
 
@@ -29,15 +31,18 @@ public class RenovationDetailsController {
     private final UserService userService;
     private final TagService tagService;
     private final ExpenseService expenseService;
+    private final ImageService imageService;
 
     @Autowired
     public RenovationDetailsController(RenovationRecordService renovationRecordService, UserService userService,
-                                       JobService jobService, TagService tagService, ExpenseService expenseService) {
+                                       JobService jobService, TagService tagService, ExpenseService expenseService,
+                                       ImageService imageService) {
         this.renovationRecordService = renovationRecordService;
         this.jobService = jobService;
         this.userService = userService;
         this.tagService = tagService;
         this.expenseService = expenseService;
+        this.imageService = imageService;
     }
 
     /**
@@ -371,6 +376,38 @@ public class RenovationDetailsController {
                 }
                 renovationRecordService.addRenovationRecord(record);
             }
+        }
+        return "redirect:" + request.getHeader("Referer");
+    }
+
+    /**
+     * Adds a submitted image to a renovation record room if it is a valid image
+     * @param recordId ID of the renovation record
+     * @param roomId ID of the room
+     * @param submittedFile The file which the user has submitted
+     * @param redirectAttributes Attributes that are set after the page is redirected
+     * @param request Link requester to find the prev link
+     * @return redirect to the renovation/job details page
+     */
+    @PostMapping("/add-room-image")
+    public String addRoomImage(
+            @RequestParam(name = "recordId") Long recordId,
+            @RequestParam(name = "roomId") Long roomId,
+            @RequestParam(name = "submittedFile") MultipartFile submittedFile,
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest request) {
+        logger.info("POST /add-room-image");
+
+        RenovationRecord record = renovationRecordService.getRecordById(recordId);
+        Room room = record.getRooms().stream().filter(r -> r.getId().equals(roomId)).findFirst().get();
+
+        try {
+            imageService.validateImage(submittedFile);
+            imageService.saveRoomImage(submittedFile, room);
+            renovationRecordService.addRenovationRecord(record);
+        } catch (IOException | IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("fileErrorMessage", e.getMessage());
+            redirectAttributes.addFlashAttribute("roomId", roomId);
         }
         return "redirect:" + request.getHeader("Referer");
     }

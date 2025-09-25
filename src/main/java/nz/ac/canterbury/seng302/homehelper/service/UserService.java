@@ -14,7 +14,10 @@ import org.springframework.stereotype.Service;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Service class for User, defined by the @link{Service} annotation.
@@ -498,8 +501,6 @@ public class UserService {
                 .toList();
     }
 
-
-
     /**
      * gets the 5 tradies with the highest amount of accepted quotes
      * @return a list of the 5 tradies with the highest amount of accepted quotes
@@ -510,5 +511,44 @@ public class UserService {
                 .sorted(Comparator.comparingInt(User::getNumberOfAcceptedQuotes).reversed())
                 .limit(5)
                 .toList();
+    }
+
+    /**
+     * Calculates the average work efficiency of a user across all their completed jobs. Jobs without a completion timestamp are ignored.
+     * <p>
+     * Efficiency is measured as the ratio of the actual time taken to complete a job
+     * versus the planned time (from start date to due date). A ratio of:
+     * <ul>
+     *   <li><b>1.0</b> means the job was completed exactly on time.</li>
+     *   <li><b>&lt; 1.0</b> means the job was completed faster than planned.</li>
+     *   <li><b>&gt; 1.0</b> means the job took longer than planned.</li>
+     * </ul>
+     *
+     * @param userId the id of the user
+     * @return the average efficiency ratio
+     */
+    public double getUsersWorkEfficiency(Long userId) {
+        List<Job> completedJobs = getCompletedJobsUserHasWorkedOn(userId).stream()
+                .filter(j -> j.getCompletedTimestamp() != null)
+                .toList();
+        if (completedJobs.isEmpty()) return 0.0;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        double totalEfficiency = 0;
+        int count = 0;
+        for (Job job : completedJobs) {
+            LocalDate startDate = LocalDate.parse(job.getStartDate(), formatter);
+            LocalDate dueDate = LocalDate.parse(job.getDueDate(), formatter);
+            LocalDate completedDate = job.getCompletedTimestamp();
+            long plannedDays = ChronoUnit.DAYS.between(startDate, dueDate);
+            long actualDays = ChronoUnit.DAYS.between(startDate, completedDate);
+            if (actualDays <= 0) continue;
+            if (plannedDays <= 0) plannedDays = 1;
+
+            double efficiencyRatio = (double) actualDays / plannedDays;
+            totalEfficiency += efficiencyRatio;
+            count++;
+        }
+        if (count == 0) return 0.0;
+        return Math.round((totalEfficiency / count) * 100.0) / 100.0;
     }
 }

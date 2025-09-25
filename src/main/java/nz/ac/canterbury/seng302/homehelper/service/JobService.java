@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.IntStream;
@@ -251,6 +252,9 @@ public class JobService {
      */
     public void editJobStatus(Job job, String newStatus) {
         job.setStatus(newStatus);
+        if (Objects.equals(newStatus, "Completed")) {
+            job.setCompletedTimestamp(LocalDate.now());
+        }
         jobRepository.save(job);
     }
 
@@ -310,15 +314,17 @@ public class JobService {
             if (!validationService.correctDateFormat(jobStartDateTrim)) {
                 errors.add(JOB_START_DATE_INVALID_FORMAT);
             } else {
-                try {
-                    if (validationService.dateInThePast(jobStartDateTrim)) {
-                        errors.add(JOB_START_DATE_NOT_IN_FUTURE);
-                    } else {
-                        isValidStart = true;
-                    }
-                } catch (ParseException e) {
-                    errors.add(JOB_START_DATE_INVALID_DATE);
-                }
+                // Job start date should be able to be set in the past.
+//                try {
+//                    if (validationService.dateInThePast(jobStartDateTrim)) {
+//                        errors.add(JOB_START_DATE_NOT_IN_FUTURE);
+//                    } else {
+//                        isValidStart = true;
+//                    }
+//                } catch (ParseException e) {
+//                    errors.add(JOB_START_DATE_INVALID_DATE);
+//                }
+                isValidStart = true;
             }
         }
 

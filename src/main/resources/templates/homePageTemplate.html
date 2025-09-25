@@ -39,7 +39,7 @@
     </div>
     <div th:if="${loggedIn == true}">
         <div class="header-container d-flex justify-content-center">
-            <h1 class="display-5" style="color: white">Welcome to TradieMe</h1>
+            <h1 class="bold" style="color: white">Welcome to TradieMe</h1>
         </div>
         <a class="btn btn-primary" th:href="@{/customise-widgets}">Customise Widgets</a>
         <div th:each="widget : ${homePageWidgetOrder}">

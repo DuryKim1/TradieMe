@@ -715,7 +715,8 @@ public class JobService {
                         "Budget not set", // this is because there is no budget yet
                         job.getStatus(),
                         job.getIcon(),
-                        job.getId()
+                        job.getId(),
+                        job.getRooms().isEmpty() ? "/images/RenovationRoomDefault.png" : (job.getRooms().getFirst().getImageFilename() == null ? "/images/RenovationRoomDefault.png" : "/profileImages/" + job.getRooms().getFirst().getImageFilename())
                 ));
             }
         }

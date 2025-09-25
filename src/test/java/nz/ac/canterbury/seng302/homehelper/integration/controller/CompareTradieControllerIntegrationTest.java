@@ -154,7 +154,7 @@ public class CompareTradieControllerIntegrationTest {
         when(userRepository.findUserById(1L)).thenReturn(quote1Sender);
         when(quoteRepository.findById(1L)).thenReturn(Optional.of(quote1));
 
-        mockMvc.perform(get("/get-next-tradie")
+        mockMvc.perform(get("/my-renovations/job-details/compare-tradies/get-next-tradie")
                 .param("tradieIds", "1")
                 .param("quoteIds", "1")
                 .param("side", "left"))
@@ -169,7 +169,7 @@ public class CompareTradieControllerIntegrationTest {
         when(userRepository.findUserById(1L)).thenReturn(quote1Sender);
         when(quoteRepository.findById(1L)).thenReturn(Optional.of(quote1));
 
-        mockMvc.perform(get("/get-next-tradie")
+        mockMvc.perform(get("/my-renovations/job-details/compare-tradies/get-next-tradie")
                         .param("tradieIds", "1")
                         .param("quoteIds", "1")
                         .param("side", "right"))
@@ -184,7 +184,7 @@ public class CompareTradieControllerIntegrationTest {
         when(userRepository.findUserById(2L)).thenReturn(quote2Sender);
         when(quoteRepository.findById(1L)).thenReturn(Optional.of(quote1));
 
-        mockMvc.perform(get("/get-next-tradie")
+        mockMvc.perform(get("/my-renovations/job-details/compare-tradies/get-next-tradie")
                         .param("tradieIds", "1")
                         .param("quoteIds", "1")
                         .param("side", "right"))

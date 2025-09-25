@@ -9,6 +9,7 @@
     <link th:href="@{/css/body.css}" rel="stylesheet">
     <link rel="stylesheet" href="./css/leaflet.css" />
     <link rel="stylesheet" href="./css/leaflet-routing-machine.css" />
+    <link rel="icon" type="image/x-icon" th:href="@{./favicon.ico}">
     <style>
         .leaflet-map-pane {
             z-index: 0 !important;
@@ -19,6 +20,9 @@
         .leaflet-top, .leaflet-left {
             bottom: 0;
             top: 75vh;
+        }
+        .leaflet-container {
+            margin-top: -3vh;
         }
         img {
             border: 0;

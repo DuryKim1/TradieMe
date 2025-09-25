@@ -52,7 +52,7 @@
             padding: .75rem;
             margin-bottom: -1rem;
             border: 0;
-            flex-basis: 33.333%;
+            flex-basis: 100%;
             flex-grow: 0;
             flex-shrink: 0;
         }
@@ -330,11 +330,11 @@
                 </div>
                 <h3>Rooms</h3>
                 <div class="container mb-3 small-scroll-bar-list rounded" style="background-color: white; box-shadow: 0 0 0">
-                    <div th:if="${!rooms.isEmpty()}" class="row-rooms">
-                        <div class="card room-card" th:each="room : ${rooms}">
-                            <div style="position:relative">
+                    <div th:if="${!rooms.isEmpty()}" class="row-rooms" style="max-height: 25vh">
+                        <div class="card room-card" th:each="room : ${rooms}" style="max-width: 350px; width: 75vw; max-height:90%;">
+                            <div style="position:relative; height:85%">
                                 <img th:src="@{${room.getImageFilename() != null ? '/profileImages/' + room.getImageFilename() :
-                                '/images/RenovationRoomDefault.png'}}" loading="lazy" alt="Room Image">
+                                '/images/RenovationRoomDefault.png'}}" loading="lazy" alt="Room Image" style="height:100%; max-width:100%">
                                 <button style="left: 0;" type="submit"
                                         class="btn btn-secondary opacity-95 position-absolute sticky-top fs-6" data-bs-toggle="modal"
                                         th:data-bs-target="'#uploadImageModal'+${room.getId()}">

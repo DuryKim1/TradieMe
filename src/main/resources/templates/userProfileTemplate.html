@@ -117,7 +117,8 @@
                             <p class="text-break mb-2 small text-muted" th:text="${job.getDescription()}"
                                style="width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></p>
                             <hr>
-                            <img th:src="@{'/images/RenovationRoomDefault.png'}" class="img-fluid" loading="lazy" alt="">
+                            <img th:src="@{${job.getImageFilenames().isEmpty() ? (job.getRooms().isEmpty() ? '/images/JobDefault.png' : '/profileImages/' + job.getRooms().getFirst().getImageFilename()) : '/profileImages/' + job.getImageFilenames().getFirst()}}"
+                                 style="height: 125px; max-width: 100%;" class="img-fluid" loading="lazy" alt="">
                             <hr>
                             <div class="d-flex flex-column">
                                 <button th:if="${ownProfile}" class="btn btn-secondary mb-2" data-bs-toggle="modal" th:data-bs-target="'#uploadImageModal'+${job.getId()}">Add Image</button>
@@ -234,7 +235,8 @@
                             <p class="text-break mb-2 small text-muted" th:text="${job.getDescription()}"
                                style="width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></p>
                             <hr>
-                            <img th:src="@{'/images/RenovationRoomDefault.png'}" class="img-fluid" loading="lazy" alt="">
+                            <img th:src="@{${job.getImageFilenames().isEmpty() ? (job.getRooms().isEmpty() ? '/images/JobDefault.png' : '/profileImages/' + job.getRooms().getFirst().getImageFilename()) : '/profileImages/' + job.getImageFilenames().getFirst()}}"
+                                 style="height: 125px; max-width: 100%;" class="img-fluid" loading="lazy" alt="">
                         </a>
                     </div>
                 </div>

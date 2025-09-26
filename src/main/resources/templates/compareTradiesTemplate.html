@@ -17,8 +17,8 @@
 <body style="overflow-x: hidden; overflow-y: hidden;">
 <div th:replace="~{fragments/header :: header}"></div>
 <div id="fetchData" th:attr="data-tradie-ids=${tradieIds}, data-quote-ids=${quoteIds}"></div>
-<div class="flex-wrap rounded container d-flex justify-content-center" style="padding: 5px 5px; width: 40vw; margin-bottom: 0; min-width: 350px; margin-top: 1vw">
-    <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
+<div class="flex-wrap rounded container" style="padding: 5px 5px; width: 40vw; margin-bottom: 0; min-width: 350px; margin-top: 1vw">
+    <div class="text-center" th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
     <h4 class="text-center" th:text="${job.getName()}"></h4>
 </div>
 <div class="desktop-comparison">
@@ -347,7 +347,7 @@
                     }, duration);
                 };
             });
-        };
+        }
     }
 </script>
 </body>

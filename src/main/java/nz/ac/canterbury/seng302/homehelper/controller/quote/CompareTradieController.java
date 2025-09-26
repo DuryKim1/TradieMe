@@ -256,6 +256,7 @@ public class CompareTradieController {
     @GetMapping("my-renovations/job-details/compare-tradies/get-job-modal-fragment")
     public String getJobModalFragment(@RequestParam Long jobId, Model model) {
         Job job = jobService.getJobById(jobId);
+        logger.warn(job == null ? "null" : "not null");
         model.addAttribute("job", job);
         return "fragments/imageScrollModal :: jobImageModalFragment";
     }

@@ -283,7 +283,6 @@
                                         const jobModalsContainer = document.getElementById("jobModals");
                                         jobModalsContainer.insertAdjacentHTML("beforeend", html);
 
-                                        // Initialize the newly inserted modal
                                         const modalEl = jobModalsContainer.querySelector(`.job-modal-template:last-child .modal`);
                                         if (modalEl && !modalEl._bs_modal) {
                                             modalEl._bs_modal = new bootstrap.Modal(modalEl);

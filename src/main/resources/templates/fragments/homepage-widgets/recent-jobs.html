@@ -57,7 +57,7 @@
     }
   </style>
   <div class="rounded" style="overflow: hidden; padding-bottom: 5px">
-    <h2 th:text="${recentJobs.size()} != 0 ? 'Recent Jobs' : 'No Recent Jobs'"></h2>
+    <h2 th:text="${recentJobs.size()} != 0 ? 'Recently Viewed Jobs' : 'No Recently Viewed Jobs'"></h2>
     <div class="job-listing-wrapper" style="padding: 0px 15px; translate: 0 -10px">
       <button th:if="${recentJobs.size() != 0}" class="scroll-button left" style="translate: -25px" aria-label="Scroll Left">&lt;</button>
       <ul th:if="${recentJobs.size() != 0}" class="job-listing-list1 small-scroll-bar-list">

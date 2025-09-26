@@ -17,8 +17,8 @@ public class LocationService {
     public static final String CITY_INVALID = "City contains invalid characters";
     public static final String POSTCODE_INVALID = "Postcode contains invalid characters";
     public static final String COUNTRY_INVALID = "Country contains invalid characters";
-    public static final String CITY_EMPTY = "Country must not be empty if location supplied";
-    public static final String POSTCODE_EMPTY = "Country must not be empty if location supplied";
+    public static final String CITY_EMPTY = "City must not be empty if location supplied";
+    public static final String POSTCODE_EMPTY = "Postcode must not be empty if location supplied";
     public static final String COUNTRY_EMPTY = "Country must not be empty if location supplied";
     public static final String STREET_ADDRESS_OVER_512_CHARS = "Street address must be 512 characters long or less";
     public static final String SUBURB_OVER_64_CHARS = "Suburb must be 64 characters long or less";

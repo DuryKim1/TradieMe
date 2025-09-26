@@ -242,6 +242,26 @@ public class CompareTradieController {
         return "No More Tradies To Compare";
     }
 
+    @GetMapping("my-renovations/job-details/compare-tradies/get-job-modals")
+    public ResponseEntity<List<Long>> getFirstTwoJobs(@RequestParam Long tradieId) {
+        User tradie = userService.getUserById(tradieId);
+        if (tradie == null) {
+            return ResponseEntity.notFound().build();
+        }
+        List<Long> jobs = tradie.getPortfolioJobs().stream()
+                .limit(2)
+                .map(job -> job.getId())
+                .toList();
+        return ResponseEntity.ok(jobs);
+    }
+
+    @GetMapping("my-renovations/job-details/compare-tradies/get-job-modal-fragment")
+    public String getJobModalFragment(@RequestParam Long jobId, Model model) {
+        Job job = jobService.getJobById(jobId);
+        logger.warn(job == null ? "null" : "not null");
+        model.addAttribute("job", job);
+        return "fragments/imageScrollModal :: jobImageModalFragment";
+    }
 
     /**
      * Prompts user to accept last tradie if all others have been rejected

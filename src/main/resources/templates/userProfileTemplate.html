@@ -97,7 +97,7 @@
                                 ${profileUser.getCity() != null ? ', ' + profileUser.getCity() : ''} +
                                 ${profileUser.getPostcode() != null ? ', '+ profileUser.getPostcode() : ''} +
                                 ${profileUser.getCountry() != null ? ', ' + profileUser.getCountry() : ''}"></div>
-                        <div class="star-rating d-flex align-items-center">
+                        <div th:if="${profileUser.getReceivedRatings().size() > 0}" class="star-rating d-flex align-items-center">
                             <label th:style="${profileUser.getAverageRating() >= 1} ? 'color: #ffc107;'">★</label>
                             <label th:style="${profileUser.getAverageRating() >= 2} ? 'color: #ffc107;'">★</label>
                             <label th:style="${profileUser.getAverageRating() >= 3} ? 'color: #ffc107;'">★</label>
@@ -105,7 +105,11 @@
                             <label th:style="${profileUser.getAverageRating() >= 5} ? 'color: #ffc107;'">★</label>
                             <span class="fs-4" th:text="${#numbers.formatDecimal(profileUser.getAverageRating(), 1, 1)} + ''"></span>
                             <span class="fs-5 ms-1"
-                                  th:text="${profileUser.getReceivedRatings().size} > 0 ? '(' + ${profileUser.getReceivedRatings()} + ')' : 'No ratings received'"></span>
+                                  th:text="'(' + ${profileUser.getReceivedRatings().size()} + ')'"></span>
+                        </div>
+                        <div th:if="${profileUser.getReceivedRatings().size() == 0}" class="star-rating d-flex align-items-center">
+                            <span class="fs-5 ms-1"
+                            th:text="'No Ratings'"></span>
                         </div>
 
                     </div>

@@ -239,17 +239,12 @@ public class CompareTradieController {
     public ResponseEntity<List<Long>> getFirstTwoJobs(@RequestParam Long tradieId) {
         User tradie = userService.getUserById(tradieId);
         if (tradie == null) {
-            // return 404 if the tradie doesn’t exist
-            logger.warn("getFirstTwoJobs: User not found");
             return ResponseEntity.notFound().build();
         }
-
         List<Long> jobs = tradie.getPortfolioJobs().stream()
                 .limit(2)
                 .map(job -> job.getId())
                 .toList();
-
-        // return 200 OK with the jobs list as JSON
         return ResponseEntity.ok(jobs);
     }
 

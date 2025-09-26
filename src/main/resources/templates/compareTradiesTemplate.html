@@ -21,10 +21,22 @@
     <div th:insert="~{fragments/breadCrumb :: bread-crumb-nav()}"></div>
     <h4 class="text-center" th:text="${job.getName()}"></h4>
 </div>
-<div th:if="${tradie1.getPortfolioJobs().size() > 0}" th:insert="~{fragments/imageScrollModal :: jobImageModalFragment(${tradie1.getPortfolioJobs().get(0)})}"></div>
-<div th:if="${tradie1.getPortfolioJobs().size() > 1}" th:insert="~{fragments/imageScrollModal :: jobImageModalFragment(${tradie1.getPortfolioJobs().get(1)})}"></div>
-<div th:if="${tradie2.getPortfolioJobs().size() > 0}" th:insert="~{fragments/imageScrollModal :: jobImageModalFragment(${tradie1.getPortfolioJobs().get(0)})}"></div>
-<div th:if="${tradie2.getPortfolioJobs().size() > 1}" th:insert="~{fragments/imageScrollModal :: jobImageModalFragment(${tradie1.getPortfolioJobs().get(1)})}"></div>
+<div th:if="${tradie1.getPortfolioJobs().size() > 0}"
+     th:with="job=${tradie1.getPortfolioJobs().get(0)}"
+     th:insert="~{fragments/imageScrollModal :: jobImageModalFragment(job)}">
+</div>
+<div th:if="${tradie1.getPortfolioJobs().size() > 1}"
+     th:with="job=${tradie1.getPortfolioJobs().get(1)}"
+     th:insert="~{fragments/imageScrollModal :: jobImageModalFragment(job)}">
+</div>
+<div th:if="${tradie2.getPortfolioJobs().size() > 0}"
+     th:with="job=${tradie2.getPortfolioJobs().get(0)}"
+     th:insert="~{fragments/imageScrollModal :: jobImageModalFragment(job)}">
+</div>
+<div th:if="${tradie2.getPortfolioJobs().size() > 1}"
+     th:with="job=${tradie2.getPortfolioJobs().get(1)}"
+     th:insert="~{fragments/imageScrollModal :: jobImageModalFragment(job)}">
+</div>
 <div class="desktop-comparison">
     <div class="container-fluid text-center">
         <div class="d-flex justify-content-center gap-lg-5">

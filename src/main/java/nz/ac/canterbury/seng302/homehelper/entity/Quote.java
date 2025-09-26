@@ -118,4 +118,11 @@ public class Quote {
     public void setRated(Boolean rated) {
         this.rated = rated;
     }
+
+    public Long getWorkTimeAsLong() {
+        return Long.parseLong(workTime);
+    }
+    public float getPriceAsFloat() {
+        return Float.parseFloat(price);
+    }
 }

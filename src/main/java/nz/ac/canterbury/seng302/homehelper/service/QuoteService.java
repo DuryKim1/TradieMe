@@ -30,6 +30,7 @@ public class QuoteService {
     private final ValidationService validationService;
     private final TaskScheduler taskScheduler;
     private final EmailService emailService;
+    private final UserService userService;
 
     public static final String QUOTE_PRICE_EMPTY = "Quote price cannot be empty";
     public static final String QUOTE_PRICE_INVALID = "Quote price must only include positive numbers, including decimal point numbers";
@@ -49,12 +50,13 @@ public class QuoteService {
             QuoteRepository quoteRepository,
             ValidationService validationService,
             TaskScheduler taskScheduler,
-            EmailService emailService
+            EmailService emailService, UserService userService
     ) {
         this.quoteRepository = quoteRepository;
         this.validationService = validationService;
         this.taskScheduler = taskScheduler;
         this.emailService = emailService;
+        this.userService = userService;
     }
 
     /**
@@ -322,6 +324,18 @@ public class QuoteService {
     public void acceptQuote(Quote quote) {
         quote.setStatus("Accepted");
         this.addQuote(quote);
+    }
+
+    public List<Boolean> compareQuotes(Quote quote1, Quote quote2) {
+        List<Boolean> quote1stats = new ArrayList<>();
+        quote1stats.add(quote1.getUser().getAverageRating() >= quote2.getUser().getAverageRating());
+        quote1stats.add(quote1.getPriceAsFloat() >= quote2.getPriceAsFloat());
+        quote1stats.add(quote1.getWorkTimeAsLong() >= quote2.getWorkTimeAsLong());
+        quote1stats.add(userService.getCompletedJobsUserHasWorkedOn(quote1.getUser().getId()).size() >= userService.getCompletedJobsUserHasWorkedOn(quote2.getUser().getId()).size());
+        quote1stats.add(userService.getUsersWorkEfficiency(quote1.getUser().getId()) >= userService.getUsersWorkEfficiency(quote2.getUser().getId()));
+
+        System.out.println(quote1stats);
+        return quote1stats;
     }
 
 }

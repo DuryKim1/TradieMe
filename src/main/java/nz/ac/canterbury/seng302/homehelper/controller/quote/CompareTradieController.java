@@ -100,6 +100,8 @@ public class CompareTradieController {
                 quoteIds.add(quote.getId());
             }
 
+            model.addAttribute("quote1Stats", quoteService.compareQuotes(quote1, quote2));
+            model.addAttribute("quote2Stats", quoteService.compareQuotes(quote2, quote1));
             model.addAttribute("user", user);
             model.addAttribute("loggedIn", true);
             model.addAttribute("renovationRecords", headerRecords);
@@ -186,7 +188,9 @@ public class CompareTradieController {
     @GetMapping("my-renovations/job-details/compare-tradies/get-next-tradie")
     public String getNextTradieCard(@RequestParam List<Long> tradieIds,
                                     @RequestParam List<Long> quoteIds,
+                                    @RequestParam Long oldQuoteId,
                                     @RequestParam String side, Model model) {
+        System.out.println(oldQuoteId);
         List<String> mobileCards = List.of("top", "bottom");
         List<User> tradies = new ArrayList<>();
         for (Long tradieId : tradieIds) {
@@ -208,6 +212,7 @@ public class CompareTradieController {
             }
         }
 
+        model.addAttribute("quoteStats", quoteService.compareQuotes(quote, quoteService.findQuoteById(oldQuoteId)));
         model.addAttribute("tradie", tradie);
         model.addAttribute("quote", quote);
         model.addAttribute("userService", userService);

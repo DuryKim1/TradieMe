@@ -25,10 +25,10 @@
     <div class="container-fluid text-center">
         <div class="d-flex justify-content-center gap-lg-5">
             <div id="leftTradie">
-                <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1}, true, ${userService})}"></div>
+                <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1}, true, ${userService}, ${quote1Stats})}"></div>
             </div>
             <div id="rightTradie">
-                <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2}, false, ${userService})}"></div>
+                <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2}, false, ${userService}, ${quote2Stats})}"></div>
             </div>
         </div>
     </div>
@@ -231,16 +231,22 @@
         let tradieIds = JSON.parse(document.getElementById("fetchData").dataset.tradieIds);
         let quoteIds = JSON.parse(document.getElementById("fetchData").dataset.quoteIds);
 
+        const containerOptions = {
+            left: document.getElementById("leftTradie"),
+            right: document.getElementById("rightTradie"),
+            top: document.getElementById("topTradie"),
+            bottom: document.getElementById("bottomTradie")
+        };
+
+        const oldQuoteCard = containerOptions[side];
+        const idOldData = oldQuoteCard.querySelector(".id-data");
+        const oldQuoteId = idOldData.dataset.quoteId;
+
         if (tradieIds.length > 0 && quoteIds.length > 0) {
-            fetch(`./compare-tradies/get-next-tradie?tradieIds=${tradieIds}&quoteIds=${quoteIds}&side=${side}`)
+            fetch(`./compare-tradies/get-next-tradie?tradieIds=${tradieIds}&quoteIds=${quoteIds}&side=${side}&oldQuoteId=${oldQuoteId}`)
                 .then(response => response.text())
                 .then(html => {
-                    const containerOptions = {
-                        left: document.getElementById("leftTradie"),
-                        right: document.getElementById("rightTradie"),
-                        top: document.getElementById("topTradie"),
-                        bottom: document.getElementById("bottomTradie")
-                    };
+
                     const container = containerOptions[side];
 
                     const temp = document.createElement("div");

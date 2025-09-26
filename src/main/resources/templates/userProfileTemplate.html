@@ -104,7 +104,8 @@
                             <label th:style="${profileUser.getAverageRating() >= 4} ? 'color: #ffc107;'">★</label>
                             <label th:style="${profileUser.getAverageRating() >= 5} ? 'color: #ffc107;'">★</label>
                             <span class="fs-4" th:text="${#numbers.formatDecimal(profileUser.getAverageRating(), 1, 1)} + ''"></span>
-                            <span class="fs-5 ms-1" th:text="'(' + ${profileUser.getNumberOfAcceptedQuotes()} + ')' "></span>
+                            <span class="fs-5 ms-1"
+                                  th:text="${profileUser.getReceivedRatings().size} > 0 ? '(' + ${profileUser.getReceivedRatings()} + ')' : 'No ratings received'"></span>
                         </div>
 
                     </div>

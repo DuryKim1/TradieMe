@@ -120,8 +120,8 @@
                                         <a th:text="'Go to ' + ${quote.getUser().getFirstName()} + '\'s Profile'"
                                            th:href="@{/profile(userId=${quote.getUser().getId()})}"></a>
                                         <h6 th:text="${quote.getDescription()}"></h6>
-                                        <h6 th:text="'Email: ' + ${quote.getEmail()}"></h6>
-                                        <h6 th:text="'Phone number: ' + ${quote.getPhoneNumber()}"></h6>
+                                        <h6 th:if="${quote.getEmail() != null}" th:text="'Email: ' + ${quote.getEmail()}"></h6>
+                                        <h6 th:if="${quote.getPhoneNumber() != null}" th:text="'Phone number: ' + ${quote.getPhoneNumber()}"></h6>
                                     </div>
                                     <div class="modal-footer">
                                         <button th:if="${quote.getStatus().toLowerCase() != 'accepted' }" type="button" class="detailsModalAccept btn btn-success" data-bs-dismis="modal" data-bs-toggle="modal" data-bs-target="#confirmAccept" th:data-quote-id="${quote.getId()}">Accept</button>

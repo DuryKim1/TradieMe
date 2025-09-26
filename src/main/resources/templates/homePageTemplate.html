@@ -38,10 +38,10 @@
         </div>
     </div>
     <div th:if="${loggedIn == true}">
-        <div class="header-container d-flex justify-content-center">
-            <h1 class="bold" style="color: white">Welcome to TradieMe</h1>
+        <div class="rounded container" style="width: fit-content">
+            <h1 class="display-5 text-center">Welcome to TradieMe</h1>
         </div>
-        <a class="btn btn-primary" th:href="@{/customise-widgets}">Customise Widgets</a>
+        <a class="btn btn-secondary" th:href="@{/customise-widgets}">Customise Widgets ✐</a>
         <div th:each="widget : ${homePageWidgetOrder}">
             <div th:if="${widget.equals('Recent Jobs')}">
                 <div th:replace="~{fragments/homepage-widgets/recent-jobs :: recentjobs}"></div>

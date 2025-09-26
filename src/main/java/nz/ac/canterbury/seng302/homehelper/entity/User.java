@@ -12,6 +12,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Entity class reflecting a user
@@ -410,7 +411,9 @@ public class User {
     }
 
     public List<Job> getPortfolioJobs() {
-        return portfolioJobs;
+        return portfolioJobs.stream()
+                .distinct()
+                .collect(Collectors.toList());
     }
 
     public void setPortfolioJobs(List<Job> portfolioJobs) {

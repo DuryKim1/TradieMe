@@ -69,6 +69,8 @@
     // The majority of the code for swiping away a tradie card and replacing it with a new tradie card was provided with
     // the help of ChatGPT
 
+    let quote1Id, quote2Id;
+
     // setup constants for the swiping functionality
     const csrfToken = `[[${_csrf.token}]]`;
     const csrfHeader = `[[${_csrf.headerName}]]`;
@@ -81,8 +83,6 @@
     const angleRejectionThreshold = 20; // degrees
     let leftCard = document.getElementById("leftTradieCard");
     let rightCard = document.getElementById("rightTradieCard");
-    let quote1Id = leftCard.parentElement.querySelector(".id-data").dataset.quoteId;
-    let quote2Id = rightCard.parentElement.querySelector(".id-data").dataset.quoteId;
     leftCard.style.transition = "opacity 1.5s ease-in-out";
     rightCard.style.transition = "opacity 1.5s ease-in-out";
 
@@ -109,8 +109,13 @@
         rightCard = document.getElementById("rightTradieCard");
         topCard = document.getElementById("topTradieCard");
         bottomCard = document.getElementById("bottomTradieCard");
-        quote1Id = leftCard.parentElement.querySelector(".id-data").dataset.quoteId;
-        quote2Id = rightCard.parentElement.querySelector(".id-data").dataset.quoteId;
+        if (!isMobile()) {
+            quote1Id = leftCard.parentElement.querySelector(".id-data").dataset.quoteId;
+            quote2Id = rightCard.parentElement.querySelector(".id-data").dataset.quoteId;
+        } else {
+            quote1Id = topCard.parentElement.querySelector(".id-data").dataset.quoteId;
+            quote2Id = bottomCard.parentElement.querySelector(".id-data").dataset.quoteId;
+        }
 
         // !!! Sets the positions of the cards. This will be important if you try to change spacings.
         leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
@@ -215,7 +220,6 @@
             if (!isDraggingBottom) return;
             currentX = e.touches[0].clientX;
             const deltaX = currentX - startX;
-            // move only in x-axis
             bottomCard.style.transform = `translateX(${deltaX}px) rotate(${deltaX * 0.05}deg)`;
         });
 
@@ -226,10 +230,10 @@
             if (isDraggingTop) {
                 topCard.style.transition = "transform 0.3s ease";
                 if (Math.abs(deltaX) > threshold) {
+                    rejectQuote("top", quote1Id);
                     // swipe away
                     const direction = deltaX > 0 ? 1 : -1;
                     topCard.style.transform = `translateX(${direction * window.innerWidth}px) rotate(${direction * 30}deg)`;
-                    rejectQuote("top", quote1Id);
                 } else {
                     // snap back
                     topCard.style.transform = "translateX(0) rotate(0)";
@@ -239,10 +243,10 @@
             if (isDraggingBottom) {
                 bottomCard.style.transition = "transform 0.3s ease";
                 if (Math.abs(deltaX) > threshold) {
+                    rejectQuote("bottom", quote2Id);
                     // swipe away
                     const direction = deltaX > 0 ? 1 : -1;
                     bottomCard.style.transform = `translateX(${direction * window.innerWidth}px) rotate(${direction * 30}deg)`;
-                    rejectQuote("bottom", quote2Id);
                 } else {
                     // snap back
                     bottomCard.style.transform = "translateX(0) rotate(0)";
@@ -284,7 +288,6 @@
                 return response.json();
             })
             .then(data => {
-                loadNextTradie(side);
                 console.log("Quote rejected:", data.quoteId);
                 console.log("Quotes remaining", data.remainingQuotes);
                 if (data.remainingQuotes === 1) {
@@ -293,8 +296,9 @@
                         const modal = new bootstrap.Modal(modalEl);
                         modal.show();
                     }
+                } else {
+                    loadNextTradie(side);
                 }
-
             })
             .catch(error => {
                 console.error("Error rejecting quote:", error.message);

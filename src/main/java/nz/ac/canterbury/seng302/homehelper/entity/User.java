@@ -12,6 +12,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Entity class reflecting a user
@@ -104,7 +105,7 @@ public class User {
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "home_page_widget_order", joinColumns = @JoinColumn(name = "user_id"))
     @Column
-    private List<String> homePageWidgetOrder = new ArrayList<>(List.of("Job Recommendations", "Job Calendar", "Recent Jobs", "Recently Viewed Renovations", "Hottest Tradies Leaderboard"));
+    private List<String> homePageWidgetOrder = new ArrayList<>(List.of("Job Recommendations", "Job Calendar", "Recently Viewed Jobs", "Recently Viewed Renovations", "Hottest Tradies Leaderboard"));
 
     protected User() {}
 
@@ -410,7 +411,9 @@ public class User {
     }
 
     public List<Job> getPortfolioJobs() {
-        return portfolioJobs;
+        return portfolioJobs.stream()
+                .distinct()
+                .collect(Collectors.toList());
     }
 
     public void setPortfolioJobs(List<Job> portfolioJobs) {
@@ -510,5 +513,9 @@ public class User {
         } else {
             return period.getDays() + (period.getDays() == 1 ? " day" : " days");
         }
+    }
+
+    public LocalDate getAccountAge() {
+        return createdTimestamp;
     }
 }

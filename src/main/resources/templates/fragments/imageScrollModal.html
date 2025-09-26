@@ -1,4 +1,4 @@
-<div th:fragment="jobImageModalFragment (job, ownProfile)">
+<div th:fragment="jobImageModalFragment (job)" class="job-modal-template">
   <div class="modal fade" th:id="'jobDetailsModal' + ${job.getId()}" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
     <style>
       .carousel-control-prev-icon,
@@ -25,7 +25,9 @@
       .carousel-item img{
         width: 100%;
         height: 300px;
-        object-fit: cover;
+        object-fit: contain;
+        display: block;
+        margin: 0 auto;
       }
       .modal-content {
         display: flex;
@@ -51,7 +53,7 @@
                 <img th:src="@{'/profileImages/' + ${img}}" class="d-block w-100" alt="Job Image">
               </div>
               <div th:if="${job.getImageFilenames().isEmpty()}" class="carousel-item active">
-                <img th:src="@{/images/RenovationRoomDefault.png}" class="d-block w-100" alt="Default Job Image">
+                <img th:src="@{${(job.getRooms().isEmpty() ? '/images/JobDefault.png' : '/profileImages/' + job.getRooms().getFirst().getImageFilename())}}" class="d-block w-100" alt="Default Job Image">
               </div>
             </div>
             <button class="carousel-control-prev" type="button" th:data-bs-target="'#carousel' + ${job.getId()}" data-bs-slide="prev">

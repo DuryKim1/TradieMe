@@ -1,4 +1,4 @@
-<div th:fragment="mobileTradieCard(tradie, quote, isTop)">
+<div th:fragment="mobileTradieCard(tradie, quote, isTop, quoteStats, quoteStats2)">
   <style>
     .star-rating {
       display: inline-block;
@@ -48,7 +48,8 @@
   </style>
   <div class="card-container id-data"
        th:attr="data-tradie-id=${tradie != null ? tradie.getId() : ''},
-              data-quote-id=${quote != null ? quote.getId() : ''}"
+              data-quote-id=${quote != null ? quote.getId() : ''},
+              data-quote-stats2=${quoteStats2 != null ? quoteStats2 : ''}"
        th:id="${isTop} ? 'topTradieCard' : 'bottomTradieCard'">
     <div class="card-flip" id="flipCard">
       <!-- Front Card -->
@@ -91,12 +92,17 @@
 
           <!-- Stats grid -->
           <div class="row row-cols-2 g-1 mb-2 text-start small">
-            <div class="col" th:text="${tradie.formatRatings()}"></div>
+            <div th:id="${isTop} ? 'topTradieRating' : 'bottomTradieRating'" class="col"
+                 th:classappend="${quoteStats.get(0)} ? ' text-success' : ' text-danger'" th:text="${tradie.formatRatings()}"></div>
             <div class="col" th:text="'🗓️ ' + ${tradie.formatAccountAge()}"></div>
-            <div class="col" th:text="'💵 $' + ${quote.price}"></div>
-            <div class="col" th:text="'⚖️ ' + ${userService.getCompletedJobsUserHasWorkedOn(tradie.getId()).size()} + ' jobs'"></div>
-            <div class="col" th:text="'⏱️ ' + ${quote.workTime} + 'h'"></div>
-            <div class="col" th:text="'➗ ' + ${userService.getUsersWorkEfficiency(tradie.getId()) * 100} + '%'"></div>
+            <div th:id="${isTop} ? 'topTradiePrice' : 'bottomTradiePrice'" class="col"
+                 th:classappend="${quoteStats.get(1)} ? ' text-success' : ' text-danger'" th:text="'💵 $' + ${quote.price}"></div>
+            <div th:id="${isTop} ? 'topTradieJobsDone' : 'bottomTradieJobsDone'" class="col"
+                 th:classappend="${quoteStats.get(2)} ? ' text-success' : ' text-danger'" th:text="'⚖️ ' + ${userService.getCompletedJobsUserHasWorkedOn(tradie.getId()).size()} + ' jobs'"></div>
+            <div th:id="${isTop} ? 'topTradieWorkTime' : 'bottomTradieWorkTime'" class="col"
+                 th:classappend="${quoteStats.get(3)} ? ' text-success' : ' text-danger'" th:text="'⏱️ ' + ${quote.workTime} + 'h'"></div>
+            <div th:id="${isTop} ? 'topTradieEfficiency' : 'bottomTradieEfficiency'" class="col"
+                 th:classappend="${quoteStats.get(4)} ? ' text-success' : ' text-danger'" th:text="'➗ ' + ${userService.getUsersWorkEfficiency(tradie.getId()) * 100} + '%'"></div>
           </div>
 
           <!-- Footer action -->
@@ -115,12 +121,19 @@
           <!-- Top-left button -->
           <button type="button" class="btn btn-outline-secondary btn-sm top-0 m-2" onclick="flipCard(this)" style="right: 0; position: absolute">Quote</button>
 
-          <div class="mb-5"></div>
-          <div class="row row-cols-2 g-3">
-            <div th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
-            <div th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile('Heating Replacement', 'Electrical ', 'bolt-solid', null)}"></div>
+          <div class="mb-5 justify-content-center">
+            <div class="row row-cols-2 g-3 justify-content-center" style="margin-top: 30px">
+              <h4 th:if="${tradie.getPortfolioJobs().size() == 0}" style="margin-bottom: 1px">This user has no jobs shown in their portfolio</h4>
+              <div th:if="${tradie.getPortfolioJobs().size() > 0}"
+                   th:with="job=${tradie.getPortfolioJobs().get(0)}"
+                   th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile(${job})}">
+              </div>
+              <div th:if="${tradie.getPortfolioJobs().size() > 1}"
+                   th:with="job=${tradie.getPortfolioJobs().get(1)}"
+                   th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile(${job})}">
+              </div>
+            </div>
           </div>
-
         </div>
       </div>
     </div>
@@ -158,11 +171,24 @@
   </script>
 </div>
 
-<div th:fragment="jobComparePortfolioCardMobile(jobName, jobType, jobIcon, jobImage)">
-  <div class="rounded" style="padding: 0; margin: 0">
-    <p class="m-0 scaling-text" th:text="${jobName}"></p>
-    <img class="border border-2" style="max-height: 15vh; max-width: 25vh;"
-         th:src="@{${null ?: '/images/RenovationRoomDefault.png'}}"
-         alt="Job Image" loading="lazy">
-  </div>
+<div th:fragment="jobComparePortfolioCardMobile(job)">
+  <a class="d-block" data-bs-toggle="modal" style="color: black" th:data-bs-target="'#jobDetailsModal' + ${job!=null ? job.getId() : null}">
+    <div class="rounded container" style="width: 35vw; padding: 0; height: 18vh">
+      <div class="container-overlay">
+        <div class="btn icon-picker-btn no-icon job-icon-btn overlay-element disabled" style="opacity: 100%;">
+          <img class="job-icon"
+               th:src="@{'/icons/' + ${job != null && job.getIcon() != null ? job.getIcon() : 'plus-solid'} + '.svg'}"
+               alt="icon"
+               th:style="${job != null && job.getIcon() != null} ? 'width:40px; height:40px; border:none; outline:none;' : 'width:24px; height:24px; border:none; outline:none;'"/>
+        </div>
+        <img class="border border-2 background-element" style="width: 34.5vw; height: 10vh; border-radius: 5px;"
+             th:src="@{${job != null && job.getImageFilenames().size() > 0 ? '/profileImages/' + job.getImageFilenames().get(0) : '/images/JobDefault.png'}}"
+             alt="Job Image" height="auto" loading="lazy">
+      </div>
+      <hr style="margin-top: 6vh; margin-bottom: 3px">
+      <h6 class="ms-2 mb-2 text-break" style="font-size: 12px" th:text="${job != null ? job.getName() : 'no job set'}"></h6>
+      <hr style="margin: 3px">
+      <h6 class="ms-2 mb-2 text-break" style="font-size: 12px" th:text="'Job Type: ' + ${job != null ? job.getType() : 'no type set'}"></h6>
+    </div>
+  </a>
 </div>

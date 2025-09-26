@@ -100,6 +100,8 @@ public class CompareTradieController {
                 quoteIds.add(quote.getId());
             }
 
+            model.addAttribute("quote1Stats", quoteService.compareQuotes(quote1, quote2));
+            model.addAttribute("quote2Stats", quoteService.compareQuotes(quote2, quote1));
             model.addAttribute("user", user);
             model.addAttribute("loggedIn", true);
             model.addAttribute("renovationRecords", headerRecords);
@@ -186,6 +188,7 @@ public class CompareTradieController {
     @GetMapping("my-renovations/job-details/compare-tradies/get-next-tradie")
     public String getNextTradieCard(@RequestParam List<Long> tradieIds,
                                     @RequestParam List<Long> quoteIds,
+                                    @RequestParam Long oldQuoteId,
                                     @RequestParam String side, Model model) {
         List<String> mobileCards = List.of("top", "bottom");
         List<User> tradies = new ArrayList<>();
@@ -208,33 +211,57 @@ public class CompareTradieController {
             }
         }
 
-        model.addAttribute("tradie", tradie);
-        model.addAttribute("quote", quote);
-        model.addAttribute("userService", userService);
-        if (!mobileCards.contains(side.toLowerCase())) {
-            if (side.equals("left")) {
-                model.addAttribute("isLeft", true);
-            } else {
-                model.addAttribute("isLeft", false);
-            }
-        } else {
-            if (side.equals("top")) {
-                model.addAttribute("isTop", true);
-            } else {
-                model.addAttribute("isTop", false);
-            }
-        }
-        if (quote != null || tradie != null) {
+        if (quote != null) {
+            model.addAttribute("quoteStats", quoteService.compareQuotes(quote, quoteService.findQuoteById(oldQuoteId)));
+            model.addAttribute("quoteStats2", quoteService.compareQuotes(quoteService.findQuoteById(oldQuoteId), quote));
+            model.addAttribute("tradie", tradie);
+            model.addAttribute("quote", quote);
+            model.addAttribute("userService", userService);
             if (!mobileCards.contains(side.toLowerCase())) {
-                return "fragments/tradieCard :: tradieCard";
+                if (side.equals("left")) {
+                    model.addAttribute("isLeft", true);
+                } else {
+                    model.addAttribute("isLeft", false);
+                }
             } else {
-                return "fragments/mobileTradieCard :: mobileTradieCard";
+                if (side.equals("top")) {
+                    model.addAttribute("isTop", true);
+                } else {
+                    model.addAttribute("isTop", false);
+                }
+            }
+            if (quote != null || tradie != null) {
+                if (!mobileCards.contains(side.toLowerCase())) {
+                    return "fragments/tradieCard :: tradieCard";
+                } else {
+                    return "fragments/mobileTradieCard :: mobileTradieCard";
+                }
             }
         }
 
         return "No More Tradies To Compare";
     }
 
+    @GetMapping("my-renovations/job-details/compare-tradies/get-job-modals")
+    public ResponseEntity<List<Long>> getFirstTwoJobs(@RequestParam Long tradieId) {
+        User tradie = userService.getUserById(tradieId);
+        if (tradie == null) {
+            return ResponseEntity.notFound().build();
+        }
+        List<Long> jobs = tradie.getPortfolioJobs().stream()
+                .limit(2)
+                .map(job -> job.getId())
+                .toList();
+        return ResponseEntity.ok(jobs);
+    }
+
+    @GetMapping("my-renovations/job-details/compare-tradies/get-job-modal-fragment")
+    public String getJobModalFragment(@RequestParam Long jobId, Model model) {
+        Job job = jobService.getJobById(jobId);
+        logger.warn(job == null ? "null" : "not null");
+        model.addAttribute("job", job);
+        return "fragments/imageScrollModal :: jobImageModalFragment";
+    }
 
     /**
      * Prompts user to accept last tradie if all others have been rejected

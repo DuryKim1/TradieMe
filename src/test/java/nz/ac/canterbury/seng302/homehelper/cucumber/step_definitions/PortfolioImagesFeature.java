@@ -120,7 +120,6 @@ public class PortfolioImagesFeature {
             job = jobRepository.save(job);
             tradieUser = userRepository.save(tradieUser);
         }
-        System.out.println(tradieUser);
     }
 
     @Given("I am on the profile page")

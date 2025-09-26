@@ -49,7 +49,7 @@
         </div>
     </div>
 </div>
-<div class="mobile-comparison">
+<div class="mobile-comparison" style="overflow-x: hidden; overflow-y: hidden;">
     <div class="text-center">
         <div class="justify-content-center">
             <div id="topTradie">
@@ -83,36 +83,56 @@
 <div id="jobModals"></div>
 
 <script>
+    // The majority of the code for swiping away a tradie card and replacing it with a new tradie card was provided with
+    // the help of ChatGPT
+
+    let quote1Id, quote2Id;
+
     // setup constants for the swiping functionality
     const csrfToken = `[[${_csrf.token}]]`;
     const csrfHeader = `[[${_csrf.headerName}]]`;
     const cardsFlyTo = -1500;
 
-    // setup constants for the swiping functionality
+    // setup constants for the desktop swiping functionality
     const pagePosOffsetRatio = 0.15;
     const rightCardShift = 0.38;
     const angleScalar = 1.5;
     const angleRejectionThreshold = 20; // degrees
     let leftCard = document.getElementById("leftTradieCard");
     let rightCard = document.getElementById("rightTradieCard");
-    let quote1Id = leftCard.parentElement.querySelector(".id-data").dataset.quoteId;
-    let quote2Id = rightCard.parentElement.querySelector(".id-data").dataset.quoteId;
     leftCard.style.transition = "opacity 1.5s ease-in-out";
     rightCard.style.transition = "opacity 1.5s ease-in-out";
 
-    // setup variables for the swiping functionality
+    // setup constants for the mobile swiping functionality
+    let topCard = document.getElementById("topTradieCard");
+    let bottomCard = document.getElementById("bottomTradieCard");
+    topCard.style.transition = "opacity 1.5s ease-in-out";
+    bottomCard.style.transition = "opacity 1.5s ease-in-out";
+
+    // setup variables for the desktop swiping functionality
     let isDraggingLeft = false;
     let isDraggingRight = false;
     let offsetLeftX, offsetRightX;
     let xMaxRatio = leftCard.getBoundingClientRect().left / window.innerWidth;
     let xMax = window.innerWidth * xMaxRatio;
 
+    // setup variables for the mobile swiping functionality
+    let isDraggingTop = false;
+    let isDraggingBottom = false;
+    let startX, currentX = false;
 
     function setUpCards() {
         leftCard = document.getElementById("leftTradieCard");
         rightCard = document.getElementById("rightTradieCard");
-        quote1Id = leftCard.parentElement.querySelector(".id-data").dataset.quoteId;
-        quote2Id = rightCard.parentElement.querySelector(".id-data").dataset.quoteId;
+        topCard = document.getElementById("topTradieCard");
+        bottomCard = document.getElementById("bottomTradieCard");
+        if (!isMobile()) {
+            quote1Id = leftCard.parentElement.querySelector(".id-data").dataset.quoteId;
+            quote2Id = rightCard.parentElement.querySelector(".id-data").dataset.quoteId;
+        } else {
+            quote1Id = topCard.parentElement.querySelector(".id-data").dataset.quoteId;
+            quote2Id = bottomCard.parentElement.querySelector(".id-data").dataset.quoteId;
+        }
 
         // !!! Sets the positions of the cards. This will be important if you try to change spacings.
         leftCard.style.left = `${xMax - pagePosOffsetRatio * window.innerWidth}px`;
@@ -193,8 +213,66 @@
             }
             document.body.style.userSelect = '';
         });
-    }
 
+        // TOP CARD
+        topCard.addEventListener('touchstart', (e) => {
+            isDraggingTop = true;
+            startX = e.touches[0].clientX;
+            topCard.style.transition = "none"; // disable animation during drag
+        });
+        document.addEventListener('touchmove', (e) => {
+            if (!isDraggingTop) return;
+            currentX = e.touches[0].clientX;
+            const deltaX = currentX - startX;
+            topCard.style.transform = `translateX(${deltaX}px) rotate(${deltaX * 0.05}deg)`;
+        });
+
+        // BOTTOM CARD
+        bottomCard.addEventListener('touchstart', (e) => {
+            isDraggingBottom = true;
+            startX = e.touches[0].clientX;
+            bottomCard.style.transition = "none"; // disable animation during drag
+        });
+        document.addEventListener('touchmove', (e) => {
+            if (!isDraggingBottom) return;
+            currentX = e.touches[0].clientX;
+            const deltaX = currentX - startX;
+            bottomCard.style.transform = `translateX(${deltaX}px) rotate(${deltaX * 0.05}deg)`;
+        });
+
+        // TOUCH RELEASE RESET CARD POSITIONS
+        document.addEventListener('touchend', (e) => {
+            const deltaX =  e.changedTouches[0].clientX - startX;
+            const threshold = 200; // how far before "swipe away"
+            if (isDraggingTop) {
+                topCard.style.transition = "transform 0.3s ease";
+                if (Math.abs(deltaX) > threshold) {
+                    rejectQuote("top", quote1Id);
+                    // swipe away
+                    const direction = deltaX > 0 ? 1 : -1;
+                    topCard.style.transform = `translateX(${direction * window.innerWidth}px) rotate(${direction * 30}deg)`;
+                } else {
+                    // snap back
+                    topCard.style.transform = "translateX(0) rotate(0)";
+                }
+                isDraggingTop = false;
+            }
+            if (isDraggingBottom) {
+                bottomCard.style.transition = "transform 0.3s ease";
+                if (Math.abs(deltaX) > threshold) {
+                    rejectQuote("bottom", quote2Id);
+                    // swipe away
+                    const direction = deltaX > 0 ? 1 : -1;
+                    bottomCard.style.transform = `translateX(${direction * window.innerWidth}px) rotate(${direction * 30}deg)`;
+                } else {
+                    // snap back
+                    bottomCard.style.transform = "translateX(0) rotate(0)";
+                }
+                isDraggingBottom = false;
+            }
+            document.body.style.userSelect = '';
+        })
+    }
 
     // Chatgpt helped write this. A function that gets the rotated angle of a card.
     // this is important because we will use the angle as a threshold for quote rejection.
@@ -227,7 +305,6 @@
                 return response.json();
             })
             .then(data => {
-                loadNextTradie(side);
                 console.log("Quote rejected:", data.quoteId);
                 console.log("Quotes remaining", data.remainingQuotes);
                 if (data.remainingQuotes === 1) {
@@ -236,8 +313,9 @@
                         const modal = new bootstrap.Modal(modalEl);
                         modal.show();
                     }
+                } else {
+                    loadNextTradie(side);
                 }
-
             })
             .catch(error => {
                 console.error("Error rejecting quote:", error.message);
@@ -268,9 +346,6 @@
                     newCard.style.transition = "opacity 1.5s ease-in-out";
 
                     container.replaceChild(newCard, container.firstElementChild);
-
-                    newCard.style.opacity = "0";
-                    newCard.style.transition = "opacity 1.5s ease-in-out";
 
                     requestAnimationFrame(() => {
                         newCard.style.opacity = "1";
@@ -340,7 +415,7 @@
 
                     otherCard.style.transition = "transform 0.6s ease-out, left 0.6s ease-out, right 0.6s ease-out";
 
-                    const side = card.id.includes("left") ? "right" : "left";
+                    const side = isLeft ? "right" : "left";
                     if (side === "left") {
                         otherCard.style.transform = "rotate(-25deg)";
                         otherCard.style.left = `${cardsFlyTo}px`;
@@ -375,7 +450,7 @@
                         otherCard.style.transform = "translateX(500px) rotate(25deg)";
                     }
 
-                    const duration = 600; // match CSS transition: 0.6s
+                    const duration = 600;
                     setTimeout(() => {
                         rejectQuote(side, quoteId);
                         otherCard.style.transform = "";
@@ -393,7 +468,6 @@
     });
 
     window.onresize = toggleMobileView;
-
 
     function toggleMobileView() {
         const desktopView = document.querySelector('.desktop-comparison');
@@ -418,9 +492,7 @@
 
     function isMobile() {
         return !!(window.innerWidth <= 992 || isTouchDevice());
-
     }
-
 </script>
 <script>
     const carousels = document.querySelectorAll('.carousel');

@@ -88,10 +88,10 @@ public class CompareTradiesFeature {
 
         quote1Sender = new User("1", "last", "1@doe.nz", "P4$$word", null, null);
         quote2Sender = new User("2", "last", "2@doe.nz", "P4$$word", null, null);
-        quote1 = new Quote("", "", quote1Sender.getEmail(), "", "");
+        quote1 = new Quote("10", "10", quote1Sender.getEmail(), "", "");
         quote1.setUser(quote1Sender);
         quote1.setJob(testJob);
-        quote2 = new Quote("", "", quote2Sender.getEmail(), "", "");
+        quote2 = new Quote("15", "15", quote2Sender.getEmail(), "", "");
         quote2.setUser(quote2Sender);
         quote2.setJob(testJob);
         testJob.setQuotes(List.of(quote1, quote2));

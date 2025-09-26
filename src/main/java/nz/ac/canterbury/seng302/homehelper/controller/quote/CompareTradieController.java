@@ -211,29 +211,31 @@ public class CompareTradieController {
             }
         }
 
-        model.addAttribute("quoteStats", quoteService.compareQuotes(quote, quoteService.findQuoteById(oldQuoteId)));
-        model.addAttribute("quoteStats2", quoteService.compareQuotes(quoteService.findQuoteById(oldQuoteId), quote));
-        model.addAttribute("tradie", tradie);
-        model.addAttribute("quote", quote);
-        model.addAttribute("userService", userService);
-        if (!mobileCards.contains(side.toLowerCase())) {
-            if (side.equals("left")) {
-                model.addAttribute("isLeft", true);
-            } else {
-                model.addAttribute("isLeft", false);
-            }
-        } else {
-            if (side.equals("top")) {
-                model.addAttribute("isTop", true);
-            } else {
-                model.addAttribute("isTop", false);
-            }
-        }
-        if (quote != null || tradie != null) {
+        if (quote != null) {
+            model.addAttribute("quoteStats", quoteService.compareQuotes(quote, quoteService.findQuoteById(oldQuoteId)));
+            model.addAttribute("quoteStats2", quoteService.compareQuotes(quoteService.findQuoteById(oldQuoteId), quote));
+            model.addAttribute("tradie", tradie);
+            model.addAttribute("quote", quote);
+            model.addAttribute("userService", userService);
             if (!mobileCards.contains(side.toLowerCase())) {
-                return "fragments/tradieCard :: tradieCard";
+                if (side.equals("left")) {
+                    model.addAttribute("isLeft", true);
+                } else {
+                    model.addAttribute("isLeft", false);
+                }
             } else {
-                return "fragments/mobileTradieCard :: mobileTradieCard";
+                if (side.equals("top")) {
+                    model.addAttribute("isTop", true);
+                } else {
+                    model.addAttribute("isTop", false);
+                }
+            }
+            if (quote != null || tradie != null) {
+                if (!mobileCards.contains(side.toLowerCase())) {
+                    return "fragments/tradieCard :: tradieCard";
+                } else {
+                    return "fragments/mobileTradieCard :: mobileTradieCard";
+                }
             }
         }
 

@@ -41,10 +41,10 @@
     <div class="container-fluid text-center">
         <div class="d-flex justify-content-center gap-lg-5">
             <div id="leftTradie">
-                <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1}, true, ${userService})}"></div>
+                <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie1}, ${quote1}, true, ${userService}, ${quote1Stats}, null)}"></div>
             </div>
             <div id="rightTradie">
-                <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2}, false, ${userService})}"></div>
+                <div th:replace="~{fragments/tradieCard :: tradieCard(${tradie2}, ${quote2}, false, ${userService}, ${quote2Stats}, null)}"></div>
             </div>
         </div>
     </div>
@@ -53,10 +53,10 @@
     <div class="text-center">
         <div class="justify-content-center">
             <div id="topTradie">
-                <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie1}, ${quote1}, true)}"></div>
+                <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie1}, ${quote1}, true, ${quote1Stats}, null)}"></div>
             </div>
             <div id="bottomTradie">
-                <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie2}, ${quote2}, false)}"></div>
+                <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie2}, ${quote2}, false, ${quote2Stats}, null)}"></div>
             </div>
         </div>
     </div>
@@ -305,8 +305,6 @@
                 return response.json();
             })
             .then(data => {
-                console.log("Quote rejected:", data.quoteId);
-                console.log("Quotes remaining", data.remainingQuotes);
                 if (data.remainingQuotes === 1) {
                     const modalEl = document.getElementById("acceptLastTradie");
                     if (modalEl) {
@@ -326,8 +324,19 @@
         let tradieIds = JSON.parse(document.getElementById("fetchData").dataset.tradieIds);
         let quoteIds = JSON.parse(document.getElementById("fetchData").dataset.quoteIds);
 
+        const oldContainerOptions = {
+            left: document.getElementById("rightTradie"),
+            right: document.getElementById("leftTradie"),
+            top: document.getElementById("bottomTradie"),
+            bottom: document.getElementById("topTradie")
+        };
+``
+        const oldQuoteCard = oldContainerOptions[side];
+        const idOldData = oldQuoteCard.querySelector(".id-data");
+        const oldQuoteId = idOldData.dataset.quoteId;
+
         if (tradieIds.length > 0 && quoteIds.length > 0) {
-            fetch(`./compare-tradies/get-next-tradie?tradieIds=${tradieIds}&quoteIds=${quoteIds}&side=${side}`)
+            fetch(`./compare-tradies/get-next-tradie?tradieIds=${tradieIds}&quoteIds=${quoteIds}&side=${side}&oldQuoteId=${oldQuoteId}`)
                 .then(response => response.text())
                 .then(html => {
                     const containerOptions = {
@@ -336,6 +345,7 @@
                         top: document.getElementById("topTradie"),
                         bottom: document.getElementById("bottomTradie")
                     };
+
                     const container = containerOptions[side];
 
                     const temp = document.createElement("div");
@@ -358,6 +368,8 @@
                     const idData = container.querySelector(".id-data");
                     const tradieId = idData.dataset.tradieId;
                     const quoteId = idData.dataset.quoteId;
+                    const quoteStats2= JSON.parse(idData.dataset.quoteStats2); //String of true and false
+
 
 
                     fetch(`./compare-tradies/get-job-modals?tradieId=${tradieId}`)
@@ -391,6 +403,7 @@
                     document.getElementById("fetchData").dataset.tradieIds = JSON.stringify(tradieIds);
                     document.getElementById("fetchData").dataset.quoteIds = JSON.stringify(quoteIds);
 
+                    resetHigherLowerColour(side, quoteStats2);
                     setUpCards();
                     bindButtons();
                 })
@@ -458,7 +471,63 @@
                     }, duration);
                 };
             });
-        };
+        }
+    }
+
+    function resetHigherLowerColour(side, quoteStats) {
+        let otherSide = "";
+        if (side === "left") {
+            otherSide = "right";
+        } else if (side === "right") {
+            otherSide = "left";
+        } else if (side === "top") {
+            otherSide = "bottom";
+        } else if (side === "bottom") {
+            otherSide = "top";
+        }
+
+        console.log(otherSide);
+        const changingRating = document.getElementById(`${otherSide}TradieRating`)
+        changingRating.classList.remove('text-success', 'text-danger')
+        if (quoteStats[0] === true) {
+            changingRating.classList.add('text-success');
+        } else {
+            changingRating.classList.add('text-danger');
+        }
+
+        const changingPrice = document.getElementById(`${otherSide}TradiePrice`)
+        changingPrice.classList.remove('text-success', 'text-danger')
+        if (quoteStats[1] === true) {
+            changingPrice.classList.add('text-success');
+        } else {
+            changingPrice.classList.add('text-danger');
+        }
+
+        const changingJobsDone = document.getElementById(`${otherSide}TradieJobsDone`)
+        changingJobsDone.classList.remove('text-success', 'text-danger')
+        if (quoteStats[2] === true) {
+            changingJobsDone.classList.add('text-success');
+        } else {
+            changingJobsDone.classList.add('text-danger');
+        }
+
+        const changingWorkTime = document.getElementById(`${otherSide}TradieWorkTime`)
+        changingWorkTime.classList.remove('text-success', 'text-danger')
+        if (quoteStats[3] === true) {
+            changingWorkTime.classList.add('text-success');
+        } else {
+            changingWorkTime.classList.add('text-danger');
+        }
+
+        const changingTradieEfficiency = document.getElementById(`${otherSide}TradieEfficiency`)
+        changingTradieEfficiency.classList.remove('text-success', 'text-danger')
+        if (quoteStats[4] === true) {
+            changingTradieEfficiency.classList.add('text-success');
+        } else {
+            changingTradieEfficiency.classList.add('text-danger');
+        }
+
+
     }
 </script>
 </body>

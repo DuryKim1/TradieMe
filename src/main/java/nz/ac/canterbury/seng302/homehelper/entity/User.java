@@ -514,4 +514,8 @@ public class User {
             return period.getDays() + (period.getDays() == 1 ? " day" : " days");
         }
     }
+
+    public LocalDate getAccountAge() {
+        return createdTimestamp;
+    }
 }

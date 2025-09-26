@@ -2,10 +2,12 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Job;
 import nz.ac.canterbury.seng302.homehelper.entity.Quote;
+import nz.ac.canterbury.seng302.homehelper.entity.Rating;
 import nz.ac.canterbury.seng302.homehelper.entity.dto.TradieRating;
 import nz.ac.canterbury.seng302.homehelper.entity.User;
 import nz.ac.canterbury.seng302.homehelper.repository.QuoteRepository;
 import nz.ac.canterbury.seng302.homehelper.service.QuoteService;
+import nz.ac.canterbury.seng302.homehelper.service.UserService;
 import nz.ac.canterbury.seng302.homehelper.service.ValidationService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -30,6 +32,8 @@ public class QuoteServiceTest {
     public QuoteRepository quoteRepository;
     @Mock
     public ValidationService validationService;
+    @Mock
+    public UserService userService;
 
     @InjectMocks
     QuoteService quoteService;
@@ -107,6 +111,61 @@ public class QuoteServiceTest {
         Assertions.assertTrue(quote.getRated());
     }
 
+    @Test
+    public void compareQuote_ShouldReturnAllTrue() {
+        when(userService.getCompletedJobsUserHasWorkedOn(1L)).thenReturn(List.of(new Job(), new Job()));
+        when(userService.getCompletedJobsUserHasWorkedOn(2L)).thenReturn(List.of(new Job()));
+
+        when(userService.getUsersWorkEfficiency(1L)).thenReturn(75.0);
+        when(userService.getUsersWorkEfficiency(2L)).thenReturn(85.0);
+
+        Quote quote = new Quote("10", "15", "email@example.com", "1234567890", "Quote");
+        Quote quote2 = new Quote("25", "20", "email@example.com", "1234567890", "Quote");
+
+        User user = new User("Jane", "Doe", "jane@example.com", "Pass", null, null);
+        user.setId(1L);
+        User user2 = new User("John", "Doe", "john@example.com", "Pass", null, null);
+        user2.setId(2L);
+
+        Rating rating = new Rating(5,user, user2);
+        List<Rating> ratings = new ArrayList<>();
+        ratings.add(rating);
+        user.setReceivedRatings(ratings);
+
+        quote.setUser(user);
+        quote2.setUser(user2);
+
+        List<Boolean> trueList = List.of(true, true, true, true, true);
+        Assertions.assertEquals(trueList, quoteService.compareQuotes(quote, quote2));
+    }
+
+    @Test
+    public void compareQuote_ShouldReturnAllFalse() {
+        when(userService.getCompletedJobsUserHasWorkedOn(1L)).thenReturn(List.of(new Job(), new Job()));
+        when(userService.getCompletedJobsUserHasWorkedOn(2L)).thenReturn(List.of(new Job()));
+
+        when(userService.getUsersWorkEfficiency(1L)).thenReturn(75.0);
+        when(userService.getUsersWorkEfficiency(2L)).thenReturn(85.0);
+
+        Quote quote = new Quote("10", "15", "email@example.com", "1234567890", "Quote");
+        Quote quote2 = new Quote("25", "20", "email@example.com", "1234567890", "Quote");
+
+        User user = new User("Jane", "Doe", "jane@example.com", "Pass", null, null);
+        user.setId(1L);
+        User user2 = new User("John", "Doe", "john@example.com", "Pass", null, null);
+        user2.setId(2L);
+
+        Rating rating = new Rating(5,user, user2);
+        List<Rating> ratings = new ArrayList<>();
+        ratings.add(rating);
+        user.setReceivedRatings(ratings);
+
+        quote.setUser(user);
+        quote2.setUser(user2);
+
+        List<Boolean> trueList = List.of(false, false, false, false, false);
+        Assertions.assertEquals(trueList, quoteService.compareQuotes(quote2, quote));
+    }
 
 }
 

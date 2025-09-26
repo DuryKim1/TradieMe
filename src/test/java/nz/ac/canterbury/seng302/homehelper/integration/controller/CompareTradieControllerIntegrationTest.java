@@ -79,11 +79,11 @@ public class CompareTradieControllerIntegrationTest {
         quote1Sender = new User("1", "last", "1@doe.nz", "P4$$word", null, null);
         quote2Sender = new User("2", "last", "2@doe.nz", "P4$$word", null, null);
         quote3Sender = new User("3", "last", "3@doe.nz", "P4$$word", null, null);
-        quote1 = new Quote("", "", quote1Sender.getEmail(), "", "");
+        quote1 = new Quote("10", "15", quote1Sender.getEmail(), "", "");
         quote1.setUser(quote1Sender);
-        quote2 = new Quote("", "", quote2Sender.getEmail(), "", "");
+        quote2 = new Quote("10", "15", quote2Sender.getEmail(), "", "");
         quote2.setUser(quote2Sender);
-        quote3 = new Quote("", "", quote3Sender.getEmail(), "", "");
+        quote3 = new Quote("10", "15", quote3Sender.getEmail(), "", "");
         quote3.setUser(quote3Sender);
         List<Quote> quotes = new ArrayList<>();
         quotes.add(quote1);
@@ -153,11 +153,13 @@ public class CompareTradieControllerIntegrationTest {
     public void getNextTrade_ValidTradiesAndQuotesLeftSide_ReturnFragment() throws Exception {
         when(userRepository.findUserById(1L)).thenReturn(quote1Sender);
         when(quoteRepository.findById(1L)).thenReturn(Optional.of(quote1));
+        when(quoteRepository.findById(2L)).thenReturn(Optional.of(quote2));
 
         mockMvc.perform(get("/my-renovations/job-details/compare-tradies/get-next-tradie")
                 .param("tradieIds", "1")
                 .param("quoteIds", "1")
-                .param("side", "left"))
+                .param("side", "left")
+                .param("oldQuoteId", "2"))
                 .andExpect(view().name("fragments/tradieCard :: tradieCard"))
                 .andExpect(model().attribute("tradie", quote1Sender))
                 .andExpect(model().attribute("quote", quote1))
@@ -168,11 +170,13 @@ public class CompareTradieControllerIntegrationTest {
     public void getNextTrade_ValidTradiesAndQuotesRightSide_ReturnFragment() throws Exception {
         when(userRepository.findUserById(1L)).thenReturn(quote1Sender);
         when(quoteRepository.findById(1L)).thenReturn(Optional.of(quote1));
+        when(quoteRepository.findById(2L)).thenReturn(Optional.of(quote2));
 
         mockMvc.perform(get("/my-renovations/job-details/compare-tradies/get-next-tradie")
                         .param("tradieIds", "1")
                         .param("quoteIds", "1")
-                        .param("side", "right"))
+                        .param("side", "right")
+                        .param("oldQuoteId", "2"))
                 .andExpect(view().name("fragments/tradieCard :: tradieCard"))
                 .andExpect(model().attribute("tradie", quote1Sender))
                 .andExpect(model().attribute("quote", quote1))
@@ -183,11 +187,13 @@ public class CompareTradieControllerIntegrationTest {
     public void getNextTrade_QuoteNotLinkedToTradieLeftSide_ReturnFragment() throws Exception {
         when(userRepository.findUserById(2L)).thenReturn(quote2Sender);
         when(quoteRepository.findById(1L)).thenReturn(Optional.of(quote1));
+        when(quoteRepository.findById(2L)).thenReturn(Optional.of(quote2));
 
         mockMvc.perform(get("/my-renovations/job-details/compare-tradies/get-next-tradie")
                         .param("tradieIds", "1")
                         .param("quoteIds", "1")
-                        .param("side", "right"))
+                        .param("side", "right")
+                        .param("oldQuoteId", "2"))
                 .andExpect(view().name("No More Tradies To Compare"));
     }
 }

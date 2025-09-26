@@ -55,10 +55,17 @@
                     <h6 class="mb-0 text-break" th:text="${tradie.city}"></h6>
                 </div>
 
-                <div style="bottom: 0; position: absolute; translate: 3%">
+                <div class="justify-content-center" style="bottom: 0; position: absolute; translate: 3%; width: 57%">
+                    <h4 th:if="${tradie.getPortfolioJobs().size() == 0}" style="margin-bottom: 80px">This user has no jobs shown in their portfolio</h4>
                     <div class="d-flex justify-content-center" style="gap: 20px">
-                        <div th:insert="~{fragments/tradieCard :: jobComparePortfolioCard(${tradie.getPortfolioJobs().size() > 0? tradie.getPortfolioJobs().get(0) : null})}"></div>
-                        <div th:insert="~{fragments/tradieCard :: jobComparePortfolioCard(${tradie.getPortfolioJobs().size() > 1? tradie.getPortfolioJobs().get(1) : null})}"></div>
+                        <div th:if="${tradie.getPortfolioJobs().size() > 0}"
+                             th:with="job=${tradie.getPortfolioJobs().get(0)}"
+                             th:insert="~{fragments/tradieCard :: jobComparePortfolioCard(${job})}">
+                        </div>
+                        <div th:if="${tradie.getPortfolioJobs().size() > 1}"
+                             th:with="job=${tradie.getPortfolioJobs().get(1)}"
+                             th:insert="~{fragments/tradieCard :: jobComparePortfolioCard(${job})}">
+                        </div>
                     </div>
                     <button id="selectTradie" class="btn btn-primary btn-lg" style="translate: 0 -10px">This Tradie</button>
                 </div>

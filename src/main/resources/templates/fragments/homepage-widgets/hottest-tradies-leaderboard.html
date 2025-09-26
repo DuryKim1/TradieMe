@@ -22,7 +22,7 @@
           <a th:href="@{/profile(userId=${tradie.getId()})}" style="text-decoration: none; color: black">
             <div  style="display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
               <img class="border border-2 avatar-large"
-                   th:src="@{${profileUserImage ?: 'images/DefaultProfileImage.png'}}"
+                   th:src="@{${tradie.getProfilePicture() != null ? '/profileImages/' + tradie.getProfilePicture() : '/images/DefaultProfileImage.png'}}"
                    alt="Profile Image">
                 <div class="text-break fw-bold fs-4" th:text="${tradie.getFirstName()} + ' ' + ${tradie.getLastName()}"></div>
                 <div class="star-rating d-flex align-items-center">

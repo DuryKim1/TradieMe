@@ -115,12 +115,19 @@
           <!-- Top-left button -->
           <button type="button" class="btn btn-outline-secondary btn-sm top-0 m-2" onclick="flipCard(this)" style="right: 0; position: absolute">Quote</button>
 
-          <div class="mb-5"></div>
-          <div class="row row-cols-2 g-3">
-            <div th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile(${tradie.getPortfolioJobs().size() > 0? tradie.getPortfolioJobs().get(0) : null})}"></div>
-            <div th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile(${tradie.getPortfolioJobs().size() > 1? tradie.getPortfolioJobs().get(1) : null})}"></div>
+          <div class="mb-5 justify-content-center">
+            <div class="row row-cols-2 g-3 justify-content-center" style="margin-top: 30px">
+              <h4 th:if="${tradie.getPortfolioJobs().size() == 0}" style="margin-bottom: 1px">This user has no jobs shown in their portfolio</h4>
+              <div th:if="${tradie.getPortfolioJobs().size() > 0}"
+                   th:with="job=${tradie.getPortfolioJobs().get(0)}"
+                   th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile(${job})}">
+              </div>
+              <div th:if="${tradie.getPortfolioJobs().size() > 1}"
+                   th:with="job=${tradie.getPortfolioJobs().get(1)}"
+                   th:insert="~{fragments/mobileTradieCard :: jobComparePortfolioCardMobile(${job})}">
+              </div>
+            </div>
           </div>
-
         </div>
       </div>
     </div>

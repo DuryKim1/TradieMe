@@ -53,7 +53,7 @@
                 <img th:src="@{'/profileImages/' + ${img}}" class="d-block w-100" alt="Job Image">
               </div>
               <div th:if="${job.getImageFilenames().isEmpty()}" class="carousel-item active">
-                <img th:src="@{/images/RenovationRoomDefault.png}" class="d-block w-100" alt="Default Job Image">
+                <img th:src="@{${(job.getRooms().isEmpty() ? '/images/JobDefault.png' : '/profileImages/' + job.getRooms().getFirst().getImageFilename())}}" class="d-block w-100" alt="Default Job Image">
               </div>
             </div>
             <button class="carousel-control-prev" type="button" th:data-bs-target="'#carousel' + ${job.getId()}" data-bs-slide="prev">

@@ -1,4 +1,4 @@
-<div th:fragment="jobImageModalFragment (job)" class="job-modal-template">
+<div th:fragment="jobImageModalFragment (job, ownProfile)">
   <div class="modal fade" th:id="'jobDetailsModal' + ${job.getId()}" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
     <style>
       .carousel-control-prev-icon,

@@ -37,10 +37,10 @@
     <div class="text-center">
         <div class="justify-content-center">
             <div id="topTradie">
-                <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie1}, ${quote1}, true)}"></div>
+                <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie1}, ${quote1}, true, ${quote1Stats}, null)}"></div>
             </div>
             <div id="bottomTradie">
-                <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie2}, ${quote2}, false)}"></div>
+                <div th:replace="~{fragments/mobileTradieCard :: mobileTradieCard(${tradie2}, ${quote2}, false, ${quote2Stats}, null)}"></div>
             </div>
         </div>
     </div>
@@ -364,7 +364,18 @@
     }
 
     function resetHigherLowerColour(side, quoteStats) {
-        const otherSide = side === "left" ? "right" : "left";
+        let otherSide = "";
+        if (side === "left") {
+            otherSide = "right";
+        } else if (side === "right") {
+            otherSide = "left";
+        } else if (side === "top") {
+            otherSide = "bottom";
+        } else if (side === "bottom") {
+            otherSide = "top";
+        }
+
+        console.log(otherSide);
         const changingRating = document.getElementById(`${otherSide}TradieRating`)
         changingRating.classList.remove('text-success', 'text-danger')
         if (quoteStats[0] === true) {

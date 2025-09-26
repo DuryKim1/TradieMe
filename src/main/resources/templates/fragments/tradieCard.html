@@ -1,4 +1,4 @@
-<div th:fragment="tradieCard(tradie, quote, isLeft, userService, quoteStats)">
+<div th:fragment="tradieCard(tradie, quote, isLeft, userService, quoteStats, quoteStats2)">
     <style>
         .star-rating {
             display: inline-block;
@@ -17,7 +17,8 @@
     <div class="card-container id-data"
          style="max-height: 75vh; width: 100%; max-width: 35vw; min-width: 35vw; position: relative;"
          th:attr="data-tradie-id=${tradie != null ? tradie.id : ''},
-              data-quote-id=${quote != null ? quote.id : ''}"
+              data-quote-id=${quote != null ? quote.id : ''},
+              data-quote-stats2=${quoteStats2 != null ? quoteStats2 : ''}"
          th:id="${isLeft} ? 'leftTradieCard' : 'rightTradieCard'">
         <div class="container rounded" style="width: 24vw; padding: 25px; height: 70vh">
             <img th:src="@{${tradie.getProfilePicture() != null ? '/profileImages/' + tradie.getProfilePicture() : '/images/DefaultProfileImage.png'}}"
@@ -41,12 +42,17 @@
 
                 <div class="container">
                     <div class="row row-cols-2 g-1 text-start">
-                        <div class="col" th:classappend="${quoteStats.get(0)} ? ' text-success' : ' text-danger'" th:text="${tradie.formatRatings()}"></div>
+                        <div th:id="${isLeft} ? 'leftTradieRating' : 'rightTradieRating'" class="col"
+                             th:classappend="${quoteStats.get(0)} ? ' text-success' : ' text-danger'" th:text="${tradie.formatRatings()}"></div>
                         <div class="col" th:text="'🗓️ ' + ${tradie.formatAccountAge()}"></div>
-                        <div class="col" th:classappend="${quoteStats.get(1)} ? ' text-success' : ' text-danger'" th:text="'💵 $' + ${quote.price}"></div>
-                        <div class="col" th:classappend="${quoteStats.get(2)} ? ' text-success' : ' text-danger'" th:text="'⚖️ '+ ${userService.getCompletedJobsUserHasWorkedOn(tradie.getId()).size()} +' jobs'"></div>
-                        <div class="col" th:classappend="${quoteStats.get(3)} ? ' text-success' : ' text-danger'" th:text="'⏱️ ' + ${quote.workTime} + 'h'"></div>
-                        <div class="col" th:classappend="${quoteStats.get(4)} ? ' text-success' : ' text-danger'" th:text="'➗ '+ ${userService.getUsersWorkEfficiency(tradie.getId()) * 100}+'% efficiency'"></div>
+                        <div th:id="${isLeft} ? 'leftTradiePrice' : 'rightTradiePrice'" class="col"
+                             th:classappend="${quoteStats.get(1)} ? ' text-success' : ' text-danger'" th:text="'💵 $' + ${quote.price}"></div>
+                        <div th:id="${isLeft} ? 'leftTradieJobsDone' : 'rightTradieJobsDone'" class="col"
+                             th:classappend="${quoteStats.get(2)} ? ' text-success' : ' text-danger'" th:text="'⚖️ '+ ${userService.getCompletedJobsUserHasWorkedOn(tradie.getId()).size()} +' jobs'"></div>
+                        <div th:id="${isLeft} ? 'leftTradieWorkTime' : 'rightTradieWorkTime'" class="col"
+                             th:classappend="${quoteStats.get(3)} ? ' text-success' : ' text-danger'" th:text="'⏱️ ' + ${quote.workTime} + 'h'"></div>
+                        <div th:id="${isLeft} ? 'leftTradieEfficiency' : 'rightTradieEfficiency'" class="col"
+                             th:classappend="${quoteStats.get(4)} ? ' text-success' : ' text-danger'" th:text="'➗ '+ ${#numbers.formatDecimal(userService.getUsersWorkEfficiency(tradie.getId()) * 100, 0, 0)}+'% efficiency'"></div>
                     </div>
                 </div>
 

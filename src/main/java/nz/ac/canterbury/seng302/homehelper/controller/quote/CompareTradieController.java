@@ -190,7 +190,6 @@ public class CompareTradieController {
                                     @RequestParam List<Long> quoteIds,
                                     @RequestParam Long oldQuoteId,
                                     @RequestParam String side, Model model) {
-        System.out.println(oldQuoteId);
         List<String> mobileCards = List.of("top", "bottom");
         List<User> tradies = new ArrayList<>();
         for (Long tradieId : tradieIds) {
@@ -213,6 +212,7 @@ public class CompareTradieController {
         }
 
         model.addAttribute("quoteStats", quoteService.compareQuotes(quote, quoteService.findQuoteById(oldQuoteId)));
+        model.addAttribute("quoteStats2", quoteService.compareQuotes(quoteService.findQuoteById(oldQuoteId), quote));
         model.addAttribute("tradie", tradie);
         model.addAttribute("quote", quote);
         model.addAttribute("userService", userService);

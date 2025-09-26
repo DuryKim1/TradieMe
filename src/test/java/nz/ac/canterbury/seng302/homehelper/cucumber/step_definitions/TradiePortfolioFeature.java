@@ -127,7 +127,6 @@ public class TradiePortfolioFeature {
             job = jobRepository.save(job);
             tradieUser = userRepository.save(tradieUser);
         }
-        System.out.println(tradieUser);
     }
 
     @Given("I have sent a quote to a renovators posted job")

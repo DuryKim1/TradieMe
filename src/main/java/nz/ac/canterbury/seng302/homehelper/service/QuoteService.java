@@ -326,15 +326,20 @@ public class QuoteService {
         this.addQuote(quote);
     }
 
+    /**
+     * compares two quotes and returns a list of boolean with their stats
+     * @param quote1 the quote that the list of booleans will relate to
+     * @param quote2 the quote being compared against
+     * @return a list of booleans with true if the first quote has a better stat for that one
+     */
     public List<Boolean> compareQuotes(Quote quote1, Quote quote2) {
         List<Boolean> quote1stats = new ArrayList<>();
         quote1stats.add(quote1.getUser().getAverageRating() >= quote2.getUser().getAverageRating());
-        quote1stats.add(quote1.getPriceAsFloat() >= quote2.getPriceAsFloat());
-        quote1stats.add(quote1.getWorkTimeAsLong() >= quote2.getWorkTimeAsLong());
+        quote1stats.add(quote1.getPriceAsFloat() <= quote2.getPriceAsFloat());
         quote1stats.add(userService.getCompletedJobsUserHasWorkedOn(quote1.getUser().getId()).size() >= userService.getCompletedJobsUserHasWorkedOn(quote2.getUser().getId()).size());
-        quote1stats.add(userService.getUsersWorkEfficiency(quote1.getUser().getId()) >= userService.getUsersWorkEfficiency(quote2.getUser().getId()));
+        quote1stats.add(quote1.getWorkTimeAsLong() <= quote2.getWorkTimeAsLong());
+        quote1stats.add(userService.getUsersWorkEfficiency(quote1.getUser().getId()) <= userService.getUsersWorkEfficiency(quote2.getUser().getId()));
 
-        System.out.println(quote1stats);
         return quote1stats;
     }
 

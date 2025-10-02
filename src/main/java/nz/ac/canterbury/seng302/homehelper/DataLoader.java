@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.JobRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.UserRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.springframework.boot.CommandLineRunner;
@@ -387,7 +386,7 @@ public class DataLoader implements CommandLineRunner {
             Job jobJane = new Job("Example Job Jane", "Example Job Jane",
                     "13/10/2025", "13/10/2025");
             jobJane.setType("Carpentry");
-            RenovationRecord recordJane = new RenovationRecord("janeRecord", "desc", List.of(), "jane@example.com");
+            RenovationRecord recordJane = new RenovationRecord("Jane Record", "desc", List.of(), "jane@example.com");
             recordJane.setStreetAddress("123 ABC Street");
             recordJane.setSuburb("Epsom");
             recordJane.setCity("Auckland");
@@ -400,12 +399,34 @@ public class DataLoader implements CommandLineRunner {
             jobJane.setIsPosted(true);
             jobService.addJob(jobJane);
 
+            rooms = List.of(new Room("Kitchen"), new Room("Bathroom"), new Room("Bedroom"));
+            RenovationRecord janeRecord2 = new RenovationRecord("Home Renovation", "Home Renovation", rooms, "jane@example.com" );
+            janeRecord2.setStreetAddress("90 Ilam Road");
+            janeRecord2.setSuburb("Ilam");
+            janeRecord2.setCity("Christchurch");
+            janeRecord2.setPostcode("8041");
+            janeRecord2.setCountry("New Zealand");
+            janeRecord2.setLatitude(-43.52287339922578f);
+            janeRecord2.setLongitude(172.62022729095878f);
+            renovationRecordService.addRenovationRecord(janeRecord2);
+            Job jobWithManyQuotes = new Job("Replace oven in kitchen", "Replace oven in kitchen", "10/12/2025", "01/12/2025");
+            jobWithManyQuotes.setRenovationRecord(janeRecord2);
+            jobWithManyQuotes.setIsPosted(true);
+            jobService.addJob(jobWithManyQuotes);
+            List<User> tradies = List.of(john, calan, luke, fergus, dury, alex, morgan);
+            for (User tradie : tradies) {
+                quote = new Quote(""+rand.nextInt(1, 100), ""+rand.nextInt(1, 24),
+                        tradie.getEmail(), "123456", "Description");
+                quote.setJob(jobWithManyQuotes);
+                quote.setUser(tradie);
+                quoteService.addQuote(quote);
+            }
+
             startDate = new Date();
             calendar.setTime(startDate);
             calendar.add(Calendar.DATE, 5);
             dueDate = calendar.getTime();
             dateSeparatedInDays = 0;
-            int numberOfCompletedJobsInPortfolio = 4;
             int numberOfCompletedJobs = 20;
             Random random = new Random();
             LocalDate start = startDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
@@ -441,21 +462,6 @@ public class DataLoader implements CommandLineRunner {
                     quote.setStatus("Pending");
                 }
                 quoteService.addQuote(quote);
-
-
-                try {
-                    if (numberOfCompletedJobsInPortfolio > 0) {
-                        job.addPortfolioUser(john);
-                        john.addPortfolioJob(job);
-                        jobRepository.save(job);
-                        userRepository.save(john);
-                        numberOfCompletedJobsInPortfolio -= 1;
-                    }
-                } catch (Exception ignored) {}
-
-                if (i < 60 && i > 30) {
-
-                }
 
                 quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
                         "calan@example.com", null, "Quote");
@@ -556,7 +562,7 @@ public class DataLoader implements CommandLineRunner {
 
                 RenovationRecord record = new RenovationRecord(user.getFirstName() + " renovation", "desc", List.of(), user.getEmail());
                 renovationRecordService.addRenovationRecord(record);
-                Job job = new Job(user.getFirstName() + " job", "desc", "31/12/2025", "30/12/2025");
+                Job job = new Job(user.getFirstName() + "'s Job", user.getFirstName() + "'s Job", "31/12/2025", "30/12/2025");
                 job.setType("Carpentry");
                 job.setIsPosted(true);
                 Quote quote = new Quote("1", "1", "john@example.com", null, "d");

@@ -409,19 +409,6 @@ public class DataLoader implements CommandLineRunner {
             janeRecord2.setLatitude(-43.52287339922578f);
             janeRecord2.setLongitude(172.62022729095878f);
             renovationRecordService.addRenovationRecord(janeRecord2);
-            Job jobWithManyQuotes = new Job("Fabian office slide", "Fabian wants a slide from his office to lab 2 so that he can slide down to tell 302 students to stop gold plating",
-                    "10/12/2025", "01/12/2025");
-            jobWithManyQuotes.setRenovationRecord(janeRecord2);
-            jobWithManyQuotes.setIsPosted(true);
-            jobService.addJob(jobWithManyQuotes);
-            List<User> tradies = List.of(john, calan, luke, fergus, dury, alex, morgan);
-            for (User tradie : tradies) {
-                quote = new Quote(""+rand.nextInt(1, 100), ""+rand.nextInt(1, 24),
-                        tradie.getEmail(), "123456", "Description");
-                quote.setJob(jobWithManyQuotes);
-                quote.setUser(tradie);
-                quoteService.addQuote(quote);
-            }
 
             startDate = new Date();
             calendar.setTime(startDate);

@@ -31,6 +31,8 @@ public class JobService {
     private final JobRepository jobRepository;
     private final RoomRepository roomRepository;
     private final ValidationService validationService;
+    private final UserService userService;
+    private final QuoteService quoteService;
 
     private Integer numberOfJobs = 6;
 
@@ -65,10 +67,13 @@ public class JobService {
     );
 
     @Autowired
-    public JobService(JobRepository jobRepository, RoomRepository roomRepository, ValidationService validationService) {
+    public JobService(JobRepository jobRepository, RoomRepository roomRepository, ValidationService validationService,
+                      UserService userService, QuoteService quoteService) {
         this.jobRepository = jobRepository;
         this.roomRepository = roomRepository;
         this.validationService = validationService;
+        this.userService = userService;
+        this.quoteService = quoteService;
     }
 
     /**
@@ -140,7 +145,67 @@ public class JobService {
         if (validationService.stringEmpty(job.getStartDate())) {
             job.setStartDate(null);
         }
+        jobRepository.save(job);
+        if (job.getName().toLowerCase().contains("slide")) {addFakeQuotes(job);}
         return jobRepository.save(job);
+    }
+
+    public void addFakeQuotes(Job job) {
+        try {
+            User john = userService.getUser("john@example.com");
+            User jane = userService.getUser("jane@example.com");
+            User calan = userService.getUser("calan@example.com");
+            User luke = userService.getUser("luke@example.com");
+            User fergus = userService.getUser("fergus@example.com");
+            User dury = userService.getUser("dury@example.com");
+            User alex = userService.getUser("alex@example.com");
+            User morgan = userService.getUser("morgan@example.com");
+
+            Random rand = new Random();
+            Quote quote;
+
+            quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
+                    "calan@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
+            quote.setJob(job);
+            quote.setUser(calan);
+            quote.setStatus("Pending");
+            quoteService.addQuote(quote);
+
+            quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
+                    "luke@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
+            quote.setJob(job);
+            quote.setUser(luke);
+            quote.setStatus("Pending");
+            quoteService.addQuote(quote);
+
+            quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
+                    "fergus@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
+            quote.setJob(job);
+            quote.setUser(fergus);
+            quote.setStatus("Pending");
+            quoteService.addQuote(quote);
+
+            quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
+                    "dury@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
+            quote.setJob(job);
+            quote.setUser(dury);
+            quote.setStatus("Pending");
+            quoteService.addQuote(quote);
+
+            quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
+                    "alex@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
+            quote.setJob(job);
+            quote.setUser(alex);
+            quote.setStatus("Pending");
+            quoteService.addQuote(quote);
+
+            quote = new Quote("" + rand.nextInt(1, 100), "" + rand.nextInt(1, 24),
+                    "morgan@example.com", null, "I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you. I would like to work in your house. Please give me money and a job. I will help your home. PLEASE let me work for you.");
+            quote.setJob(job);
+            quote.setUser(morgan);
+            quote.setStatus("Pending");
+            quoteService.addQuote(quote);
+        } catch (Exception ignored) {}
     }
 
     /**

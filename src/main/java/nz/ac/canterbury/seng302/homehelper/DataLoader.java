@@ -50,6 +50,7 @@ public class DataLoader implements CommandLineRunner {
             String hashedPassword = passwordEncoder.encode("P4$$word");
             User newUser = new User("John", "Doe", "john@example.com", hashedPassword, null, null);
             newUser.grantAuthority("ROLE_USER");
+            newUser.setProfilePicture("JohnProfile.jpg");
             newUser.setStreetAddress("123 ABC Street");
             newUser.setSuburb("Auckland Central");
             newUser.setCity("Auckland");
@@ -61,6 +62,7 @@ public class DataLoader implements CommandLineRunner {
         if (userService.getUser("jane@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
             User newUser = new User("Jane", "Doe", "jane@example.com", hashedPassword, null, null);
+            newUser.setProfilePicture("JaneProfile.jpg");
             newUser.setStreetAddress("123 ABC Street");
             newUser.setSuburb("Epsom");
             newUser.setCity("Auckland");
@@ -72,6 +74,7 @@ public class DataLoader implements CommandLineRunner {
         if (userService.getUser("calan@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
             User newUser = new User("Calan", "Meechang", "calan@example.com", hashedPassword, null, null);
+            newUser.setProfilePicture("CalanProfile.png");
             newUser.setStreetAddress("123 ABC Street");
             newUser.setSuburb("Ilam");
             newUser.setCity("Christchurch");
@@ -86,6 +89,7 @@ public class DataLoader implements CommandLineRunner {
         if (userService.getUser("luke@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
             User newUser = new User("Luke", "Burton", "luke@example.com", hashedPassword, null, null);
+            newUser.setProfilePicture("LukeProfile.png");
             newUser.setStreetAddress("456 ABC Street");
             newUser.setSuburb("Ilam");
             newUser.setCity("Christchurch");
@@ -100,6 +104,7 @@ public class DataLoader implements CommandLineRunner {
         if (userService.getUser("fergus@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
             User newUser = new User("Fergus", "Ord", "fergus@example.com", hashedPassword, null, null);
+            newUser.setProfilePicture("FergusProfile.png");
             newUser.setStreetAddress("456 ABC Street");
             newUser.setSuburb("Ilam");
             newUser.setCity("Christchurch");
@@ -120,6 +125,7 @@ public class DataLoader implements CommandLineRunner {
             newUser.setPostcode("8041");
             newUser.setCountry("New Zealand");
             newUser.grantAuthority("ROLE_USER");
+            newUser.setProfilePicture("DuryProfile.jpg");
             addRatings(newUser);
             userService.addUser(newUser);
             newUser.setCreatedTimestamp(LocalDate.now().minusDays(3 + (new Random()).nextInt(1825)));
@@ -128,6 +134,7 @@ public class DataLoader implements CommandLineRunner {
         if (userService.getUser("alex@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
             User newUser = new User("Alex", "Cheals", "alex@example.com", hashedPassword, null, null);
+            newUser.setProfilePicture("AlexProfile.png");
             newUser.setStreetAddress("456 ABC Street");
             newUser.setSuburb("Ilam");
             newUser.setCity("Christchurch");
@@ -142,6 +149,7 @@ public class DataLoader implements CommandLineRunner {
         if (userService.getUser("morgan@example.com") == null) {
             String hashedPassword = passwordEncoder.encode("P4$$word");
             User newUser = new User("Morgan", "Lee", "morgan@example.com", hashedPassword, null, null);
+            newUser.setProfilePicture("MorganProfile.png");
             newUser.setStreetAddress("456 ABC Street");
             newUser.setSuburb("Ilam");
             newUser.setCity("Christchurch");

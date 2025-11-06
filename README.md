@@ -59,4 +59,4 @@ Our full licence can be found at LICENCE.md
 - Dury Kim
 - Fergus Ord
 - Luke Burton
-- Morgan Lee
+- Morgan Lee"# TradieMe" 
